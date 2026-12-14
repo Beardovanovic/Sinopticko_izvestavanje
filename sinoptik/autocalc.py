@@ -18,6 +18,7 @@ grading, AFIP/Miettinen GIST risk table, WHO 2019/2022 NET grading, ITBCC.
 from __future__ import annotations
 
 import re
+from decimal import Decimal, ROUND_HALF_UP
 
 
 
@@ -74,6 +75,12 @@ def resolve(item, value):
     for o in item.options:
         if o.code == value:
             return o.id
+    if value in ("pNX", "pTX"):     # "not assigned" answers carry no X code since the CAP check of 14 Dec 2026
+        for o in item.options:
+            en, sr = (o.label_en or "").lower(), (o.label or "").lower()
+            if not o.code and (en.startswith(f"{value[:2].lower()} not assigned")
+                               or sr.startswith(f"{value[:2].lower()} nije dodeljen")):
+                return o.id
     for o in item.options:
         lab = (o.label_en or o.label or "")
         if lab.split(":")[0].strip() == value:
@@ -433,7 +440,7 @@ def gist_grade(a, p):
 
 # AFIP / Miettinen & Lasota: (site group) -> [(size_max in mm, low_mit_risk, high_mit_risk)]
 _GIST = {
-    "stomach": [(20, "none", "none*"), (50, "very_low_risk", "moderate_risk"),
+    "stomach": [(20, "none", "none"), (50, "very_low_risk", "moderate_risk"),
                 (100, "low_risk", "high_risk"), (None, "moderate_risk", "high_risk")],
     "small": [(20, "none", "high_risk"), (50, "low_risk", "high_risk"),
               (100, "moderate_risk", "high_risk"), (None, "high_risk", "high_risk")],
@@ -454,16 +461,20 @@ def gist_risk(a, p):
         grp = "duodenum"
     elif site in ("rectum", "rectosigmoid_junction"):
         grp = "rectum"
-    else:
+    elif site in (None, "cannot_be_determined", "not_specified"):
         return None
+    else:
+        grp = "small"   # CAP GIST Table 1: sites not listed (esophagus, mesentery, peritoneum ...) use jejunum/ileum
     s, m = num(a, p, "tumor_size", "greatest"), _gist_mitoses(a)
     if s is None or m is None:
         return None
-    for mx, low, high in _GIST[grp]:
+    for (mx, low, high), (_, s_low, s_high) in zip(_GIST[grp], _GIST["small"]):
         if mx is None or s <= mx:
             r = low if m <= 5 else high
-            if r in (None, "none*"):
-                return None    # insufficient data in the AFIP table
+            if r is None:   # "insufficient data" cell: CAP says use the jejunum/ileum criteria
+                r = s_low if m <= 5 else s_high
+                return r, (f"AFIP/Miettinen: {grp}, {_fmt(s)} mm, {_fmt(m)} mitoza / 5 mm² – nedovoljno podataka "
+                           "za ovu lokalizaciju, primenjeni kriterijumi za jejunum/ileum (CAP)")
             return r, f"AFIP/Miettinen: {grp}, {_fmt(s)} mm, {_fmt(m)} mitoza / 5 mm²"
     return None
 
@@ -511,11 +522,14 @@ def nottingham_bx(a, p):
 
 # ------------------------------------------------------------------ site-specific pT rules
 def melanoma_pt(a, p):
+    if _one(a, "maximum_tumor_thickness_in_millimeters") != "specify_in_millimeters":
+        return None     # "at least" thickness gives no definitive pT
     th = num(a, p, "maximum_tumor_thickness_in_millimeters")
     ulc = _one(a, "ulceration")
     if th is None or ulc not in ("present", "not_identified"):
         return None
-    th = round(th, 1)
+    # AJCC: thickness rounded to 0.1 mm, half up (2.05 -> 2.1); Python round() is half-even on binary floats
+    th = float(Decimal(str(th)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
     u = ulc == "present"
     if th < 0.8:
         code = "pT1b" if u else "pT1a"
@@ -532,6 +546,10 @@ def melanoma_pt(a, p):
 
 def merkel_pt(a, p):
     ext = _sel(a, "tumor_extent")
+    if ext == {"no_evidence_of_primary_tumor"}:
+        return "pT0", "Bez dokaza primarnog tumora"
+    if ext == {"invasion_not_identified"}:
+        return "pTis", "Samo intraepitelni tumor (in situ)"
     if ext & {"invades_fascia", "invades_skeletal_muscle", "invades_cartilage", "invades_bone"}:
         return "pT4", "Invazija fascije, mišića, hrskavice ili kosti"
     s = num(a, p, "maximum_tumor_dimension_in_centimeters")
@@ -596,7 +614,7 @@ def hcc_pt(a, p):
                          "directly_invades_diaphragm", "directly_invades_other")) for e in ext):
         return "pT4", "Velika grana vene porte / hepatična vena, perforacija peritoneuma ili invazija susednih organa"
     foc = _one(a, "tumor_focality")
-    s = num(a, p, "tumor_size", "greatest") or num(a, p, "greatest_dimension_of_tumor_on_gross_exa")
+    s = num(a, p, "tumor_size", "greatest")   # CAP Liver.HCC: only the size of VIABLE tumour is used for staging
     if s is None or foc not in ("solitary", "multiple"):
         return None
     vi = _one(a, "vascular_invasion")
@@ -677,6 +695,13 @@ def oral_pt(a, p):
 
 def salivary_pt(a, p):
     ext = _sel(a, "macroscopic_tumor_extent")
+    # CAP HN.Salivary.Res 1.0.0.0 (AJCC 9) extent options carry their pT category
+    if ext & {"skull_base", "pterygoid_plates", "carotid_artery_encasement"}:
+        return "pT4b", "Invazija baze lobanje ili pterigoidnih nastavaka, ili obuhvatanje karotidne arterije"
+    if ext & {"facial_nerve", "skin", "ear_canal"}:
+        return "pT4a", "Invazija facijalnog nerva, kože ili spoljašnjeg ušnog kanala"
+    if "extraparenchymal_soft_tissue" in ext and not ext & {"other", "cannot_be_determined"}:
+        return "pT3", "Makroskopsko ekstraparenhimsko širenje u meka tkiva"
     s = num(a, p, "tumor_size", "greatest")
     if s is None:
         return None
@@ -735,15 +760,32 @@ def net_pt_luminal(colorectal=False, appendix=False):
     return fn
 
 
+_PANC_NET_T4 = {"stomach", "spleen", "colon", "adrenal_gland", "celiac_axis", "superior_mesenteric_artery",
+                "superior_mesenteric_vein", "splenic_artery", "splenic_vein", "gastroduodenal_artery",
+                "gastroduodenal_vein", "portal_vein"}
+
+
 def panc_net_pt(a, p):
+    # CAP Panc.Endo 5.0.1.0 (AJCC 9): extension first – adjacent organs / large vessel wall = pT4 at any size;
+    # duodenum, ampulla, common bile duct = pT3; otherwise size while limited to the pancreas.
+    ext = _sel(a, "site_involved_by_direct_tumor_extension")
+    if ext & _PANC_NET_T4:
+        return "pT4", "Invazija susednih organa (želudac, slezina, kolon, nadbubreg) ili zida velikih krvnih sudova"
+    if ext & {"duodenum", "ampulla_of_vater", "common_bile_duct"}:
+        return "pT3", "Invazija duodenuma, Faterove ampule ili holedohusa"
     s = num(a, p, "tumor_size", "greatest")
     if s is None:
         return None
+    if "limited_to_pancreas" in ext:
+        code = "pT1" if s <= 20 else "pT2" if s <= 40 else "pT3"
+        return code, f"Ograničen na pankreas, {_fmt(s)} mm"
     code = "pT1" if s <= 20 else "pT2" if s <= 40 else "pT3"
     return code, f"{_fmt(s)} mm – samo prema veličini (proveriti invaziju duodenuma, holedohusa i susednih organa)"
 
 
 def jejunum_net_pn(a, p):
+    if _one(a, "large_mesenteric_masses") == "present":   # CAP Jejunum_Ileum.NET: pN2 = masses > 2 cm and/or 12+ nodes
+        return "pN2", "Velike mezenterične mase (> 20 mm)"
     n = nodes_positive(a, p)
     if n is None:
         return None
@@ -776,10 +818,15 @@ def bileduct_de_pt(a, p):
 
 
 def panc_exo_pt(a, p):
+    # CAP Panc.Exo 4.3.0.0 (AJCC 8): pT4 = celiac axis, SMA and/or common hepatic artery regardless of size;
+    # pT1b = > 5 mm and LESS than 10 mm, pT1c = 10-20 mm.
+    if _sel(a, "site_involved_by_direct_tumor_extension") & {"celiac_axis", "superior_mesenteric_artery",
+                                                             "common_hepatic_artery"}:
+        return "pT4", "Zahvatanje celijačnog stabla, gornje mezenterične arterije i/ili zajedničke hepatične arterije"
     s = num(a, p, "tumor_size", "unifocal_invasive_carcinoma_gr") or num(a, p, "tumor_size", "multifocal_invasive_carcinoma")
     if s is None:
         return None
-    code = "pT1a" if s <= 5 else "pT1b" if s <= 10 else "pT1c" if s <= 20 else "pT2" if s <= 40 else "pT3"
+    code = "pT1a" if s <= 5 else "pT1b" if s < 10 else "pT1c" if s <= 20 else "pT2" if s <= 40 else "pT3"
     return code, f"Najveća dimenzija invazivnog karcinoma {_fmt(s)} mm (bez zahvatanja celijačnog stabla / AMS / AHC)"
 
 
@@ -806,11 +853,16 @@ def paraganglioma_pt(a, p):
     ext = _sel(a, "tumor_extent")
     if any(e.startswith("adjacent_organ") for e in ext):
         return "pT3", "Invazija okolnih organa / tkiva"
+    t = _one(a, "histologic_type") or ""
+    if t == "paraganglioma" or t.startswith("composite_paraganglioma"):
+        return "pT2", "Simpatički paragangliom bilo koje veličine (CAP/AJCC); parasimpatički se po AJCC ne stadira"
+    if not (t in ("pheochromocytoma", "micro_pheochromocytoma") or t.startswith("composite_pheochromocytoma")):
+        return None
     s = num(a, p, "tumor_size", "greatest")
     if s is None:
         return None
     return ("pT1", "Feohromocitom manji od 50 mm bez ekstraadrenalne invazije") if s < 50 else \
-        ("pT2", "Feohromocitom 50 mm ili veći (simpatički paragangliom bilo koje veličine je pT2)")
+        ("pT2", "Feohromocitom 50 mm ili veći")
 
 
 # ------------------------------------------------------------------ rule table
@@ -1023,16 +1075,34 @@ AMPULLA_EXT = [("carcinoma_in_situ", "pTis"), ("limited_to_ampulla", "pT1a"), ("
 
 BILEPH_EXT = [("no_invasion", "pTis"), ("confined_to_bile_duct", "pT1"), ("invades_connective_tissue", "pT2a"),
               ("invades_adjacent_liver", "pT2b"), ("invades_unilateral_branches", "pT3"),
-              ("invades_main_portal_vein", "pT4"), ("invades_common_hepatic_artery", "pT4"),
-              ("invades_second_order_biliary_r_2$", "pT4")]
+              ("invades_main_portal_vein", "pT4"), ("invades_common_hepatic_artery", "pT4")]
+# Bilateral second-order biliary radicals alone are NOT pT4 in AJCC 8 / CAP BileDuctPH 4.4.0.0 (pT4 = main portal vein or
+# bilateral branches, common hepatic artery, or unilateral radicals WITH contralateral vessel involvement); Bismuth IV only.
 
-APPENDIX_EXT = [("tumor_invades_lamina_propria", "ptis_carcinoma_in_situ"),
-                ("acellular_mucin_invades_submuc", "ptis_low_grade_appendiceal_muc"),
-                ("acellular_mucin_invades_muscul", "ptis_low_grade_appendiceal_muc"),
-                ("tumor_invades_submucosa", "pT1"), ("tumor_invades_muscularis_propr", "pT2"),
-                ("acellular_mucin_invades_subser", "pT3"), ("tumor_invades_through_muscular", "pT3"),
-                ("acellular_mucin_invades_viscer", "pT4a"), ("tumor_invades_visceral_periton", "pT4a"),
-                ("tumor_directly_invades_adjacen", "pT4b")]
+# CAP Appendix 5.1.0.0 pT list and note I: "pTis (LAMN) ... confined to the muscularis propria. Acellular mucin or mucinous
+# epithelium may invade into the muscularis propria. (T1 and T2 are not applicable to LAMN ...)"; HAMN and all other types
+# are staged like mucinous adenocarcinoma (acellular mucin counts as tumour: submucosa pT1, muscularis propria pT2).
+_APPENDIX_BEYOND_MP = [("acellular_mucin_invades_subser", "pT3"), ("tumor_invades_through_muscular", "pT3"),
+                       ("acellular_mucin_invades_viscer", "pT4a"), ("tumor_invades_visceral_periton", "pT4a"),
+                       ("tumor_directly_invades_adjacen", "pT4b")]
+APPENDIX_LAMN_EXT = [("tumor_invades_lamina_propria", "ptis_low_grade_appendiceal_muc"),
+                     ("acellular_mucin_invades_submuc", "ptis_low_grade_appendiceal_muc"),
+                     ("tumor_invades_submucosa", "ptis_low_grade_appendiceal_muc"),
+                     ("acellular_mucin_invades_muscul", "ptis_low_grade_appendiceal_muc"),
+                     ("tumor_invades_muscularis_propr", "ptis_low_grade_appendiceal_muc")] + _APPENDIX_BEYOND_MP
+APPENDIX_OTHER_EXT = [("tumor_invades_lamina_propria", "ptis_carcinoma_in_situ"),
+                      ("acellular_mucin_invades_submuc", "pT1"), ("tumor_invades_submucosa", "pT1"),
+                      ("acellular_mucin_invades_muscul", "pT2"), ("tumor_invades_muscularis_propr", "pT2")] \
+    + _APPENDIX_BEYOND_MP
+APPENDIX_EXT = APPENDIX_OTHER_EXT
+
+
+def appendix_pt(a, p):
+    lamn = _one(a, "histologic_type") == "low_grade_appendiceal_mucinous"
+    r = pt_ranked("tumor_extent", APPENDIX_LAMN_EXT if lamn else APPENDIX_OTHER_EXT)(a, p)
+    if r and lamn and r[0].startswith("ptis"):
+        return r[0], "LAMN ograničen na zid do muscularis propria = pTis (LAMN); T1 i T2 se ne primenjuju na LAMN (CAP)"
+    return r
 
 
 def bileductih_pt(a, p):
@@ -1045,8 +1115,11 @@ def bileductih_pt(a, p):
         return "pTis", "Karcinom in situ / displazija visokog stepena"
     lvi = _one(a, "lymphatic_and_or_vascular_invasion")
     multi = _one(a, "tumor_focality") == "multiple_tumors"
-    if lvi == "present" or multi:
-        return "pT2", "Intrahepatična vaskularna invazija ili multipli tumori"
+    if multi:
+        return "pT2", "Multipli tumori"
+    if lvi == "present":    # Bojan 14 Dec 2026: keep pT2, but AJCC pT2 needs VASCULAR invasion – lymphatic alone is not pT2
+        return "pT2", ("Prisutna limfovaskularna invazija: pT2 samo ako je invazija krvnih sudova (vaskularna); "
+                       "samo limfatična invazija ne menja pT – proveriti")
     if "confined_to_hepatic_parenchyma" in ext:
         s = size_mm(a, p)
         if s is None or lvi != "not_identified":
@@ -1083,11 +1156,13 @@ def anus_pn(a, p):
 def duodamp_net_pt(a, p):
     ext = _sel(a, "tumor_extent")
     s = size_mm(a, p)
+    if s is None:   # CAP DuodAmp.NET: "Tumor Size" is a header; the size sits in the "largest tumor" item
+        s = num(a, p, "specify_size_of_largest_tumor_if_multipl", "greatest")
     for side in ("duodenal_tumor", "ampullary_tumor"):
         sel = {x for x in ext if x.startswith(side + "_")}
         if not sel:
             continue
-        if any(x.endswith(("viscer", "other_o", "other")) for x in sel):
+        if any(x.endswith(("viscer", "viscera", "other_o", "other")) for x in sel):
             return "pT4", "Invazija visceralnog peritoneuma ili drugih organa"
         if any("pancre" in x or "peripa" in x for x in sel):
             return "pT3", "Invazija pankreasa ili peripankreasnog masnog tkiva"
@@ -1195,6 +1270,8 @@ def penis_pt(a, p):
         return r
     lvi, pni = _one(a, "lymphatic_and_or_vascular_invasion"), _one(a, "perineural_invasion")
     g3 = (_one(a, "histologic_grade") or "").startswith("g3")
+    if _one(a, "histologic_type") == "hpv_independent_squamous_cell_4":   # sarcomatoid = high grade (AJCC 8 pT1b)
+        return "pT1b", "Subepitelna invazija, sarkomatoidni karcinom (visok gradus)"
     if "present" in (lvi, pni) or g3:
         return "pT1b", "Subepitelna invazija uz LVI, PNI ili G3"
     if lvi == "not_identified" and pni == "not_identified" and _one(a, "histologic_grade"):
@@ -1245,7 +1322,8 @@ def testis_pt(a, p):
         return "ptis_germ_cell_neoplasia_in_si", "Samo germinativna neoplazija in situ"
     if ext <= {"limited_to_testis", "invades_rete_testis"}:
         sem = (_one(a, "the_germinoma_family_of_tumors") or "").startswith("seminoma")
-        others = any(_one(a, i) for i in ("non_seminomatous_germ_cell_tumors", "mixed_germ_cell_tumors"))
+        others = any(_one(a, i) for i in ("non_seminomatous_germ_cell_tumors", "mixed_germ_cell_tumors",
+                                           "mixed_germ_cell_tumor_components"))
         s = num(a, p, "tumor_size")
         if sem and not others and s is not None:
             return ("pT1a" if s < 30 else "pT1b"), f"Čist seminom, {_fmt(s)} mm, bez LVI"
@@ -1280,6 +1358,8 @@ def adrenal_pt(a, p):
     if ext & {"kidney", "pancreas", "liver", "spleen", "diaphragm", "stomach", "large_blood_vessels",
               "other_adjacent_organs_and_stru"}:
         return "pT4", "Invazija susednih organa ili velikih krvnih sudova"
+    if _sel(a, "lymphatic_and_or_vascular_invasion") & {"large_vessel_invasion_renal_ve", "large_vessel_invasion_vena_cav"}:
+        return "pT4", "Tumorski tromb / invazija renalne vene ili donje šuplje vene (CAP Adrenal, napomena J)"
     if "peri_adrenal_adipose_tissue" in ext:
         return "pT3", "Invazija periadrenalnog masnog tkiva"
     s = size_mm(a, p)
@@ -1380,12 +1460,20 @@ def hn_pn(a, p):
     return ("pN1" if s <= 30 else "pN2a"), f"Jedan ipsilateralni čvor bez ENE{sz}"
 
 
+def _pn0_ajcc9(a, p):
+    """AJCC 9 (CAP HN HPV-associated, nasopharynx, salivary): "A minimum of 6 lymph nodes is required to assign pN0"."""
+    ex = count_of(a, p, "number_of_lymph_nodes_examined")
+    if ex is not None and ex >= 6:
+        return "pN0", f"Bez metastaza, pregledano {int(ex)} limfnih čvorova (AJCC 9: najmanje 6 za pN0)"
+    return None
+
+
 def hpv_oro_pn(a, p):
     n = node_count(a, p)
     if n is None:
         return None
     if n == 0:
-        return "pN0", "Broj limfnih čvorova sa tumorom: 0"
+        return _pn0_ajcc9(a, p)
     if _present(a, "extranodal_extension"):
         return ("pN2" if n <= 4 else "pN3"), f"{int(n)} čvor(a) sa definitivnim ENE"
     if _one(a, "extranodal_extension") != "not_identified":
@@ -1399,7 +1487,7 @@ def salivary_pn(a, p):
     if n is None:
         return None
     if n == 0:
-        return "pN0", "Broj limfnih čvorova sa tumorom: 0"
+        return _pn0_ajcc9(a, p)
     if n > 3 or _present(a, "extranodal_extension"):
         return "pN2", f"{int(n)} čvor(a){' sa definitivnim ENE' if _present(a, 'extranodal_extension') else ''}"
     if _one(a, "extranodal_extension") == "not_identified":
@@ -1412,7 +1500,7 @@ def nasopharynx_pn(a, p):
     if n is None:
         return None
     if n == 0:
-        return "pN0", "Broj limfnih čvorova sa tumorom: 0"
+        return _pn0_ajcc9(a, p)
     s = node_size_mm(a, p)
     if (s is not None and s > 60) or "level_iv" in _sel(a, "nodal_site_with_tumor"):
         return "pN3", "Metastaza > 60 mm ili ispod donje ivice krikoidne hrskavice (nivo IV)"
@@ -1434,6 +1522,8 @@ def oropharynx_pt(a, p):
 
 def skin_hn_pt(a, p):
     s = size_mm(a, p)
+    if _one(a, "perineural_invasion") == "present_greater_than_or_equal":
+        return "pT3", "Perineuralna invazija nerva ≥ 0,1 mm ili dublje od dermisa (CAP: pT3)"
     d = num(a, p, "tumor_depth_of_invasion")
     if d is not None and d > 6:
         return "pT3", f"Dubina invazije {_fmt(d)} mm (> 6 mm)"
@@ -1475,6 +1565,12 @@ def melanoma_pn(a, p):
 
 def merkel_pn(a, p):
     n = count_of(a, p, "total_number_of_lymph_nodes_with_tumor")
+    if _one(a, "locoregional_cutaneous_metastases") == "present":   # CAP Merkel: in-transit = pN2 / pN3
+        if n == 0:
+            return "pN2", "In-transit metastaza bez metastaza u limfnim čvorovima"
+        if n:
+            return "pN3", "In-transit metastaza i metastaze u limfnim čvorovima"
+        return None
     if n is None:
         return None
     if n == 0:
@@ -1496,9 +1592,18 @@ def _pick(a, p, iid, suffix):
 
 def _gyn_pn(pelvic_item, pa_item, itc_item):
     def fn(a, p):
-        pa_macro, pa_micro = _pick(a, p, pa_item, ""), _pick(a, p, pa_item, "_2")
+        # merged CAP items (suffix _2 = micro, _3 = ITC) or, since the CAP check of 14 Dec 2026, separate count items
+        pa_macro = _pick(a, p, pa_item, "")
+        pa_micro = _pick(a, p, pa_item, "_2")
+        if pa_micro is None:
+            pa_micro = count_of(a, p, "total_number_of_para_aortic_nodes_with_micro")
         pa_itc = _pick(a, p, pa_item, "_3")
-        pel_macro, pel_micro = _pick(a, p, pelvic_item, ""), _pick(a, p, pelvic_item, "_2")
+        if pa_itc is None:
+            pa_itc = count_of(a, p, "total_number_of_para_aortic_nodes_with_itc")
+        pel_macro = _pick(a, p, pelvic_item, "")
+        pel_micro = _pick(a, p, pelvic_item, "_2")
+        if pel_micro is None:
+            pel_micro = count_of(a, p, "total_number_of_pelvic_nodes_with_micro")
         itc = count_of(a, p, itc_item) if itc_item else None
         if pa_macro:
             return "pN2a", "Paraaortne makrometastaze (> 2 mm)"
@@ -1510,7 +1615,7 @@ def _gyn_pn(pelvic_item, pa_item, itc_item):
             return "pN1mi", "Karlične mikrometastaze (0,2–2 mm)"
         if itc or pa_itc:
             return "pN0(i+)", "Samo izolovane tumorske ćelije (≤ 0,2 mm)"
-        if pel_macro == 0 and (pa_macro in (0, None)):
+        if pel_macro == 0 and pa_macro in (0, None) and pel_micro in (0, None) and pa_micro in (0, None):
             return "pN0", "Bez metastaza u karličnim / paraaortnim čvorovima"
         return None
     return fn
@@ -1600,7 +1705,7 @@ def vagina_pt(a, p):
     if "paravaginal_tissues" in ext:
         return (("pT2a" if s <= 20 else "pT2b"), f"Paravaginalna tkiva, {_fmt(s)} mm") if s is not None else \
             ("pT2", "Invazija paravaginalnih tkiva")
-    if ext & {"confined_to_vaginal_wall_invol", "confined_to_vaginal_wall_invol_2"}:
+    if ext & {"confined_to_vaginal_wall", "confined_to_vaginal_wall_invol", "confined_to_vaginal_wall_invol_2"}:
         return (("pT1a" if s <= 20 else "pT1b"), f"Ograničen na vaginu, {_fmt(s)} mm") if s is not None else \
             ("pT1", "Tumor ograničen na vaginu")
     return None
@@ -1608,7 +1713,7 @@ def vagina_pt(a, p):
 
 def trophoblast_pt(a, p):
     ext = _sel(a, "any_organ_not_selected_is_either_not_inv")
-    if ext & {"ovary", "fallopian_tube", "broad_ligament", "vagina", "other_organs_tissue"}:
+    if ext & {"ovary", "fallopian_tube", "broad_ligament", "vagina"}:   # non-genital organs are M, not T (FIGO/AJCC)
         return "pT2", "Širenje na druge genitalne strukture"
     if ext == {"not_identified"}:
         return "pT1", "Tumor ograničen na matericu"
@@ -1752,7 +1857,7 @@ RULES_V09 = {
     "ampulla": {"pt_category": pt_ranked("tumor_extent", AMPULLA_EXT)},
     "bileductph": {"pt_category": pt_ranked("tumor_extent", BILEPH_EXT)},
     "bileductih": {"pt_category": bileductih_pt},
-    "appendix": {"pt_category": pt_ranked("tumor_extent", APPENDIX_EXT)},
+    "appendix": {"pt_category": appendix_pt},
     "anus": {"pt_category": anus_pt, "pn_category": anus_pn},
     "anus_bx_tde": {"pt_category": anus_pt},
     "duodamp_net": {"pt_category": duodamp_net_pt},
@@ -1970,9 +2075,11 @@ def pelvis_pt(a, p):
     f = _sel(a, "pelvis_flags")
     if "vessels" in f:
         return "pT4b", "Obuhvata spoljašnje ilijačne krvne sudove ili tumorski tromb u velikim karličnim sudovima"
+    if "si_joint_medial" in f:
+        return "pT4a", "Zahvata sakroilijačni zglob i širi se medijalno od sakralnih neuroforamena"
     seg = _one(a, "pelvis_segments")
-    if seg == "3" or "si_joint" in f:
-        return "pT4a", "Tri karlična segmenta ili prelazi sakroilijačni zglob"
+    if seg == "3" or "si_joint" in f:   # CAP Bone: pT4 = three segments or crossing the SI joint; pT4a needs the above
+        return "pT4", "Tri karlična segmenta ili prelazi sakroilijačni zglob (podkategorija nije određena)"
     if seg not in ("1", "2"):
         return None
     extra = "extraosseous" in f
@@ -1988,15 +2095,20 @@ _BONE_HIGH = ("osteogenic_tumors_low_grade_ce_2", "osteogenic_tumors_parosteal_o
               "osteogenic_tumors_telangiectat", "osteogenic_tumors_small_cell_o", "osteogenic_tumors_high_grade_s",
               "osteogenic_tumors_secondary_os", "chondrogenic_tumors_dedifferen", "chondrogenic_tumors_mesenchyma",
               "undifferentiated_small_round_c", "undifferentiated_small_round_c_2", "undifferentiated_small_round_c_3",
-              "undifferentiated_small_round_c_4", "vascular_tumors_angiosarcoma", "notochordal_tumors_poorly_diff",
-              "notochordal_tumors_dedifferent", "epithelial_tumors_dedifferenti", "other_mesenchymal_tumors_or_tu_4",
-              "fibrogenic_fibrohistiocytic_hi_2", "fibrogenic_fibrohistiocytic_hi_3")
+              "undifferentiated_small_round_c_4", "notochordal_tumors_poorly_diff",
+              "notochordal_tumors_dedifferent", "epithelial_tumors_dedifferenti",
+              "fibrogenic_fibrohistiocytic_hi_2", "fibrogenic_fibrohistiocytic_hi_3",
+              # CAP Bone note F grade 3 list: leiomyosarcoma, rhabdomyosarcoma, UPS of bone (resection and biopsy ids)
+              "other_mesenchymal_tumors_or_tu", "other_mesenchymal_tumors_or_tu_2", "other_mesenchymal_tumors_or_tu_4",
+              "other_mesenchymal_or_tumors_of", "other_mesenchymal_or_tumors_of_2", "other_mesenchymal_or_tumors_of_4")
 _BONE_LOW = ("osteogenic_tumors_low_grade_ce", "osteogenic_tumors_parosteal_os", "chondrogenic_tumors_atypical_c",
-             "chondrogenic_tumors_clear_cell", "chondrogenic_tumors_periosteal")
+             "chondrogenic_tumors_clear_cell")
 _BONE_INTERMEDIATE = ("osteogenic_tumors_periosteal_o",)
 _BONE_UNGRADED = ("chondrogenic_tumors_synovial_c", "osteogenic_tumors_osteoblastom", "fibrogenic_fibrohistiocytic_hi_4",
                   "fibrogenic_fibrohistiocytic_hi_5", "fibrogenic_fibrohistiocytic_hi_6", "vascular_tumors_epithelioid_he",
-                  "epithelial_tumors_osteofibrous", "notochordal_tumors_conventiona")
+                  "epithelial_tumors_osteofibrous", "notochordal_tumors_conventiona",
+                  # CAP Bone note F: periosteal chondrosarcoma and adamantinoma are not graded
+                  "chondrogenic_tumors_periosteal", "epithelial_tumors_adamantinoma")
 
 
 def bone_grade(a, p):
@@ -2012,6 +2124,8 @@ def bone_grade(a, p):
         return "g2_moderately_differentiated_h", "Periostalni osteosarkom: srednji gradus (SZO)"
     if t in _BONE_LOW:
         return "g1_well_differentiated_low_gra", "Gradus određen histološkim tipom: nizak gradus (SZO)"
+    if t == "vascular_tumors_angiosarcoma":
+        return "ungraded_tumor_not_applicable", "Angiosarkom kosti se ne graduira; uvek se smatra visokog gradusa (CAP)"
     if t in _BONE_UNGRADED:
         return "ungraded_tumor_not_applicable", "Ovaj tip tumora se ne graduira"
     return None
@@ -2063,6 +2177,7 @@ EXTRA_V12 = {
              "options": _opts([("1", "1"), ("2", "2"), ("3", "3 ili više")])},
             {"id": "pelvis_flags", "label": "Karlica – dodatni nalazi", "type": "multi", "options": _opts([
                 ("extraosseous", "Ekstraosealno širenje"), ("si_joint", "Prelazi sakroilijačni zglob"),
+                ("si_joint_medial", "Zahvata sakroilijačni zglob i širi se medijalno od sakralnih neuroforamena"),
                 ("vessels", "Obuhvata spoljašnje ilijačne krvne sudove ili tumorski tromb u velikim karličnim sudovima")])}]),
         ("histologic_grade", [
             {"id": "chondrosarcoma_grade", "label": "Hondrosarkom – histološki gradus (1–3)", "type": "choice",
@@ -2144,7 +2259,13 @@ GRADE_BY_TYPE = {
     "anus_bx_tde": by_type("histologic_grade", _gi_rules()),
     "appendix": by_type("histologic_grade", [
         ("histologic_type", _NEC + ("goblet_cell_adenocarcinoma",), "not_applicable",
-         "Gradiranje se ne primenjuje na neuroendokrini karcinom i adenokarcinom peharastih ćelija (CAP)")]),
+         "Gradiranje se ne primenjuje na neuroendokrini karcinom i adenokarcinom peharastih ćelija (CAP)"),
+        ("histologic_type", ("low_grade_appendiceal_mucinous",), "g1_well_differentiated",
+         "LAMN odgovara G1 (CAP Appendix, napomena D)"),
+        ("histologic_type", ("high_grade_appendiceal_mucinou",), "g2_moderately_differentiated",
+         "HAMN odgovara G2 (CAP Appendix, napomena D)"),
+        ("histologic_type", ("signet_ring_cell_carcinoma",), "g3_poorly_differentiated",
+         "Karcinom prstenastih ćelija je G3 (CAP Appendix, napomena D: G3 obično sa komponentom prstenastih ćelija)")]),
     "colorectal_bx": by_type("histologic_grade", [
         ("histologic_type", ("signet_ring_cell_carcinoma", "micropapillary_carcinoma", "adenosquamous_carcinoma"),
          "g3_poorly_differentiated",
@@ -2238,6 +2359,11 @@ _CNS_GRADE = {   # CNS WHO grade fixed by type – WHO Classification of CNS Tum
     # astroblastoma MN1, DGONC, DLGNT, cribriform neuroepithelial tumour, CNS tumour with BCOR ITD,
     # CNS embryonal tumour NEC/NOS, desmoplastic myxoid tumour, pituicytoma / granular cell tumour / SCO.
     ("adult_type_diffuse_gliomas", "glioblastoma_idh_wildtype"): 4,
+    # CAP CNS 1.0.0.1 Table 1 fixed grades missing before the CAP check of 14 Dec 2026
+    ("vascular_tumors", "hemangioblastoma"): 1,
+    ("tumors_of_uncertain_differentiation", "cic_rearranged_sarcoma"): 4,
+    ("tumors_of_uncertain_differentiation", "ewing_sarcoma"): 4,
+    ("integrated_diagnosis", "cranial_and_paraspinal_nerve_t_5"): 1,
     ("pediatric_type_diffuse_low_grade_gliomas", "diffuse_astrocytoma_myb_or_myb"): 1,
     ("pediatric_type_diffuse_low_grade_gliomas", "angiocentric_glioma"): 1,
     ("pediatric_type_diffuse_low_grade_gliomas", "polymorphous_low_grade_neuroep"): 1,
@@ -2297,7 +2423,8 @@ def cns_grade(a, p):
 
 # ------------------------------------------------------------------ soft tissue: FNCLCC by histologic type (CAP Table 4)
 _ST_DIFF = {"adipocytic_tumors_atypical_lip": 1, "adipocytic_tumors_well_differe": 1,
-            "adipocytic_tumors_myxoid_lipos": 2, "smooth_muscle_tumors_leiomyosa": 2, "fibroblastic_myofibroblastic_f_8": 2,
+            # leiomyosarcoma left out: CAP Table 4 scores it 1 / 2 / 3 by subtype, which the template does not record
+            "adipocytic_tumors_myxoid_lipos": 2, "fibroblastic_myofibroblastic_f_8": 2,
             "adipocytic_tumors_pleomorphic": 3, "adipocytic_tumors_dedifferenti": 3, "skeletal_muscle_tumors_pleomor": 3,
             "tumors_of_uncertain_differenti_11": 3, "chondro_osseous_tumors_mesench": 3, "chondro_osseous_tumors_extrask": 3,
             "tumors_of_uncertain_differenti_17": 3, "extrarenal_rhabdoid_tumor": 3, "undifferentiated_sarcomas_undi": 3,
@@ -2318,7 +2445,9 @@ def st_differentiation(a, p):
     if t == "adipocytic_tumors_myxoid_lipos":
         pct = num(a, p, "percentage_of_hypercellular_areas")
         if pct is not None and pct >= 5:
-            return "3", f"Miksoidni liposarkom visokog gradusa (hipercelularna područja {_fmt(pct)}%) – skor 3 (CAP tabela 4)"
+            # cutoff >= 5 % is the WHO definition of high grade; CAP Table 4 names no cutoff (Bojan 14 Dec 2026: keep it)
+            return "3", (f"Miksoidni liposarkom visokog gradusa (hipercelularna područja {_fmt(pct)}%, "
+                         "granica ≥ 5% prema SZO) – skor 3 (CAP tabela 4)")
     return str(score), f"Skor diferencijacije prema histološkom tipu: {score} (CAP, tabela 4 FNCLCC)"
 
 
@@ -2333,6 +2462,8 @@ def st_grade_by_type(a, p):
         return "ungraded_sarcoma_not_applicabl", "Angiosarkom se ne gradira; svi se klinički smatraju visokog gradusa (CAP)"
     if t == "fibroblastic_myofibroblastic_f":
         return "ungraded_sarcoma_not_applicabl", "Solitarni fibrozni tumor: procena rizika umesto gradusa (CAP, napomena F)"
+    if t == "tumors_of_uncertain_differenti_9":
+        return "ungraded_sarcoma_not_applicabl", "Osificirajući fibromiksoidni tumor: procena rizika umesto gradusa (CAP)"
     return None
 
 
@@ -2393,20 +2524,23 @@ RULES["appendix"]["pn_category"] = appendix_pn
 RULES["lung"]["pt_category"] = lung_pt_vpi
 
 
-# Salivary gland carcinoma: intrinsic grade fixed by type – ASCO guideline (Geiger et al., J Clin Oncol 2021;39:1909,
-# Table 1, based on WHO 2017); microsecretory and sclerosing microcystic adenocarcinoma are low grade per WHO 5th ed.
+# Salivary gland carcinoma: intrinsic grade (aggression) fixed by type – CAP HN.Salivary.Res 1.0.0.0, Table 1 "Risk
+# Stratification of Salivary Gland Carcinomas". Types whose column depends on their own grade (mucoepidermoid, myoepithelial,
+# sebaceous) and carcinoma ex pleomorphic adenoma / NOS get no suggestion. "Conventional" types are low unless high-grade
+# transformation (HGT) is present.
 _SAL_LOW = ("acinic_cell_carcinoma", "secretory_carcinoma", "polymorphous_adenocarcinoma_co",
             "polymorphous_adenocarcinoma_cr", "epithelial_myoepithelial_carci", "hyalinizing_clear_cell_carcino",
-            "basal_cell_adenocarcinoma", "sebaceous_adenocarcinoma", "intraductal_carcinoma", "myoepithelial_carcinoma",
-            "microsecretory_adenocarcinoma", "sclerosing_microcystic_adenoca")
-_SAL_HIGH = ("adenoid_cystic_carcinoma_solid", "salivary_duct_carcinoma", "carcinosarcoma", "lymphoepithelial_carcinoma")
+            "basal_cell_adenocarcinoma", "intraductal_carcinoma", "microsecretory_adenocarcinoma",
+            "sclerosing_microcystic_adenoca", "adenoid_cystic_carcinoma_tubul", "mucinous_adenocarcinoma_intrad",
+            "sialoblastoma")
+_SAL_HIGH = ("adenoid_cystic_carcinoma_solid", "salivary_duct_carcinoma", "carcinosarcoma", "lymphoepithelial_carcinoma",
+             "mucinous_adenocarcinoma_nos", "mucinous_adenocarcinoma_colloi")
 RULES.setdefault("hn_salivary_res", {})["grade_intrinsic_biologic_potential"] = by_type(
     "grade_intrinsic_biologic_potential", [
         ("histologic_type", _SAL_HIGH, "high_high_grade_transformation",
-         "Tip visokog gradusa / agresivnosti (ASCO smernica 2021, tabela 1, prema SZO); proveriti visokogradusnu transformaciju"),
+         "Tip visoke agresivnosti (CAP, tabela 1: stratifikacija rizika karcinoma pljuvačnih žlezda)"),
         ("histologic_type", _SAL_LOW, "low",
-         "Tip niskog gradusa / agresivnosti (ASCO smernica 2021, tabela 1; SZO 5. izdanje); "
-         "ako postoji visokogradusna transformacija izabrati „visok”")])
+         "Tip niske agresivnosti (CAP, tabela 1); ako postoji visokogradusna transformacija izabrati „visok”")])
 
 
 def colorectal_res_pn(a, p):

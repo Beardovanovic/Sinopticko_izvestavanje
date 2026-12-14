@@ -3,13 +3,13 @@
  "title": "GIST – biopsija",
  "report_title": "Sinoptički izveštaj: GIST – biopsija",
  "source": "CAP GIST.Bx 4.4.0.0",
- "version": "4.4.0.0-sr1-auto",
+ "version": "4.4.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Gastrointestinalni trakt",
  "kind": "Biopsija",
  "cap_file": "GIST.Bx_4.4.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -339,7 +339,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Mitoze brojati u 5 mm² tumora, počevši od polja sa najvećom mitotskom aktivnošću, u uzastopnim poljima velikog uvećanja (kod starijih mikroskopa 50 polja = 5 mm², kod savremenih oko 20–25 polja; po potrebi izmeriti vidno polje). Piknotična i apoptotska jedra se ne broje."
     },
     {
      "id": "histologic_grade",
@@ -498,7 +499,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Posle terapije najbolje je navesti procenat vijabilnog tumora."
     },
     {
      "id": "percentage_of_necrosis",
@@ -582,7 +584,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "Biopsija često ne sadrži dovoljno tumora (5 mm²) niti mitotski najaktivnije polje, pa nizak broj mitoza može potceniti rizik; veličina je kliničko-radiološka procena. Procena rizika prema tabeli AFIP (Miettinen i Lasota): lokalizacija, veličina i broj mitoza na 5 mm². Za lokalizacije kojih nema u tabeli (jednjak, mezenterijum, peritoneum) i za polja sa nedovoljno podataka koristiti kriterijume za jejunum/ileum. Najbolje važi za GIST sa mutacijom KIT/PDGFRA; SDH-deficijentni GIST je nepredvidiv."
     },
     {
      "id": "tumor_comment",
@@ -848,7 +851,8 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false,
+     "hint": "Za biomarkere se može koristiti CAP šablon za biomarkere GIST."
     }
    ]
   }

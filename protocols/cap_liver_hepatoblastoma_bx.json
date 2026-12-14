@@ -3,13 +3,13 @@
  "title": "Hepatoblastom – biopsija",
  "report_title": "Sinoptički izveštaj: hepatoblastom – biopsija",
  "source": "CAP Liver.Hepatoblastoma.Bx 5.0.0.1",
- "version": "5.0.0.1-sr1-auto",
+ "version": "5.0.0.1-sr2",
  "staging": "",
  "summary": null,
  "category": "Pedijatrija",
  "kind": "Biopsija",
  "cap_file": "Liver.Hepatoblastoma.Bx_5.0.0.1.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -154,10 +154,12 @@
     },
     {
      "id": "ancillary_studies_may_be_performed_to_cl",
-     "label": "Za razjašnjenje histološkog tipa mogu se uraditi dodatne analize (imunohistohemija, molekularne).",
-     "label_en": "Ancillary studies (immunohistochemistry, molecular) may be performed to clarify histologic type.",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
      "type": "choice",
      "required": true,
+     "note": "C",
+     "hint": "Za razjašnjenje histološkog tipa mogu se uraditi dodatne analize (imunohistohemija, molekularne).",
      "options": [
       {
        "id": "hepatoblastoma_epithelial_type",
@@ -276,19 +278,13 @@
    "title": "Posebne studije",
    "items": [
     {
-     "id": "serum_alpha_fetoprotein_level_at_diagnos",
+     "id": "level_at_time_of_diagnosis_may_be_progno",
      "label": "Nivo serumskog alfa-fetoproteina (AFP) u vreme dijagnoze",
      "label_en": "Serum Alpha-Fetoprotein (AFP) Level at Diagnosis",
-     "type": "header",
-     "required": true,
-     "note": "E"
-    },
-    {
-     "id": "level_at_time_of_diagnosis_may_be_progno",
-     "label": "Nivo u vreme dijagnoze može biti prognostički značajan.",
-     "label_en": "Level at time of diagnosis may be prognostically important.",
      "type": "choice",
      "required": true,
+     "note": "E",
+     "hint": "Nivo u vreme dijagnoze može biti prognostički značajan.",
      "options": [
       {
        "id": "less_than_100_ng_ml",
@@ -395,14 +391,42 @@
        "positive"
       ]
      }
-    }
-   ],
-   "note": "E"
-  },
-  {
-   "id": "ini_1_ihc",
-   "title": "INI-1 IHH",
-   "items": [
+    },
+    {
+     "id": "ini_1_ihc",
+     "label": "INI-1 IHH",
+     "label_en": "INI-1 IHC",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
+      },
+      {
+       "id": "expression_retained",
+       "label": "Ekspresija očuvana",
+       "label_en": "Expression retained"
+      },
+      {
+       "id": "expression_lost",
+       "label": "Ekspresija izgubljena",
+       "label_en": "Expression lost"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
     {
      "id": "other_ancillary_studies",
      "label": "Druge dodatne studije (navesti)",
@@ -410,7 +434,8 @@
      "type": "text",
      "required": false
     }
-   ]
+   ],
+   "note": "E"
   },
   {
    "id": "comments",
@@ -421,7 +446,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

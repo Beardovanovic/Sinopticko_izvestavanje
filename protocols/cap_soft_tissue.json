@@ -3,13 +3,13 @@
  "title": "Meka tkiva – resekcija",
  "report_title": "Sinoptički izveštaj: meka tkiva – resekcija",
  "source": "CAP Soft.Tissue 4.2.0.0",
- "version": "4.2.0.0-sr1-auto",
+ "version": "4.2.0.0-sr2",
  "staging": "AJCC-UICC 8",
  "summary": "tnm",
  "category": "Kosti i meka tkiva",
  "kind": "Resekcija",
  "cap_file": "Soft.Tissue_4.2.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -456,7 +456,7 @@
       {
        "id": "histiocytic_giant_cell_rich_tu_2",
        "label": "Histiocitni tumori / tumori bogati džinovskim ćelijama – sarkom Langerhansovih ćelija",
-       "label_en": "Histiocytic / giant cell rich tumors – langerhans cell sarcoma"
+       "label_en": "Histiocytic / giant cell rich tumors – Langerhans cell sarcoma"
       },
       {
        "id": "histiocytic_giant_cell_rich_tu_3",
@@ -485,42 +485,42 @@
       },
       {
        "id": "tyrosine_kinase_fusion_tumors",
-       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena E) – Tumor sa fuzijom NTRK 1/2/3",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put – tumor sa fuzijom NTRK 1/2/3",
        "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note E) – NTRK 1/2/3 fusion tumor"
       },
       {
        "id": "tyrosine_kinase_fusion_tumors_2",
-       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena E) – Tumor sa fuzijom BRAF",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put – tumor sa fuzijom BRAF",
        "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note E) – BRAF fusion tumor"
       },
       {
        "id": "tyrosine_kinase_fusion_tumors_3",
-       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena E) – Tumor sa fuzijom RET",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put – tumor sa fuzijom RET",
        "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note E) – RET fusion tumor"
       },
       {
        "id": "tyrosine_kinase_fusion_tumors_4",
-       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena E) – Tumor sa fuzijom RAF",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put – tumor sa fuzijom RAF",
        "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note E) – RAF fusion tumor"
       },
       {
        "id": "tyrosine_kinase_fusion_tumors_5",
-       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena E) – Tumor sa fuzijom ALK, NOS",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put – tumor sa fuzijom ALK, NOS",
        "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note E) – ALK fusion tumor, NOS"
       },
       {
        "id": "tyrosine_kinase_fusion_tumors_6",
-       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena E) – inflamatorni miofibroblastni tumor",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put – inflamatorni miofibroblastni tumor",
        "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note E) – inflammatory myofibroblastic tumor"
       },
       {
        "id": "tyrosine_kinase_fusion_tumors_7",
-       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena E) – epiteloidni inflamatorni miofibroblastni sarkom",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put – epiteloidni inflamatorni miofibroblastni sarkom",
        "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note E) – epithelioid inflammatory myofibroblastic sarcoma"
       },
       {
        "id": "tyrosine_kinase_fusion_tumors_8",
-       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena E) – infantilni fibrosarkom",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put – infantilni fibrosarkom",
        "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note E) – infantile fibrosarcoma"
       },
       {
@@ -536,7 +536,7 @@
       {
        "id": "vascular_tumors_kaposiform_hem",
        "label": "Vaskularni tumori – kaposiformni hemangioendoteliom",
-       "label_en": "Vascular tumors – kaposiform hemangioendothelioma"
+       "label_en": "Vascular tumors – Kaposiform hemangioendothelioma"
       },
       {
        "id": "vascular_tumors_papillary_intr",
@@ -561,7 +561,7 @@
       {
        "id": "vascular_tumors_kaposi_sarcoma",
        "label": "Vaskularni tumori – Kaposijev sarkom",
-       "label_en": "Vascular tumors – kaposi sarcoma"
+       "label_en": "Vascular tumors – Kaposi sarcoma"
       },
       {
        "id": "vascular_tumors_epithelioid_he",
@@ -600,7 +600,7 @@
       },
       {
        "id": "smooth_muscle_tumors_ebv_assoc",
-       "label": "Tumori glatkih mišića – Tumor glatkih mišića povezan sa EBV",
+       "label": "Tumori glatkih mišića – tumor glatkih mišića povezan sa EBV",
        "label_en": "Smooth muscle tumors – EBV-associated smooth muscle tumor"
       },
       {
@@ -735,7 +735,7 @@
       },
       {
        "id": "tumors_of_uncertain_differenti_9",
-       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – osificirajući fibromiksoidni tumor (napomena F)",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – osificirajući fibromiksoidni tumor",
        "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – ossifying fibromyxoid tumor (Note F)"
       },
       {
@@ -790,7 +790,7 @@
       },
       {
        "id": "tumors_of_uncertain_differenti_20",
-       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – Sarkom sa rearanžiranjem CIC",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – sarkom sa rearanžiranjem CIC",
        "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – CIC-rearranged sarcoma"
       },
       {
@@ -845,7 +845,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Lista prema SZO klasifikaciji tumora mekih tkiva (5. izdanje), samo tumori intermedijarnog (lokalno agresivni i retko metastazirajući) i malignog potencijala. Tumori sa fuzijom tirozin-kinaze: v. napomenu E. Stadijum po AJCC 8 je klinički relevantan samo za tipove navedene u napomeni F (tabela 2)."
     },
     {
      "id": "percentage_of_hypercellular_areas",
@@ -864,7 +865,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -934,13 +936,13 @@
        "id": "specify_mitotic_rate_per_mm2",
        "label": "Navesti broj mitoza na mm²",
        "label_en": "Specify mitotic rate per mm2",
-       "input": "text"
+       "input": "number"
       },
       {
        "id": "specify_mitotic_rate_per_10_hi",
        "label": "Navesti broj mitoza na 10 polja velikog uvećanja (HPF)",
        "label_en": "Specify mitotic rate per 10 high-power fields (HPF)",
-       "input": "text"
+       "input": "number"
       },
       {
        "id": "cannot_be_determined",
@@ -992,7 +994,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "cannot_be_determined",
@@ -1021,50 +1024,73 @@
        "label_en": "Not identified"
       },
       {
-       "id": "present_geographic_necrosis",
-       "label": "Prisutan (navesti ukupni procenat efekta terapije) – geografska nekroza",
-       "label_en": "Present (specify overall percentage of treatment effect) – geographic necrosis"
-      },
-      {
-       "id": "present_fibrosis",
-       "label": "Prisutan (navesti ukupni procenat efekta terapije) – fibroza",
-       "label_en": "Present (specify overall percentage of treatment effect) – fibrosis"
-      },
-      {
-       "id": "present_hyalinization",
-       "label": "Prisutan (navesti ukupni procenat efekta terapije) – hijalinizacija",
-       "label_en": "Present (specify overall percentage of treatment effect) – hyalinization"
-      },
-      {
-       "id": "present_hemorrhage",
-       "label": "Prisutan (navesti ukupni procenat efekta terapije) – krvarenje",
-       "label_en": "Present (specify overall percentage of treatment effect) – hemorrhage"
-      },
-      {
-       "id": "present_cystic_change",
-       "label": "Prisutan (navesti ukupni procenat efekta terapije) – cistična promena",
-       "label_en": "Present (specify overall percentage of treatment effect) – cystic change"
-      },
-      {
-       "id": "present_histiocytic_response",
-       "label": "Prisutan (navesti ukupni procenat efekta terapije) – histiocitni odgovor",
-       "label_en": "Present (specify overall percentage of treatment effect) – histiocytic response"
-      },
-      {
-       "id": "present_inflammation",
-       "label": "Prisutan (navesti ukupni procenat efekta terapije) – zapaljenje",
-       "label_en": "Present (specify overall percentage of treatment effect) – inflammation"
-      },
-      {
-       "id": "present_other",
-       "label": "Prisutan (navesti ukupni procenat efekta terapije) – drugo (navesti)",
-       "label_en": "Present (specify overall percentage of treatment effect) – other (specify)",
-       "input": "text"
+       "id": "present",
+       "label": "Prisutan (navesti ukupni procenat efekta terapije)",
+       "label_en": "Present (specify overall percentage of treatment effect)",
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "cannot_be_determined",
        "label": "Ne može se odrediti",
        "label_en": "Cannot be determined"
+      }
+     ],
+     "hint": "Odgovor na terapiju izražava se kao procenat ukupne površine tumora koja nije vijabilna."
+    },
+    {
+     "id": "treatment_effect_features",
+     "label": "Vrsta efekta terapije",
+     "label_en": "Treatment Effect (select all that apply)",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "treatment_effect",
+      "in": [
+       "present"
+      ]
+     },
+     "options": [
+      {
+       "id": "geographic_necrosis",
+       "label": "Geografska nekroza",
+       "label_en": "Geographic necrosis"
+      },
+      {
+       "id": "fibrosis",
+       "label": "Fibroza",
+       "label_en": "Fibrosis"
+      },
+      {
+       "id": "hyalinization",
+       "label": "Hijalinizacija",
+       "label_en": "Hyalinization"
+      },
+      {
+       "id": "hemorrhage",
+       "label": "Krvarenje",
+       "label_en": "Hemorrhage"
+      },
+      {
+       "id": "cystic_change",
+       "label": "Cistična promena",
+       "label_en": "Cystic change"
+      },
+      {
+       "id": "histiocytic_response",
+       "label": "Histiocitni odgovor",
+       "label_en": "Histiocytic response"
+      },
+      {
+       "id": "inflammation",
+       "label": "Zapaljenje",
+       "label_en": "Inflammation"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
       }
      ]
     },
@@ -1573,8 +1599,8 @@
      "label": "pTNM klasifikacija",
      "label_en": "pTNM Classification",
      "type": "choice",
-     "required": true,
-     "hint": "obavezno samo ako je primenljivo",
+     "required": false,
+     "hint": "obavezno samo ako je primenljivo; neki tipovi tumora za koje pTNM nije klinički relevantan isključeni su iz stadijumiranja (napomena F)",
      "options": [
       {
        "id": "not_applicable",
@@ -1593,7 +1619,7 @@
      "label": "Modifikovana klasifikacija",
      "label_en": "Modified Classification",
      "type": "multi",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "ptnm_classification_2",
       "in": [
@@ -1657,7 +1683,8 @@
        "label": "Orbita",
        "label_en": "Orbit"
       }
-     ]
+     ],
+     "hint": "Sarkomi u peritonealnoj, pleuralnoj ili medijastinalnoj šupljini koji ne potiču iz određenog visceralnog organa mogu se stadirati kao retroperitonealni (napomena B)."
     },
     {
      "id": "pt_category_2",
@@ -1675,8 +1702,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt1_tumor_less_than_or_equal_t",
@@ -1732,8 +1758,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
@@ -1783,8 +1808,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt1_organ_confined",
@@ -1840,7 +1864,8 @@
        "label_en": "pT4 (subcategory cannot be determined)",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "pT3 – drugi organ uključuje i strukture kao što su dijafragma, trbušni zid ili bočni zid karlice."
     },
     {
      "id": "pt_category_5",
@@ -1858,8 +1883,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
@@ -1909,8 +1933,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
@@ -1949,7 +1972,7 @@
      "label": "T sufiks",
      "label_en": "T Suffix",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "ptnm_classification_2",
       "in": [
@@ -1986,14 +2009,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_regional_lymph_node_met",
@@ -2014,7 +2035,7 @@
      "label": "pM kategorija",
      "label_en": "pM Category",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "ptnm_classification_2",
       "in": [
@@ -2037,7 +2058,8 @@
      ],
      "suggest": "generic_pm"
     }
-   ]
+   ],
+   "note": "F"
   },
   {
    "id": "additional_findings",
@@ -2092,7 +2114,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Prethodno prijavljeni rezultati imunohistohemije, citogenetike i molekularnih analiza iz biopsije mogu se uključiti u izveštaj o resekciji."
     },
     {
      "id": "cytogenetics",
@@ -2181,7 +2204,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

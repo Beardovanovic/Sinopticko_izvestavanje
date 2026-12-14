@@ -3,13 +3,13 @@
  "title": "Štitasta žlezda – biomarkeri",
  "report_title": "Sinoptički izveštaj: štitasta žlezda – biomarkeri",
  "source": "CAP Thyroid Biomarker 1.0.0.1",
- "version": "1.0.0.1-sr1-auto",
+ "version": "1.0.0.1-sr2",
  "staging": "",
  "summary": null,
  "category": "Endokrini sistem",
  "kind": "Biomarkeri",
  "cap_file": "cp-biomarker-thyroid-2016-v1001.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -61,11 +61,12 @@
        "label_en": "Suboptimal (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Ako nije izabrano „Adekvatno”, za objašnjenje pogledati originalni laboratorijski izveštaj."
     },
     {
      "id": "estimated_tumor_cellularity",
-     "label": "Procenjena celularnost tumora (područje korišćeno za testiranje)",
+     "label": "Procenjena celularnost tumora (područje korišćeno za testiranje) (%)",
      "label_en": "Estimated tumor cellularity (area used for testing)",
      "type": "text",
      "required": false,
@@ -96,6 +97,11 @@
        "label_en": "No mutation detected"
       },
       {
+       "id": "mutation_identified",
+       "label": "Identifikovana mutacija",
+       "label_en": "Mutation identified"
+      },
+      {
        "id": "mutation_identified_p_v600e_c",
        "label": "Identifikovana mutacija – p.V600E, c.1799T>A",
        "label_en": "Mutation identified – p.V600E, c.1799T>A"
@@ -121,13 +127,14 @@
     },
     {
      "id": "indicate_mutant_allele_frequency",
-     "label": "Navesti učestalost mutiranog alela",
+     "label": "Navesti učestalost mutiranog alela (%)",
      "label_en": "Indicate mutant allele frequency",
      "type": "text",
      "required": false,
      "show_if": {
       "item": "braf_mutational_analysis",
       "in": [
+       "mutation_identified",
        "mutation_identified_p_v600e_c",
        "mutation_identified_p_k601e_c",
        "mutation_identified_other_braf"
@@ -146,6 +153,11 @@
        "id": "no_mutation_detected",
        "label": "Mutacija nije detektovana",
        "label_en": "No mutation detected"
+      },
+      {
+       "id": "mutation_identified",
+       "label": "Identifikovana mutacija",
+       "label_en": "Mutation identified"
       },
       {
        "id": "mutation_identified_c_1_124",
@@ -185,6 +197,11 @@
        "label_en": "No mutation detected"
       },
       {
+       "id": "mutation_identified",
+       "label": "Identifikovana mutacija",
+       "label_en": "Mutation identified"
+      },
+      {
        "id": "mutation_identified_p_q61r_c_1",
        "label": "Identifikovana mutacija – p.Q61R, c.182A>G",
        "label_en": "Mutation identified – p.Q61R, c.182A>G"
@@ -220,6 +237,11 @@
        "id": "no_mutation_detected",
        "label": "Mutacija nije detektovana",
        "label_en": "No mutation detected"
+      },
+      {
+       "id": "mutation_identified",
+       "label": "Identifikovana mutacija",
+       "label_en": "Mutation identified"
       },
       {
        "id": "mutation_identified_p_q61r_c_1",
@@ -264,9 +286,14 @@
        "label_en": "Mutation identified"
       },
       {
+       "id": "mutation_identified_p_g12d_c_35g_a",
+       "label": "Identifikovana mutacija – p.G12D, c.35G>A",
+       "label_en": "Mutation identified – p.G12D, c.35G>A"
+      },
+      {
        "id": "p_g12d_c_35g_a_other_kras_muta",
-       "label": "p.G12D, c.35G>A – druga mutacija KRAS (navesti)",
-       "label_en": "p.G12D, c.35G>A – other KRAS mutation (specify)",
+       "label": "Identifikovana mutacija – druga mutacija KRAS (navesti)",
+       "label_en": "Mutation identified – other KRAS mutation (specify)",
        "input": "text"
       },
       {
@@ -289,6 +316,11 @@
        "id": "no_mutation_detected",
        "label": "Mutacija nije detektovana",
        "label_en": "No mutation detected"
+      },
+      {
+       "id": "mutation_identified",
+       "label": "Identifikovana mutacija",
+       "label_en": "Mutation identified"
       },
       {
        "id": "mutation_identified_p_e17k_c_4",
@@ -355,9 +387,14 @@
        "label_en": "Mutation identified"
       },
       {
+       "id": "mutation_identified_p_h1047r_c_3140a_g",
+       "label": "Identifikovana mutacija – p.H1047R, c.3140A>G",
+       "label_en": "Mutation identified – p.H1047R, c.3140A>G"
+      },
+      {
        "id": "p_h1047r_c_3140a_g_other_pik3c",
-       "label": "p.H1047R, c.3140A>G – druga mutacija PIK3CA (navesti)",
-       "label_en": "p.H1047R, c.3140A>G – other PIK3CA mutation (specify)",
+       "label": "Identifikovana mutacija – druga mutacija PIK3CA (navesti)",
+       "label_en": "Mutation identified – other PIK3CA mutation (specify)",
        "input": "text"
       },
       {
@@ -380,6 +417,11 @@
        "id": "no_mutation_detected",
        "label": "Mutacija nije detektovana",
        "label_en": "No mutation detected"
+      },
+      {
+       "id": "mutation_identified",
+       "label": "Identifikovana mutacija",
+       "label_en": "Mutation identified"
       },
       {
        "id": "mutation_identified_p_s33a_c_9",
@@ -418,9 +460,14 @@
        "label_en": "Mutation identified"
       },
       {
+       "id": "mutation_identified_p_m918t_c_2753t_c",
+       "label": "Identifikovana mutacija – p.M918T, c.2753T>C",
+       "label_en": "Mutation identified – p.M918T, c.2753T>C"
+      },
+      {
        "id": "p_m918t_c_2753t_c_other_ret_mu",
-       "label": "p.M918T, c.2753T>C – druga mutacija RET (navesti)",
-       "label_en": "p.M918T, c.2753T>C – other RET mutation (specify)",
+       "label": "Identifikovana mutacija – druga mutacija RET (navesti)",
+       "label_en": "Mutation identified – other RET mutation (specify)",
        "input": "text"
       },
       {
@@ -440,6 +487,8 @@
      "show_if": {
       "item": "ret_mutational_analysis",
       "in": [
+       "mutation_identified",
+       "mutation_identified_p_m918t_c_2753t_c",
        "p_m918t_c_2753t_c_other_ret_mu"
       ]
      },
@@ -473,6 +522,11 @@
        "id": "no_rearrangement_detected",
        "label": "Rearanžiranje nije detektovano",
        "label_en": "No rearrangement detected"
+      },
+      {
+       "id": "rearrangement_identified",
+       "label": "Identifikovano rearanžiranje",
+       "label_en": "Rearrangement identified"
       },
       {
        "id": "rearrangement_identified_strn",
@@ -518,13 +572,18 @@
       },
       {
        "id": "ntrk1_tpm3",
-       "label": "NTRK1/TPM3",
-       "label_en": "NTRK1/TPM3"
+       "label": "Identifikovano rearanžiranje – NTRK1/TPM3",
+       "label_en": "Rearrangement identified – NTRK1/TPM3"
+      },
+      {
+       "id": "rearrangement_identified_ntrk1_tfg",
+       "label": "Identifikovano rearanžiranje – NTRK1/TFG",
+       "label_en": "Rearrangement identified – NTRK1/TFG"
       },
       {
        "id": "ntrk1_tfg_other_ntrk1_rearrang",
-       "label": "NTRK1/TFG – drugo rearanžiranje NTRK1 (navesti)",
-       "label_en": "NTRK1/TFG – other NTRK1 rearrangement (specify)",
+       "label": "Identifikovano rearanžiranje – drugo rearanžiranje NTRK1 (navesti)",
+       "label_en": "Rearrangement identified – other NTRK1 rearrangement (specify)",
        "input": "text"
       },
       {
@@ -554,9 +613,14 @@
        "label_en": "Rearrangement identified"
       },
       {
+       "id": "rearrangement_identified_ntrk3_etv6",
+       "label": "Identifikovano rearanžiranje – NTRK3/ETV6",
+       "label_en": "Rearrangement identified – NTRK3/ETV6"
+      },
+      {
        "id": "ntrk3_etv6_other_ntrk3_rearran",
-       "label": "NTRK3/ETV6 – drugo rearanžiranje NTRK3 (navesti)",
-       "label_en": "NTRK3/ETV6 – other NTRK3 rearrangement (specify)",
+       "label": "Identifikovano rearanžiranje – drugo rearanžiranje NTRK3 (navesti)",
+       "label_en": "Rearrangement identified – other NTRK3 rearrangement (specify)",
        "input": "text"
       },
       {
@@ -587,13 +651,18 @@
       },
       {
        "id": "ret_ptc1",
-       "label": "RET/PTC1",
-       "label_en": "RET/PTC1"
+       "label": "Identifikovano rearanžiranje – RET/PTC1",
+       "label_en": "Rearrangement identified – RET/PTC1"
+      },
+      {
+       "id": "rearrangement_identified_ret_ptc3",
+       "label": "Identifikovano rearanžiranje – RET/PTC3",
+       "label_en": "Rearrangement identified – RET/PTC3"
       },
       {
        "id": "ret_ptc3_other_ret_rearrangeme",
-       "label": "RET/PTC3 – drugo rearanžiranje RET (navesti)",
-       "label_en": "RET/PTC3 – other RET rearrangement (specify)",
+       "label": "Identifikovano rearanžiranje – drugo rearanžiranje RET (navesti)",
+       "label_en": "Rearrangement identified – other RET rearrangement (specify)",
        "input": "text"
       },
       {
@@ -624,13 +693,18 @@
       },
       {
        "id": "pax8_ppar_gamma",
-       "label": "PAX8/PPAR gama",
-       "label_en": "PAX8/PPAR gamma"
+       "label": "Identifikovano rearanžiranje – PAX8/PPAR gama",
+       "label_en": "Rearrangement identified – PAX8/PPAR gamma"
+      },
+      {
+       "id": "rearrangement_identified_creb3l2_pparg",
+       "label": "Identifikovano rearanžiranje – CREB3L2/PPAR gama",
+       "label_en": "Rearrangement identified – CREB3L2/PPAR gamma"
       },
       {
        "id": "creb3l2_ppar_gamma_other_ppar",
-       "label": "CREB3L2/PPAR gama – drugo rearanžiranje PPAR gama (navesti)",
-       "label_en": "CREB3L2/PPAR gamma – other PPAR gamma rearrangement (specify)",
+       "label": "Identifikovano rearanžiranje – drugo rearanžiranje PPAR gama (navesti)",
+       "label_en": "Rearrangement identified – other PPAR gamma rearrangement (specify)",
        "input": "text"
       },
       {
@@ -679,99 +753,130 @@
        "id": "laser_capture_microdissection",
        "label": "Laserska mikrodisekcija",
        "label_en": "Laser capture microdissection"
-      }
-     ]
-    },
-    {
-     "id": "specify_test_name",
-     "label": "Navesti naziv testa",
-     "label_en": "Specify test name#",
-     "type": "choice",
-     "required": false,
-     "options": [
-      {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
       },
       {
        "id": "manual_under_microscopic_obser",
        "label": "Ručno, pod mikroskopskom kontrolom",
        "label_en": "Manual under microscopic observation"
-      }
-     ]
-    },
-    {
-     "id": "specify_test_name_2",
-     "label": "Navesti naziv testa",
-     "label_en": "Specify test name#",
-     "type": "choice",
-     "required": false,
-     "options": [
-      {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
       },
       {
        "id": "manual_without_microscopic_obs",
        "label": "Ručno, bez mikroskopske kontrole",
        "label_en": "Manual without microscopic observation"
-      }
-     ]
-    },
-    {
-     "id": "specify_test_name_3",
-     "label": "Navesti naziv testa",
-     "label_en": "Specify test name#",
-     "type": "choice",
-     "required": false,
-     "options": [
-      {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
       },
       {
        "id": "cored_from_block",
        "label": "Uzorkovanje iglom iz bloka",
        "label_en": "Cored from block"
-      }
-     ]
-    },
-    {
-     "id": "specify_test_name_4",
-     "label": "Navesti naziv testa",
-     "label_en": "Specify test name#",
-     "type": "choice",
-     "required": false,
-     "options": [
-      {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
       },
       {
        "id": "whole_tissue_section",
        "label": "Ceo presek tkiva (bez postupka obogaćivanja tumorom)",
        "label_en": "Whole tissue section (no tumor enrichment procedure employed)"
       }
-     ]
+     ],
+     "hint": "Ako je korišćeno više metoda disekcije, navesti koji je test povezan sa kojom metodom (polja „Navesti naziv testa” ispod)."
+    },
+    {
+     "id": "specify_test_name",
+     "label": "Navesti naziv testa (laserska mikrodisekcija)",
+     "label_en": "Specify test name",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      }
+     ],
+     "show_if": {
+      "item": "dissection_method",
+      "in": [
+       "laser_capture_microdissection"
+      ]
+     }
+    },
+    {
+     "id": "specify_test_name_2",
+     "label": "Navesti naziv testa (ručno, pod mikroskopskom kontrolom)",
+     "label_en": "Specify test name",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      }
+     ],
+     "show_if": {
+      "item": "dissection_method",
+      "in": [
+       "manual_under_microscopic_obser"
+      ]
+     }
+    },
+    {
+     "id": "specify_test_name_3",
+     "label": "Navesti naziv testa (ručno, bez mikroskopske kontrole)",
+     "label_en": "Specify test name",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      }
+     ],
+     "show_if": {
+      "item": "dissection_method",
+      "in": [
+       "manual_without_microscopic_obs"
+      ]
+     }
+    },
+    {
+     "id": "specify_test_name_4",
+     "label": "Navesti naziv testa (uzorkovanje iglom iz bloka)",
+     "label_en": "Specify test name",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "specify",
+       "label": "Navesti",
+       "label_en": "Specify",
+       "input": "text",
+       "render": "value"
+      }
+     ],
+     "show_if": {
+      "item": "dissection_method",
+      "in": [
+       "cored_from_block"
+      ]
+     }
     },
     {
      "id": "specify_test_name_5",
-     "label": "Navesti naziv testa",
-     "label_en": "Specify test name#",
+     "label": "Navesti naziv testa (ceo presek tkiva (bez postupka obogaćivanja tumorom))",
+     "label_en": "Specify test name",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "dissection_method",
+      "in": [
+       "whole_tissue_section"
+      ]
+     }
     },
     {
      "id": "braf_mutational_analysis_testing_method",
@@ -802,13 +907,13 @@
       },
       {
        "id": "ve1_clone",
-       "label": "klon VE1",
-       "label_en": "VE1 clone"
+       "label": "Imunohistohemija – klon VE1",
+       "label_en": "Immunohistochemistry – VE1 clone"
       },
       {
        "id": "ve1_clone_other",
-       "label": "klon VE1 – drugo (navesti)",
-       "label_en": "VE1 clone – other (specify)",
+       "label": "Imunohistohemija – drugi klon (navesti)",
+       "label_en": "Immunohistochemistry – other clone (specify)",
        "input": "text"
       },
       {
@@ -873,8 +978,8 @@
       },
       {
        "id": "clone",
-       "label": "Klon (navesti)",
-       "label_en": "Clone (specify)",
+       "label": "Imunohistohemija – klon (navesti)",
+       "label_en": "Immunohistochemistry – clone (specify)",
        "input": "text"
       },
       {
@@ -999,13 +1104,18 @@
       },
       {
        "id": "alk_5a4_clone",
-       "label": "klon ALK 5A4",
-       "label_en": "ALK 5A4 clone"
+       "label": "Imunohistohemija – klon ALK 5A4",
+       "label_en": "Immunohistochemistry – ALK 5A4 clone"
+      },
+      {
+       "id": "alk_d5f3_clone",
+       "label": "Imunohistohemija – klon ALK D5F3",
+       "label_en": "Immunohistochemistry – ALK D5F3 clone"
       },
       {
        "id": "alk_d5f3_clone_other",
-       "label": "klon ALK D5F3 – drugo (navesti)",
-       "label_en": "ALK D5F3 clone – other (specify)",
+       "label": "Imunohistohemija – drugi klon (navesti)",
+       "label_en": "Immunohistochemistry – other clone (specify)",
        "input": "text"
       },
       {
@@ -1036,6 +1146,11 @@
        "id": "immunohistochemistry",
        "label": "Imunohistohemija",
        "label_en": "Immunohistochemistry"
+      },
+      {
+       "id": "next_generation_sequencing",
+       "label": "Sekvenciranje nove generacije (visoke propusnosti)",
+       "label_en": "Next-generation (high-throughput) sequencing"
       }
      ]
     },
@@ -1052,13 +1167,14 @@
        "label_en": "Specify",
        "input": "text",
        "render": "value"
-      },
-      {
-       "id": "next_generation_sequencing",
-       "label": "Sekvenciranje nove generacije (visoke propusnosti)",
-       "label_en": "Next-generation (high-throughput) sequencing"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "ppar_gamma_rearrangement_testing_method",
+      "in": [
+       "immunohistochemistry"
+      ]
+     }
     },
     {
      "id": "ret_ptc1_ret_ptc3_ntrk1_and_ntrk3_rearra",
@@ -1081,6 +1197,11 @@
        "id": "immunohistochemistry",
        "label": "Imunohistohemija",
        "label_en": "Immunohistochemistry"
+      },
+      {
+       "id": "next_generation_sequencing",
+       "label": "Sekvenciranje nove generacije (visoke propusnosti)",
+       "label_en": "Next-generation (high-throughput) sequencing"
       }
      ]
     },
@@ -1097,13 +1218,14 @@
        "label_en": "Specify",
        "input": "text",
        "render": "value"
-      },
-      {
-       "id": "next_generation_sequencing",
-       "label": "Sekvenciranje nove generacije (visoke propusnosti)",
-       "label_en": "Next-generation (high-throughput) sequencing"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "ret_ptc1_ret_ptc3_ntrk1_and_ntrk3_rearra",
+      "in": [
+       "immunohistochemistry"
+      ]
+     }
     },
     {
      "id": "ctnnb1_mutational_analysis_testing_metho",
@@ -1169,7 +1291,8 @@
        "id": "other",
        "label": "Drugo (navesti)",
        "label_en": "Other (specify)",
-       "input": "text"
+       "input": "text",
+       "unit": "%"
       }
      ]
     },
@@ -1192,7 +1315,8 @@
      "label": "KOMENTARI",
      "label_en": "COMMENT(S)",
      "type": "text",
-     "required": true
+     "required": false,
+     "hint": "Ako je primenljivo, navesti tip fiksativa, vreme do fiksacije (hladna ishemija) i trajanje fiksacije (ovde ili u originalnom patohistološkom izveštaju)."
     }
    ]
   }

@@ -3,13 +3,13 @@
  "title": "Nazofarinks",
  "report_title": "Sinoptički izveštaj: nazofarinks",
  "source": "CAP HN.Nasopharynx.Res 1.0.0.0",
- "version": "1.0.0.0-sr1-auto",
+ "version": "1.0.0.0-sr2",
  "staging": "AJCC 9",
  "summary": "tnm",
  "category": "Glava i vrat",
  "kind": "Resekcija",
  "cap_file": "HN.Nasopharynx.Res_1.0.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -60,7 +60,7 @@
      "label_en": "Multiple Primary Sites",
      "type": "choice",
      "required": true,
-     "hint": "obavezno samo ako je primenljivo",
+     "hint": "Obavezno samo ako je primenljivo. Za svako primarno mesto popuniti poseban šablon.",
      "options": [
       {
        "id": "not_applicable_present",
@@ -208,9 +208,27 @@
      "id": "histologic_type",
      "label": "Histološki tip",
      "label_en": "Histologic Type",
-     "type": "header",
+     "type": "choice",
      "required": true,
-     "note": "B"
+     "note": "B",
+     "options": [
+      {
+       "id": "carcinomas_of_the_nasopharynx",
+       "label": "Karcinomi nazofarinksa",
+       "label_en": "Carcinomas of the Nasopharynx"
+      },
+      {
+       "id": "neuroendocrine",
+       "label": "Neuroendokrino",
+       "label_en": "Neuroendocrine"
+      },
+      {
+       "id": "other",
+       "label": "Drugo",
+       "label_en": "Other"
+      }
+     ],
+     "hint": "Za karcinom nazofarinksa ne postoji standardni sistem gradiranja. Kod kombinovanih tumora komponenta karcinoma se beleži ovde."
     },
     {
      "id": "carcinomas_of_the_nasopharynx",
@@ -239,7 +257,13 @@
        "label": "Nazofaringealni papilarni adenokarcinom niskog gradusa",
        "label_en": "Low-grade nasopharyngeal papillary adenocarcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "carcinomas_of_the_nasopharynx"
+      ]
+     }
     },
     {
      "id": "neuroendocrine",
@@ -278,7 +302,13 @@
        "label": "Kombinovani (kompozitni) neuroendokrini karcinom",
        "label_en": "Combined (or composite) neuroendocrine carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "neuroendocrine"
+      ]
+     }
     },
     {
      "id": "type_of_combined_histology",
@@ -321,7 +351,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Izabrati najmanje jedan neuroendokrini tip i najmanje jedan tip karcinoma."
     },
     {
      "id": "other",
@@ -342,7 +373,13 @@
        "label_en": "Carcinoma, type cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "other"
+      ]
+     }
     },
     {
      "id": "histologic_type_comment",
@@ -410,7 +447,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Izveštava se invazija nerava svih veličina, uključujući male periferne nerve (<1 mm)."
     },
     {
      "id": "tumor_comment",
@@ -471,8 +509,8 @@
     },
     {
      "id": "specify_in_millimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost invazivnog tumora od najbliže margine preparata",
+     "label_en": "Distance from Invasive Tumor to Closest Specimen Margin",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -644,7 +682,8 @@
        "label_en": "Regional lymph nodes present – cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Čvor zahvaćen direktnim širenjem tumora računa se kao pozitivan (navesti broj takvih čvorova). Izolovane tumorske ćelije (≤0,2 mm) = pN0. Čvorovi u srednjoj liniji smatraju se ipsilateralnim. Nivo VII (gornji medijastinalni) je regionalan, ostali medijastinalni čvorovi su udaljene metastaze. Prema AJCC verziji 9, za pN0 je potrebno najmanje 6 pregledanih limfnih čvorova."
     },
     {
      "id": "number_of_lymph_nodes_with_tumor",
@@ -808,8 +847,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Veličina najvećeg metastatskog depozita u limfnom čvoru",
+     "label_en": "Size of Largest Nodal Metastatic Deposit",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -859,7 +898,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Meri se najveći poprečni prečnik metastatskog depozita (ne samog limfnog čvora)."
     },
     {
      "id": "extranodal_extension",
@@ -890,7 +930,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kao pozitivno beležiti samo definitivno ENE (kriterijumi HNCIG / HN-CLEAR). 'Matirani' čvorovi (tumor prelazi iz čvora u čvor) i depoziti u mekom tkivu = ENE pozitivno; srasli čvorovi bez prelaska tumora preko kapsule, ekstranodalna limfovaskularna i perineuralna invazija = ENE negativno."
     },
     {
      "id": "distance_of_ene_from_lymph_node_capsule",
@@ -907,10 +948,10 @@
     },
     {
      "id": "specify_in_millimeters_2",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost ENE od kapsule limfnog čvora",
+     "label_en": "Distance of ENE from Lymph Node Capsule",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "extranodal_extension",
       "in": [
@@ -1016,7 +1057,7 @@
      "label_en": "Number of Metastatic Lesions",
      "type": "choice",
      "required": true,
-     "hint": "obavezno samo ako je primenljivo",
+     "hint": "Obavezno samo ako je primenljivo: ≤3 metastatske lezije = pM1a, >3 = pM1b (AJCC verzija 9).",
      "options": [
       {
        "id": "not_applicable",
@@ -1140,8 +1181,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
@@ -1179,7 +1219,8 @@
        "label_en": "pT4: Tumor with any of the following: Intracranial extension; or unequivocal radiological and / or clinical involvement of cranial nerves; or involvement of hypopharynx; or involvement of orbit (including inferior orbital fissure); or involvement of parotid gland; or extensive soft tissue infiltration beyond the anterolateral surface of the lateral pterygoid muscle",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "EBV-pozitivne metastaze u vratu bez nađenog primarnog tumora = pT0 po ovom protokolu; HPV-povezane bez poznatog primarnog tumora = pT0 po protokolu za HPV-povezani orofarinks."
     },
     {
      "id": "t_suffix",
@@ -1211,14 +1252,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_tumor_involvement_of_re",
@@ -1244,7 +1283,8 @@
        "label_en": "pN3: Tumor involvement of unilateral or bilateral cervical lymph node(s); AND any of the following: Greater than 60 mm in greatest dimension; or extension below the caudal border of cricoid cartilage; or advanced radiologic extranodal extension with involvement of adjacent muscles, skin, and / or neurovascular bundle",
        "code": "pN3"
       }
-     ]
+     ],
+     "hint": "Za pN0 je potrebno najmanje 6 pregledanih limfnih čvorova (AJCC verzija 9). pN3 uključuje i uznapredovalo radiološko ekstranodalno širenje."
     },
     {
      "id": "pm_category",
@@ -1292,7 +1332,7 @@
      "label_en": "Ancillary Studies Performed",
      "type": "multi",
      "required": true,
-     "hint": "obavezno samo ako je primenljivo",
+     "hint": "Obavezno samo ako je primenljivo. Za HPV status p16 sam nije dovoljan. Ostale biomarkere izvestiti CAP šablonom za biomarkere glave i vrata; analize u toku navesti u komentaru.",
      "options": [
       {
        "id": "not_applicable",
@@ -1432,7 +1472,7 @@
      "label": "Navesti podtipove (ako su dostupni)",
      "label_en": "Specify Subtypes (if available)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "hpv_e6_e7_mrna_ish",
       "in": [
@@ -1476,7 +1516,7 @@
      "label": "Navesti podtipove (ako su dostupni)",
      "label_en": "Specify Subtypes (if available)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "hpv_dna_ish",
       "in": [
@@ -1520,7 +1560,7 @@
      "label": "Navesti podtipove (ako su dostupni)",
      "label_en": "Specify Subtypes (if available)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "hpv_dna_pcr",
       "in": [
@@ -1564,7 +1604,7 @@
      "label": "Navesti podtipove (ako su dostupni)",
      "label_en": "Specify Subtypes (if available)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "hpv_e6_e7_mrna_rt_pcr",
       "in": [
@@ -1614,7 +1654,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

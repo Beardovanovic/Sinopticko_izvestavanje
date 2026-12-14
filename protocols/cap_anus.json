@@ -3,13 +3,13 @@
  "title": "Anus – abdominoperinealna resekcija",
  "report_title": "Sinoptički izveštaj: anus – abdominoperinealna resekcija",
  "source": "CAP Anus 5.0.0.0",
- "version": "5.0.0.0-sr1-auto",
+ "version": "5.0.0.0-sr2",
  "staging": "AJCC-UICC 9",
  "summary": "tnm",
  "category": "Gastrointestinalni trakt",
  "kind": "Resekcija",
  "cap_file": "Anus_5.0.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -39,7 +39,8 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "hint": "Za eksciziju (polipektomiju) ili transanalnu disk-eksciziju koristiti CAP protokol za ekscizione uzorke anusa."
     }
    ],
    "note": "A"
@@ -526,10 +527,10 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost invazivnog karcinoma od najbliže margine",
+     "label_en": "Distance from Invasive Carcinoma to Closest Margin",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status_for_invasive_carcinoma",
       "in": [
@@ -548,49 +549,7 @@
        "id": "greater_than_1_cm",
        "label": "Veće od 10 mm",
        "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "specify_in_millimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status_for_invasive_carcinoma",
-      "in": [
-       "all_margins_negative_for_invas"
-      ]
-     },
-     "options": [
-      {
-       "id": "exact_distance_in_mm",
-       "label": "Tačna udaljenost u mm",
-       "label_en": "Exact distance in mm",
-       "input": "number",
-       "unit": "mm"
       },
-      {
-       "id": "greater_than_10_mm",
-       "label": "Veće od 10 mm",
-       "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "other",
-     "label": "Drugo",
-     "label_en": "Other",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status_for_invasive_carcinoma",
-      "in": [
-       "all_margins_negative_for_invas"
-      ]
-     },
-     "options": [
       {
        "id": "other",
        "label": "Drugo (navesti)",
@@ -865,9 +824,9 @@
      "type": "multi",
      "required": true,
      "show_if": {
-      "item": "number_of_all_other_regional_nodes_with",
+      "item": "regional_lymph_node_status",
       "in": [
-       "cannot_be_determined"
+       "regional_lymph_nodes_present_t"
       ]
      },
      "options": [
@@ -1023,9 +982,12 @@
      "type": "multi",
      "required": true,
      "show_if": {
-      "item": "number_of_all_other_regional_nodes_exami",
+      "item": "regional_lymph_node_status",
       "in": [
-       "cannot_be_determined"
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
       ]
      },
      "options": [
@@ -1140,7 +1102,13 @@
        "input": "text"
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "id": "ptnm",
+   "title": "pTNM klasifikacija (AJCC verzija 9)",
+   "items": [
     {
      "id": "pathologic_stage_classification",
      "label": "PATOLOŠKA KLASIFIKACIJA STADIJUMA (pTNM, AJCC verzija 9)",
@@ -1189,8 +1157,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
@@ -1234,14 +1201,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_tumor_involvement_of_re",
@@ -1374,7 +1339,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

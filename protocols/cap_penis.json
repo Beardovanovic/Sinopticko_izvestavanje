@@ -3,13 +3,13 @@
  "title": "Penis – karcinom",
  "report_title": "Sinoptički izveštaj: penis – karcinom",
  "source": "CAP Penis 4.2.0.0",
- "version": "4.2.0.0-sr1-auto",
+ "version": "4.2.0.0-sr2",
  "staging": "AJCC-UICC 8",
  "summary": "tnm",
  "category": "Genitourinarni trakt",
  "kind": "Resekcija",
  "cap_file": "Penis_4.2.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -86,6 +86,11 @@
        "label_en": "Not identified (circumcised)"
       },
       {
+       "id": "present",
+       "label": "Prisutan (neobrezan)",
+       "label_en": "Present (uncircumcised)"
+      },
+      {
        "id": "present_short",
        "label": "Prisutan (neobrezan) – kratak",
        "label_en": "Present (uncircumcised) – short"
@@ -111,7 +116,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kratak: otvor prepucijuma iza korone glansa; srednji: između korone i meatusa; dug: prekriva ceo glans; fimotični: neretraktibilan i dug."
     }
    ]
   },
@@ -196,7 +202,8 @@
        "label_en": "Penis, NOS",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Mesto nastanka nije isto što i zahvaćena anatomska mesta; karcinomi ograničeni na prepucijum imaju bolju prognozu od karcinoma glansa."
     },
     {
      "id": "tumor_macroscopic_features",
@@ -281,6 +288,26 @@
      }
     },
     {
+     "id": "histologic_type_groups",
+     "label": "Histološki tip – grupa",
+     "label_en": "Histologic Type – group",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "histologic_type",
+       "label": "Skvamocelularni karcinom (HPV-nezavisni / HPV-povezani / mešoviti)",
+       "label_en": "Squamous cell carcinoma (HPV-independent / HPV-associated / mixed)"
+      },
+      {
+       "id": "other_histologic_type",
+       "label": "Drugi histološki tip (SCC NOS, adenoskvamozni, mukoepidermoidni, Pedžetova bolest, adneksalni, drugi)",
+       "label_en": "Other Histologic Type"
+      }
+     ],
+     "hint": "Skvamocelularni karcinom se deli na HPV-nezavisni i HPV-povezani; kada ta podela nije moguća (bez p16), koristiti „Skvamocelularni karcinom, NOS” u grupi „Drugi histološki tip”."
+    },
+    {
      "id": "histologic_type",
      "label": "Histološki tip",
      "label_en": "Histologic Type",
@@ -288,6 +315,11 @@
      "required": true,
      "note": "H",
      "options": [
+      {
+       "id": "hpv_independent_squamous_cell_carcinoma",
+       "label": "Skvamocelularni karcinom nezavisan od HPV",
+       "label_en": "HPV-independent squamous cell carcinoma"
+      },
       {
        "id": "hpv_independent_squamous_cell",
        "label": "Skvamocelularni karcinom nezavisan od HPV – skvamocelularni karcinom, uobičajeni tip (uključuje pseudohiperplastični i pseudoglandularni)",
@@ -318,6 +350,11 @@
        "id": "hpv_independent_squamous_cell_6",
        "label": "Skvamocelularni karcinom nezavisan od HPV – ne može se odrediti",
        "label_en": "HPV-independent squamous cell carcinoma – cannot be determined"
+      },
+      {
+       "id": "hpv_associated_squamous_cell_carcinoma",
+       "label": "Skvamocelularni karcinom povezan sa HPV",
+       "label_en": "HPV-associated squamous cell carcinoma"
       },
       {
        "id": "hpv_associated_squamous_cell_c",
@@ -361,7 +398,14 @@
        "label_en": "Mixed HPV-independent HPV-associated squamous cell carcinoma (specify histologic types)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "histologic_type"
+      ]
+     },
+     "hint": "Pseudohiperplastični i akantolitički / pseudoglandularni obrazac spadaju u uobičajeni tip; carcinoma cuniculatum spada u verukozni karcinom. Kod više obrazaca izabrati „mešoviti” i navesti ih."
     },
     {
      "id": "other_histologic_type",
@@ -408,7 +452,13 @@
        "label_en": "Carcinoma, type cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "other_histologic_type"
+      ]
+     }
     },
     {
      "id": "histologic_type_comment",
@@ -458,7 +508,8 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Gradirati prema najmanje diferentovanoj komponenti; svaki udeo gradusa 3 navesti. G3 (ili sarkomatoidni karcinom) svrstava pT1 u pT1b."
     },
     {
      "id": "tumor_depth_of_invasion_thickness",
@@ -473,7 +524,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "depth_of_invasion",
@@ -489,7 +540,8 @@
        "input": "number",
        "unit": "mm"
       }
-     ]
+     ],
+     "hint": "Dubina invazije: od epitelno-stromalne granice susednog netumorskog epitela do najdublje tačke invazije. Debljina (veći, naročito veruciformni tumori): od površine (bez keratina) do najdublje tačke invazije."
     },
     {
      "id": "tumor_deep_borders",
@@ -525,7 +577,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Neinvazivni i široko bazirani potiskujući tumori nemaju metastatski potencijal; destruktivni front (dobro ograničen ili nepravilan, prstast) = najmanje pT1."
     },
     {
      "id": "tumor_extent",
@@ -663,7 +716,8 @@
        "label": "Nema dokaza primarnog tumora",
        "label_en": "No evidence of primary tumor"
       }
-     ]
+     ],
+     "hint": "Glans: lamina propria, corpus spongiosum, tunica albuginea, corpus cavernosum. Prepucijum: lamina propria, dartos, koža. Telo: koža, dartos, Bakova fascija, tunica albuginea, corpus cavernosum. Navesti najdublje zahvaćeno erektilno tkivo."
     },
     {
      "id": "lymphatic_and_or_vascular_invasion",
@@ -833,7 +887,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Margine koronarnog sulkusa (mukozna) i kutana – samo kod cirkumcizije."
     },
     {
      "id": "distance_from_invasive_carcinoma_to_clos",
@@ -853,7 +908,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status_for_invasive_carcinoma",
       "in": [
@@ -975,7 +1030,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Margine koronarnog sulkusa (mukozna) i kutana – samo kod cirkumcizije."
     },
     {
      "id": "margin_status_for_noninvasive_carcinoma",
@@ -1088,7 +1144,8 @@
        "label_en": "Regional lymph nodes present – cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Više od dva pozitivna čvora u jednom ingvinalnom slivu povećava verovatnoću kontralateralnih ingvinalnih i ipsilateralnih karličnih metastaza. Svaki karlični čvor ili ekstranodalno širenje = pN3."
     },
     {
      "id": "number_of_lymph_nodes_with_tumor",
@@ -1261,7 +1318,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -1342,7 +1399,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -1551,7 +1608,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Uključuje metastaze u limfnim čvorovima van prave karlice, pluća, jetru, kožne čvoriće udaljene od primarnog tumora i kost."
     }
    ],
    "note": "S"
@@ -1595,8 +1653,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
@@ -1652,7 +1709,8 @@
        "label_en": "pT4: Tumor invades into adjacent structures (i.e., scrotum, prostate, pubic bone)",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "pT1a: bez LVI i PNI i nije visokog gradusa; pT1b: LVI i / ili PNI ili visok gradus (G3 ili sarkomatoidni)."
     },
     {
      "id": "t_suffix",
@@ -1684,14 +1742,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_lymph_node_metastasis",
@@ -1905,7 +1961,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

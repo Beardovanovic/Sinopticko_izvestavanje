@@ -414,8 +414,8 @@ def test_v09_remaining_protocol_calculators(protocols):
     T = "regional_lymph_node_status"
     pos = {T: "regional_lymph_nodes_present_t"}
     n = lambda k, iid="number_of_lymph_nodes_with_tumor": {**pos, **_num(iid, "exact_number", str(k))}
-    # node status → pNX / pN0 for any protocol, generic pN1
-    assert _sug(P["adrenal"], {T: "not_applicable"}, "pn_category") == "pNX"
+    # node status → "pN not assigned" (no pNX code since the CAP check of 14 Dec 2026) / pN0 for any protocol, generic pN1
+    assert _sug(P["adrenal"], {T: "not_applicable"}, "pn_category") == "pN not assigned"
     assert _sug(P["adrenal"], {T: "regional_lymph_nodes_present_a"}, "pn_category") == "pN0"
     assert _sug(P["adrenal"], n(2), "pn_category") == "pN1"
     assert _sug(P["thyroid"], {T: "regional_lymph_nodes_present_a"}, "pn_category") == "pN0a"
@@ -423,7 +423,8 @@ def test_v09_remaining_protocol_calculators(protocols):
     assert _sug(P["ampulla"], {"tumor_extent": ["invades_into_muscularis_propri", "extends_more_than_0_5_cm_into"]},
                 "pt_category") == "pT3b"
     assert _sug(P["bileductph"], {"tumor_extent": "invades_adjacent_liver_parench"}, "pt_category") == "pT2b"
-    assert P["appendix"].suggestions({"tumor_extent": "acellular_mucin_invades_muscul"})["pt_category"][0] \
+    assert P["appendix"].suggestions({"histologic_type": "low_grade_appendiceal_mucinous",   # pTis (LAMN) only for LAMN
+                                      "tumor_extent": "acellular_mucin_invades_muscul"})["pt_category"][0] \
         == "ptis_low_grade_appendiceal_muc"
     assert _sug(P["anus"], _num("tumor_size", "greatest_dimension_in_centimet", "30"), "pt_category") == "pT2"
     assert _sug(P["anus"], {**pos, **_num("number_of_external_iliac_nodes_with_tumo", "exact_number", "1"),
@@ -610,7 +611,9 @@ def test_v13_note_defined_rules(protocols):
     assert g("kidney", {"oncocytic_and_chromophobe_renal_tumors": "chromophobe_renal_cell_carcino"}, K) == "not_applicable"
     assert g("gallbladder", {"histologic_type": "signet_ring_cell_carcinoma"}, "histologic_grade") \
         == "g3_poorly_differentiated"
-    assert g("bladder", {"urothelial": "urothelial_carcinoma_micropapi"},
+    # CAP audit A (14 Dec): urology type/grade groups are shown once ticked in their selector
+    assert g("bladder", {"histologic_type_groups": ["urothelial"], "urothelial": "urothelial_carcinoma_micropapi",
+                         "histologic_grade_system": "for_urothelial_carcinoma_other_variants"},
              "for_urothelial_carcinoma_other_variants") == "high_grade"
     meso = {"histologic_type": "epithelioid_mesothelioma", "nuclear_grade": "2"}
     assert g("pleurapericard", {**meso, "necrosis": "present"}, "histologic_grade") == "high_grade"
@@ -1192,12 +1195,20 @@ def test_v27_reviewed_icdo_codes_and_oropharynx_groups():
 
     def code(pid, label, item=None):
         p = P[pid]
-        for _, it in p.visible_items({}):
+        # CAP audit A (14 Dec): a group question behind a group selector is shown once its group is ticked there
+        sel = {o.id: (s.id, s.type) for s in p.items() for o in (s.options or []) if s.id.endswith("_groups")}
+        for it in p.items():
             if item and it.id != item:
                 continue
-            for o in it.options:
+            for o in it.options or []:
                 if o.label_en == label:
-                    s = p.suggestions({it.id: o.id}).get("icdo_morphology")
+                    a = {it.id: o.id}
+                    if it.id in sel:
+                        sid, typ = sel[it.id]
+                        a[sid] = [it.id] if typ == "multi" else it.id
+                    if it not in [x for _, x in p.visible_items(a)]:
+                        continue
+                    s = p.suggestions(a).get("icdo_morphology")
                     return s[0] if s else None
         raise AssertionError((pid, label))
     assert code("kidney", "Fumarate hydratase-deficient renal cell carcinoma") == "8311/3"

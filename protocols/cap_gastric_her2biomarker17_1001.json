@@ -3,13 +3,13 @@
  "title": "Želudac / EGJ – HER2 biomarker",
  "report_title": "Sinoptički izveštaj: želudac / EGJ – HER2 biomarker",
  "source": "CAP Gastric HER2 Biomarker 1.0.0.1",
- "version": "1.0.0.1-sr1-auto",
+ "version": "1.0.0.1-sr2",
  "staging": "",
  "summary": null,
  "category": "Gastrointestinalni trakt",
  "kind": "Biomarkeri",
  "cap_file": "cp-gastric-HER2biomarker17-1001.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -49,7 +49,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Skor po kriterijumima ToGA studije: resekat – ≥10% ćelija karcinoma; biopsija – grupa od ≥5 ćelija karcinoma, bez obzira na procenat. 0: bez reakcije (resekat: ili membranska reakcija u <10%); 1+: slaba, jedva vidljiva membranska reakcija, samo deo membrane; 2+: slaba do umerena kompletna, bazolateralna ili lateralna membranska reakcija; 3+: jaka kompletna, bazolateralna ili lateralna. 0 i 1+ = negativno, 2+ = granično (potvrditi ISH), 3+ = pozitivno."
     },
     {
      "id": "her2_2",
@@ -74,7 +75,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "ISH se preporučuje za granične (IHH 2+) slučajeve; trastuzumab se razmatra kod IHH 3+ ili IHH 2+ sa amplifikacijom."
     },
     {
      "id": "number_of_invasive_cancer_cells_counted",
@@ -100,6 +102,26 @@
        "label": "Testom sa jednom probom",
        "label_en": "Using single-probe assay"
       }
+     ],
+     "hint": "Izabrati 'Navesti' i upisati broj ćelija; vrstu ISH testa (dve probe / jedna proba) izabrati u sledećem polju."
+    },
+    {
+     "id": "ish_probe_assay",
+     "label": "Vrsta ISH testa",
+     "label_en": "ISH probe assay",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "using_dual_probe_assay",
+       "label": "Testom sa dve probe",
+       "label_en": "Using dual-probe assay"
+      },
+      {
+       "id": "using_single_probe_assay",
+       "label": "Testom sa jednom probom",
+       "label_en": "Using single-probe assay"
+      }
      ]
     },
     {
@@ -109,11 +131,22 @@
      "type": "text",
      "required": false,
      "show_if": {
-      "item": "number_of_invasive_cancer_cells_counted",
-      "in": [
-       "using_dual_probe_assay"
+      "any": [
+       {
+        "item": "number_of_invasive_cancer_cells_counted",
+        "in": [
+         "using_dual_probe_assay"
+        ]
+       },
+       {
+        "item": "ish_probe_assay",
+        "in": [
+         "using_dual_probe_assay"
+        ]
+       }
       ]
-     }
+     },
+     "hint": "Amplifikacija = odnos HER2 (ERBB2):CEP17 ≥2."
     },
     {
      "id": "average_number_of_her2_signals_per_cance",
@@ -122,9 +155,19 @@
      "type": "text",
      "required": false,
      "show_if": {
-      "item": "number_of_invasive_cancer_cells_counted",
-      "in": [
-       "using_dual_probe_assay"
+      "any": [
+       {
+        "item": "number_of_invasive_cancer_cells_counted",
+        "in": [
+         "using_dual_probe_assay"
+        ]
+       },
+       {
+        "item": "ish_probe_assay",
+        "in": [
+         "using_dual_probe_assay"
+        ]
+       }
       ]
      }
     },
@@ -135,9 +178,19 @@
      "type": "text",
      "required": false,
      "show_if": {
-      "item": "number_of_invasive_cancer_cells_counted",
-      "in": [
-       "using_dual_probe_assay"
+      "any": [
+       {
+        "item": "number_of_invasive_cancer_cells_counted",
+        "in": [
+         "using_dual_probe_assay"
+        ]
+       },
+       {
+        "item": "ish_probe_assay",
+        "in": [
+         "using_dual_probe_assay"
+        ]
+       }
       ]
      }
     },
@@ -148,9 +201,19 @@
      "type": "text",
      "required": false,
      "show_if": {
-      "item": "number_of_invasive_cancer_cells_counted",
-      "in": [
-       "using_dual_probe_assay"
+      "any": [
+       {
+        "item": "number_of_invasive_cancer_cells_counted",
+        "in": [
+         "using_dual_probe_assay"
+        ]
+       },
+       {
+        "item": "ish_probe_assay",
+        "in": [
+         "using_dual_probe_assay"
+        ]
+       }
       ]
      }
     },
@@ -161,9 +224,19 @@
      "type": "text",
      "required": false,
      "show_if": {
-      "item": "number_of_invasive_cancer_cells_counted",
-      "in": [
-       "using_single_probe_assay"
+      "any": [
+       {
+        "item": "number_of_invasive_cancer_cells_counted",
+        "in": [
+         "using_single_probe_assay"
+        ]
+       },
+       {
+        "item": "ish_probe_assay",
+        "in": [
+         "using_single_probe_assay"
+        ]
+       }
       ]
      }
     },
@@ -174,9 +247,19 @@
      "type": "text",
      "required": false,
      "show_if": {
-      "item": "number_of_invasive_cancer_cells_counted",
-      "in": [
-       "using_single_probe_assay"
+      "any": [
+       {
+        "item": "number_of_invasive_cancer_cells_counted",
+        "in": [
+         "using_single_probe_assay"
+        ]
+       },
+       {
+        "item": "ish_probe_assay",
+        "in": [
+         "using_single_probe_assay"
+        ]
+       }
       ]
      }
     },
@@ -194,8 +277,9 @@
       },
       {
        "id": "positive",
-       "label": "Pozitivno (navesti):",
-       "label_en": "Positive (specify):"
+       "label": "Pozitivan (navesti)",
+       "label_en": "Positive (specify):",
+       "input": "text"
       },
       {
        "id": "cannot_be_determined",
@@ -203,7 +287,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Nazive gena navesti po HUGO (HGNC), a varijante sekvence po preporukama HGVS."
     }
    ]
   },
@@ -246,7 +331,7 @@
       {
        "id": "herceptesttm",
        "label": "HercepTest™",
-       "label_en": "HercepTestTM"
+       "label_en": "HercepTest™"
       },
       {
        "id": "a0485",

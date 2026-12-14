@@ -3,13 +3,13 @@
  "title": "Melanom uvee",
  "report_title": "Sinoptički izveštaj: melanom uvee",
  "source": "CAP Uvea.Mel 4.2.0.0",
- "version": "4.2.0.0-sr1-auto",
+ "version": "4.2.0.0-sr2",
  "staging": "AJCC 8",
  "summary": "tnm",
  "category": "Oko",
  "kind": "Resekcija",
  "cap_file": "Uvea.Mel_4.2.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -288,7 +288,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "exact_distance",
@@ -321,7 +321,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "report_label": "Udaljenost prednje ivice tumora od limbusa na ivici preseka"
     },
     {
      "id": "distance_from_posterior_margin_of_tumor",
@@ -335,7 +336,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "exact_distance",
@@ -368,7 +369,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "report_label": "Udaljenost zadnje margine baze tumora od ivice papile očnog nerva"
     },
     {
      "id": "tumor_size_after_sectioning",
@@ -448,7 +450,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "report_label": "Najveći bazalni prečnik tumora"
     },
     {
      "id": "basal_diameter_at_cut_edge_of_tumor",
@@ -468,7 +471,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "tumor_size_after_sectioning",
       "in": [
@@ -507,7 +510,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "report_label": "Bazalni prečnik na ivici preseka tumora"
     },
     {
      "id": "greatest_thickness_of_tumor",
@@ -566,7 +570,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "report_label": "Najveća debljina tumora"
     },
     {
      "id": "thickness_at_cut_edge_of_tumor",
@@ -586,7 +591,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "tumor_size_after_sectioning",
       "in": [
@@ -625,7 +630,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "report_label": "Debljina na ivici preseka tumora"
     },
     {
      "id": "tumor_growth_pattern",
@@ -756,7 +762,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "report_label": "Najveći bazalni prečnik tumora (mikroskopski)"
     },
     {
      "id": "greatest_thickness_of_tumor_2",
@@ -815,7 +822,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "report_label": "Najveća debljina tumora (mikroskopski)"
     },
     {
      "id": "histologic_type",
@@ -1271,7 +1279,8 @@
      "label": "Zahvaćena udaljena mesta, ako je primenljivo",
      "label_en": "Distant Site(s) Involved, if applicable",
      "type": "choice",
-     "required": true,
+     "required": false,
+     "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
        "id": "not_applicable",
@@ -1346,7 +1355,7 @@
      "label": "Modifikovana klasifikacija",
      "label_en": "Modified Classification",
      "type": "multi",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -1372,12 +1381,28 @@
      "label_en": "pT Category",
      "type": "choice",
      "required": true,
+     "show_if": {
+      "all": [
+       {
+        "not": {
+         "item": "iris",
+         "answered": true
+        }
+       },
+       {
+        "not": {
+         "item": "ciliary_body_and_choroid",
+         "answered": true
+        }
+       }
+      ]
+     },
+     "hint": "Za melanom dužice izabrati pT u grupi „Dužica”, a za melanom cilijarnog tela i horoideje u grupi „Cilijarno telo i horoideja”.",
      "options": [
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
@@ -1389,10 +1414,11 @@
     },
     {
      "id": "iris",
-     "label": "Dužica",
-     "label_en": "Iris",
+     "label": "pT kategorija – dužica",
+     "label_en": "pT Category – Iris",
      "type": "choice",
-     "required": true,
+     "required": false,
+     "hint": "Melanom dužice potiče iz nje i pretežno je u njoj; ako je manje od polovine zapremine tumora u dužici, tumor je možda nastao u cilijarnom telu i treba razmotriti klasifikaciju kao melanom cilijarnog tela.",
      "options": [
       {
        "id": "pt1a_tumor_limited_to_the_iris",
@@ -1415,7 +1441,8 @@
       {
        "id": "pt1",
        "label": "pT1 (potkategorija se ne može odrediti)",
-       "label_en": "pT1 (subcategory cannot be determined)"
+       "label_en": "pT1 (subcategory cannot be determined)",
+       "code": "pT1"
       },
       {
        "id": "pt2a_tumor_confluent_with_or_e",
@@ -1438,7 +1465,8 @@
       {
        "id": "pt2",
        "label": "pT2 (potkategorija se ne može odrediti)",
-       "label_en": "pT2 (subcategory cannot be determined)"
+       "label_en": "pT2 (subcategory cannot be determined)",
+       "code": "pT2"
       },
       {
        "id": "pt3_tumor_confluent_with_or_ex",
@@ -1461,16 +1489,25 @@
       {
        "id": "pt4",
        "label": "pT4 (potkategorija se ne može odrediti)",
-       "label_en": "pT4 (subcategory cannot be determined)"
+       "label_en": "pT4 (subcategory cannot be determined)",
+       "code": "pT4"
       }
-     ]
+     ],
+     "report_label": "pT kategorija (dužica)"
     },
     {
      "id": "ciliary_body_and_choroid",
-     "label": "Cilijarno telo i horoideja",
-     "label_en": "Ciliary Body and Choroid",
+     "label": "pT kategorija – cilijarno telo i horoideja",
+     "label_en": "pT Category – Ciliary Body and Choroid",
      "type": "choice",
-     "required": true,
+     "required": false,
+     "show_if": {
+      "not": {
+       "item": "iris",
+       "answered": true
+      }
+     },
+     "hint": "Klasifikuje se prema 4 kategorije veličine (najveći bazalni prečnik i debljina, napomena F). Posle fiksacije prečnik i debljina mogu biti potcenjeni zbog skupljanja tkiva.",
      "options": [
       {
        "id": "pt1a_tumor_size_category_1_wit",
@@ -1499,7 +1536,8 @@
       {
        "id": "pt1",
        "label": "pT1 (potkategorija se ne može odrediti)",
-       "label_en": "pT1 (subcategory cannot be determined)"
+       "label_en": "pT1 (subcategory cannot be determined)",
+       "code": "pT1"
       },
       {
        "id": "pt2a_tumor_size_category_2_wit",
@@ -1528,7 +1566,8 @@
       {
        "id": "pt2",
        "label": "pT2 (potkategorija se ne može odrediti)",
-       "label_en": "pT2 (subcategory cannot be determined)"
+       "label_en": "pT2 (subcategory cannot be determined)",
+       "code": "pT2"
       },
       {
        "id": "pt3a_tumor_size_category_3_wit",
@@ -1557,7 +1596,8 @@
       {
        "id": "pt3",
        "label": "pT3 (potkategorija se ne može odrediti)",
-       "label_en": "pT3 (subcategory cannot be determined)"
+       "label_en": "pT3 (subcategory cannot be determined)",
+       "code": "pT3"
       },
       {
        "id": "pt4a_tumor_size_category_4_wit",
@@ -1586,21 +1626,24 @@
       {
        "id": "pt4e_any_tumor_size_category_w",
        "label": "pT4e: bilo koja kategorija veličine tumora sa ekstraokularnim širenjem većim od 5 mm u najvećem prečniku",
-       "label_en": "pT4e: Any tumor size category with extraocular extension greater than 5 mm in largest diameter"
+       "label_en": "pT4e: Any tumor size category with extraocular extension greater than 5 mm in largest diameter",
+       "code": "pT4e"
       },
       {
        "id": "pt4",
        "label": "pT4 (potkategorija se ne može odrediti)",
-       "label_en": "pT4 (subcategory cannot be determined)"
+       "label_en": "pT4 (subcategory cannot be determined)",
+       "code": "pT4"
       }
-     ]
+     ],
+     "report_label": "pT kategorija (cilijarno telo i horoideja)"
     },
     {
      "id": "t_suffix",
      "label": "T sufiks",
      "label_en": "T Suffix",
      "type": "choice",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -1625,14 +1668,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_regional_lymph_node_met",
@@ -1665,7 +1706,7 @@
      "label": "pM kategorija",
      "label_en": "pM Category",
      "type": "choice",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je patološki potvrđeno",
      "options": [
       {
@@ -1700,7 +1741,8 @@
      ],
      "suggest": "generic_pm"
     }
-   ]
+   ],
+   "note": "F"
   },
   {
    "id": "additional_findings",
@@ -1932,7 +1974,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

@@ -3,13 +3,13 @@
  "title": "Prostata – iglena biopsija (nivo uzorka)",
  "report_title": "Sinoptički izveštaj: prostata – iglena biopsija (nivo uzorka)",
  "source": "CAP Prostate.Needle.Specimen.Bx 1.1.0.0",
- "version": "1.1.0.0-sr1-auto",
+ "version": "1.1.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Genitourinarni trakt",
  "kind": "Biopsija",
  "cap_file": "Prostate.Needle.Specimen.Bx_1.1.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -71,7 +71,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Posle terapije gradus se ne određuje za karcinom sa efektom terapije, ali se može odrediti za karcinom bez tog efekta (de novo)."
     },
     {
      "id": "treatment_effect_comment",
@@ -262,6 +263,31 @@
      "note": "B"
     },
     {
+     "id": "histologic_type_groups",
+     "label": "Histološki tip – grupa",
+     "label_en": "Histologic Type – group",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "glandular",
+       "label": "Žlezdana",
+       "label_en": "Glandular"
+      },
+      {
+       "id": "squamous",
+       "label": "Skvamozna",
+       "label_en": "Squamous"
+      },
+      {
+       "id": "neuroendocrine",
+       "label": "Neuroendokrina / drugi tip / tip se ne može odrediti",
+       "label_en": "Neuroendocrine / other type / type cannot be determined"
+      }
+     ],
+     "hint": "Izabrati jednu ili više grupa; čisti neuroendokrini ili skvamocelularni karcinom može biti udružen sa adenokarcinomom (tada označiti obe grupe). Više tipova unutar iste grupe (npr. acinarni i duktalni adenokarcinom) navesti u komentaru histološkog tipa. Protokol se ne primenjuje na urotelni karcinom."
+    },
+    {
      "id": "glandular",
      "label": "Žlezdana",
      "label_en": "Glandular",
@@ -303,7 +329,13 @@
        "label": "Duktalni adenokarcinom",
        "label_en": "Ductal adenocarcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "glandular"
+      ]
+     }
     },
     {
      "id": "squamous",
@@ -327,7 +359,13 @@
        "label": "Bazalnoćelijski (adenoidni cistični) karcinom",
        "label_en": "Basal cell (adenoid cystic) carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "squamous"
+      ]
+     }
     },
     {
      "id": "neuroendocrine",
@@ -368,7 +406,14 @@
        "label_en": "Carcinoma, type cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "neuroendocrine"
+      ]
+     },
+     "hint": "Ova grupa sadrži i „Drugi histološki tip koji nije naveden” i „Karcinom, tip se ne može odrediti”."
     },
     {
      "id": "histologic_type_comment",
@@ -449,7 +494,8 @@
        "label": "Gradusna grupa 5 (Gleason skor 5 + 5 = 10)",
        "label_en": "Grade group 5 (Gleason Score 5 + 5 = 10)"
       }
-     ]
+     ],
+     "hint": "Glisonov skor u biopsiji = primarni (dominantni) + najviši od nedominantnih obrazaca; manji (<5%) sekundarni obrazac višeg gradusa se navodi, nižeg ne. Kod tri obrasca: dominantni + najviši. Gradusna grupa se navodi uz Glisonov skor; >95% loše formiranih / spojenih / kribriformnih žlezda = gradusna grupa 4. Mikrofokus (nekoliko žlezda, premalo za pouzdan gradus) i karcinom samo u vidu perineuralne invazije se ne gradiraju."
     },
     {
      "id": "tumor_microfocus",
@@ -474,7 +520,8 @@
        "label": "Prisutno",
        "label_en": "Present"
       }
-     ]
+     ],
+     "hint": "Mikrofokus: ograničen karcinom od nekoliko žlezda, premali za pouzdano određivanje gradusa – gradus se ne daje."
     },
     {
      "id": "percentage_of_pattern_4_have_gleason_sco",
@@ -524,7 +571,8 @@
        "label": "Više od 40%",
        "label_en": "Greater than 40%"
       }
-     ]
+     ],
+     "hint": "Opciono ako drugo mesto u ovom slučaju ima Gleason skor 8 ili više (tada „Nije primenljivo”). Procenat obrasca 4 navodi se kod svih Glison 7 (3+4, 4+3); kod malog žarišta (<10% cilindra) uz komentar da je žarište premalo za pouzdanu procenu."
     },
     {
      "id": "percentage_of_pattern_4_have_gleason_sco_2",
@@ -569,21 +617,44 @@
        "label": "Više od 90%",
        "label_en": "Greater than 90%"
       }
-     ]
+     ],
+     "hint": "Opciono ako drugo mesto u ovom slučaju ima Gleason skor 8 ili više (tada „Nije primenljivo”). Procenat obrasca 4 navodi se kod svih Glison 7 (3+4, 4+3); kod malog žarišta (<10% cilindra) uz komentar da je žarište premalo za pouzdanu procenu."
     },
     {
      "id": "percentage_of_pattern_4",
      "label": "Procenat obrasca 4 (primenljivo za Gleason skor 8 i više)",
      "label_en": "Percentage of Pattern 4 (applicable for Gleason Score 8 and above)",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "grade",
+      "in": [
+       "grade_group_4",
+       "grade_group_4_2",
+       "grade_group_4_3",
+       "grade_group_5",
+       "grade_group_5_2",
+       "grade_group_5_3"
+      ]
+     }
     },
     {
      "id": "percentage_of_pattern_5",
      "label": "Procenat obrasca 5 (primenljivo za Gleason skor 8 i više)",
      "label_en": "Percentage of Pattern 5 (applicable for Gleason Score 8 and above)",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "grade",
+      "in": [
+       "grade_group_4",
+       "grade_group_4_2",
+       "grade_group_4_3",
+       "grade_group_5",
+       "grade_group_5_2",
+       "grade_group_5_3"
+      ]
+     }
     },
     {
      "id": "intraductal_carcinoma",
@@ -609,7 +680,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Čist IDC se ne gradira. ISUP preporučuje uključivanje IDC u gradus invazivnog karcinoma, GUPS ne – navesti koji pristup je primenjen. Razlikovati od PIN visokog gradusa i atipične intraduktalne proliferacije (AIP)."
     },
     {
      "id": "idc_incorporated_into_grade",
@@ -671,7 +743,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "ISUP: konfluentna ploča malignih epitelnih ćelija sa više lumena vidljivih na malom uvećanju (x10), bez strome ili mucina između."
     },
     {
      "id": "tumor_quantitation",
@@ -719,7 +792,8 @@
        "label": "Ne može se odrediti",
        "label_en": "Cannot be determined"
       }
-     ]
+     ],
+     "hint": "Navodi se uvek, osim kada fragmentacija onemogućava tačno brojanje."
     },
     {
      "id": "tumor_measurement_technique",
@@ -743,7 +817,8 @@
        "label": "Smatrati multipla žarišta diskontinuiranim tumorom",
        "label_en": "Consider multiple foci as discontinuous tumor"
       }
-     ]
+     ],
+     "hint": "Kod diskontinuiranog zahvatanja može se navesti oba načina (žarišta kao kontinuirani i kao diskontinuirani tumor); merenje od kraja do kraja bolje odgovara nalazu prostatektomije."
     },
     {
      "id": "percentage_of_prostatic_tissue_involved",
@@ -871,7 +946,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Masno tkivo u biopsiji se smatra ekstraprostatičnim; zahvatanje = najmanje pT3a."
     },
     {
      "id": "seminal_vesicle_invasion_ejaculatory_duc",
@@ -903,7 +979,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "pT3b samo za mišićni zid ekstraprostatičnog dela semene kesice; semenu kesicu je teško razlikovati od ejakulatornog kanala, a nenamerno uzorkovana intraprostatična semena kesica nije pT3b – navesti u komentaru."
     },
     {
      "id": "lymphatic_and_or_vascular_invasion",
@@ -998,7 +1075,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Izolovani PIN visokog gradusa (bez karcinoma) navesti, posebno na više mesta; uz karcinom je opciono. Kribriformni PIN visokog gradusa sada je AIP."
     }
    ]
   },
@@ -1011,7 +1089,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

@@ -3,13 +3,13 @@
  "title": "Neoplazme plazma ćelija i bolesti depozicije imunoglobulina",
  "report_title": "Sinoptički izveštaj: neoplazme plazma ćelija i bolesti depozicije imunoglobulina",
  "source": "CAP Heme.PlasmaCell_Immuno.Bx.Res 1.0.0.1",
- "version": "1.0.0.1-sr1-auto",
+ "version": "1.0.0.1-sr2",
  "staging": "",
  "summary": null,
  "category": "Hematologija",
  "kind": "Resekcija",
  "cap_file": "Heme.PlasmaCell_Immuno.Bx.Res_1.0.0.1.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -62,29 +62,33 @@
     },
     {
      "id": "specify_percent_involvement_of_clonal_ce",
-     "label": "Navesti procenat zahvatanja klonskim ćelijama, ako je moguće",
+     "label": "Koštana srž: procenat zahvatanja klonskim ćelijama",
      "label_en": "Specify Percent Involvement of Clonal Cells, if possible",
-     "type": "text",
-     "required": true,
+     "type": "number",
+     "required": false,
      "show_if": {
       "item": "site_of_tumor_involvement_in_sample",
       "in": [
        "bone_marrow"
       ]
-     }
+     },
+     "unit": "%",
+     "hint": "navesti ako je moguće"
     },
     {
      "id": "specify_percent_involvement_of_clonal_ce_2",
-     "label": "Navesti procenat zahvatanja klonskim ćelijama, ako je moguće",
+     "label": "Krv: procenat zahvatanja klonskim ćelijama",
      "label_en": "Specify Percent Involvement of Clonal Cells, if possible",
-     "type": "text",
-     "required": true,
+     "type": "number",
+     "required": false,
      "show_if": {
       "item": "site_of_tumor_involvement_in_sample",
       "in": [
        "blood"
       ]
-     }
+     },
+     "unit": "%",
+     "hint": "navesti ako je moguće"
     },
     {
      "id": "final_integrated_diagnosis",
@@ -440,7 +444,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

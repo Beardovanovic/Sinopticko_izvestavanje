@@ -179,7 +179,8 @@ _P53 = {"normal_expression": "wt", "normal": "wt", "wild_type": "wt",
         "abnormal_parabasal_diffuse_ove": "aberrant", "abnormal_absent_null": "aberrant",
         "abnormal_cytoplasmic_expressio": "aberrant", "abnormal": "aberrant",
         "subclonal_abnormal_expression": "subclonal", "subclonal_abnormal_expression_2": "subclonal",
-        "subclonal_abnormal_expression_3": "subclonal", "cannot_be_determined": ND}
+        "subclonal_abnormal_expression_3": "subclonal", "subclonal_abnormal": "subclonal",   # v0.150.0 CAP parent
+        "cannot_be_determined": ND}
 HER2_CATS = (("0", "0 (bez bojenja)"), ("ultralow", "0 ultranizak (HER2-ultralow)"), ("0x", "0 (bez podele 0 / ultranizak)"),
              ("1+", "1+"), ("2+", "2+"), ("3+", "3+"), (ND, ND_LABEL))
 _HER2_BMK = {"negative_no_membrane_staining": "0", "negative_other": "0",

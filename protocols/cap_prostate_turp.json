@@ -3,13 +3,13 @@
  "title": "Prostata – TURP / enukleacija",
  "report_title": "Sinoptički izveštaj: prostata – TURP / enukleacija",
  "source": "CAP Prostate.TURP 4.2.0.0",
- "version": "4.2.0.0-sr1-auto",
+ "version": "4.2.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Genitourinarni trakt",
  "kind": "Resekcija",
  "cap_file": "Prostate.TURP_4.2.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -45,7 +45,8 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "hint": "TURP do 12 g ukalupiti u celosti; preko 12 g – prvih 12 g i po jedna kaseta na svakih dodatnih 5 g (prednost čvršćim i žućkastim čipsevima). Kod neočekivanog karcinoma u ≤5% pregledanog tkiva može se ukalupiti i ostatak."
     }
    ]
   },
@@ -60,6 +61,31 @@
      "type": "header",
      "required": true,
      "note": "B"
+    },
+    {
+     "id": "histologic_type_groups",
+     "label": "Histološki tip – grupa",
+     "label_en": "Histologic Type – group",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "glandular",
+       "label": "Žlezdana",
+       "label_en": "Glandular"
+      },
+      {
+       "id": "squamous",
+       "label": "Skvamozna",
+       "label_en": "Squamous"
+      },
+      {
+       "id": "neuroendocrine",
+       "label": "Neuroendokrina / drugi tip / tip se ne može odrediti",
+       "label_en": "Neuroendocrine / other type / type cannot be determined"
+      }
+     ],
+     "hint": "Izabrati jednu ili više grupa; čisti neuroendokrini ili skvamocelularni karcinom može biti udružen sa adenokarcinomom (tada označiti obe grupe). Više tipova unutar iste grupe (npr. acinarni i duktalni adenokarcinom) navesti u komentaru histološkog tipa. Protokol se ne primenjuje na urotelni karcinom."
     },
     {
      "id": "glandular",
@@ -103,7 +129,13 @@
        "label": "Duktalni adenokarcinom",
        "label_en": "Ductal adenocarcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "glandular"
+      ]
+     }
     },
     {
      "id": "squamous",
@@ -127,7 +159,13 @@
        "label": "Bazalnoćelijski (adenoidni cistični) karcinom",
        "label_en": "Basal cell (adenoid cystic) carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "squamous"
+      ]
+     }
     },
     {
      "id": "neuroendocrine",
@@ -168,7 +206,14 @@
        "label_en": "Carcinoma, type cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "neuroendocrine"
+      ]
+     },
+     "hint": "Ova grupa sadrži i „Drugi histološki tip koji nije naveden” i „Karcinom, tip se ne može odrediti”."
     },
     {
      "id": "histologic_type_comment",
@@ -249,7 +294,8 @@
        "label": "Gradusna grupa 5 (Gleason skor 5 + 5 = 10)",
        "label_en": "Grade group 5 (Gleason Score 5 + 5 = 10)"
       }
-     ]
+     ],
+     "hint": "U TURP i enukleaciji Gleason skor = primarni (dominantni) + najviši obrazac; manji (<5%) sekundarni obrazac višeg gradusa se navodi, nižeg ne. Gradusna grupa se navodi uz Gleason skor. Procenat obrasca 4 navodi se kod svih Glison 7 (3+4, 4+3)."
     },
     {
      "id": "percentage_of_pattern_4",
@@ -341,14 +387,36 @@
      "label": "Ako je Gleason skor veći od 7, navesti procenat obrasca 4",
      "label_en": "If Gleason Score is Greater Than 7 Specify Percentage of Pattern 4",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "grade",
+      "in": [
+       "grade_group_4",
+       "grade_group_4_2",
+       "grade_group_4_3",
+       "grade_group_5",
+       "grade_group_5_2",
+       "grade_group_5_3"
+      ]
+     }
     },
     {
      "id": "if_gleason_score_is_greater_than_7_speci_2",
      "label": "Ako je Gleason skor veći od 7, navesti procenat obrasca 5",
      "label_en": "If Gleason Score is Greater Than 7 Specify Percentage of Pattern 5",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "grade",
+      "in": [
+       "grade_group_4",
+       "grade_group_4_2",
+       "grade_group_4_3",
+       "grade_group_5",
+       "grade_group_5_2",
+       "grade_group_5_3"
+      ]
+     }
     },
     {
      "id": "intraductal_carcinoma",
@@ -374,7 +442,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Čist IDC se ne gradira. ISUP preporučuje uključivanje IDC u gradus invazivnog karcinoma, GUPS ne – navesti koji pristup je primenjen. Razlikovati od PIN visokog gradusa i atipične intraduktalne proliferacije (AIP)."
     },
     {
      "id": "idc_incorporated_into_grade",
@@ -429,7 +498,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "ISUP: konfluentna ploča malignih epitelnih ćelija sa više lumena vidljivih na malom uvećanju (x10), bez strome ili mucina između."
     },
     {
      "id": "treatment_effect",
@@ -472,7 +542,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Posle terapije gradus se ne određuje za karcinom sa efektom terapije, ali se može odrediti za karcinom bez tog efekta (de novo)."
     }
    ]
   },
@@ -578,7 +649,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kod slučajno otkrivenog karcinoma (TURP zbog BPH): ≤5% tkiva = T1a, >5% = T1b."
     },
     {
      "id": "number_of_positive_chips",
@@ -617,7 +689,8 @@
       "in": [
        "for_enucleation_and_other_spec"
       ]
-     }
+     },
+     "hint": "Ako dominantni čvor ne postoji, upisati „nema”."
     },
     {
      "id": "mm",
@@ -626,10 +699,7 @@
      "type": "header",
      "required": true,
      "show_if": {
-      "item": "tumor_quantitation",
-      "in": [
-       "for_enucleation_and_other_spec"
-      ]
+      "any": []
      }
     },
     {
@@ -637,7 +707,11 @@
      "label": "Dodatna dimenzija dominantnog čvora u milimetrima (mm)",
      "label_en": "Additional Dimension of Dominant Nodule in Millimeters (mm)",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "greatest_dimension_of_dominant_nodule_in",
+      "answered": true
+     }
     },
     {
      "id": "specify_estimated_percentage_of_prostati",
@@ -823,7 +897,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

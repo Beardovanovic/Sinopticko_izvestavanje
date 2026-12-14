@@ -3,13 +3,13 @@
  "title": "Testis – retroperitonealna limfadenektomija",
  "report_title": "Sinoptički izveštaj: testis – retroperitonealna limfadenektomija",
  "source": "CAP Testis.RPL 4.2.1.0",
- "version": "4.2.1.0-sr1-auto",
+ "version": "4.2.1.0-sr2",
  "staging": "AJCC-UICC 8",
  "summary": null,
  "category": "Genitourinarni trakt",
  "kind": "Resekcija",
  "cap_file": "Testis.RPL_4.2.1.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -275,7 +275,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Posle hemioterapije najvažnije je razlikovati rezidualni teratom (samo hirurško lečenje, osim uz somatsku malignu transformaciju) od neteratomskih komponenti (dodatna hemioterapija)."
     },
     {
      "id": "histologic_type_comment",
@@ -323,7 +324,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Obavezno samo ako je primenljivo (npr. posle hemioterapije); inače „Nije primenljivo”."
     }
    ]
   },
@@ -432,7 +434,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Regionalni: interaortokavalni, paraaortni, periaortni, parakavalni, preaortni, prekavalni, retroaortni, retrokavalni i duž spermatične vene; intrapelvični, spoljašnji ilijačni i ingvinalni samo uz masivnu lumbalnu limfadenopatiju, širenje na skrotum ili raniju skrotalnu / ingvinalnu operaciju."
     },
     {
      "id": "size_of_largest_nodal_metastatic_deposit",
@@ -446,7 +449,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "exact_size",
@@ -607,14 +610,16 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "N kategorija se određuje prema veličini zahvaćenog limfnog čvora (čvorne mase), a ne prema veličini metastatskog depozita."
     },
     {
      "id": "histologic_subtype_of_tumor_in_largest_i",
      "label": "Histološki podtip tumora u najvećem zahvaćenom limfnom čvoru (ako je primenljivo)",
      "label_en": "Histologic Subtype of Tumor in Largest Involved Lymph Node (if applicable)",
      "type": "text",
-     "required": true
+     "required": true,
+     "hint": "Ako nije primenljivo, upisati „nije primenljivo”."
     },
     {
      "id": "extranodal_extension",
@@ -709,7 +714,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "Svi čvorovi van regionalnih, uključujući one iznad dijafragme = M1a."
     },
     {
      "id": "number_of_nonregional_lymph_nodes_with_t",
@@ -844,8 +850,7 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_regional_lymph_node_met",
@@ -918,7 +923,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

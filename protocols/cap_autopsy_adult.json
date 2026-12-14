@@ -3,13 +3,13 @@
  "title": "Obdukcija – odrasli",
  "report_title": "Obdukcioni nalaz – odrasli",
  "source": "CAP Autopsy.Adult 1.0.0.0",
- "version": "1.0.0.0-sr1-auto",
+ "version": "1.0.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Obdukcija",
  "kind": "Obdukcija",
  "cap_file": "Autopsy.Adult_1.0.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -295,7 +295,8 @@
        "id": "appearance_consistent_with_sta",
        "label": "Izgled odgovara navedenoj starosti od (navesti)",
        "label_en": "Appearance consistent with staged age of (specify)",
-       "input": "text"
+       "input": "text",
+       "unit": "godina"
       },
       {
        "id": "other",
@@ -407,7 +408,8 @@
      "label_en": "Body Weight in Kilograms (kg)",
      "type": "number",
      "required": true,
-     "unit": "kg"
+     "unit": "kg",
+     "hint": "1 funta = 0,454 kg."
     },
     {
      "id": "body_length_in_centimeters",
@@ -423,7 +425,8 @@
      "label_en": "Body Mass Index (BMI)",
      "type": "number",
      "required": true,
-     "suggest": "bmi"
+     "suggest": "bmi",
+     "hint": "Formula: masa (kg) / [dužina tela (m)]²; program ga predlaže automatski."
     },
     {
      "id": "scar",
@@ -1052,13 +1055,13 @@
        "id": "single_lumen_intravascular_cat",
        "label": "Jednolumenski intravaskularni kateter (navesti broj i lokalizaciju, ako je moguće)",
        "label_en": "Single lumen intravascular catheter (specify number and location(s), if possible)",
-       "input": "number"
+       "input": "text"
       },
       {
        "id": "triple_lumen_intravascular_cat",
        "label": "Trolumenski intravaskularni kateter (navesti broj i lokalizaciju, ako je moguće)",
        "label_en": "Triple lumen intravascular catheter (specify number and location(s), if possible)",
-       "input": "number"
+       "input": "text"
       },
       {
        "id": "peripherally_inserted_central",
@@ -1076,7 +1079,7 @@
        "id": "implantable_cardiac_device",
        "label": "Implantabilni srčani uređaj (navesti tip, serijski broj, model i lokalizaciju, ako je moguće)",
        "label_en": "Implantable cardiac device (specify type, serial number, model number, and location, if possible)",
-       "input": "number"
+       "input": "text"
       },
       {
        "id": "chemotherapy_port",
@@ -1474,7 +1477,7 @@
       },
       {
        "id": "smooth",
-       "label": "Glatke",
+       "label": "Glatka",
        "label_en": "Smooth"
       },
       {
@@ -1590,7 +1593,7 @@
       },
       {
        "id": "smooth",
-       "label": "Glatke",
+       "label": "Glatka",
        "label_en": "Smooth"
       },
       {
@@ -1643,9 +1646,9 @@
      "label": "Masa srca u gramima (g)",
      "label_en": "Heart Weight in Grams (g) (specify)",
      "type": "number",
-     "required": true,
+     "required": false,
      "unit": "g",
-     "hint": "obavezno samo ako je primenljivo"
+     "hint": "obavezno samo ako je primenljivo. Preporučene standardne mase organa: CAP Organ and Weight Tables."
     },
     {
      "id": "pericardium",
@@ -2743,7 +2746,7 @@
        "id": "coronary_artery_bypass_graft_n",
        "label": "Koronarni bajpas graft(ovi) (navesti tip, broj i lokalizaciju, ako je moguće)",
        "label_en": "Coronary artery bypass graft(s) (specify type(s), number, and location(s), if possible)",
-       "input": "number"
+       "input": "text"
       },
       {
        "id": "coronary_stent",
@@ -2862,7 +2865,7 @@
       },
       {
        "id": "disrupted",
-       "label": "Narušen (navesti, ako je moguće)",
+       "label": "Narušeni (navesti, ako je moguće)",
        "label_en": "Disrupted (specify, if possible)",
        "input": "text"
       },
@@ -3006,7 +3009,7 @@
       },
       {
        "id": "disrupted",
-       "label": "Narušen (navesti, ako je moguće)",
+       "label": "Narušeni (navesti, ako je moguće)",
        "label_en": "Disrupted (specify, if possible)",
        "input": "text"
       },
@@ -3117,7 +3120,7 @@
       },
       {
        "id": "disrupted",
-       "label": "Narušen (navesti, ako je moguće)",
+       "label": "Narušeni (navesti, ako je moguće)",
        "label_en": "Disrupted (specify, if possible)",
        "input": "text"
       },
@@ -3261,7 +3264,7 @@
       },
       {
        "id": "disrupted",
-       "label": "Narušen (navesti, ako je moguće)",
+       "label": "Narušeni (navesti, ako je moguće)",
        "label_en": "Disrupted (specify, if possible)",
        "input": "text"
       },
@@ -3464,7 +3467,7 @@
       },
       {
        "id": "thickened",
-       "label": "Zadebljale",
+       "label": "Zadebljao",
        "label_en": "Thickened"
       },
       {
@@ -3487,7 +3490,7 @@
      "label": "Slobodni zid leve komore u milimetrima (mm)",
      "label_en": "Left Ventricular Free Wall in Millimeters (mm)",
      "type": "number",
-     "required": true,
+     "required": false,
      "unit": "mm",
      "hint": "obavezno samo ako je primenljivo"
     },
@@ -3496,7 +3499,7 @@
      "label": "Slobodni zid desne komore u milimetrima (mm)",
      "label_en": "Right Ventricular Ventricular Free Wall in Millimeters (mm)",
      "type": "number",
-     "required": true,
+     "required": false,
      "unit": "mm",
      "hint": "obavezno samo ako je primenljivo"
     },
@@ -3505,7 +3508,7 @@
      "label": "Interventrikularni septum u milimetrima (mm)",
      "label_en": "Intraventricular Septum in Millimeters (mm)",
      "type": "number",
-     "required": true,
+     "required": false,
      "unit": "mm",
      "hint": "obavezno samo ako je primenljivo"
     },
@@ -3819,18 +3822,18 @@
      "label": "Masa desnog plućnog krila u gramima (g)",
      "label_en": "Right Lung Weight in Grams (g)",
      "type": "number",
-     "required": true,
+     "required": false,
      "unit": "g",
-     "hint": "obavezno samo ako je primenljivo"
+     "hint": "obavezno samo ako je primenljivo. Preporučene standardne mase organa: CAP Organ and Weight Tables."
     },
     {
      "id": "left_lung_weight_in_grams",
      "label": "Masa levog plućnog krila u gramima (g)",
      "label_en": "Left Lung Weight in Grams (g)",
      "type": "number",
-     "required": true,
+     "required": false,
      "unit": "g",
-     "hint": "obavezno samo ako je primenljivo"
+     "hint": "obavezno samo ako je primenljivo. Preporučene standardne mase organa: CAP Organ and Weight Tables."
     },
     {
      "id": "lung_fixation",
@@ -3929,7 +3932,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kod promena navesti lokalizaciju po režnjevima (RUL, RML i/ili RLL)."
     },
     {
      "id": "right_lung_parenchyma",
@@ -3998,7 +4002,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kod promena navesti lokalizaciju po režnjevima (RUL, RML i/ili RLL) i da li je zahvatanje centralno ili periferno."
     },
     {
      "id": "left_pleural_surface",
@@ -4067,7 +4072,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kod promena navesti lokalizaciju po režnjevima (LUL i/ili LLL)."
     },
     {
      "id": "left_lung_parenchyma",
@@ -4136,7 +4142,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kod promena navesti lokalizaciju po režnjevima (LUL i/ili LLL) i da li je zahvatanje centralno ili periferno."
     },
     {
      "id": "bronchi",
@@ -4599,7 +4606,7 @@
       },
       {
        "id": "dilated",
-       "label": "Dilatiran (navesti, ako je moguće)",
+       "label": "Dilatirano (navesti, ako je moguće)",
        "label_en": "Dilated (specify, if possible)",
        "input": "text"
       },
@@ -4652,7 +4659,7 @@
      "label": "Sadržaj tankog creva",
      "label_en": "Small Bowel Contents",
      "type": "text",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo"
     },
     {
@@ -4718,7 +4725,7 @@
       },
       {
        "id": "dilated",
-       "label": "Dilatiran (navesti, ako je moguće)",
+       "label": "Dilatirano (navesti, ako je moguće)",
        "label_en": "Dilated (specify, if possible)",
        "input": "text"
       },
@@ -4765,7 +4772,7 @@
      "label": "Sadržaj debelog creva",
      "label_en": "Large Bowel Contents",
      "type": "text",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo"
     },
     {
@@ -4773,9 +4780,9 @@
      "label": "Masa jetre u gramima (g)",
      "label_en": "Liver Weight in Grams (g)",
      "type": "number",
-     "required": true,
+     "required": false,
      "unit": "g",
-     "hint": "obavezno samo ako je primenljivo"
+     "hint": "obavezno samo ako je primenljivo. Preporučene standardne mase organa: CAP Organ and Weight Tables."
     },
     {
      "id": "liver",
@@ -4860,7 +4867,7 @@
       },
       {
        "id": "surgically_absent",
-       "label": "Hirurški odstranjen",
+       "label": "Hirurški odstranjena",
        "label_en": "Surgically absent"
       },
       {
@@ -4931,7 +4938,7 @@
      "label": "Sadržaj žučne kese",
      "label_en": "Gallbladder Contents",
      "type": "text",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo"
     },
     {
@@ -5021,7 +5028,7 @@
       },
       {
        "id": "indurated",
-       "label": "Indurirana (navesti, ako je moguće)",
+       "label": "Induriran (navesti, ako je moguće)",
        "label_en": "Indurated (specify, if possible)",
        "input": "text"
       },
@@ -5064,9 +5071,9 @@
      "label": "Masa desnog bubrega u gramima (g)",
      "label_en": "Right Kidney Weight in Grams (g)",
      "type": "number",
-     "required": true,
+     "required": false,
      "unit": "g",
-     "hint": "obavezno samo ako je primenljivo"
+     "hint": "obavezno samo ako je primenljivo. Bubrege meriti posle uklanjanja kapsule i perirenalnog masnog tkiva. Preporučene standardne mase organa: CAP Organ and Weight Tables."
     },
     {
      "id": "right_kidney_cortical_surface",
@@ -5118,7 +5125,7 @@
      "label": "Debljina korteksa desnog bubrega u milimetrima (mm)",
      "label_en": "Right Kidney Cortex Thickness in Millimeters (mm)",
      "type": "number",
-     "required": true,
+     "required": false,
      "unit": "mm",
      "hint": "obavezno samo ako je primenljivo"
     },
@@ -5188,7 +5195,7 @@
       },
       {
        "id": "dilated",
-       "label": "Dilatiran (navesti, ako je moguće)",
+       "label": "Dilatirane (navesti, ako je moguće)",
        "label_en": "Dilated (specify, if possible)",
        "input": "text"
       },
@@ -5313,9 +5320,9 @@
      "label": "Masa levog bubrega u gramima (g)",
      "label_en": "Left Kidney Weight in Grams (g)",
      "type": "number",
-     "required": true,
+     "required": false,
      "unit": "g",
-     "hint": "obavezno samo ako je primenljivo"
+     "hint": "obavezno samo ako je primenljivo. Preporučene standardne mase organa: CAP Organ and Weight Tables."
     },
     {
      "id": "left_kidney_cortical_surface",
@@ -5367,7 +5374,7 @@
      "label": "Debljina korteksa levog bubrega u milimetrima (mm)",
      "label_en": "Left Kidney Cortex Thickness in Millimeters (mm)",
      "type": "number",
-     "required": true,
+     "required": false,
      "unit": "mm",
      "hint": "obavezno samo ako je primenljivo"
     },
@@ -5437,7 +5444,7 @@
       },
       {
        "id": "dilated",
-       "label": "Dilatiran (navesti, ako je moguće)",
+       "label": "Dilatirane (navesti, ako je moguće)",
        "label_en": "Dilated (specify, if possible)",
        "input": "text"
       },
@@ -5602,7 +5609,7 @@
       },
       {
        "id": "dilated",
-       "label": "Dilatiran (navesti, ako je moguće)",
+       "label": "Dilatirana (navesti, ako je moguće)",
        "label_en": "Dilated (specify, if possible)",
        "input": "text"
       },
@@ -5688,7 +5695,7 @@
       },
       {
        "id": "surgically_absent",
-       "label": "Hirurški odstranjen",
+       "label": "Hirurški odstranjena",
        "label_en": "Surgically absent"
       },
       {
@@ -5782,7 +5789,7 @@
       },
       {
        "id": "enlarged",
-       "label": "Uvećana (navesti, ako je moguće)",
+       "label": "Uvećan (navesti, ako je moguće)",
        "label_en": "Enlarged (specify, if possible)",
        "input": "text"
       },
@@ -5858,7 +5865,7 @@
       },
       {
        "id": "enlarged",
-       "label": "Uvećana (navesti, ako je moguće)",
+       "label": "Uvećan (navesti, ako je moguće)",
        "label_en": "Enlarged (specify, if possible)",
        "input": "text"
       },
@@ -5949,7 +5956,7 @@
       },
       {
        "id": "surgically_absent",
-       "label": "Hirurški odstranjen",
+       "label": "Hirurški odstranjena",
        "label_en": "Surgically absent"
       },
       {
@@ -6094,7 +6101,7 @@
      "options": [
       {
        "id": "surgically_absent",
-       "label": "Hirurški odstranjen",
+       "label": "Hirurški odstranjena",
        "label_en": "Surgically absent"
       },
       {
@@ -6119,7 +6126,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Bez osobenosti: izgled sluznice zavisi od starosti – kod mlađih je naborana, sa starenjem i u menopauzi glatka."
     },
     {
      "id": "right_ovary",
@@ -6376,7 +6384,7 @@
       },
       {
        "id": "surgically_absent",
-       "label": "Hirurški odstranjen",
+       "label": "Hirurški odstranjena",
        "label_en": "Surgically absent"
       },
       {
@@ -6433,7 +6441,7 @@
       },
       {
        "id": "surgically_absent",
-       "label": "Hirurški odstranjen",
+       "label": "Hirurški odstranjena",
        "label_en": "Surgically absent"
       },
       {
@@ -6446,7 +6454,8 @@
       {
        "id": "hemorrhagic",
        "label": "Hemoragična (navesti, ako je moguće)",
-       "label_en": "Hemorrhagic (specify, if possible)"
+       "label_en": "Hemorrhagic (specify, if possible)",
+       "input": "text"
       },
       {
        "id": "autolyzed",
@@ -6543,9 +6552,9 @@
      "label": "Masa štitaste žlezde u gramima (g)",
      "label_en": "Thyroid Gland Weight in Grams (g)",
      "type": "number",
-     "required": true,
+     "required": false,
      "unit": "g",
-     "hint": "obavezno samo ako je primenljivo"
+     "hint": "obavezno samo ako je primenljivo. Preporučene standardne mase organa: CAP Organ and Weight Tables."
     },
     {
      "id": "parathyroid_glands",
@@ -6756,7 +6765,7 @@
       },
       {
        "id": "surgically_absent",
-       "label": "Hirurški odstranjen",
+       "label": "Hirurški odstranjena",
        "label_en": "Surgically absent"
       },
       {
@@ -6820,9 +6829,9 @@
      "label": "Masa slezine u gramima (g)",
      "label_en": "Spleen Weight in Grams (g)",
      "type": "number",
-     "required": true,
+     "required": false,
      "unit": "g",
-     "hint": "obavezno samo ako je primenljivo"
+     "hint": "obavezno samo ako je primenljivo. Preporučene standardne mase organa: CAP Organ and Weight Tables."
     },
     {
      "id": "bone_marrow",
@@ -6884,7 +6893,7 @@
       },
       {
        "id": "enlarged",
-       "label": "Uvećana (navesti, ako je moguće)",
+       "label": "Uvećani (navesti, ako je moguće)",
        "label_en": "Enlarged (specify, if possible)",
        "input": "text"
       },
@@ -7173,7 +7182,7 @@
      "label_en": "Brain",
      "type": "choice",
      "required": true,
-     "hint": "obavezno samo ako je primenljivo",
+     "hint": "obavezno samo ako je primenljivo. Ako se nalaz CNS izdaje posebno, razmotriti šablon „Obdukcija odraslih – CNS”.",
      "options": [
       {
        "id": "not_applicable",
@@ -7205,7 +7214,8 @@
        "examined_post_formalin_fixatio"
       ]
      },
-     "unit": "g"
+     "unit": "g",
+     "hint": "Preporučene standardne mase organa: CAP Organ and Weight Tables."
     },
     {
      "id": "cerebral_hemispheres",
@@ -7293,18 +7303,18 @@
       },
       {
        "id": "asymmetric",
-       "label": "Asimetrične (navesti, ako je moguće)",
+       "label": "Asimetričan (navesti, ako je moguće)",
        "label_en": "Asymmetric (specify, if possible)",
        "input": "text"
       },
       {
        "id": "atrophic",
-       "label": "Atrofične",
+       "label": "Atrofičan",
        "label_en": "Atrophic"
       },
       {
        "id": "edematous",
-       "label": "Edematozne",
+       "label": "Edematozan",
        "label_en": "Edematous"
       },
       {
@@ -7443,7 +7453,7 @@
       },
       {
        "id": "dilated",
-       "label": "Dilatiran (navesti, ako je moguće)",
+       "label": "Dilatirane (navesti, ako je moguće)",
        "label_en": "Dilated (specify, if possible)",
        "input": "text"
       },
@@ -7557,7 +7567,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kod aneurizme navesti tip (bobičasta/sakularna ili fuziformna) i da li je intaktna ili rupturirana."
     },
     {
      "id": "herniation",
@@ -7856,7 +7867,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

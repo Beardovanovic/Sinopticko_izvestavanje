@@ -170,7 +170,7 @@ def test_fna_only_on_breast_cytology_and_cancelled_orders_stop_counting(db, prot
     _case(db, protocols, "13000/26", protocol="cy_breast", user=u["pat"], case_id=cid)
     L.link(db.conn, L.IMG, fna["id"], "13000/26", u["pat"])
     assert L.allowed_for_case(db.conn, cid, "13000/26")[0] == {"cy_breast"}
-    assert L.link_line(db.conn, cid, "13000/26").endswith("samo citologija dojke (Jokohama sistem)")
+    assert L.link_line(db.conn, cid, "13000/26").endswith("samo citologija dojke (sistem SZO)")
     assert "citologija dojke" in L.protocol_error(db.conn, cid, "13000/26", "breast_invasive_bx")
     with pytest.raises(AuthError):
         _case(db, protocols, "13000/26", protocol="stomach", user=u["pat"], case_id=cid)

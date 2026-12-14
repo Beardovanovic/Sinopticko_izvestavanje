@@ -3,13 +3,13 @@
  "title": "Dojka – invazivni karcinom (biopsija)",
  "report_title": "Sinoptički izveštaj: dojka – invazivni karcinom (biopsija)",
  "source": "CAP Breast.Invasive.Bx 1.3.0.0",
- "version": "1.3.0.0-sr1-auto",
+ "version": "1.3.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Dojka",
  "kind": "Biopsija",
  "cap_file": "Breast.Invasive.Bx_1.3.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -94,7 +94,8 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "hint": "Lokalizaciju mesta biopsije navesti prema radiološkoj ili kliničkoj oznaci (npr. „D1, 3 h, 20 mm od bradavice“ ili „gornji spoljašnji kvadrant“)."
     },
     {
      "id": "histologic_type",
@@ -130,7 +131,7 @@
        "id": "mixed_histologic_types",
        "label": "Mešoviti histološki tipovi (navesti tipove i procente)",
        "label_en": "Mixed histologic types (specify types and percentages)",
-       "input": "number"
+       "input": "text"
       },
       {
        "id": "tubular_carcinoma_features_of",
@@ -176,7 +177,7 @@
        "id": "metaplastic_carcinoma_mixed",
        "label": "Metaplastični karcinom, mešoviti (navesti tipove i procente)",
        "label_en": "Metaplastic carcinoma, mixed (specify types and percentages)",
-       "input": "number"
+       "input": "text"
       },
       {
        "id": "metaplastic_carcinoma_favorabl",
@@ -215,7 +216,8 @@
        "label_en": "Other histologic type not listed (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Koristiti važeće kriterijume SZO. Povoljni tipovi kojima je za čist oblik potrebno >90% (mucinozni, tubularni, kribriformni) navode se samo ako bi uzorak odgovarao toj dijagnozi i u celoj eksciziji (npr. ne visok gradus, ne pomešano sa NST). Karcinom NST sa neuroendokrinom diferencijacijom, medularnim obrascem i drugim retkim obrascima navodi se kao „NST sa specifičnim morfološkim obrascem“. Za nesigurne ili retke tipove koristiti „Drugi histološki tip“. Mikroinvazija nije histološki tip."
     },
     {
      "id": "histologic_type_comment",
@@ -332,18 +334,15 @@
      "label": "Mitotska aktivnost",
      "label_en": "Mitotic Rate",
      "type": "header",
-     "required": true,
+     "required": false,
      "show_if": {
-      "item": "histologic_grade",
-      "in": [
-       "nottingham_score"
-      ]
+      "any": []
      }
     },
     {
      "id": "see_table_1_in_note_b",
-     "label": "Videti tabelu 1 u napomeni B",
-     "label_en": "See Table 1 in Note B",
+     "label": "Mitotska aktivnost",
+     "label_en": "Mitotic Rate",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -379,7 +378,9 @@
        "label_en": "Score cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Vidi tabelu 1 u napomeni B.",
+     "note": "B"
     },
     {
      "id": "overall_grade",
@@ -462,7 +463,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Meriti najveće invazivno žarište kao raspon u jednom cilindru (procenom da li su mala odvojena žarišta odvojena ili kontinuirana); ne sabirati iz više cilindara. Može poslužiti za kasniji pT ako je invazivni karcinom u resekatu manji ili ga nema (samo bez neoadjuvantne terapije)."
     },
     {
      "id": "ductal_carcinoma_in_situ",
@@ -795,7 +797,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Neklasični podtipovi LCIS: pleomorfni (jedra >4 puta veća od limfocita ili kao kod DCIS visokog gradusa) i floridni (acinusi prošireni bez intralobularne strome i/ili prečnika oko 40–50 ćelija). Komedonekroza u klasičnom LCIS može se smatrati varijantom (opisati pod „Drugo“)."
     },
     {
      "id": "additional_lesion_comment",
@@ -849,7 +852,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

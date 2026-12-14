@@ -3,13 +3,13 @@
  "title": "Želudac – neuroendokrini tumor",
  "report_title": "Sinoptički izveštaj: želudac – neuroendokrini tumor",
  "source": "CAP Stomach.NET 5.0.0.0",
- "version": "5.0.0.0-sr1-auto",
+ "version": "5.0.0.0-sr2",
  "staging": "AJCC-UICC 9",
  "summary": "tnm",
  "category": "Gastrointestinalni trakt",
  "kind": "Resekcija",
  "cap_file": "Stomach.NET_5.0.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -60,7 +60,8 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "hint": "Napomena autora CAP: sredina u kojoj tumor nastaje (tip 1: hronični atrofični/autoimuni gastritis sa hipergastrinemijom; tip 2: MEN1/Zollinger-Ellison; tip 3: sporadičan; tip povezan sa dugotrajnom upotrebom IPP) utiče na tok bolesti često više od stadijuma, pa i nju i stadijum treba navesti (vidi Dodatni nalazi)."
     }
    ],
    "note": "A"
@@ -167,7 +168,8 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Za slabo diferentovane neuroendokrine karcinome (visokog gradusa) koristiti CAP protokol za karcinom želuca. Ako su urađeni i mitoze i Ki-67, važi viši gradus."
     },
     {
      "id": "histologic_type_and_grade_comment",
@@ -182,41 +184,13 @@
      "label_en": "Histologic Grade Determination",
      "type": "header",
      "required": true,
-     "note": "D"
-    },
-    {
-     "id": "mitotic_rate_and_or_ki_67_labeling_index",
-     "label": "Za određivanje histološkog gradusa potrebni su mitotska aktivnost i/ili Ki-67 indeks obeležavanja",
-     "label_en": "Mitotic rate and / or Ki-67 labeling index is required to determine histologic grade",
-     "type": "header",
-     "required": true
-    },
-    {
-     "id": "mitotic_rate",
-     "label": "Mitotska aktivnost",
-     "label_en": "Mitotic Rate",
-     "type": "header",
-     "required": true,
-     "hint": "obavezno samo kada Ki-67 indeks obeležavanja nije naveden"
-    },
-    {
-     "id": "mitotically_active_part_of_the_tumor_e_g",
-     "label": "mitotski najaktivnijem delu tumora (npr. kod mikroskopa sa prečnikom polja 0,55 mm izbrojati 42 polja velikog",
-     "label_en": "mitotically active part of the tumor (e.g., if using a microscope with a field diameter of 0.55 mm, count 42 high",
-     "type": "header",
-     "required": true
-    },
-    {
-     "id": "power_fields_and_divide_the_resulting_nu",
-     "label": "uvećanja (10 mm²) i dobijeni broj mitoza podeliti sa 5 da bi se dobio broj mitoza na 2",
-     "label_en": "power fields (10 mm2) and divide the resulting number of mitoses by 5 to determine the number of mitoses per 2",
-     "type": "header",
-     "required": true
+     "note": "D",
+     "hint": "Za određivanje histološkog gradusa potrebni su mitotska aktivnost i/ili Ki-67 indeks obeležavanja"
     },
     {
      "id": "mm2_needed_to_assign_tumor_grade",
-     "label": "mm² potrebnih za određivanje gradusa tumora).",
-     "label_en": "mm2 needed to assign tumor grade).",
+     "label": "Mitotska aktivnost",
+     "label_en": "Mitotic Rate",
      "type": "choice",
      "required": true,
      "options": [
@@ -252,7 +226,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Obavezno samo kada Ki-67 indeks obeležavanja nije naveden. Mitotsku aktivnost izraziti kao broj mitoza na 2 mm², pregledom najmanje 10 mm² u mitotski najaktivnijem delu tumora (npr. kod mikroskopa sa prečnikom polja 0,55 mm izbrojati 42 polja velikog uvećanja (10 mm²) i dobijeni broj mitoza podeliti sa 5)."
     },
     {
      "id": "ki_67_labeling_index",
@@ -260,7 +235,7 @@
      "label_en": "Ki-67 Labeling Index",
      "type": "choice",
      "required": true,
-     "hint": "obavezno samo kada mitotska aktivnost nije navedena",
+     "hint": "Obavezno samo kada mitotska aktivnost nije navedena. Ki-67 indeks = procenat pozitivnih tumorskih ćelija u 'hot spot' polju; preporučuje se brojanje najmanje 500 ćelija (navesti ako ih je manje).",
      "options": [
       {
        "id": "not_applicable",
@@ -271,7 +246,8 @@
        "id": "specify_ki_67_percentage",
        "label": "Navesti procenat Ki-67",
        "label_en": "Specify Ki-67 percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "less_than_3",
@@ -538,7 +514,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "Radijalne margine želuca su samo margine malog omentuma (hepatoduodenalni i hepatogastrični ligament) i velikog omentuma; kod endoskopske resekcije margine su mukozne i duboka."
     },
     {
      "id": "closest_margin_to_tumor",
@@ -612,10 +589,10 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost tumora od najbliže margine",
+     "label_en": "Distance from Tumor to Closest Margin",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status",
       "in": [
@@ -634,49 +611,7 @@
        "id": "greater_than_1_cm",
        "label": "Veće od 10 mm",
        "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "specify_in_millimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status",
-      "in": [
-       "all_margins_negative_for_tumor"
-      ]
-     },
-     "options": [
-      {
-       "id": "exact_distance_in_mm",
-       "label": "Tačna udaljenost u mm",
-       "label_en": "Exact distance in mm",
-       "input": "number",
-       "unit": "mm"
       },
-      {
-       "id": "greater_than_10_mm",
-       "label": "Veće od 10 mm",
-       "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "other",
-     "label": "Drugo",
-     "label_en": "Other",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status",
-      "in": [
-       "all_margins_negative_for_tumor"
-      ]
-     },
-     "options": [
       {
        "id": "other",
        "label": "Drugo (navesti)",
@@ -796,7 +731,8 @@
        "label_en": "Regional lymph nodes present – cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Regionalni čvorovi: velika krivina (gastroepiploični, pilorični, pankreatikoduodenalni, veliki omentum), pankreasno-slezinska regija (pankreatikolijenalni, peripankreasni, slezinski) i mala krivina (levi gastrični, kardioezofagealni, zajednički hepatični, hepatoduodenalni, mali omentum). Retropankreasni, mezenterični i paraaortni čvorovi = udaljene metastaze (M1)."
     },
     {
      "id": "number_of_lymph_nodes_with_tumor",
@@ -952,7 +888,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "AJCC verzija 9: M1a samo jetra, M1b samo van jetre, M1c jetra i van jetre."
     }
    ]
   },
@@ -995,8 +932,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
@@ -1028,7 +964,8 @@
        "label_en": "pT4: Tumor invades visceral peritoneum (serosal) or other organs or adjacent structures",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "Više tumora označiti kao takve (kategoriju T odrediti prema najvećem tumoru): T(#), npr. pT3(4) N0 M0, ili sufiks m, npr. pT3(m) N0 M0."
     },
     {
      "id": "t_suffix",
@@ -1060,14 +997,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_tumor_involvement_of_re",
@@ -1192,7 +1127,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Koagulaciona nekroza tumora (obično tačkasta) može ukazivati na agresivnije ponašanje i treba je navesti."
     }
    ],
    "note": "H"
@@ -1206,7 +1142,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

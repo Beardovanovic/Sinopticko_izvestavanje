@@ -3,13 +3,13 @@
  "title": "Glava i vrat – biomarkeri",
  "report_title": "Sinoptički izveštaj: glava i vrat – biomarkeri",
  "source": "CAP HN.Bmk 2.3.0.0",
- "version": "2.3.0.0-sr1-auto",
+ "version": "2.3.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Glava i vrat",
  "kind": "Biomarkeri",
  "cap_file": "HN.Bmk_2.3.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -34,7 +34,8 @@
      "label": "Skvamocelularni karcinom glave i vrata (HNSCC)",
      "label_en": "Head and Neck Squamous Cell Carcinoma (HNSCC)",
      "type": "header",
-     "required": true
+     "required": true,
+     "hint": "Za PD-L1 koristiti CAP šablon za opšte kvantitativne IHH biomarkere."
     },
     {
      "id": "human_papillomavirus_testing",
@@ -109,7 +110,7 @@
      "label": "Navesti podtipove (ako su dostupni)",
      "label_en": "Specify Subtypes (if available)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "hpv_e6_e7_mrna_ish",
       "in": [
@@ -147,7 +148,7 @@
      "label": "Navesti podtipove (ako su dostupni)",
      "label_en": "Specify Subtypes (if available)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "hpv_dna_pcr",
       "in": [
@@ -185,7 +186,7 @@
      "label": "Navesti podtipove (ako su dostupni)",
      "label_en": "Specify Subtypes (if available)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "hpv_e6_e7_mrna_rt_pcr",
       "in": [
@@ -287,7 +288,7 @@
      "label": "Navesti fuzionog partnera (ako je dostupno)",
      "label_en": "Specify Fusion Partner (if available)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "nut_rearrangements",
       "in": [
@@ -339,7 +340,7 @@
      "label": "Navesti fuzionog partnera (ako je dostupno)",
      "label_en": "Specify Fusion Partner (if available)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "maml2_rearrangements",
       "in": [
@@ -409,7 +410,7 @@
      "label": "Navesti fuzionog partnera (ako je dostupno)",
      "label_en": "Specify Fusion Partner (if available)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "myb_rearrangements",
       "in": [
@@ -472,7 +473,7 @@
      "label": "Navesti fuzionog partnera (ako je dostupno)",
      "label_en": "Specify Fusion Partner (if available)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "myb_l1_rearrangements",
       "in": [
@@ -584,12 +585,7 @@
      "label_en": "Specify Percentage of Cells with Uniform Intense Complete Membrane Staining",
      "type": "text",
      "required": false,
-     "show_if": {
-      "item": "her2",
-      "in": [
-       "cannot_be_determined"
-      ]
-     }
+     "unit": "%"
     },
     {
      "id": "her2_immunohistochemistry_antibody",
@@ -688,12 +684,6 @@
      "label_en": "Aneusomy (as defined by vendor kit used)",
      "type": "choice",
      "required": false,
-     "show_if": {
-      "item": "her2_by_in_situ_hybridization",
-      "in": [
-       "cannot_be_determined"
-      ]
-     },
      "options": [
       {
        "id": "not_identified",
@@ -714,12 +704,6 @@
      "label_en": "Heterogeneous Signals",
      "type": "choice",
      "required": false,
-     "show_if": {
-      "item": "her2_by_in_situ_hybridization",
-      "in": [
-       "cannot_be_determined"
-      ]
-     },
      "options": [
       {
        "id": "not_identified",
@@ -739,12 +723,7 @@
      "label_en": "Specify Percentage of Cells with Amplified HER2 Signals",
      "type": "text",
      "required": false,
-     "show_if": {
-      "item": "her2_by_in_situ_hybridization",
-      "in": [
-       "cannot_be_determined"
-      ]
-     }
+     "unit": "%"
     },
     {
      "id": "carcinoma_ex_pleomorphic_adenoma_pleomor",
@@ -808,7 +787,7 @@
      "label": "Navesti fuzionog partnera (ako je dostupno)",
      "label_en": "Specify Fusion Partner (if available)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "plag1_rearrangements",
       "in": [
@@ -871,7 +850,7 @@
      "label": "Navesti fuzionog partnera (ako je dostupno)",
      "label_en": "Specify Fusion Partner (if available)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "hmga2_rearrangements",
       "in": [
@@ -916,7 +895,7 @@
      "label": "Navesti fuzionog partnera (ako je dostupno)",
      "label_en": "Specify Fusion Partner (if available)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "etv6_rearrangements",
       "in": [
@@ -984,7 +963,7 @@
      "label": "Navesti fuzionog partnera (ako je dostupno)",
      "label_en": "Specify Fusion Partner (if available)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "ntrk_rearrangements",
       "in": [
@@ -1029,7 +1008,7 @@
      "label": "Navesti fuzionog partnera (ako je dostupno)",
      "label_en": "Specify Fusion Partner (if available)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "ewsr1_rearrangements",
       "in": [
@@ -1163,7 +1142,7 @@
      "label": "Navesti fuzionog partnera (ako je dostupno)",
      "label_en": "Specify Fusion Partner (if available)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "pax_rearrangements",
       "in": [
@@ -1215,7 +1194,8 @@
      "label": "Navesti druge markere i rezultate (ponoviti do 10 puta, po potrebi)",
      "label_en": "Specify Other Marker(s) and Result(s) (repeat up to 10x, as needed)",
      "type": "text",
-     "required": false
+     "required": false,
+     "hint": "Može se navesti do 10 markera i rezultata."
     }
    ]
   },
@@ -1228,7 +1208,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

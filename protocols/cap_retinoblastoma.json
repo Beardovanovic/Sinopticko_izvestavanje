@@ -3,13 +3,13 @@
  "title": "Retinoblastom",
  "report_title": "Sinoptički izveštaj: retinoblastom",
  "source": "CAP Retinoblastoma 4.2.0.0",
- "version": "4.2.0.0-sr1-auto",
+ "version": "4.2.0.0-sr2",
  "staging": "AJCC 8",
  "summary": "tnm",
  "category": "Oko",
  "kind": "Resekcija",
  "cap_file": "Retinoblastoma_4.2.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -90,18 +90,12 @@
      "required": true
     },
     {
-     "id": "measurement_should_include_optic_nerve_a",
-     "label": "Merenje treba da uključi očni nerv vezan za očnu jabučicu i sve dodatno dostavljene segmente očnog nerva",
-     "label_en": "Measurement should include optic nerve attached to globe and any additionally submitted optic nerve segments",
-     "type": "header",
-     "required": true
-    },
-    {
      "id": "specify_in_millimeters",
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
      "required": true,
+     "hint": "Mera uključuje očni nerv vezan za očnu jabučicu i sve dodatno dostavljene segmente očnog nerva.",
      "options": [
       {
        "id": "exact_measurement",
@@ -134,7 +128,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "report_label": "Ukupna dužina očnog nerva"
     },
     {
      "id": "tumor_sampling_for_molecular_studies",
@@ -404,7 +399,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "report_label": "Najveći bazalni prečnik tumora"
     },
     {
      "id": "basal_diameter_at_cut_edge_of_tumor",
@@ -424,7 +420,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "tumor_size_after_sectioning",
       "in": [
@@ -463,7 +459,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "report_label": "Bazalni prečnik na ivici preseka tumora"
     },
     {
      "id": "greatest_thickness_of_tumor",
@@ -522,7 +519,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "report_label": "Najveća debljina tumora"
     },
     {
      "id": "thickness_at_cut_edge_of_tumor",
@@ -542,7 +540,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "tumor_size_after_sectioning",
       "in": [
@@ -581,7 +579,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "report_label": "Debljina na ivici preseka tumora"
     },
     {
      "id": "percentage_of_vitreous_cavity_occupied_b",
@@ -600,7 +599,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -705,18 +705,12 @@
      "required": false
     },
     {
-     "id": "anaplasia_grade",
+     "id": "grade_based_on_the_highest_level_of_anap",
      "label": "Gradus anaplazije",
      "label_en": "Anaplasia Grade",
-     "type": "header",
-     "required": false
-    },
-    {
-     "id": "grade_based_on_the_highest_level_of_anap",
-     "label": "Gradus se određuje prema najvišem stepenu anaplazije u tumoru, pri čemu se najmanje 30% tumora može gradirati.",
-     "label_en": "Grade based on the highest level of anaplasia in the tumor, with at least 30% of the tumor being able to be graded.",
      "type": "choice",
-     "required": true,
+     "required": false,
+     "hint": "Gradus se određuje prema najvišem stepenu anaplazije u tumoru, pri čemu se najmanje 30% tumora može gradirati.",
      "options": [
       {
        "id": "mild",
@@ -748,6 +742,7 @@
      "type": "choice",
      "required": false,
      "note": "I",
+     "hint": "Unilateralni retinoblastom sa okruglastijim, nediferentovanim ćelijama, izraženim jedarcima, bez jedarnog „moldinga”, diferentovanih rozeta i opsežnih kalcifikacija; histologija MYCN retinoblastoma više liči na neuroblastom nego na RB1−/− retinoblastom.",
      "options": [
       {
        "id": "not_identified",
@@ -1121,7 +1116,8 @@
      "label": "Zahvaćena udaljena mesta, ako je primenljivo",
      "label_en": "Distant Site(s) Involved, if applicable",
      "type": "multi",
-     "required": true,
+     "required": false,
+     "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
        "id": "not_applicable",
@@ -1177,7 +1173,7 @@
      "label": "Modifikovana klasifikacija",
      "label_en": "Modified Classification",
      "type": "multi",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -1203,12 +1199,12 @@
      "label_en": "pT Category",
      "type": "choice",
      "required": true,
+     "hint": "Tumori samo sa fokalnom invazijom horoideje (bez kriterijuma za pT3a) bez istovremene invazije očnog nerva i tumori samo sa pre- ili intralaminarnim zahvatanjem glave očnog nerva bez istovremene invazije horoideje svrstavaju se u pT1.",
      "options": [
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_intraocular",
@@ -1283,7 +1279,7 @@
      "label": "T sufiks",
      "label_en": "T Suffix",
      "type": "choice",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -1308,14 +1304,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_regional_lymph_node_inv",
@@ -1336,7 +1330,7 @@
      "label": "pM kategorija",
      "label_en": "pM Category",
      "type": "choice",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je patološki potvrđeno",
      "options": [
       {
@@ -1389,7 +1383,8 @@
       }
      ]
     }
-   ]
+   ],
+   "note": "K"
   },
   {
    "id": "additional_findings",
@@ -1515,7 +1510,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

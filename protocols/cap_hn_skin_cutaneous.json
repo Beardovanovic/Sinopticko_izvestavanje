@@ -3,13 +3,13 @@
  "title": "Kožni karcinom glave i vrata",
  "report_title": "Sinoptički izveštaj: kožni karcinom glave i vrata",
  "source": "CAP HN.Skin_Cutaneous 1.2.0.0",
- "version": "1.2.0.0-sr1-auto",
+ "version": "1.2.0.0-sr2",
  "staging": "AJCC 8",
  "summary": "tnm",
  "category": "Glava i vrat",
  "kind": "Resekcija",
  "cap_file": "HN.Skin_Cutaneous_1.2.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -92,7 +92,7 @@
      "label_en": "Multiple Primary Sites",
      "type": "choice",
      "required": true,
-     "hint": "obavezno samo ako je primenljivo",
+     "hint": "Obavezno samo ako je primenljivo. Za svako primarno mesto popuniti poseban šablon.",
      "options": [
       {
        "id": "not_applicable_present",
@@ -208,9 +208,22 @@
      "id": "histologic_type",
      "label": "Histološki tip",
      "label_en": "Histologic Type",
-     "type": "header",
+     "type": "choice",
      "required": true,
-     "note": "B"
+     "note": "B",
+     "options": [
+      {
+       "id": "squamous_cell_carcinomas",
+       "label": "Skvamocelularni karcinomi",
+       "label_en": "Squamous cell carcinomas"
+      },
+      {
+       "id": "other",
+       "label": "Drugo",
+       "label_en": "Other"
+      }
+     ],
+     "hint": "Šablon je obavezan (akreditacija) samo za N+ i pT3/pT4 kožni skvamocelularni karcinom glave i vrata, uključujući suvi vermilion usne i komisuru; može se koristiti i za bazocelularni i adneksalni karcinom. Za svaki primarni tumor poseban šablon. Ne za Merkelov karcinom."
     },
     {
      "id": "squamous_cell_carcinomas",
@@ -254,7 +267,13 @@
        "label": "Skvamocelularni karcinom sa sarkomatoidnom diferencijacijom",
        "label_en": "Squamous cell carcinoma with sarcomatoid differentiation"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "squamous_cell_carcinomas"
+      ]
+     }
     },
     {
      "id": "other",
@@ -281,7 +300,13 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "other"
+      ]
+     }
     },
     {
      "id": "histologic_type_comment",
@@ -334,7 +359,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "Gradiranje nije standardizovano: kvalitativno G1–G4 ili po Brodersu (nediferentovano <25% G1, 25–49% G2, 50–74% G3, ≥75% G4). G3 i G4 su visokorizični. Kada podtip sa poznatim ponašanjem (npr. verukozni) čini veći deo tumora, prihvatljivo je Nije primenljivo."
     },
     {
      "id": "tumor_depth_of_invasion",
@@ -375,7 +401,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "Meri se pod pravim uglom od granularnog sloja susednog normalnog epidermisa do najdublje tačke tumora. Ako je tumor presečen dubokom marginom, upisati Najmanje __ mm uz objašnjenje."
     },
     {
      "id": "anatomic_level",
@@ -422,7 +449,7 @@
      "label_en": "Tumor Extent (specify other structures involved)",
      "type": "text",
      "required": true,
-     "hint": "obavezno samo ako su primenljivi elementi koji definišu pT"
+     "hint": "Obavezno samo ako su prisutni elementi koji određuju pT (kost, baza lobanje, foramina baze lobanje)."
     },
     {
      "id": "lymphatic_and_or_vascular_invasion",
@@ -485,7 +512,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Nerv ispod dermisa se smatra ≥0,1 mm i kada kalibar nije izmeren. PNI ≥0,1 mm ili nerva ispod dermisa = pT3."
     },
     {
      "id": "tumor_comment",
@@ -534,7 +562,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "Ako je preparat orijentisan, navesti položaj zahvaćenih margina. Udaljenost do margine nije obavezna, ali se preporučuje (za glavu i vrat ograničeni dokazi za granicu od 5 mm)."
     },
     {
      "id": "distance_from_invasive_tumor_to_closest",
@@ -551,10 +580,10 @@
     },
     {
      "id": "specify_in_millimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost invazivnog tumora od najbliže margine preparata",
+     "label_en": "Distance from Invasive Tumor to Closest Specimen Margin",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "specimen_margin_status_for_invasive_tumo",
       "in": [
@@ -739,10 +768,10 @@
     },
     {
      "id": "specify_in_millimeters_2",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost neinvazivnog tumora od najbliže margine preparata",
+     "label_en": "Distance from Non-invasive Tumor to Closest Specimen Margin",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "specimen_margin_status_for_non_invasive",
       "in": [
@@ -963,10 +992,10 @@
     },
     {
      "id": "specify_in_millimeters_3",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost invazivnog tumora od prave površine margine (za orijentisane preparate sečene upravno)",
+     "label_en": "Distance from Invasive Tumor to True Margin Surface (pertinent to oriented specimens which are sectioned perpendicularly)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "tumor_bed_margin_status_for_invasive_tum",
       "in": [
@@ -1086,10 +1115,10 @@
     },
     {
      "id": "specify_in_millimeters_4",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost neinvazivnog tumora od prave površine margine (za orijentisane preparate sečene upravno)",
+     "label_en": "Distance from Non-invasive Tumor to True Margin Surface (pertinent to oriented specimens which are sectioned perpendicularly)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "tumor_bed_margin_status_for_non_invasive",
       "in": [
@@ -1205,7 +1234,8 @@
        "label_en": "Regional lymph nodes present – cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Čvor zahvaćen direktnim širenjem tumora računa se kao pozitivan (navesti broj takvih čvorova). Izolovane tumorske ćelije (≤0,2 mm) = pN0. Čvorovi u srednjoj liniji smatraju se ipsilateralnim. Nivo VII (gornji medijastinalni) je regionalan, ostali medijastinalni čvorovi su udaljene metastaze."
     },
     {
      "id": "number_of_lymph_nodes_with_tumor",
@@ -1300,8 +1330,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Veličina najvećeg metastatskog depozita u limfnom čvoru",
+     "label_en": "Size of Largest Nodal Metastatic Deposit",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1351,7 +1381,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Meri se najveći poprečni prečnik metastatskog depozita (ne samog limfnog čvora)."
     },
     {
      "id": "extranodal_extension",
@@ -1383,7 +1414,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kao pozitivno beležiti samo definitivno ENE (kriterijumi HNCIG / HN-CLEAR). 'Matirani' čvorovi (tumor prelazi iz čvora u čvor) i depoziti u mekom tkivu = ENE pozitivno; srasli čvorovi bez prelaska tumora preko kapsule, ekstranodalna limfovaskularna i perineuralna invazija = ENE negativno."
     },
     {
      "id": "number_of_lymph_nodes_examined",
@@ -1515,7 +1547,8 @@
        "label_en": "Classification assigned in this report includes information from a prior procedure (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Podaci iz prethodne procedure mogu se uključiti u pT/pN; tada u izveštaju navesti detalje te procedure."
     },
     {
      "id": "modified_classification",
@@ -1552,8 +1585,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "ptis_carcinoma_in_situ",
@@ -1597,7 +1629,8 @@
        "label_en": "pT4 (subcategory cannot be determined)",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "Duboka invazija = dalje od potkožnog masnog tkiva (fascija, mišić, perihondrijum, periost) ili >6 mm od granularnog sloja; PNI za T3 = tumor u ovojnici nerva ispod dermisa ili kalibra ≥0,1 mm, ili klinički/radiološki zahvaćen imenovani nerv bez invazije baze lobanje."
     },
     {
      "id": "t_suffix",
@@ -1629,14 +1662,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_regional_lymph_node_met",
@@ -1692,7 +1723,8 @@
        "label_en": "pN3 (subcategory cannot be determined)",
        "code": "pN3"
       }
-     ]
+     ],
+     "hint": "Oznaka U ili L za metastazu iznad ili ispod donje ivice krikoida; ENE beležiti kao ENE(−) ili ENE(+)."
     },
     {
      "id": "pm_category",
@@ -1751,7 +1783,8 @@
        "label": "Invazija tumora van potkožnog masnog tkiva (osim invazije kosti, koja podiže tumor u BWH stadijum T3)",
        "label_en": "Tumor invasion beyond subcutaneous fat (excluding bone invasion, which upgrades tumor to BWH stage T3)"
       }
-     ]
+     ],
+     "hint": "BWH faktori rizika: klinički prečnik ≥20 mm, slabo diferentovan, PNI ≥0,1 mm, invazija dalje od potkožnog masnog tkiva (osim kosti)."
     },
     {
      "id": "bwh_tumor_classification",
@@ -1780,7 +1813,8 @@
        "label": "T3: 4 faktora rizika ili invazija kosti",
        "label_en": "T3: 4 risk factors or bone invasion"
       }
-     ]
+     ],
+     "hint": "Alternativni BWH sistem: in situ = T0; 0 faktora T1; 1 T2a; 2–3 T2b; 4 faktora ili invazija kosti T3."
     }
    ]
   },
@@ -1793,7 +1827,8 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false,
+     "hint": "Biomarkere izvestiti CAP šablonom za biomarkere glave i vrata; analize u toku navesti ovde."
     }
    ]
   }

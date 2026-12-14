@@ -3,7 +3,7 @@
   "title": "Dojka – invazivni karcinom (resekcija)",
   "report_title": "Sinoptički izveštaj: invazivni karcinom dojke – resekcija",
   "source": "CAP Breast.Invasive.Res 4.11.0.0 (jun 2026)",
-  "version": "4.11.0.0-sr1",
+  "version": "4.11.0.0-sr2",
   "staging": "AJCC 8",
   "summary": "tnm",
   "category": "Dojka",
@@ -107,9 +107,10 @@
           {"id": "at_least", "label": "Najmanje", "input": "integer"},
           {"id": "cnd", "label": "Ne može se odrediti"}
         ]},
+        {"id": "tumor_identifier", "label": "Oznaka tumora", "type": "text", "show_if": {"item": "focality", "in": ["multi_different"]}, "hint": "Obavezno samo kod više tumora: svakom invazivnom karcinomu različitih karakteristika dati jedinstvenu oznaku (npr. „Lezija 1”). Za karcinome različitih karakteristika mogu se ponoviti lokalizacija, histološki tip, gradus i veličina (opisati u komentaru)."},
         {"id": "tumor_site", "note": "C", "label": "Lokalizacija tumora", "type": "text",
          "hint": "Npr. gornji spoljašnji kvadrant, 2 h, 30 mm od bradavice"},
-        {"id": "histologic_type", "note": "D", "label": "Histološki tip", "type": "choice", "required": true, "options": [
+        {"id": "histologic_type", "hint": "Koristiti važeće SZO kriterijume. Čisti povoljni specijalni tipovi (tubularni, mucinozni, kribriformni) moraju imati najmanje 90% histologije specijalnog tipa (inače „Mešoviti”). Neuroendokrina diferencijacija, medularni obrazac i retki obrasci (npr. sa gigantskim ćelijama nalik osteoklastima) su specifični morfološki obrasci karcinoma bez specijalnog tipa. Za nesigurne ili nenavedene tipove koristiti „Drugi histološki tip”.", "note": "D", "label": "Histološki tip", "type": "choice", "required": true, "options": [
           {"id": "no_residual", "label": "Bez rezidualnog invazivnog karcinoma"},
           {"id": "nst", "label": "Invazivni karcinom bez specijalnog tipa (duktalni)"},
           {"id": "nst_pattern", "label": "Invazivni karcinom bez specijalnog tipa (duktalni) sa specifičnim morfološkim obrascem (navesti)", "input": "text"},
@@ -176,7 +177,8 @@
           {"id": "micro", "label": "Samo mikroinvazija (ne gradira se)"},
           {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"}
         ]},
-        {"id": "tumor_size", "note": "F", "label": "Veličina tumora", "type": "choice", "required": true, "options": [
+        {"id": "histologic_grade_comment", "label": "Komentar histološkog gradusa", "type": "text", "show_if": {"item": "overall_grade", "answered": true}},
+        {"id": "tumor_size", "hint": "Veličina ne uključuje susedni DCIS niti odvojena satelitska žarišta invazije (udaljena više od 5 mm). Kod multifokalnog tumora za pT se koristi najveće kontinuirano žarište. Ako je prethodna iglena ili incizijska biopsija pokazala veće žarište invazije, za T kategoriju se koristi najveća dimenzija iz prethodnog uzorka; veličine iz dva uzorka se ne sabiraju. Posle neoadjuvantne terapije bez invazivnog karcinoma: ypTis ako postoji rezidualni DCIS, ypT0 ako nema karcinoma.", "note": "F", "label": "Veličina tumora", "type": "choice", "required": true, "options": [
           {"id": "no_residual", "label": "Bez rezidualnog invazivnog karcinoma"},
           {"id": "micro", "label": "Samo mikroinvazija (≤ 1 mm)"},
           {"id": "largest", "label": "Najveći kontinuirani fokus invazivnog karcinoma", "input": "number", "unit": "mm"},
@@ -184,6 +186,7 @@
         ]},
         {"id": "additional_foci", "note": "B", "label": "Veličina i lokalizacija dodatnih žarišta", "type": "text",
          "show_if": {"item": "focality", "in": ["multi_similar", "multi_different"]}},
+        {"id": "tumor_size_comment", "label": "Komentar veličine tumora", "type": "text", "show_if": {"item": "tumor_size", "answered": true}},
         {"id": "dcis", "note": "G", "label": "Duktalni karcinom in situ (DCIS)", "type": "choice", "required": true, "options": [
           {"id": "not_identified", "label": "Nije identifikovan"},
           {"id": "present", "label": "Prisutan"}
@@ -225,7 +228,8 @@
           {"id": "central", "label": "Prisutna, centralna (komedo)"},
           {"id": "cbe", "label": "Ne može se isključiti (objasniti)", "input": "text"}
         ]},
-        {"id": "additional_lesions", "label": "Dodatne lezije", "type": "multi", "options": [
+        {"id": "dcis_comment", "label": "Komentar DCIS", "type": "text", "show_if": {"item": "dcis", "in": ["present"]}},
+        {"id": "additional_lesions", "hint": "Varijante LCIS: pleomorfni LCIS (jedra veća od 4 limfocita ili kao kod DCIS visokog gradusa) i floridni LCIS (acinusi prošireni bez preostale intralobularne strome i/ili acinus ili kanal promera oko 40–50 ćelija). Komedonekroza u klasičnom LCIS može se opisati pod „Drugo”.", "label": "Dodatne lezije", "type": "multi", "options": [
           {"id": "none", "label": "Nisu identifikovane"},
           {"id": "lcis_classic", "label": "Lobularni karcinom in situ, klasični"},
           {"id": "lcis_pleomorphic", "label": "Lobularni karcinom in situ, pleomorfni"},
@@ -235,6 +239,8 @@
           {"id": "fea", "label": "Ravna epitelna atipija"},
           {"id": "other", "label": "Drugo (navesti)", "input": "text"}
         ]},
+        {"id": "extent_of_lcis", "label": "Rasprostranjenost LCIS", "type": "text", "show_if": {"item": "additional_lesions", "in": ["lcis_classic", "lcis_pleomorphic", "lcis_other"]}},
+        {"id": "additional_lesions_comment", "label": "Komentar dodatnih lezija", "type": "text", "show_if": {"item": "additional_lesions", "answered": true}},
         {"id": "tumor_extent", "note": "H", "label": "Proširenost tumora (bradavica, koža, skeletni mišić)", "type": "choice", "required": true,
          "hint": "Primenljivo ako su bradavica, koža ili skeletni mišić prisutni u preparatu",
          "options": [
@@ -260,13 +266,13 @@
           {"id": "other", "label": "Drugo (navesti)", "input": "text"},
           {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"}
         ]},
-        {"id": "satellite", "note": "H", "label": "Makroskopski satelitski čvorići u koži", "type": "choice", "required": true,
+        {"id": "satellite", "hint": "Satelitski čvorići u koži moraju biti odvojeni od primarnog tumora i makroskopski vidljivi za T4b. Čvorići nađeni samo mikroskopski, bez ulceracije epidermisa ili edema kože (peau d'orange), ne daju T4b; tumor se tada klasifikuje po veličini.", "note": "H", "label": "Makroskopski satelitski čvorići u koži", "type": "choice", "required": true,
          "show_if": {"item": "tumor_extent", "in": ["applicable"]}, "options": [
           {"id": "not_identified", "label": "Nisu identifikovani"},
           {"id": "present", "label": "Prisutni (T4b)"},
           {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"}
         ]},
-        {"id": "skeletal_muscle", "note": "H", "label": "Skeletni mišić", "type": "choice", "required": true,
+        {"id": "skeletal_muscle", "hint": "Invazija pektoralnog mišića nije invazija zida grudnog koša i ne daje T4a; T4a zahteva invaziju dublje od ovog mišića (obično uz hiruršku / kliničku korelaciju).", "note": "H", "label": "Skeletni mišić", "type": "choice", "required": true,
          "show_if": {"item": "tumor_extent", "in": ["applicable"]}, "options": [
           {"id": "not_present", "label": "Nije prisutan u preparatu"},
           {"id": "not_involved", "label": "Prisutan i nije zahvaćen"},
@@ -275,6 +281,7 @@
           {"id": "other", "label": "Drugo (navesti)", "input": "text"},
           {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"}
         ]},
+        {"id": "tumor_extent_comment", "label": "Komentar proširenosti tumora", "type": "text", "show_if": {"item": "tumor_extent", "in": ["applicable"]}},
         {"id": "lvi", "note": "I", "label": "Limfna i/ili vaskularna invazija", "type": "choice", "required": true, "options": [
           {"id": "not_identified", "label": "Nije identifikovana"},
           {"id": "focal", "label": "Prisutna, fokalna (jedan do dva suda u jednom bloku)"},
@@ -282,6 +289,7 @@
           {"id": "other", "label": "Drugo (navesti)", "input": "text"},
           {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"}
         ]},
+        {"id": "lvi_comment", "label": "Komentar limfne i/ili vaskularne invazije", "type": "text", "show_if": {"item": "lvi", "answered": true}},
         {"id": "dermal_lvi", "note": "I", "label": "Dermalna limfna i/ili vaskularna invazija", "type": "choice", "required": true, "options": [
           {"id": "na", "label": "Nije primenljivo (koža nije prisutna)"},
           {"id": "not_identified", "label": "Nije identifikovana"},
@@ -304,6 +312,7 @@
           {"id": "other", "label": "Drugo (navesti)", "input": "text"},
           {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"}
         ]},
+        {"id": "treatment_breast_comment", "label": "Komentar efekta terapije u dojci", "type": "text", "show_if": {"item": "treatment_breast", "not_in": ["none"]}},
         {"id": "treatment_ln", "note": "K", "label": "Efekat terapije u limfnim čvorovima", "type": "choice", "required": true,
          "show_if": {"item": "treatment_breast", "not_in": ["none"]}, "options": [
           {"id": "na", "label": "Nije primenljivo"},
@@ -313,6 +322,7 @@
           {"id": "neg_no_scar", "label": "Bez metastaza u limfnim čvorovima, bez fibroznih ožiljnih polja ili agregata histiocita"},
           {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"}
         ]},
+        {"id": "treatment_ln_comment", "label": "Komentar efekta terapije u limfnim čvorovima", "type": "text", "show_if": {"item": "treatment_breast", "not_in": ["none"]}},
         {"id": "rcb_header", "note": "K", "label": "Residual Cancer Burden – kalkulator (MD Anderson)", "type": "header",
          "hint": "Symmans i sar., J Clin Oncol 2007. Kada su sva polja popunjena, RCB indeks i klasa se izračunavaju u aplikaciji.",
          "show_if": {"item": "treatment_breast", "not_in": ["none"]}},
@@ -338,14 +348,15 @@
           {"id": "rcb1", "label": "RCB-I"},
           {"id": "rcb2", "label": "RCB-II"},
           {"id": "rcb3", "label": "RCB-III"}
-        ]}
+        ]},
+        {"id": "rcb_comment", "label": "Komentar RCB", "type": "text", "show_if": {"item": "treatment_breast", "not_in": ["none"]}, "hint": "Ako treba prijaviti više RCB skorova (više biološki različitih invazivnih karcinoma), dodatne detalje opisati ovde."}
       ]
     },
     {
       "id": "margins",
       "title": "Margine",
       "items": [
-        {"id": "margin_invasive", "note": "L", "label": "Finalni status margina za invazivni karcinom", "type": "choice", "required": true,
+        {"id": "margin_invasive", "hint": "Finalni status margina određuje se prema nalazu u posebno dostavljenim finalnim marginama i marginama koje su finalne u primarnom preparatu. Ako odnos dodatnih margina prema prvobitnim nije jasan, udaljenosti do svake navesti pod „Drugo” uz preporuku hirurške korelacije.", "note": "L", "label": "Finalni status margina za invazivni karcinom", "type": "choice", "required": true,
          "show_if": {"item": "histologic_type", "not_in": ["no_residual"]}, "options": [
           {"id": "na", "label": "Nije primenljivo (nema rezidualnog invazivnog karcinoma u preparatu)"},
           {"id": "gt2", "label": "Sve finalne margine udaljene više od 2 mm od invazivnog karcinoma"},
@@ -373,7 +384,7 @@
           {"id": "none", "label": "Nijedna"},
           {"id": "specify", "label": "Navesti", "input": "text", "render": "value"}
         ]},
-        {"id": "margin_dcis", "note": "L", "label": "Finalni status margina za DCIS", "type": "choice", "required": true,
+        {"id": "margin_dcis", "hint": "Finalni status margina određuje se prema nalazu u posebno dostavljenim finalnim marginama i marginama koje su finalne u primarnom preparatu. Ako odnos dodatnih margina prema prvobitnim nije jasan, udaljenosti do svake navesti pod „Drugo” uz preporuku hirurške korelacije.", "note": "L", "label": "Finalni status margina za DCIS", "type": "choice", "required": true,
          "show_if": {"item": "dcis", "in": ["present"]}, "options": [
           {"id": "na", "label": "Nije primenljivo (nema rezidualnog DCIS u preparatu)"},
           {"id": "gt2", "label": "Sve finalne margine udaljene više od 2 mm od DCIS"},
@@ -396,7 +407,9 @@
           {"id": "none", "label": "Nijedna"},
           {"id": "specify", "label": "Navesti", "input": "text", "render": "value"}
         ]},
-        {"id": "margin_comment", "label": "Komentar margina", "type": "text"}
+        {"id": "dcis_margin_gt2", "label": "Margine više od 2 mm od DCIS", "type": "choice", "show_if": {"item": "margin_dcis", "in": ["within2"]}, "options": [{"id": "none", "label": "Nijedna"}, {"id": "specify", "label": "Navesti", "input": "text"}]},
+        {"id": "margin_comment", "label": "Komentar margina", "type": "text"},
+        {"id": "margin_dcis_comment", "label": "Komentar margina za DCIS", "type": "text", "show_if": {"item": "dcis", "in": ["present"]}, "hint": "Može se koristiti i za pleomorfni ili floridni LCIS."}
       ]
     },
     {
@@ -420,20 +433,21 @@
           {"id": "other", "label": "Drugo (navesti)", "input": "text"},
           {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"}
         ]},
-        {"id": "ln_itc", "note": "M", "label": "Broj limfnih čvorova sa izolovanim tumorskim ćelijama", "type": "choice", "required": true,
+        {"id": "ln_itc", "hint": "Obavezno samo ako je primenljivo: broj čvorova sa ITC navodi se samo kada u drugim čvorovima nema makro- ni mikrometastaza.", "note": "M", "label": "Broj limfnih čvorova sa izolovanim tumorskim ćelijama", "type": "choice", "required": true,
          "show_if": {"item": "ln_status", "in": ["positive"]}, "options": [
           {"id": "na", "label": "Nije primenljivo"},
           {"id": "exact", "label": "Tačan broj", "input": "integer", "render": "value"},
           {"id": "other", "label": "Drugo (navesti)", "input": "text"},
           {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"}
         ]},
-        {"id": "ln_largest", "note": "M", "label": "Veličina najvećeg metastatskog depozita u limfnom čvoru", "type": "choice", "required": true,
+        {"id": "ln_pn_count", "label": "Ukupan broj pozitivnih čvorova (makro- i mikrometastaze) koji se računaju za pN", "type": "choice", "show_if": {"item": "ln_status", "in": ["positive"]}, "hint": "Ako postoje samo mikrometastaze, klasifikuju se kao pN1mi bez obzira na njihov broj.", "options": [{"id": "exact", "label": "Tačan broj", "input": "integer"}, {"id": "other", "label": "Drugo (navesti)", "input": "text"}, {"id": "cnd", "label": "Ne može se odrediti"}]},
+        {"id": "ln_largest", "hint": "Meri se najveća dimenzija grupe ćelija koje se dodiruju (konfluentne ili kontinuirane), bez obzira na to da li je depozit u čvoru, širi se van čvora, potpuno je van čvora u masnom tkivu ili je u limfnom sudu uz čvor.", "note": "M", "label": "Veličina najvećeg metastatskog depozita u limfnom čvoru", "type": "choice", "required": true,
          "show_if": {"item": "ln_status", "in": ["positive"]}, "options": [
           {"id": "exact", "label": "Tačna veličina", "input": "number", "unit": "mm", "render": "value"},
           {"id": "other", "label": "Drugo (navesti)", "input": "text"},
           {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"}
         ]},
-        {"id": "ene", "note": "M", "label": "Ekstranodalno širenje (ENE)", "type": "choice", "required": true,
+        {"id": "ene", "hint": "Ekstranodalno širenje može se meriti normalno na kapsulu čvora ili u drugoj dimenziji; po pravilu se koristi veća mera. Navođenje mere nije obavezno (detalji se mogu opisati u komentaru).", "note": "M", "label": "Ekstranodalno širenje (ENE)", "type": "choice", "required": true,
          "show_if": {"item": "ln_status", "in": ["positive"]}, "options": [
           {"id": "not_identified", "label": "Nije identifikovano"},
           {"id": "present", "label": "Prisutno"},
@@ -477,8 +491,8 @@
           {"id": "y", "label": "y (nakon neoadjuvantne terapije)"},
           {"id": "r", "label": "r (recidiv)"}
         ]},
-        {"id": "pt", "note": "N", "label": "pT kategorija", "type": "choice", "required": true, "suggest": "breast_pt", "options": [
-          {"id": "not_assigned", "label": "pT nije dodeljen (ne može se odrediti)", "code": "pTX"},
+        {"id": "pt", "hint": "Invazija samo dermisa ne daje pT4. pT0 i pTis (DCIS) koriste se samo posle neoadjuvantne terapije kada prethodno dijagnostikovani invazivni karcinom više ne postoji; potpuni patološki odgovor (dojka i čvorovi) je ypT0N0 ili ypTisN0, ne ypTX. Karcinomi uz Pagetovu bolest klasifikuju se prema parenhimskoj bolesti. Mere od 1,0 do 1,9 mm zaokružiti na 2 mm. Inflamatorni karcinom (T4d) zahteva klinički eritem i edem bar trećine kože dojke.", "note": "N", "label": "pT kategorija", "type": "choice", "required": true, "suggest": "breast_pt", "options": [
+          {"id": "not_assigned", "label": "pT nije dodeljen (ne može se odrediti)"},
           {"id": "pT0", "label": "pT0: nema dokaza primarnog tumora", "code": "pT0"},
           {"id": "pTis_dcis", "label": "pTis (DCIS)", "code": "pTis(DCIS)"},
           {"id": "pTis_paget", "label": "pTis (Paget): Pagetova bolest bradavice bez invazivnog karcinoma i/ili DCIS", "code": "pTis(Paget)"},
@@ -499,9 +513,9 @@
           {"id": "na", "label": "Nije primenljivo"},
           {"id": "m", "label": "(m) multipli sinhroni primarni tumori u istom organu"}
         ]},
-        {"id": "pn", "note": "N", "label": "pN kategorija", "type": "choice", "required": true, "suggest": "breast_pn", "options": [
-          {"id": "na_none", "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)", "code": "pNX"},
-          {"id": "na_cnd", "label": "pN nije dodeljen (ne može se odrediti)", "code": "pNX"},
+        {"id": "pn", "hint": "Kategorija se bira prema dostavljenim čvorovima; IHH i molekularne analize nisu obavezne. Čvorovi samo sa ITC ne ulaze u broj pozitivnih, ali ulaze u ukupan broj pregledanih. Više od 200 ćelija u jednom preseku čvora = mikrometastaza (pN1mi); ćelije iz različitih preseka ili nivoa se ne sabiraju.", "note": "N", "label": "pN kategorija", "type": "choice", "required": true, "suggest": "breast_pn", "options": [
+          {"id": "na_none", "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)"},
+          {"id": "na_cnd", "label": "pN nije dodeljen (ne može se odrediti)"},
           {"id": "pN0", "label": "pN0: bez metastaza u regionalnim limfnim čvorovima ili samo ITC", "code": "pN0"},
           {"id": "pN0i", "label": "pN0(i+): samo izolovane tumorske ćelije (ITC)", "code": "pN0(i+)"},
           {"id": "pN0mol", "label": "pN0(mol+): pozitivan molekularni nalaz (RT-PCR), bez ITC", "code": "pN0(mol+)"},
@@ -515,7 +529,7 @@
           {"id": "pN3b", "label": "pN3b: pN1a ili pN2a uz cN2b, ili pN2a uz pN1b", "code": "pN3b"},
           {"id": "pN3c", "label": "pN3c: metastaze u ipsilateralnim supraklavikularnim limfnim čvorovima", "code": "pN3c"}
         ]},
-        {"id": "n_suffix", "note": "N", "label": "N sufiks", "type": "multi", "show_if": {"item": "ln_status", "in": ["negative", "positive"]}, "options": [
+        {"id": "n_suffix", "hint": "(sn) se dodaje kada je urađena biopsija sentinel čvora i uklonjeno manje od 6 čvorova (sentinel i nesentinel); (f) kada je metastaza potvrđena aspiracijom / iglenom biopsijom bez dalje resekcije čvorova.", "note": "N", "label": "N sufiks", "type": "multi", "show_if": {"item": "ln_status", "in": ["negative", "positive"]}, "options": [
           {"id": "sn", "label": "(sn) evaluirani samo sentinel limfni čvor(ovi)"},
           {"id": "f", "label": "(f) metastaza u čvoru potvrđena aspiracionom ili iglenom biopsijom"}
         ]},
@@ -523,7 +537,8 @@
          "hint": "Popunjava se samo ako je udaljena metastaza patološki potvrđena", "options": [
           {"id": "na", "label": "Nije primenljivo (pM se ne može odrediti iz dostavljenog materijala)"},
           {"id": "pM1", "label": "pM1: histološki dokazane metastaze veće od 0,2 mm", "code": "pM1"}
-        ]}
+        ]},
+        {"id": "pm_case_numbers", "label": "Broj(evi) slučaja sa metastazom (ako je iz prethodne procedure)", "type": "text", "show_if": {"item": "pm", "in": ["pM1"]}}
       ]
     },
     {
@@ -540,6 +555,7 @@
         {"id": "biomarker_source", "label": "Uzorak na kome je rađeno testiranje", "type": "text",
          "hint": "Npr. aktuelni preparat, blok A3; ili prethodna biopsija br. ...",
          "show_if": {"item": "biomarkers_done", "answered": true}},
+        {"id": "biomarker_tumor_identifier", "label": "Oznaka tumora (ako je više tumora)", "type": "text", "show_if": {"item": "biomarkers_done", "answered": true}},
         {"id": "er_percent", "label": "ER – procenat pozitivnih ćelija", "type": "number", "unit": "%",
          "show_if": {"item": "biomarkers_done", "in": ["er"]}},
         {"id": "er", "label": "ER status", "type": "choice", "required": true, "suggest": "er_status",
@@ -634,7 +650,8 @@
           {"id": "exact", "label": "Procenat", "input": "number", "unit": "%", "render": "value"},
           {"id": "range", "label": "Raspon (navesti)", "input": "text", "render": "value"},
           {"id": "cnd", "label": "Ne može se odrediti (objasniti)", "input": "text"}
-        ]}
+        ]},
+        {"id": "biomarkers_other_foci", "label": "Prethodni biomarkeri na dodatnim žarištima invazije", "type": "text", "show_if": {"item": "biomarkers_done", "answered": true}, "hint": "Ako se žarišta razlikuju po histološkom tipu, gradusu ili statusu biomarkera; navesti oznaku tumora za svako."}
       ]
     },
     {

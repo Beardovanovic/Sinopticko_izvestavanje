@@ -3,13 +3,13 @@
  "title": "Apendiks – karcinom (resekcija)",
  "report_title": "Sinoptički izveštaj: apendiks – karcinom (resekcija)",
  "source": "CAP Appendix 5.1.0.0",
- "version": "5.1.0.0-sr1-auto",
+ "version": "5.1.0.0-sr2",
  "staging": "AJCC-UICC 9",
  "summary": "tnm",
  "category": "Gastrointestinalni trakt",
  "kind": "Resekcija",
  "cap_file": "Appendix_5.1.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -44,7 +44,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Desna kolektomija ili cekektomija često obuhvata apendiks, ali ponekad sledi posle apendektomije i tada može zahtevati stadiranje."
     }
    ],
    "note": "A"
@@ -260,7 +261,8 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Gradus tumora apendiksa i peritoneuma je najčešće podudaran; kada se razlikuju, konačni gradus se određuje prema peritonealnoj metastazi (napomena D)."
     },
     {
      "id": "tumor_size",
@@ -545,10 +547,10 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost invazivnog karcinoma od najbliže mezenterične margine",
+     "label_en": "Distance from Invasive Carcinoma to Closest Mesenteric Margin",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status_for_invasive_carcinoma",
       "in": [
@@ -567,49 +569,7 @@
        "id": "greater_than_1_cm",
        "label": "Veće od 10 mm",
        "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "specify_in_millimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status_for_invasive_carcinoma",
-      "in": [
-       "all_margins_negative_for_invas"
-      ]
-     },
-     "options": [
-      {
-       "id": "exact_distance_in_mm",
-       "label": "Tačna udaljenost u mm",
-       "label_en": "Exact distance in mm",
-       "input": "number",
-       "unit": "mm"
       },
-      {
-       "id": "greater_than_10_mm",
-       "label": "Veće od 10 mm",
-       "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "other",
-     "label": "Drugo",
-     "label_en": "Other",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status_for_invasive_carcinoma",
-      "in": [
-       "all_margins_negative_for_invas"
-      ]
-     },
-     "options": [
       {
        "id": "other",
        "label": "Drugo (navesti)",
@@ -721,7 +681,8 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Acelularni mucin se kod LAMN i HAMN ne smatra pozitivnom marginom, ali ga treba navesti u komentaru (napomena H)."
     },
     {
      "id": "margin_involved_by_low_grade_appendiceal",
@@ -1023,7 +984,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kod uzoraka sa acelularnim mucinom bez prepoznatljivih tumorskih ćelija treba uzorkovati dodatno tkivo radi procene celularnosti. Zahvatanje jajnika, jajovoda ili slezine ispod zahvaćenog peritoneuma je i dalje intraperitonealna metastaza; zahvatanje parenhima pluća ili jetre odvojeno od peritoneuma je ekstraperitonealna udaljena metastaza."
     }
    ]
   },
@@ -1066,8 +1028,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
@@ -1114,7 +1075,7 @@
       {
        "id": "pt4b_tumor_directly_invades_ad",
        "label": "pT4b: tumor direktno invadira (ili je adherentan za) susedne organe ili strukture",
-       "label_en": "pT4b: Tumor directly invades (or adheres to##) adjacent organs or structures",
+       "label_en": "pT4b: Tumor directly invades (or adheres to) adjacent organs or structures",
        "code": "pT4b"
       },
       {
@@ -1123,7 +1084,8 @@
        "label_en": "pT4 (subcategory cannot be determined)",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "pTis (LAMN) važi samo za LAMN; HAMN se stadira kao mucinozni adenokarcinom. Tumor makroskopski srastao sa drugim organima je cT4b; ako u sraslini nema tumora, pT se određuje prema dubini invazije zida (obično pT1–3)."
     },
     {
      "id": "t_suffix",
@@ -1155,14 +1117,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_tumor_involvement_of_re",
@@ -1208,7 +1168,7 @@
      "label_en": "pM Category",
      "type": "choice",
      "required": true,
-     "hint": "obavezno samo ako je patološki potvrđeno",
+     "hint": "Kod uzoraka sa acelularnim mucinom bez prepoznatljivih tumorskih ćelija treba uzorkovati dodatno tkivo radi procene celularnosti.",
      "options": [
       {
        "id": "not_applicable_pm_cannot_be_de",
@@ -1337,7 +1297,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

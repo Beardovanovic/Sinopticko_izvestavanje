@@ -3,13 +3,13 @@
  "title": "Mokraćna bešika – biopsija i TURBT",
  "report_title": "Sinoptički izveštaj: mokraćna bešika – biopsija i TURBT",
  "source": "CAP Bladder.Bx.TURBT 4.3.0.0",
- "version": "4.3.0.0-sr1-auto",
+ "version": "4.3.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Genitourinarni trakt",
  "kind": "Biopsija",
  "cap_file": "Bladder.Bx.TURBT_4.3.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -44,7 +44,8 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "hint": "Navesti prethodne tumore (tip, mesto, gradus) i prethodnu terapiju (intravezikalna, sistemska, zračenje); ponovljena TURBT se često radi posle Ta/T1 visokog gradusa."
     }
    ],
    "note": "A"
@@ -110,6 +111,41 @@
      "type": "header",
      "required": true,
      "note": "B"
+    },
+    {
+     "id": "histologic_type_groups",
+     "label": "Histološki tip – grupa",
+     "label_en": "Histologic Type – group",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "urothelial",
+       "label": "Urotelni",
+       "label_en": "Urothelial"
+      },
+      {
+       "id": "squamous",
+       "label": "Skvamozna",
+       "label_en": "Squamous"
+      },
+      {
+       "id": "glandular",
+       "label": "Žlezdana",
+       "label_en": "Glandular"
+      },
+      {
+       "id": "m_llerian",
+       "label": "Milerovski",
+       "label_en": "Müllerian"
+      },
+      {
+       "id": "neuroendocrine",
+       "label": "Neuroendokrino",
+       "label_en": "Neuroendocrine"
+      }
+     ],
+     "hint": "Izabrati grupu koja odgovara tumoru; više grupa samo kod mešanih tumora (svaku komponentu navesti). Čist skvamocelularni karcinom, adenokarcinom ili Milerov tip samo kada nema urotelne komponente (papilarne, invazivne ili CIS); inače je to urotelni karcinom sa divergentnom diferencijacijom. Podtipovi sarkomatoidni, mikropapilarni i plazmacitoidni su agresivniji i utiču na terapiju."
     },
     {
      "id": "urothelial",
@@ -203,7 +239,13 @@
        "label": "Urotelni karcinom sa milerovskom diferencijacijom",
        "label_en": "Urothelial carcinoma with Müllerian differentiation"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "urothelial"
+      ]
+     }
     },
     {
      "id": "squamous",
@@ -227,7 +269,13 @@
        "label": "Skvamocelularni karcinom in situ (invazivni karcinom nije identifikovan)",
        "label_en": "Squamous cell carcinoma in situ (no invasive carcinoma identified)"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "squamous"
+      ]
+     }
     },
     {
      "id": "glandular",
@@ -266,7 +314,13 @@
        "label": "Adenokarcinom in situ (invazivni karcinom nije identifikovan)",
        "label_en": "Adenocarcinoma in situ (no invasive carcinoma identified)"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "glandular"
+      ]
+     }
     },
     {
      "id": "m_llerian",
@@ -285,7 +339,13 @@
        "label": "Endometrioidni karcinom",
        "label_en": "Endometrioid carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "m_llerian"
+      ]
+     }
     },
     {
      "id": "neuroendocrine",
@@ -321,7 +381,13 @@
        "label_en": "Carcinoma, type cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "neuroendocrine"
+      ]
+     }
     },
     {
      "id": "specify_percentages_of_histologic_subtyp",
@@ -330,22 +396,37 @@
      "type": "header",
      "required": false,
      "show_if": {
-      "item": "neuroendocrine",
-      "in": [
-       "carcinoma_type_cannot_be_deter"
-      ]
+      "any": []
      }
     },
     {
      "id": "100",
-     "label": "100%)",
-     "label_en": "100%)",
+     "label": "Procenti histoloških podtipova i divergentnih diferencijacija (ukupno 100%)",
+     "label_en": "Specify Percentages of Histologic Subtypes and Divergent Differentiations Present (totaling 100%)",
      "type": "multi",
-     "required": true,
+     "required": false,
      "show_if": {
-      "item": "neuroendocrine",
-      "in": [
-       "carcinoma_type_cannot_be_deter"
+      "any": [
+       {
+        "item": "urothelial",
+        "answered": true
+       },
+       {
+        "item": "squamous",
+        "answered": true
+       },
+       {
+        "item": "glandular",
+        "answered": true
+       },
+       {
+        "item": "m_llerian",
+        "answered": true
+       },
+       {
+        "item": "neuroendocrine",
+        "answered": true
+       }
       ]
      },
      "options": [
@@ -463,7 +544,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Za mešane podtipove, divergentne diferencijacije i druge karcinome."
     },
     {
      "id": "histologic_type_comment",
@@ -479,6 +561,31 @@
      "type": "header",
      "required": true,
      "note": "C"
+    },
+    {
+     "id": "histologic_grade_system",
+     "label": "Histološki gradus – sistem",
+     "label_en": "Histologic Grade – system",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "for_urothelial_carcinoma_other_subtypes",
+       "label": "Za urotelni karcinom, druge podtipove ili divergentnu diferencijaciju",
+       "label_en": "For urothelial carcinoma, other subtypes, or divergent differentiation"
+      },
+      {
+       "id": "for_squamous_cell_carcinoma_or_adenocarc",
+       "label": "Za skvamocelularni karcinom ili adenokarcinom",
+       "label_en": "For squamous cell carcinoma or adenocarcinoma"
+      },
+      {
+       "id": "other",
+       "label": "Drugo",
+       "label_en": "Other"
+      }
+     ],
+     "hint": "Jedan odgovor ukupno: urotelni karcinom i njegovi podtipovi – nizak / visok gradus; čist skvamocelularni karcinom ili adenokarcinom – G1–G3; inače „Drugo”. Podtipovi invazivnog urotelnog karcinoma su visokog gradusa. Papilarni karcinom niskog gradusa sa manje od 5% visokog gradusa može se opisno navesti."
     },
     {
      "id": "for_urothelial_carcinoma_other_subtypes",
@@ -497,7 +604,13 @@
        "label": "Visok gradus",
        "label_en": "High-grade"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_grade_system",
+      "in": [
+       "for_urothelial_carcinoma_other_subtypes"
+      ]
+     }
     },
     {
      "id": "for_squamous_cell_carcinoma_or_adenocarc",
@@ -527,7 +640,13 @@
        "label_en": "GX, cannot be assessed",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_grade_system",
+      "in": [
+       "for_squamous_cell_carcinoma_or_adenocarc"
+      ]
+     }
     },
     {
      "id": "other",
@@ -554,7 +673,13 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_grade_system",
+      "in": [
+       "other"
+      ]
+     }
     },
     {
      "id": "tumor_extent",
@@ -606,7 +731,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kod invazije lamine proprije navesti obim ako je moguće (najveća dimenzija invazivnog fokusa, dubina u mm, ili nivo u odnosu na muskularis mukoze). Ne pisati samo „invazija mišića” – razlikovati muskularis mukoze (T1) od muskularis proprije (T2). Masno tkivo u uzorku TURBT ne znači ekstravezikalno širenje. Zahvatanje prostate u čipsu TURBT nije automatski T4 (transuretralni put = staging uretre)."
     },
     {
      "id": "lymphatic_and_or_vascular_invasion",
@@ -632,7 +758,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Invazija lamine proprije se ponekad pogrešno dijagnostikuje kao vaskularna invazija (artefakt retrakcije, posebno kod mikropapilarnog); po potrebi CD31/CD34."
     },
     {
      "id": "tumor_configuration",
@@ -823,7 +950,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

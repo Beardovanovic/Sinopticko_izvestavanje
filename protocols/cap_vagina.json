@@ -3,13 +3,13 @@
  "title": "Vagina – resekcija",
  "report_title": "Sinoptički izveštaj: vagina – resekcija",
  "source": "CAP Vagina 4.3.0.1",
- "version": "4.3.0.1-sr1-auto",
+ "version": "4.3.0.1-sr2",
  "staging": "AJCC-UICC 8, FIGO Cancer Report 2018",
  "summary": "tnm",
  "category": "Ginekologija",
  "kind": "Resekcija",
  "cap_file": "Vagina_4.3.0.1.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -54,7 +54,8 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "hint": "Periferna margina je margina sa sluznicom (proksimalna / distalna), duboka margina je margina sa mekim tkivom (prednji, zadnji, desni ili levi lateralni zid)."
     }
    ],
    "note": "A"
@@ -271,7 +272,8 @@
        "label": "Karcinom, tip se ne može odrediti",
        "label_en": "Carcinoma, type cannot be determined"
       }
-     ]
+     ],
+     "hint": "Skvamocelularni karcinom koji istovremeno zahvata grlić ili vulvu i vaginu smatra se tumorom grlića ili vulve. Ako odnos sa HPV nije poznat, izabrati NOS. Mikroinvazivni karcinom nije priznat entitet u vagini. Adenokarcinom u vagini je često sekundarni. „Kombinovani” neuroendokrini karcinom mora imati i ne-neuroendokrinu komponentu."
     },
     {
      "id": "histologic_type_comment",
@@ -321,7 +323,8 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Nijedan sistem nije preporučen; gradusi 1–3 se koriste radi ujednačenosti za karcinome sa skvamoznom ili žlezdanom diferencijacijom, nediferentovani karcinom se ne gradira (nije primenljivo)."
     },
     {
      "id": "site_involved_by_direct_tumor_extension",
@@ -332,11 +335,16 @@
     },
     {
      "id": "any_organ_not_selected_is_either_not_inv",
-     "label": "Organi koji nisu označeni nisu zahvaćeni ili nisu dostavljeni.",
-     "label_en": "Any organ not selected is either not involved or was not submitted.",
+     "label": "Mesta zahvaćena direktnim širenjem tumora",
+     "label_en": "Site(s) Involved by Direct Tumor Extension",
      "type": "choice",
      "required": true,
      "options": [
+      {
+       "id": "confined_to_vaginal_wall",
+       "label": "Ograničeno na zid vagine",
+       "label_en": "Confined to vaginal wall"
+      },
       {
        "id": "confined_to_vaginal_wall_invol",
        "label": "Ograničeno na zid vagine – zahvata subepitelno meko tkivo",
@@ -395,7 +403,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "Organ koji nije označen nije zahvaćen ili nije dostavljen. Za sluznicu mokraćne bešike i rektuma tumor mora da zahvata površinu sluznice. CAP dozvoljava više izbora; ovde je jedan izbor – izabrati najdalje mesto širenja, ostala navesti u komentaru tumora."
     },
     {
      "id": "lymphovascular_invasion",
@@ -469,7 +478,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "HSIL (VaIN 2–3) ili AIS navesti ako su prisutni, čak i kada je margina zahvaćena invazivnim karcinomom."
     },
     {
      "id": "closest_margin_to_invasive_carcinoma",
@@ -528,7 +538,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status_for_invasive_carcinoma",
       "in": [
@@ -776,7 +786,8 @@
        "label_en": "Regional lymph nodes present – cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Za gornje dve trećine vagine regionalni su karlični, parametrijalni, obturatorni, unutrašnji i spoljašnji ilijačni, zajednički ilijačni, sakralni, presakralni i paraaortni čvorovi; za donju trećinu ingvinalni i femoralni. Ostali zahvaćeni čvorovi su pM1. ITC do 0,2 mm = N0(i+), uz komentar kako su nađene. Sentinel čvorove navesti pod „Drugo”."
     },
     {
      "id": "number_of_nodes_with_tumor",
@@ -853,7 +864,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Navodi se samo kada u drugim čvorovima nema metastaza većih od 0,2 mm."
     },
     {
      "id": "nodal_site_with_tumor",
@@ -866,14 +878,15 @@
       "in": [
        "regional_lymph_nodes_present_t"
       ]
-     }
+     },
+     "hint": "Opcioni podatak; CAP dozvoljava više izbora, ovde jedan po listi (desno, levo, bez strane) – ostalo u komentaru."
     },
     {
      "id": "right_lymph_nodes",
      "label": "Desni limfni čvorovi",
      "label_en": "Right lymph nodes",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -954,7 +967,7 @@
      "label": "Levi limfni čvorovi",
      "label_en": "Left lymph nodes",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -1035,7 +1048,7 @@
      "label": "Limfni čvorovi, lateralnost nije navedena",
      "label_en": "Lymph nodes, laterality not specified",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -1214,9 +1227,7 @@
      "required": false,
      "show_if": {
       "item": "number_of_lymph_nodes_examined",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
@@ -1224,12 +1235,10 @@
      "label": "Desni limfni čvorovi",
      "label_en": "Right lymph nodes",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "number_of_lymph_nodes_examined",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -1305,12 +1314,10 @@
      "label": "Levi limfni čvorovi",
      "label_en": "Left lymph nodes",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "number_of_lymph_nodes_examined",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -1386,12 +1393,10 @@
      "label": "Limfni čvorovi, lateralnost nije navedena",
      "label_en": "Lymph nodes, laterality not specified",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "number_of_lymph_nodes_examined",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -1543,7 +1548,8 @@
        "label": "y (nakon terapije)",
        "label_en": "y (post-treatment)"
       }
-     ]
+     ],
+     "hint": "m = više primarnih tumora na istom mestu, zapisuje se kao pT(m)NM."
     },
     {
      "id": "pt_category",
@@ -1555,8 +1561,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
@@ -1612,7 +1617,8 @@
        "label_en": "pT4: Tumor invading the mucosa of the bladder or rectum## and / or extending beyond the true pelvis (bullous edema is not sufficient evidence to classify a tumor as T4)",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "Zid karlice: mišić, fascija, neurovaskularne strukture ili kosti karlice; hidronefroza ili afunkcionalni bubreg su posredni znak zahvatanja. pT4 zahteva zahvatanje sluznice bešike ili rektuma (bulozni edem nije dovoljan)."
     },
     {
      "id": "pn_category",
@@ -1624,14 +1630,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_regional_lymph_node_met",
@@ -1832,7 +1836,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

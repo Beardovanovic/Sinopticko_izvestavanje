@@ -3,13 +3,13 @@
  "title": "Opšti šablon – resekcija tumora",
  "report_title": "Sinoptički izveštaj: opšti šablon – resekcija tumora",
  "source": "CAP Tumor 1.1.0.0",
- "version": "1.1.0.0-sr1-auto",
+ "version": "1.1.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Opšti",
  "kind": "Resekcija",
  "cap_file": "Tumor_1.1.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -357,7 +357,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status",
       "in": [
@@ -561,9 +561,9 @@
      "type": "choice",
      "required": false,
      "show_if": {
-      "item": "number_of_lymph_nodes_with_tumor",
+      "item": "regional_lymph_node_status",
       "in": [
-       "cannot_be_determined"
+       "regional_lymph_nodes_present_t"
       ]
      },
      "options": [
@@ -671,7 +671,8 @@
      "label": "Testirani biomarkeri (ponoviti po potrebi)",
      "label_en": "Biomarkers Tested (repeat as needed)",
      "type": "header",
-     "required": true
+     "required": true,
+     "hint": "Biomarkere čije je testiranje još u toku navesti u Komentarima."
     },
     {
      "id": "biomarker_tested",
@@ -685,14 +686,22 @@
      "label": "Rezultati",
      "label_en": "Results",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "biomarker_tested",
+      "answered": true
+     }
     },
     {
      "id": "testing_method",
      "label": "Metoda testiranja",
      "label_en": "Testing Method",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "biomarker_tested",
+      "answered": true
+     }
     }
    ]
   },
@@ -705,7 +714,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

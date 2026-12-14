@@ -3,13 +3,13 @@
  "title": "Dojka – DCIS (biopsija)",
  "report_title": "Sinoptički izveštaj: dojka – DCIS (biopsija)",
  "source": "CAP Breast.DCIS_.Bx 1.1.0.0",
- "version": "1.1.0.0-sr1-auto",
+ "version": "1.1.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Dojka",
  "kind": "Biopsija",
  "cap_file": "Breast.DCIS_.Bx_1.1.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -94,7 +94,8 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "hint": "Lokalizaciju navesti prema radiološkoj oznaci (npr. „D1, 3 h, 20 mm od bradavice“ ili „gornji spoljašnji kvadrant“)."
     },
     {
      "id": "histologic_type",
@@ -165,7 +166,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Meriti najveći raspon u jednom cilindru; ne sabirati raspone iz više odvojenih cilindara (precenjuje veličinu). Raspon u cilindru može poslužiti za odluku o zračenju ako u eksciziji nema rezidualnog DCIS."
     },
     {
      "id": "architectural_pattern",
@@ -385,7 +387,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Neklasični podtipovi LCIS: pleomorfni (jedra >4 puta veća od limfocita ili kao kod DCIS visokog gradusa) i floridni (ćelije kao kod klasičnog LCIS, ali acinusi prošireni bez preostale intralobularne strome i/ili prečnika oko 40–50 ćelija). Komedonekroza u klasičnom LCIS može se smatrati varijantom (opisati pod „Drugo“)."
     },
     {
      "id": "additional_lesion_comment",
@@ -425,7 +428,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

@@ -3,13 +3,13 @@
  "title": "GIST – biomarkeri",
  "report_title": "Sinoptički izveštaj: GIST – biomarkeri",
  "source": "CAP GIST.Bmk 1.2.0.0",
- "version": "1.2.0.0-sr1-auto",
+ "version": "1.2.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Gastrointestinalni trakt",
  "kind": "Biomarkeri",
  "cap_file": "GIST.Bmk_1.2.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -122,7 +122,8 @@
        "label": "Ne može se interpretirati zbog odsustva unutrašnje kontrole",
        "label_en": "Cannot be interpreted due to absent internal control"
       }
-     ]
+     ],
+     "hint": "Sve GIST želuca skrinovati na gubitak SDH imunohistohemijski, najbolje SDHB (gubi se u svim SDH-deficijentnim GIST); gubitak SDHA ukazuje na mutaciju SDHA. Bolesnike sa SDH-deficijentnim GIST uputiti na genetsko savetovanje."
     },
     {
      "id": "other_ihc_studies",
@@ -196,7 +197,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Varijante navesti po HGVS nomenklaturi (npr. c.1727T>C, p.Leu576Pro), uz promenu na nivou proteina."
     },
     {
      "id": "kit_exons_assessed",
@@ -477,7 +479,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Za NTRK fuzije u GIST prednost imaju NGS ili FISH u odnosu na pan-TRK imunohistohemiju."
     },
     {
      "id": "other_gene_mutational_analysis",
@@ -571,7 +574,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

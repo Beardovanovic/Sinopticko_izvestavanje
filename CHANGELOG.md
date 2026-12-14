@@ -8,6 +8,30 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.150.0 — CAP šabloni provereni stavku po stavku i citologija usklađena sa knjigama SZO (2026-12-14)
+
+Svih 107 CAP šablona (dojka, ginekologija, urologija, digestivni trakt, glava i vrat, pluća, štitasta žlezda,
+hematopatologija, kosti i meka tkiva, koža, CNS, dečji tumori, obdukcija) upoređeno je stavku po stavku sa CAP PDF
+protokolom iste verzije, pročitanim u celini (smernice/cap/). Izveštaji: provera-pravila/cap-a.md, cap-b.md, cap-c.md,
+citologija.md. **Potpisani izveštaji se ne menjaju.** Bez procenata rizika, bez promene šeme baze.
+
+- **Šabloni.** Ispravljene greške konverzije: pitanja koja je CAP označio kao neobavezna (+) više nisu obavezna;
+  pogrešni uslovi prikaza (npr. Gleason 8+ procenti, lokalizacija ekstraprostatičnog širenja, ISH u biomarkerima dojke);
+  izgubljena uputstva i fusnote CAP-a vraćeni kao srpski saveti; „Komentar(i)” nije obavezan. Provereni šabloni imaju
+  verziju „…-sr2”. Nijedan id pitanja ili odgovora nije uklonjen; zamenjeni odgovori ostaju kao „stari izbor, ne koristiti”.
+- **pTNM.** pNX/pTX se više ne štampaju gde CAP kaže „nije dodeljeno” – red pTNM tada izostavlja tu kategoriju.
+  Sufiksi (m), (sn), (f), (sn)(i-)/(sn)(i+) i oznake y/r/m sada se štampaju i u CAP šablonima.
+- **Otvoreni nacrti.** U urološkim šablonima (bešika, bubreg, penis, prostata, testis, ureter/pijelon, uretra) i nekim
+  digestivnim šablonima novo pitanje „… – grupa” bira grupu histološkog tipa / gradusa (u uretri i lokalizaciju i
+  proširenost); otvoren nacrt mora da označi grupu pre potpisivanja i tada se raniji odgovor ponovo prikazuje.
+  Spojena pitanja o udaljenosti od margine (digestivni, glava i vrat i drugi) traže se ponovo u otvorenim nacrtima.
+- **Automatski predlozi (autocalc), ICCR i ICD-O.** Ispravke po tekstu CAP-a (npr. LAMN slepog creva, perihilarni
+  karcinom žučnih puteva pT4, sarkomatoidni karcinom penisa pT1b, čisti seminom za pT1a/b, vagina pT1, nadbubreg pN).
+- **Konzilijum i stope pozitivnosti.** HER2 ISH iz biomarkera dojke i ginekologije sada se vidi u listi konzilijuma;
+  subklonalni aberantni p53 se broji u stopama pozitivnosti.
+- **Citologija.** Pluća, pankreas i žučni putevi, limfni čvor, meka tkiva i dojka usklađeni sa knjigama SZO (dojka
+  prelazi sa Jokohame na SZO 2026).
+
 ## v0.149.0 — Štitasta žlezda: provera prema ATA 2015 za decu, ATA 2026 za trudnoću i Betezda 2023 (2026-12-13)
 
 Tri izvora koja je Bojan poslao pročitana su cela (iz Betezde 2023, koja je stigla kao tekst, nedostaju slike).

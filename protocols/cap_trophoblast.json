@@ -3,13 +3,13 @@
  "title": "Gestacijske trofoblastne neoplazme",
  "report_title": "Sinoptički izveštaj: gestacijske trofoblastne neoplazme",
  "source": "CAP Trophoblast 4.1.0.1",
- "version": "4.1.0.1-sr1-auto",
+ "version": "4.1.0.1-sr2",
  "staging": "AJCC-UICC 8, FIGO Cancer Report 2018",
  "summary": "tnm",
  "category": "Ginekologija",
  "kind": "Resekcija",
  "cap_file": "Trophoblast_4.1.0.1.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -54,7 +54,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Prethodnu hemioterapiju zbog poznatog gestacijskog trofoblastnog tumora treba navesti."
     },
     {
      "id": "hysterectomy_type",
@@ -245,7 +246,8 @@
        "label_en": "Other histologic type not listed (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Prenaglašeno mesto implantacije i nodus mesta placente su benigni, navode se odvojeno i ne stadijumiraju se. Kompozitne lezije (npr. ETT sa PSTT i/ili horiokarcinomom) svrstati u „Drugi”, uz navođenje komponenti. TNM i FIGO važe za horiokarcinom, invazivnu molu, PSTT i ETT."
     },
     {
      "id": "histologic_type_comment",
@@ -263,8 +265,8 @@
     },
     {
      "id": "any_organ_not_selected_is_either_not_inv",
-     "label": "Organi koji nisu označeni nisu zahvaćeni ili nisu dostavljeni.",
-     "label_en": "Any organ not selected is either not involved or was not submitted.",
+     "label": "Zahvaćeni drugi organi / tkiva",
+     "label_en": "Other Tissue / Organ Involvement",
      "type": "choice",
      "required": true,
      "options": [
@@ -313,7 +315,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "Organ koji nije označen nije zahvaćen ili nije dostavljen. Genitalne metastaze (vagina, široka veza, jajnik, jajovod) su pT2. CAP dozvoljava više izbora; ovde je jedan izbor – ostala zahvaćena mesta navesti u komentaru tumora."
     },
     {
      "id": "lymphovascular_invasion",
@@ -344,7 +347,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Nejasni ili sumnjivi fokusi (artefakt retrakcije, prenos ćelija) = „Dvosmisleno”, uz objašnjenje."
     },
     {
      "id": "tumor_comment",
@@ -413,7 +417,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status",
       "in": [
@@ -601,7 +605,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Gestacijski trofoblastni tumori nemaju N kategoriju: svaka metastaza u limfni čvor je udaljena metastaza (pM1b). Direktno širenje ili metastaza u negenitalne strukture klasifikuje se kroz pM."
     },
     {
      "id": "number_of_distant_metastases",
@@ -670,8 +675,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
@@ -691,7 +695,8 @@
        "label_en": "pT2: Tumor extends to other genital structures (ovary, tube, vagina, broad ligaments) by metastasis or direct extension",
        "code": "pT2"
       }
-     ]
+     ],
+     "hint": "Nema N kategorije za ove tumore."
     },
     {
      "id": "pm_category",
@@ -760,7 +765,8 @@
        "label": "IV: sva druga metastatska mesta",
        "label_en": "IV: All other metastatic sites"
       }
-     ]
+     ],
+     "hint": "FIGO stadijum (I–IV) se dopunjuje zbirom rizika po FIGO/SZO prognostičkom indeksu (npr. II:4); zbir uključuje kliničke podatke i dodeljuje ga kliničar, nije obavezan deo CAP protokola."
     }
    ]
   },
@@ -817,7 +823,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

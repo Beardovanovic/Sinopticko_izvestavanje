@@ -3,13 +3,13 @@
  "title": "Ginekološki tumori – biomarkeri",
  "report_title": "Sinoptički izveštaj: ginekološki tumori – biomarkeri",
  "source": "CAP Gynecologic.Bmk 1.3.0.0",
- "version": "1.3.0.0-sr1-auto",
+ "version": "1.3.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Ginekologija",
  "kind": "Biomarkeri",
  "cap_file": "Gynecologic.Bmk_1.3.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -117,7 +117,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Pozitivno = 1% ili više tumorskih ćelija sa nuklearnim bojenjem; procenat se može dati i kao kategorija (npr. 10–20%), a značajnu regionalnu razliku navesti. Unutrašnja kontrola: neneoplastične žlezde, stroma endometrijuma ili miometrijum; bez nje ponoviti na drugom uzorku ako postoji. Fiksacija u puferisanom formalinu 6–72 h."
     },
     {
      "id": "percentage_of_cells_with_nuclear_positiv",
@@ -176,9 +177,7 @@
      "required": false,
      "show_if": {
       "item": "estrogen_receptor_status",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
@@ -189,9 +188,7 @@
      "required": true,
      "show_if": {
       "item": "estrogen_receptor_status",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -227,9 +224,7 @@
      "required": true,
      "show_if": {
       "item": "estrogen_receptor_status",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -286,7 +281,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Pozitivno = 1% ili više tumorskih ćelija sa nuklearnim bojenjem; procenat se može dati i kao kategorija (npr. 10–20%), a značajnu regionalnu razliku navesti. Unutrašnja kontrola: neneoplastične žlezde, stroma endometrijuma ili miometrijum; bez nje ponoviti na drugom uzorku ako postoji. Fiksacija u puferisanom formalinu 6–72 h."
     },
     {
      "id": "percentage_of_cells_with_nuclear_positiv_2",
@@ -345,9 +341,7 @@
      "required": false,
      "show_if": {
       "item": "progesterone_receptor_status",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
@@ -358,9 +352,7 @@
      "required": true,
      "show_if": {
       "item": "progesterone_receptor_status",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -396,9 +388,7 @@
      "required": true,
      "show_if": {
       "item": "progesterone_receptor_status",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -469,7 +459,8 @@
        "label": "Na osnovu kriterijuma za uključivanje za trastuzumab-derukstekan u kliničkoj studiji faze II DESTINY-PanTumor02 (NCT04482309) za karcinom endometrijuma, grlića materice ili jajnika",
        "label_en": "Based on the enrollment criteria for Trastuzumab-deruxtecan in the DESTINY-PanTumor02 phase II clinical trial (NCT04482309) for endometrial, cervical or ovarian carcinoma"
       }
-     ]
+     ],
+     "hint": "NCCN preporučuje HER2 za serozni karcinom endometrijuma i karcinosarkom, i razmatranje kod svih p53-abnormalnih karcinoma. Ako se testira za oba leka, izabrati oba sistema. Procenat ćelija sa jakim kompletnim ili bazolateralnim / lateralnim membranskim bojenjem može se dodatno navesti u komentaru."
     },
     {
      "id": "her2_status_for_trastuzumab_use",
@@ -488,19 +479,49 @@
        "id": "negative_for_protein_overexpre",
        "label": "Negativan (skor 0) za prekomernu ekspresiju proteina",
        "label_en": "Negative (score 0) for protein overexpression"
+      },
+      {
+       "id": "negative_score_1",
+       "label": "Negativan (skor 1+) za prekomernu ekspresiju proteina",
+       "label_en": "Negative (score 1+) for protein overexpression"
+      },
+      {
+       "id": "equivocal_for_protein_overexpr",
+       "label": "Granično (skor 2+) za prekomernu ekspresiju proteina",
+       "label_en": "Equivocal (score 2+) for protein overexpression"
+      },
+      {
+       "id": "positive_for_protein_overexpre",
+       "label": "Pozitivan (3+) za prekomernu ekspresiju proteina",
+       "label_en": "Positive (3+) for protein overexpression"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
       }
-     ]
+     ],
+     "hint": "Kriterijumi studije NCT01367002: 0 = bez bojenja; 1+ = slabo / jedva vidljivo nekompletno bojenje u bilo kom udelu ili slabo kompletno u manje od 10% ćelija; 2+ = jako kompletno ili bazolateralno / lateralno u 30% ili manje, ili slabo do umereno u 10% ili više ćelija (obavezan refleksni ISH na istom uzorku); 3+ = jako kompletno ili bazolateralno / lateralno u više od 30% ćelija. Bojenje je u endometrijumu često lateralno / bazolateralno, a heterogenost česta."
     },
     {
      "id": "than_10_of_tumor_cells",
-     "label": "od 10% tumorskih ćelija",
-     "label_en": "than 10% of tumor cells",
+     "label": "Status HER2 za primenu trastuzumaba (staro pitanje)",
+     "label_en": "HER2 Status for Trastuzumab Use (old question)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
-      "item": "her2_scoring_system",
-      "in": [
-       "based_on_the_enrollment_criter"
+      "all": [
+       {
+        "item": "her2_scoring_system",
+        "in": [
+         "based_on_the_enrollment_criter"
+        ]
+       },
+       {
+        "item": "her2_status_for_trastuzumab_use",
+        "answered": false
+       }
       ]
      },
      "options": [
@@ -509,18 +530,27 @@
        "label": "Negativan (skor 1+) za prekomernu ekspresiju proteina",
        "label_en": "Negative (score 1+) for protein overexpression"
       }
-     ]
+     ],
+     "hint": "Ostaje samo zbog ranije sačuvanih odgovora; odgovor dati u pitanju iznad."
     },
     {
      "id": "staining_in_greater_than_or_equal_to_10",
-     "label": "bojenje u 10% ili više tumorskih ćelija",
-     "label_en": "staining in greater than or equal to 10% of tumor cells",
+     "label": "Status HER2 za primenu trastuzumaba (staro pitanje)",
+     "label_en": "HER2 Status for Trastuzumab Use (old question)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
-      "item": "her2_scoring_system",
-      "in": [
-       "based_on_the_enrollment_criter"
+      "all": [
+       {
+        "item": "her2_scoring_system",
+        "in": [
+         "based_on_the_enrollment_criter"
+        ]
+       },
+       {
+        "item": "her2_status_for_trastuzumab_use",
+        "answered": false
+       }
       ]
      },
      "options": [
@@ -540,7 +570,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Ostaje samo zbog ranije sačuvanih odgovora; odgovor dati u pitanju iznad."
     },
     {
      "id": "her2_in_situ_hybridization_testing_statu",
@@ -549,9 +580,19 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "staining_in_greater_than_or_equal_to_10",
-      "in": [
-       "equivocal_for_protein_overexpr"
+      "any": [
+       {
+        "item": "her2_status_for_trastuzumab_use",
+        "in": [
+         "equivocal_for_protein_overexpr"
+        ]
+       },
+       {
+        "item": "staining_in_greater_than_or_equal_to_10",
+        "in": [
+         "equivocal_for_protein_overexpr"
+        ]
+       }
       ]
      },
      "options": [
@@ -590,32 +631,59 @@
        "id": "negative_for_protein_overexpre",
        "label": "Negativan (skor 0) za prekomernu ekspresiju proteina",
        "label_en": "Negative (score 0) for protein overexpression"
+      },
+      {
+       "id": "negative_score_1",
+       "label": "Negativan (skor 1+) za prekomernu ekspresiju proteina",
+       "label_en": "Negative (score 1+) for protein overexpression"
+      },
+      {
+       "id": "equivocal_for_protein_overexpr",
+       "label": "Granično (skor 2+) za prekomernu ekspresiju proteina",
+       "label_en": "Equivocal (score 2+) for protein overexpression"
+      },
+      {
+       "id": "positive_for_protein_overexpre",
+       "label": "Pozitivan (3+) za prekomernu ekspresiju proteina",
+       "label_en": "Positive (3+) for protein overexpression"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
       }
-     ]
+     ],
+     "hint": "Kriterijumi studije DESTINY-PanTumor02 (kao za želudac). Biopsija: 0 = bez bojenja ijedne ćelije; 1+ = grupa od 5 ili više ćelija sa slabim / jedva vidljivim membranskim bojenjem; 2+ = grupa sa slabim do umerenim kompletnim, bazolateralnim ili lateralnim bojenjem; 3+ = grupa sa jakim takvim bojenjem (bez obzira na procenat). Hirurški uzorak: 0 = bez bojenja ili bojenje u manje od 10% ćelija; 1+ = slabo / jedva vidljivo nekompletno u 10% ili više; 2+ = slabo do umereno kompletno, bazolateralno ili lateralno u 10% ili više; 3+ = jako u 10% ili više ćelija. ISH nije indikovan za procenu podobnosti za T-DXd."
     },
     {
      "id": "irrespective_of_percentage_of_positive_t",
      "label": "bez obzira na procenat pozitivnih tumorskih ćelija; hirurški uzorak: slabo / jedva vidljivo nekompletno",
      "label_en": "irrespective of percentage of positive tumor cells; Surgical specimen: Faint / barely perceptible incomplete",
      "type": "header",
-     "required": true,
+     "required": false,
      "show_if": {
-      "item": "her2_scoring_system",
-      "in": [
-       "based_on_the_enrollment_criter_2"
-      ]
+      "any": []
      }
     },
     {
      "id": "membrane_staining_in_greater_than_or_equ",
-     "label": "membransko bojenje u 10% ili više tumorskih ćelija",
-     "label_en": "membrane staining in greater than or equal to 10% tumor cells",
+     "label": "Status HER2 za primenu trastuzumab-derukstekana (staro pitanje)",
+     "label_en": "HER2 Status for Trastuzumab-deruxtecan Use (old question)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
-      "item": "her2_scoring_system",
-      "in": [
-       "based_on_the_enrollment_criter_2"
+      "all": [
+       {
+        "item": "her2_scoring_system",
+        "in": [
+         "based_on_the_enrollment_criter_2"
+        ]
+       },
+       {
+        "item": "her2_status_for_trastuzumab_deruxtecan_u",
+        "answered": false
+       }
       ]
      },
      "options": [
@@ -624,31 +692,37 @@
        "label": "Negativan (skor 1+) za prekomernu ekspresiju proteina",
        "label_en": "Negative (score 1+) for protein overexpression"
       }
-     ]
+     ],
+     "hint": "Ostaje samo zbog ranije sačuvanih odgovora; odgovor dati u pitanju iznad."
     },
     {
      "id": "membrane_staining_irrespective_of_percen",
      "label": "membransko bojenje bez obzira na procenat pozitivnih tumorskih ćelija; hirurški uzorak: slabo do umereno,",
      "label_en": "membrane staining irrespective of percentage of positive tumor cells; Surgical specimen: Weak to moderate,",
      "type": "header",
-     "required": true,
+     "required": false,
      "show_if": {
-      "item": "her2_scoring_system",
-      "in": [
-       "based_on_the_enrollment_criter_2"
-      ]
+      "any": []
      }
     },
     {
      "id": "complete_basolateral_or_lateral_membrane",
-     "label": "kompletno, bazolateralno ili lateralno membransko bojenje u 10% ili više tumorskih ćelija",
-     "label_en": "complete, basolateral or lateral membrane staining in greater than or equal to 10% of tumor cells",
+     "label": "Status HER2 za primenu trastuzumab-derukstekana (staro pitanje)",
+     "label_en": "HER2 Status for Trastuzumab-deruxtecan Use (old question)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
-      "item": "her2_scoring_system",
-      "in": [
-       "based_on_the_enrollment_criter_2"
+      "all": [
+       {
+        "item": "her2_scoring_system",
+        "in": [
+         "based_on_the_enrollment_criter_2"
+        ]
+       },
+       {
+        "item": "her2_status_for_trastuzumab_deruxtecan_u",
+        "answered": false
+       }
       ]
      },
      "options": [
@@ -668,7 +742,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Ostaje samo zbog ranije sačuvanih odgovora; odgovor dati u pitanju iznad."
     },
     {
      "id": "test_type_3",
@@ -678,9 +753,7 @@
      "required": true,
      "show_if": {
       "item": "her2_scoring_system",
-      "in": [
-       "based_on_the_enrollment_criter_2"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -716,9 +789,7 @@
      "required": true,
      "show_if": {
       "item": "her2_scoring_system",
-      "in": [
-       "based_on_the_enrollment_criter_2"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -805,7 +876,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Standard su sva četiri proteina; algoritam sa dva antitela (PMS2 i MSH6) je validiran i može se koristiti (npr. malo tkiva)."
     },
     {
      "id": "nuclear_mlh1_expression",
@@ -958,24 +1030,19 @@
      "type": "header",
      "required": false,
      "show_if": {
-      "item": "mismatch_repair_protein_status",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "any": []
      },
      "note": "D"
     },
     {
      "id": "clinical_correlation_with_genetic_counse",
-     "label": "preporučuje se klinička korelacija sa genetskim savetovanjem radi procene potrebe za germinativnim testiranjem.",
-     "label_en": "clinical correlation with genetic counseling is recommended to assess the need for germline testing.",
+     "label": "Interpretacija imunohistohemije (IHH) za mismatch repair (MMR) proteine",
+     "label_en": "Immunohistochemistry (IHC) Interpretation for Mismatch Repair (MMR) Proteins",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "mismatch_repair_protein_status",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -1015,7 +1082,9 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "note": "D",
+     "hint": "Postoje izuzeci od ovih tumačenja; rezultate ne posmatrati izolovano – preporučuje se klinička korelacija sa genetskim savetovanjem radi procene potrebe za germinativnim testiranjem. Gubitak se navodi samo uz pozitivnu unutrašnju kontrolu; citoplazmatsko, nukleolarno ili tačkasto bojenje nije očuvana ekspresija. Subklonski gubitak navesti sa najverovatnijim uzrokom (npr. POLE)."
     },
     {
      "id": "mlh1_promoter_methylation_analysis_statu",
@@ -1069,6 +1138,11 @@
        "label_en": "Normal (wild-type) expression"
       },
       {
+       "id": "abnormal",
+       "label": "Abnormalna (mutirana) ekspresija",
+       "label_en": "Abnormal (mutated) expression"
+      },
+      {
        "id": "abnormal_expression_overexpres",
        "label": "Abnormalna (mutirana) ekspresija – prekomerna ekspresija (jaka, difuzna nuklearna ekspresija)",
        "label_en": "Abnormal (mutated) expression – overexpression (strong, diffuse nuclear expression)"
@@ -1082,6 +1156,11 @@
        "id": "abnormal_expression_cytoplasmi",
        "label": "Abnormalna (mutirana) ekspresija – citoplazmatsko bojenje (sa ili bez nuklearne ekspresije)",
        "label_en": "Abnormal (mutated) expression – cytoplasmic staining (with or without nuclear expression)"
+      },
+      {
+       "id": "subclonal_abnormal",
+       "label": "Subklonska abnormalna (mutirana) ekspresija",
+       "label_en": "Subclonal abnormal (mutated) expression"
       },
       {
        "id": "subclonal_abnormal_expression",
@@ -1110,7 +1189,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Prekomerna ekspresija = difuzno jako nuklearno bojenje u najmanje 80% ćelija; null = bez nuklearnog i citoplazmatskog bojenja uz pozitivnu unutrašnju kontrolu; citoplazmatsko = sa ili bez nuklearnog. Divlji tip = nuklearno bojenje različitog intenziteta pomešano sa negativnim jedrima. Subklonski = abnormalni obrazac u delu tumora. Status TP53 mutacije se može navesti ako je poznat."
     },
     {
      "id": "p53_comment",
@@ -1149,7 +1229,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "CPS = broj PD-L1 pozitivnih ćelija (tumorske sa membranskim bojenjem bilo kog intenziteta + tumoru pridružene imunske ćelije sa membranskim ili citoplazmatskim bojenjem) / broj vijabilnih tumorskih ćelija × 100, najviše 100; najmanje 100 vijabilnih ćelija; prosek celog tumora, objektiv 20×; isključiti stromalne ćelije, neutrofile i plazma ćelije."
     },
     {
      "id": "alternate_scoring_system_3",
@@ -1159,9 +1240,7 @@
      "required": false,
      "show_if": {
       "item": "pd_l1_status",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
@@ -1172,9 +1251,7 @@
      "required": true,
      "show_if": {
       "item": "pd_l1_status",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -1210,9 +1287,7 @@
      "required": true,
      "show_if": {
       "item": "pd_l1_status",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -1265,7 +1340,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kontrola: normalan jajovod (umereno cirkumferentno membransko bojenje epitela, stroma negativna). Za pozitivan i negativan rezultat preporučuje se ponovno očitavanje drugog patologa."
     },
     {
      "id": "alternate_scoring_system_4",
@@ -1275,9 +1351,7 @@
      "required": false,
      "show_if": {
       "item": "folate_receptor_alpha_status",
-      "in": [
-       "other"
-      ]
+      "answered": true
      }
     },
     {
@@ -1288,9 +1362,7 @@
      "required": true,
      "show_if": {
       "item": "folate_receptor_alpha_status",
-      "in": [
-       "other"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -1326,9 +1398,7 @@
      "required": true,
      "show_if": {
       "item": "folate_receptor_alpha_status",
-      "in": [
-       "other"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -1364,14 +1434,17 @@
      "label_en": "HER2 by In Situ Hybridization",
      "type": "header",
      "required": false,
-     "note": "C"
+     "note": "C",
+     "show_if": {
+      "any": []
+     }
     },
     {
      "id": "number_of_observers_and_number_of_tumor",
-     "label": "„Broj posmatrača” i „Broj prebrojanih tumorskih ćelija” obavezni su samo kada je izabrano Negativno ili Pozitivno.",
-     "label_en": "\"Number of Observers\" and \"Number of Tumor Cells Counted\" are required only when Negative or Positive is selected.",
+     "label": "HER2 in situ hibridizacijom (ISH)",
+     "label_en": "HER2 by In Situ Hybridization",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "negative",
@@ -1389,7 +1462,9 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "note": "C",
+     "hint": "„Broj posmatrača” i „Broj prebrojanih tumorskih ćelija” obavezni su samo kod Negativno ili Pozitivno. Za trastuzumab: pozitivno = odnos HER2/CEP17 2,0 ili više, ili odnos manji od 2,0 uz prosečno 6 ili više kopija HER2 po jedru. Brojati najmanje 20 susednih ćelija u području najjače IHH ekspresije; heterogenost amplifikacije navesti."
     },
     {
      "id": "number_of_observers",
@@ -1400,7 +1475,8 @@
      "show_if": {
       "item": "number_of_observers_and_number_of_tumor",
       "in": [
-       "cannot_be_determined"
+       "negative",
+       "positive"
       ]
      },
      "hint": "obavezno samo ako je primenljivo"
@@ -1414,7 +1490,8 @@
      "show_if": {
       "item": "number_of_observers_and_number_of_tumor",
       "in": [
-       "cannot_be_determined"
+       "negative",
+       "positive"
       ]
      },
      "hint": "obavezno samo ako je primenljivo"
@@ -1427,9 +1504,7 @@
      "required": true,
      "show_if": {
       "item": "number_of_observers_and_number_of_tumor",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -1504,9 +1579,7 @@
      "required": false,
      "show_if": {
       "item": "number_of_observers_and_number_of_tumor",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -1530,9 +1603,7 @@
      "required": false,
      "show_if": {
       "item": "number_of_observers_and_number_of_tumor",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -1587,9 +1658,7 @@
      "required": true,
      "show_if": {
       "item": "number_of_observers_and_number_of_tumor",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -1638,6 +1707,11 @@
        "label_en": "MSI-Stable (MSS)"
       },
       {
+       "id": "msi_low",
+       "label": "MSI-niska (MSI-L)",
+       "label_en": "MSI-Low (MSI-L)"
+      },
+      {
        "id": "msi_low_1_29_of_the_markers_ex",
        "label": "MSI-nizak (MSI-L) – 1–29% markera pokazuje nestabilnost",
        "label_en": "MSI-Low (MSI-L) – 1-29% of the markers exhibit instability"
@@ -1652,6 +1726,11 @@
        "label": "MSI-nizak (MSI-L) – drugo (navesti)",
        "label_en": "MSI-Low (MSI-L) – other (specify)",
        "input": "text"
+      },
+      {
+       "id": "msi_high",
+       "label": "MSI-visoka (MSI-H)",
+       "label_en": "MSI-High (MSI-H)"
       },
       {
        "id": "msi_high_greater_than_or_equal",
@@ -1675,7 +1754,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "MSI-H / MMR-deficijentan fenotip može biti indikacija za testiranje na Linčov sindrom i genetsko savetovanje; ako MMR IHH nije urađena, preporučiti je. U endometrijumu MSI ima manju osetljivost od MMR IHH."
     },
     {
      "id": "test_type_7",
@@ -1685,9 +1765,7 @@
      "required": true,
      "show_if": {
       "item": "microsatellite_instability_interpretatio",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -1746,7 +1824,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "BRAF testiranje nema ulogu kod ginekoloških tumora."
     },
     {
      "id": "specify_percentage_of_methylation",
@@ -1769,9 +1848,7 @@
      "required": true,
      "show_if": {
       "item": "mlh1_promoter_methylation_analysis",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -1853,9 +1930,7 @@
      "required": true,
      "show_if": {
       "item": "biomarkers_scored_by_image_analysis",
-      "in": [
-       "folate_receptor_alpha"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -1908,7 +1983,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
