@@ -3,13 +3,13 @@
  "title": "Prostata – iglena biopsija (nivo slučaja)",
  "report_title": "Sinoptički izveštaj: prostata – iglena biopsija (nivo slučaja)",
  "source": "CAP Prostate.Needle.Case.Bx 1.1.0.0",
- "version": "1.1.0.0-sr1-auto",
+ "version": "1.1.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Genitourinarni trakt",
  "kind": "Biopsija",
  "cap_file": "Prostate.Needle.Case.Bx_1.1.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -230,6 +230,31 @@
      "note": "B"
     },
     {
+     "id": "histologic_type_groups",
+     "label": "Histološki tip – grupa",
+     "label_en": "Histologic Type – group",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "glandular",
+       "label": "Žlezdana",
+       "label_en": "Glandular"
+      },
+      {
+       "id": "squamous",
+       "label": "Skvamozna",
+       "label_en": "Squamous"
+      },
+      {
+       "id": "neuroendocrine",
+       "label": "Neuroendokrina / drugi tip / tip se ne može odrediti",
+       "label_en": "Neuroendocrine / other type / type cannot be determined"
+      }
+     ],
+     "hint": "Izabrati jednu ili više grupa; čisti neuroendokrini ili skvamocelularni karcinom može biti udružen sa adenokarcinomom (tada označiti obe grupe). Više tipova unutar iste grupe (npr. acinarni i duktalni adenokarcinom) navesti u komentaru histološkog tipa. Protokol se ne primenjuje na urotelni karcinom."
+    },
+    {
      "id": "glandular",
      "label": "Žlezdana",
      "label_en": "Glandular",
@@ -271,7 +296,13 @@
        "label": "Duktalni adenokarcinom",
        "label_en": "Ductal adenocarcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "glandular"
+      ]
+     }
     },
     {
      "id": "squamous",
@@ -295,7 +326,13 @@
        "label": "Bazalnoćelijski (adenoidni cistični) karcinom",
        "label_en": "Basal cell (adenoid cystic) carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "squamous"
+      ]
+     }
     },
     {
      "id": "neuroendocrine",
@@ -336,7 +373,14 @@
        "label_en": "Carcinoma, type cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "neuroendocrine"
+      ]
+     },
+     "hint": "Ova grupa sadrži i „Drugi histološki tip koji nije naveden” i „Karcinom, tip se ne može odrediti”."
     },
     {
      "id": "histologic_type_comment",
@@ -424,7 +468,8 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Primenjuje se kada 2 ili više mesta (posuda) sadrže karcinom različitog Gleason skora. Glisonov skor u biopsiji = primarni (dominantni) + najviši od nedominantnih obrazaca; manji (<5%) sekundarni obrazac višeg gradusa se navodi, nižeg ne. Kod tri obrasca: dominantni + najviši. Gradusna grupa se navodi uz Glisonov skor; >95% loše formiranih / spojenih / kribriformnih žlezda = gradusna grupa 4."
     },
     {
      "id": "site_with_highest_gleason_score",
@@ -433,9 +478,25 @@
      "type": "multi",
      "required": false,
      "show_if": {
-      "item": "highest_grade",
-      "in": [
-       "not_applicable"
+      "all": [
+       {
+        "item": "highest_grade",
+        "answered": true
+       },
+       {
+        "item": "highest_grade",
+        "in": [
+         "grade_group_1",
+         "grade_group_2",
+         "grade_group_3",
+         "grade_group_4",
+         "grade_group_4_2",
+         "grade_group_4_3",
+         "grade_group_5",
+         "grade_group_5_2",
+         "grade_group_5_3"
+        ]
+       }
       ]
      },
      "options": [
@@ -654,7 +715,8 @@
        "label": "Gradusna grupa 5 (Gleason skor 5 + 5 = 10)",
        "label_en": "Grade group 5 (Gleason Score 5 + 5 = 10)"
       }
-     ]
+     ],
+     "hint": "Obavezno samo kada 2 ili više mesta (posuda) sadrže karcinom različitog Gleason skora; inače „Nije primenljivo”. Procenat obrasca 4 navodi se kod svih Glison 7 (3+4, 4+3); kod malog žarišta (<10% cilindra) uz komentar da je žarište premalo za pouzdanu procenu."
     },
     {
      "id": "percentage_of_pattern_4",
@@ -750,6 +812,11 @@
      "show_if": {
       "item": "overall_grade",
       "in": [
+       "grade_group_4",
+       "grade_group_4_2",
+       "grade_group_4_3",
+       "grade_group_5",
+       "grade_group_5_2",
        "grade_group_5_3"
       ]
      }
@@ -763,6 +830,11 @@
      "show_if": {
       "item": "overall_grade",
       "in": [
+       "grade_group_4",
+       "grade_group_4_2",
+       "grade_group_4_3",
+       "grade_group_5",
+       "grade_group_5_2",
        "grade_group_5_3"
       ]
      }
@@ -774,10 +846,7 @@
      "type": "header",
      "required": false,
      "show_if": {
-      "item": "overall_grade",
-      "in": [
-       "grade_group_5_3"
-      ]
+      "any": []
      }
     },
     {
@@ -787,22 +856,35 @@
      "type": "header",
      "required": true,
      "show_if": {
-      "item": "overall_grade",
-      "in": [
-       "grade_group_5_3"
-      ]
+      "any": []
      }
     },
     {
      "id": "topographic_location_of_positive_sites_m",
-     "label": "topografsku lokalizaciju pozitivnih mesta, morfologiju tumora i obim pozitivnih mesta.",
-     "label_en": "topographic location of positive sites, morphology of the tumor, and the extent of positive sites.",
+     "label": "Tehnika ukupnog gradusa sistematske biopsije",
+     "label_en": "Systematic Overall Grade Technique",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
-      "item": "overall_grade",
-      "in": [
-       "grade_group_5_3"
+      "all": [
+       {
+        "item": "overall_grade",
+        "answered": true
+       },
+       {
+        "item": "overall_grade",
+        "in": [
+         "grade_group_1",
+         "grade_group_2",
+         "grade_group_3",
+         "grade_group_4",
+         "grade_group_4_2",
+         "grade_group_4_3",
+         "grade_group_5",
+         "grade_group_5_2",
+         "grade_group_5_3"
+        ]
+       }
       ]
      },
      "options": [
@@ -816,7 +898,8 @@
        "label": "Kompozitni",
        "label_en": "Composite"
       }
-     ]
+     ],
+     "hint": "Globalni gradus uzima u obzir sve obrasce u svim pozitivnim cilindrima bez obzira na topografsku raspodelu; kompozitni gradus uzima u obzir susednu topografsku lokalizaciju pozitivnih mesta, morfologiju tumora i obim pozitivnih mesta (bolje odgovara gradusu u radikalnoj prostatektomiji)."
     },
     {
      "id": "targeted_biopsy_grade",
@@ -881,7 +964,8 @@
        "label": "Gradusna grupa 5 (Gleason skor 5 + 5 = 10)",
        "label_en": "Grade group 5 (Gleason Score 5 + 5 = 10)"
       }
-     ]
+     ],
+     "hint": "Gradus ciljane biopsije već odgovara kompozitnom gradusu (globalni gradus nije primenljiv). Procenat obrasca 4 navodi se kod svih Glison 7 (3+4, 4+3); kod malog žarišta (<10% cilindra) uz komentar da je žarište premalo za pouzdanu procenu."
     },
     {
      "id": "percentage_of_pattern_4_4",
@@ -977,6 +1061,11 @@
      "show_if": {
       "item": "targeted_biopsy_grade",
       "in": [
+       "grade_group_4",
+       "grade_group_4_2",
+       "grade_group_4_3",
+       "grade_group_5",
+       "grade_group_5_2",
        "grade_group_5_3"
       ]
      }
@@ -990,6 +1079,11 @@
      "show_if": {
       "item": "targeted_biopsy_grade",
       "in": [
+       "grade_group_4",
+       "grade_group_4_2",
+       "grade_group_4_3",
+       "grade_group_5",
+       "grade_group_5_2",
        "grade_group_5_3"
       ]
      }
@@ -1001,9 +1095,25 @@
      "type": "text",
      "required": false,
      "show_if": {
-      "item": "targeted_biopsy_grade",
-      "in": [
-       "grade_group_5_3"
+      "all": [
+       {
+        "item": "targeted_biopsy_grade",
+        "answered": true
+       },
+       {
+        "item": "targeted_biopsy_grade",
+        "in": [
+         "grade_group_1",
+         "grade_group_2",
+         "grade_group_3",
+         "grade_group_4",
+         "grade_group_4_2",
+         "grade_group_4_3",
+         "grade_group_5",
+         "grade_group_5_2",
+         "grade_group_5_3"
+        ]
+       }
       ]
      }
     },
@@ -1065,7 +1175,8 @@
        "label": "Gradusna grupa 5 (Gleason skor 5 + 5 = 10)",
        "label_en": "Grade group 5 (Gleason Score 5 + 5 = 10)"
       }
-     ]
+     ],
+     "hint": "Kada se skorovi sistematske i ciljane biopsije razlikuju, može se navesti globalni ili kompozitni gradus koji uključuje obe."
     },
     {
      "id": "percentage_of_pattern_4_7",
@@ -1159,21 +1270,23 @@
      "type": "header",
      "required": false,
      "show_if": {
-      "item": "combined_systematic_and_targeted_biopsy",
-      "in": [
-       "grade_group_5_3"
-      ]
+      "any": []
      }
     },
     {
      "id": "gleason_score_8_and_above",
-     "label": "Gleason skor 8 i više)",
-     "label_en": "Gleason Score 8 and above)",
+     "label": "Procenat obrasca 4 (primenljivo za Gleason skor kombinovane sistematske i ciljane biopsije 8 i više)",
+     "label_en": "Percentage of Pattern 4 (applicable for Combined Systematic and Targeted Biopsy Gleason Score 8 and above)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "combined_systematic_and_targeted_biopsy",
       "in": [
+       "grade_group_4",
+       "grade_group_4_2",
+       "grade_group_4_3",
+       "grade_group_5",
+       "grade_group_5_2",
        "grade_group_5_3"
       ]
      }
@@ -1185,21 +1298,23 @@
      "type": "header",
      "required": false,
      "show_if": {
-      "item": "combined_systematic_and_targeted_biopsy",
-      "in": [
-       "grade_group_5_3"
-      ]
+      "any": []
      }
     },
     {
      "id": "gleason_score_8_and_above_2",
-     "label": "Gleason skor 8 i više)",
-     "label_en": "Gleason Score 8 and above)",
+     "label": "Procenat obrasca 5 (primenljivo za Gleason skor kombinovane sistematske i ciljane biopsije 8 i više)",
+     "label_en": "Percentage of Pattern 5 (applicable for Combined Systematic and Targeted Biopsy Gleason Score 8 and above)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "combined_systematic_and_targeted_biopsy",
       "in": [
+       "grade_group_4",
+       "grade_group_4_2",
+       "grade_group_4_3",
+       "grade_group_5",
+       "grade_group_5_2",
        "grade_group_5_3"
       ]
      }
@@ -1228,7 +1343,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Čist IDC se ne gradira. ISUP preporučuje uključivanje IDC u gradus invazivnog karcinoma, GUPS ne – navesti koji pristup je primenjen. Razlikovati od PIN visokog gradusa i atipične intraduktalne proliferacije (AIP)."
     },
     {
      "id": "idc_incorporated_into_grade",
@@ -1290,7 +1406,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "ISUP: konfluentna ploča malignih epitelnih ćelija sa više lumena vidljivih na malom uvećanju (x10), bez strome ili mucina između."
     },
     {
      "id": "treatment_effect",
@@ -1298,7 +1415,7 @@
      "label_en": "Treatment Effect",
      "type": "multi",
      "required": true,
-     "hint": "obavezno samo ako je primenljivo",
+     "hint": "obavezno samo ako je primenljivo Posle terapije gradus se ne određuje za karcinom sa efektom terapije, ali se može odrediti za karcinom bez tog efekta (de novo).",
      "options": [
       {
        "id": "no_known_presurgical_therapy",
@@ -1386,7 +1503,8 @@
        "label": "Ne može se odrediti",
        "label_en": "Cannot be determined"
       }
-     ]
+     ],
+     "hint": "Navodi se uvek, osim kada fragmentacija onemogućava tačno brojanje."
     },
     {
      "id": "tumor_measurement_technique",
@@ -1410,7 +1528,8 @@
        "label": "Smatrati multipla žarišta diskontinuiranim tumorom",
        "label_en": "Consider multiple foci as discontinuous tumor"
       }
-     ]
+     ],
+     "hint": "Kod diskontinuiranog zahvatanja može se navesti oba načina (žarišta kao kontinuirani i kao diskontinuirani tumor); merenje od kraja do kraja bolje odgovara nalazu prostatektomije."
     },
     {
      "id": "greatest_percentage_of_core_involvement",
@@ -1494,9 +1613,17 @@
      "type": "multi",
      "required": false,
      "show_if": {
-      "item": "greatest_percentage_of_core_involvement",
-      "in": [
-       "cannot_be_determined"
+      "all": [
+       {
+        "item": "greatest_percentage_of_core_involvement",
+        "answered": true
+       },
+       {
+        "item": "greatest_percentage_of_core_involvement",
+        "not_in": [
+         "cannot_be_determined"
+        ]
+       }
       ]
      },
      "options": [
@@ -1817,7 +1944,11 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "greatest_length_of_core_involvement_by_c",
+      "answered": true
+     }
     },
     {
      "id": "percentage_of_total_prostatic_tissue_inv",
@@ -1873,7 +2004,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Masno tkivo u biopsiji se smatra ekstraprostatičnim; zahvatanje = najmanje pT3a."
     },
     {
      "id": "seminal_vesicle_invasion",
@@ -1906,7 +2038,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "pT3b samo za mišićni zid ekstraprostatičnog dela semene kesice; nenamerno uzorkovana intraprostatična semena kesica nije pT3b – navesti u komentaru."
     },
     {
      "id": "lymphatic_and_or_vascular_invasion",
@@ -2001,7 +2134,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Izolovani PIN visokog gradusa (bez karcinoma) navesti, posebno na više mesta; uz karcinom je opciono. Kribriformni PIN visokog gradusa sada je AIP."
     }
    ],
    "note": "E"
@@ -2015,7 +2149,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
