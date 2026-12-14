@@ -281,3 +281,142 @@ def test_skin_pt_by_size_and_depth(P):
     assert _code(p, sz("41"), "pt_category") == "pT3"
     deep = dict(sz("15"), **_num("tumor_depth_of_invasion", "specify_depth_in_millimeters", "7"))
     assert _code(p, deep, "pt_category") == "pT3"
+
+
+# every item id the check removed (merged margin/size blocks, split mitotic-rate blocks, junk group items):
+# a draft that still holds answers under them opens, prints and gets suggestions without error
+ALL_REMOVED = {
+ "ampulla": [
+  "specify_in_millimeters",
+  "other"
+ ],
+ "anus_bx_tde": [
+  "specify_in_millimeters",
+  "other",
+  "specify_in_millimeters_2",
+  "other_2"
+ ],
+ "anus": [
+  "specify_in_millimeters",
+  "other"
+ ],
+ "appendix_net": [
+  "mitotic_rate_and_or_ki_67_labeling_index",
+  "mitotic_rate",
+  "mitotically_active_part_of_the_tumor_e_g",
+  "power_fields_and_divide_the_resulting_nu",
+  "specify_in_millimeters",
+  "other"
+ ],
+ "appendix": [
+  "specify_in_millimeters",
+  "other"
+ ],
+ "bileductde": [
+  "specify_in_millimeters",
+  "other"
+ ],
+ "bileductih": [
+  "specify_in_millimeters",
+  "other_2"
+ ],
+ "bileductph": [
+  "specify_in_millimeters",
+  "other"
+ ],
+ "colorectal_bx": [
+  "other",
+  "other_2"
+ ],
+ "colorectal_net": [
+  "mitotic_rate_and_or_ki_67_labeling_index",
+  "mitotic_rate",
+  "mitotically_active_part_of_the_tumor_e_g",
+  "power_fields_and_divide_the_resulting_nu",
+  "specify_in_millimeters",
+  "other"
+ ],
+ "duodamp_net": [
+  "mitotic_rate_and_or_ki_67_labeling_index",
+  "specify_in_millimeters",
+  "other"
+ ],
+ "esophagus": [
+  "specify_in_millimeters",
+  "other"
+ ],
+ "gist": [
+  "specify_in_millimeters",
+  "other"
+ ],
+ "gallbladder": [
+  "specify_in_millimeters",
+  "other",
+  "specify_in_millimeters_2",
+  "other_2"
+ ],
+ "jejunum_ileum_net": [
+  "mitotic_rate_and_or_ki_67_labeling_index",
+  "mitotic_rate",
+  "mitotically_active_part_of_the_tumor_e_g",
+  "power_fields_and_divide_the_resulting_nu",
+  "specify_in_millimeters",
+  "other"
+ ],
+ "liver_hcc": [
+  "specify_in_millimeters",
+  "other"
+ ],
+ "panc_endo": [
+  "mitotic_rate_and_or_ki_67_labeling_index",
+  "specify_in_millimeters",
+  "other"
+ ],
+ "panc_exo": [
+  "specify_in_millimeters",
+  "other"
+ ],
+ "small_int": [
+  "specify_in_millimeters",
+  "other_2"
+ ],
+ "stomach_net": [
+  "mitotic_rate_and_or_ki_67_labeling_index",
+  "mitotic_rate",
+  "mitotically_active_part_of_the_tumor_e_g",
+  "power_fields_and_divide_the_resulting_nu",
+  "specify_in_millimeters",
+  "other"
+ ],
+ "stomach": [
+  "carcinoma",
+  "specify_in_millimeters",
+  "other"
+ ],
+ "hn_mucosalmelanoma_res": [
+  "pt3",
+  "pt4a",
+  "pt4b",
+  "other"
+ ],
+ "hn_salivary_res": [
+  "other_2",
+  "pt3",
+  "pt4a",
+  "pt4b",
+  "other_3"
+ ]
+}
+
+
+@pytest.mark.parametrize("pid", sorted(ALL_REMOVED))
+def test_drafts_with_any_removed_id(P, pid):
+    p = P[pid]
+    old = {iid: "x" for iid in ALL_REMOVED[pid]}
+    for iid in ALL_REMOVED[pid]:
+        assert _safe_item(p, iid) is None
+    p.render_text(old)
+    p.missing_required(old)
+    p.suggestions(old)
+    rows = tv.orphan_answers(old, None, tv.canonical(p))
+    assert rows == []          # unknown to both versions: ignored, the answers stay stored in the case
