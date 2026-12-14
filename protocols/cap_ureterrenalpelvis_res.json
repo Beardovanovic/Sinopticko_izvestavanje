@@ -3,13 +3,13 @@
  "title": "Ureter i pijelon – resekcija",
  "report_title": "Sinoptički izveštaj: ureter i pijelon – resekcija",
  "source": "CAP UreterRenalPelvis.Res 2.4.0.0",
- "version": "2.4.0.0-sr1-auto",
+ "version": "2.4.0.0-sr2",
  "staging": "AJCC 8",
  "summary": "tnm",
  "category": "Genitourinarni trakt",
  "kind": "Resekcija",
  "cap_file": "UreterRenalPelvis.Res_2.4.0.0.REL.CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -44,7 +44,8 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "hint": "Navesti anamnezu: kamen, nedavne procedure, infekcije, opstrukcija, prethodne neoplazme (tip, mesto, gradus) i prethodnu terapiju; tumori pijelona su češći kod zloupotrebe analgetika. Ureter: izmeriti dužinu i prečnik, uzeti proksimalnu i distalnu marginu poprečno, obojiti spoljašnjost. Nefroureterektomija: najvažnija urotelna margina je manžetna mokraćne bešike (perpendikularni preseci posle fiksacije)."
     },
     {
      "id": "specimen_laterality",
@@ -154,6 +155,46 @@
      "note": "B"
     },
     {
+     "id": "histologic_type_groups",
+     "label": "Histološki tip – grupa",
+     "label_en": "Histologic Type – group",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "urothelial",
+       "label": "Urotelni",
+       "label_en": "Urothelial"
+      },
+      {
+       "id": "squamous",
+       "label": "Skvamozna",
+       "label_en": "Squamous"
+      },
+      {
+       "id": "glandular",
+       "label": "Žlezdana",
+       "label_en": "Glandular"
+      },
+      {
+       "id": "m_llerian",
+       "label": "Milerovski",
+       "label_en": "Müllerian"
+      },
+      {
+       "id": "neuroendocrine",
+       "label": "Neuroendokrino",
+       "label_en": "Neuroendocrine"
+      },
+      {
+       "id": "other",
+       "label": "Drugo",
+       "label_en": "Other"
+      }
+     ],
+     "hint": "Izabrati grupu koja odgovara tumoru; više grupa samo kod mešanih tumora (svaku komponentu navesti). Čist skvamocelularni karcinom, adenokarcinom ili Milerov tip samo kada nema urotelne komponente (papilarne, invazivne ili CIS); inače je to urotelni karcinom sa divergentnom diferencijacijom. Kod mešanih podtipova i divergentnih diferencijacija navesti svaku komponentu, uključujući primešani neuroendokrini karcinom. Gornji urotrakt: misliti na Linč sindrom (do 28% nosilaca razvije urotelni karcinom gornjeg trakta) i odgovarajuće testiranje tkiva."
+    },
+    {
      "id": "urothelial",
      "label": "Urotelni",
      "label_en": "Urothelial",
@@ -245,7 +286,13 @@
        "label": "Urotelni karcinom sa milerovskom diferencijacijom",
        "label_en": "Urothelial carcinoma with Müllerian differentiation"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "urothelial"
+      ]
+     }
     },
     {
      "id": "squamous",
@@ -269,7 +316,13 @@
        "label": "Skvamocelularni karcinom in situ (invazivni karcinom nije identifikovan)",
        "label_en": "Squamous cell carcinoma in situ (no invasive carcinoma identified)"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "squamous"
+      ]
+     }
     },
     {
      "id": "glandular",
@@ -308,7 +361,13 @@
        "label": "Adenokarcinom in situ (invazivni karcinom nije identifikovan)",
        "label_en": "Adenocarcinoma in situ (no invasive carcinoma identified)"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "glandular"
+      ]
+     }
     },
     {
      "id": "m_llerian",
@@ -327,7 +386,13 @@
        "label": "Endometrioidni karcinom",
        "label_en": "Endometrioid carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "m_llerian"
+      ]
+     }
     },
     {
      "id": "neuroendocrine",
@@ -351,7 +416,13 @@
        "label": "Dobro diferentovan neuroendokrini tumor",
        "label_en": "Well-differentiated neuroendocrine tumor"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "neuroendocrine"
+      ]
+     }
     },
     {
      "id": "other",
@@ -372,7 +443,13 @@
        "label_en": "Carcinoma, type cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "other"
+      ]
+     }
     },
     {
      "id": "specify_percentages_of_histologic_subtyp",
@@ -381,9 +458,31 @@
      "type": "multi",
      "required": false,
      "show_if": {
-      "item": "other",
-      "in": [
-       "carcinoma_type_cannot_be_deter"
+      "any": [
+       {
+        "item": "urothelial",
+        "answered": true
+       },
+       {
+        "item": "squamous",
+        "answered": true
+       },
+       {
+        "item": "glandular",
+        "answered": true
+       },
+       {
+        "item": "m_llerian",
+        "answered": true
+       },
+       {
+        "item": "neuroendocrine",
+        "answered": true
+       },
+       {
+        "item": "other",
+        "answered": true
+       }
       ]
      },
      "options": [
@@ -501,7 +600,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Za mešane podtipove, divergentne diferencijacije i druge karcinome (ukupno 100%)."
     },
     {
      "id": "histologic_type_comment",
@@ -517,6 +617,31 @@
      "type": "header",
      "required": true,
      "note": "C"
+    },
+    {
+     "id": "histologic_grade_system",
+     "label": "Histološki gradus – sistem",
+     "label_en": "Histologic Grade – system",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "for_urothelial_carcinoma_other_subtypes",
+       "label": "Za urotelni karcinom, druge podtipove ili divergentnu diferencijaciju",
+       "label_en": "For urothelial carcinoma, other subtypes, or divergent differentiation"
+      },
+      {
+       "id": "for_squamous_cell_carcinoma_or_adenocarc",
+       "label": "Za skvamocelularni karcinom ili adenokarcinom",
+       "label_en": "For squamous cell carcinoma or adenocarcinoma"
+      },
+      {
+       "id": "other_2",
+       "label": "Drugo / ne može se proceniti / nije primenljivo",
+       "label_en": "Other / cannot be assessed / not applicable"
+      }
+     ],
+     "hint": "Jedan odgovor ukupno: urotelni karcinom i njegovi podtipovi – nizak / visok gradus; čist skvamocelularni karcinom ili adenokarcinom – G1–G3; inače „Drugo”. Podtipovi invazivnog urotelnog karcinoma su visokog gradusa. Ravne intraepitelne i papilarne / invazivne lezije gradiraju se odvojeno."
     },
     {
      "id": "for_urothelial_carcinoma_other_subtypes",
@@ -535,7 +660,13 @@
        "label": "Visok gradus",
        "label_en": "High-grade"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_grade_system",
+      "in": [
+       "for_urothelial_carcinoma_other_subtypes"
+      ]
+     }
     },
     {
      "id": "for_squamous_cell_carcinoma_or_adenocarc",
@@ -565,7 +696,13 @@
        "label_en": "GX, cannot be assessed",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_grade_system",
+      "in": [
+       "for_squamous_cell_carcinoma_or_adenocarc"
+      ]
+     }
     },
     {
      "id": "other_2",
@@ -592,7 +729,13 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_grade_system",
+      "in": [
+       "other_2"
+      ]
+     }
     },
     {
      "id": "tumor_extent",
@@ -649,7 +792,8 @@
        "label": "Nema dokaza primarnog tumora",
        "label_en": "No evidence of primary tumor"
       }
-     ]
+     ],
+     "hint": "Muskularis mukoze praktično ne postoji u ureteru / pijelonu – svaka invazija mišića je pT2; lamina propria nedostaje ispod urotela papila i tanka je uz male čašice. Invertni neinvazivni rast (Ta) razlikovati od prave invazije. Pijelon: in situ širenje u sabirne kanaliće i tubule ne menja stadijum; invazija parenhima bubrega = pT3. Karcinom pijelona kroz bubreg u perinefritično masno tkivo = pT4."
     },
     {
      "id": "lymphatic_and_or_vascular_invasion",
@@ -675,7 +819,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Artefakt retrakcije (posebno kod mikropapilarnog) razlikovati od invazije sudova; po potrebi CD31 / CD34 / faktor VIII."
     },
     {
      "id": "tumor_configuration",
@@ -765,7 +910,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "Margine zavisno od preparata: radijalna hilusna meka tkiva, manžetna bešike, ureteralne, parenhim bubrega, Gerotina fascija; navesti i zahvatanje peritonealne površine."
     },
     {
      "id": "closest_margin_to_invasive_carcinoma",
@@ -836,7 +982,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status_for_invasive_carcinoma",
       "in": [
@@ -933,32 +1079,37 @@
        "label_en": "Non-invasive low-grade papillary urothelial carcinoma present at margin"
       },
       {
+       "id": "carcinoma_in_situ_non_invasive_hg",
+       "label": "Karcinom in situ / neinvazivni papilarni urotelni karcinom visokog gradusa prisutan na margini",
+       "label_en": "Carcinoma in situ / non-invasive high-grade papillary urothelial carcinoma present at margin"
+      },
+      {
        "id": "carcinoma_in_situ_non_invasive",
-       "label": "Karcinom in situ / neinvazivni papilarni urotelni karcinom visokog gradusa prisutan na margini – proksimalni ureteralni",
+       "label": "Karcinom in situ / neinvazivni papilarni urotelni karcinom visokog gradusa prisutan na margini – proksimalni ureteralni (stari izbor, ne koristiti)",
        "label_en": "Carcinoma in situ / non-invasive high-grade papillary urothelial carcinoma present at margin – proximal ureteral",
        "input": "text"
       },
       {
        "id": "carcinoma_in_situ_non_invasive_2",
-       "label": "Karcinom in situ / neinvazivni papilarni urotelni karcinom visokog gradusa prisutan na margini – distalni ureteralni",
+       "label": "Karcinom in situ / neinvazivni papilarni urotelni karcinom visokog gradusa prisutan na margini – distalni ureteralni (stari izbor, ne koristiti)",
        "label_en": "Carcinoma in situ / non-invasive high-grade papillary urothelial carcinoma present at margin – distal ureteral",
        "input": "text"
       },
       {
        "id": "carcinoma_in_situ_non_invasive_3",
-       "label": "Karcinom in situ / neinvazivni papilarni urotelni karcinom visokog gradusa prisutan na margini – manžetna mokraćne bešike",
+       "label": "Karcinom in situ / neinvazivni papilarni urotelni karcinom visokog gradusa prisutan na margini – manžetna mokraćne bešike (stari izbor, ne koristiti)",
        "label_en": "Carcinoma in situ / non-invasive high-grade papillary urothelial carcinoma present at margin – bladder cuff",
        "input": "text"
       },
       {
        "id": "carcinoma_in_situ_non_invasive_4",
-       "label": "Karcinom in situ / neinvazivni papilarni urotelni karcinom visokog gradusa prisutan na margini – drugo (navesti)",
+       "label": "Karcinom in situ / neinvazivni papilarni urotelni karcinom visokog gradusa prisutan na margini – drugo (navesti) (stari izbor, ne koristiti)",
        "label_en": "Carcinoma in situ / non-invasive high-grade papillary urothelial carcinoma present at margin – other (specify)",
        "input": "text"
       },
       {
        "id": "carcinoma_in_situ_non_invasive_5",
-       "label": "Karcinom in situ / neinvazivni papilarni urotelni karcinom visokog gradusa prisutan na margini – ne može se odrediti (objasniti)",
+       "label": "Karcinom in situ / neinvazivni papilarni urotelni karcinom visokog gradusa prisutan na margini – ne može se odrediti (objasniti) (stari izbor, ne koristiti)",
        "label_en": "Carcinoma in situ / non-invasive high-grade papillary urothelial carcinoma present at margin – cannot be determined (explain)",
        "input": "text"
       },
@@ -979,7 +1130,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "Izbori označeni kao „stari izbor” ostaju samo zbog ranije sačuvanih odgovora; zahvaćene margine navesti u pitanju ispod."
     },
     {
      "id": "margin_involved_by_non_invasive_low_grad",
@@ -991,6 +1143,51 @@
       "item": "margin_status_for_carcinoma_in_situ_non",
       "in": [
        "non_invasive_low_grade_papilla"
+      ]
+     },
+     "options": [
+      {
+       "id": "proximal_ureteral",
+       "label": "Proksimalni ureteralni",
+       "label_en": "Proximal ureteral",
+       "input": "text"
+      },
+      {
+       "id": "distal_ureteral",
+       "label": "Distalni ureteralni",
+       "label_en": "Distal ureteral",
+       "input": "text"
+      },
+      {
+       "id": "bladder_cuff",
+       "label": "Manžetna mokraćne bešike",
+       "label_en": "Bladder cuff",
+       "input": "text"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "margin_involved_by_carcinoma_in_situ_hg",
+     "type": "multi",
+     "required": true,
+     "label": "Margine zahvaćene karcinomom in situ / neinvazivnim papilarnim urotelnim karcinomom visokog gradusa",
+     "label_en": "Margin(s) Involved by Carcinoma In Situ / Non-invasive High-grade Papillary Urothelial Carcinoma",
+     "show_if": {
+      "item": "margin_status_for_carcinoma_in_situ_non",
+      "in": [
+       "carcinoma_in_situ_non_invasive_hg"
       ]
      },
      "options": [
@@ -1074,7 +1271,8 @@
        "label_en": "Regional lymph nodes present – cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Regionalni za pijelon: hilusni, parakavalni, aortni, retroperitonealni; za ureter: hilusni, ilijačni (zajednički, unutrašnji, spoljašnji), parakavalni, periureteralni, karlični. Ostali = udaljene metastaze (M1). Makroskopski pozitivan čvor – jedan presek; ostale čvorove ukalupiti u celosti."
     },
     {
      "id": "number_of_lymph_nodes_with_tumor",
@@ -1214,7 +1412,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -1706,7 +1904,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Proceniti netumorski parenhim (preporučeno najmanje 5 mm od tumora; zona pseudokapsule nije reprezentativna); >20% globalne glomeruloskleroze ili uznapredovala dijabetesna glomeruloskleroza predviđa pad funkcije. Po potrebi PAS / srebro, konsultacija nefropatologa."
     }
    ]
   },
@@ -1719,7 +1918,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
