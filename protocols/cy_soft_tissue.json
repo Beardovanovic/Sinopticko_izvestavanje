@@ -15,7 +15,7 @@
   },
   "B": {
    "title": "Kategorije, rizik maligniteta i preporuke (SZO, meka tkiva)",
-   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| Nedijagnostički | 30 % (9–42 %) | korelacija; ponovna punkcija, po mogućstvu uz ROSE |\n| Benigno | 2 % (0–4 %) | korelacija; ako se ne slaže, ponovna punkcija i/ili iglena biopsija |\n| Atipično | 40 % | korelacija; multidisciplinarni sastanak; ponovna punkcija i/ili iglena ili hirurška biopsija |\n| STNUMP | 51 % | kao Atipično; u većini slučajeva kompletna resekcija |\n| Suspektno na malignitet | 68 % (71–80 %) | korelacija; multidisciplinarni sastanak; obično iglena i/ili hirurška biopsija |\n| Maligno | 98 % (91–100 %) | korelacija; odluka multidisciplinarnog tima; obično iglena i/ili hirurška biopsija pre lečenja |\n\nTabela 1.01 knjige SZO (meka tkiva): jedna velika studija sa kategorijama SZO, u zagradama druge studije; za STNUMP podaci su još oskudni."
+   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| Insuficijentan | 30 % (9–42 %) | korelacija; ponovna punkcija, po mogućstvu uz ROSE |\n| Benigno | 2 % (0–4 %) | korelacija; ako se ne slaže, ponovna punkcija i/ili iglena biopsija |\n| Atipično | 40 % | korelacija; multidisciplinarni sastanak; ponovna punkcija i/ili iglena ili hirurška biopsija |\n| STNUMP | 51 % | kao Atipično; u većini slučajeva kompletna resekcija |\n| Suspektno na malignitet | 68 % (71–80 %) | korelacija; multidisciplinarni sastanak; obično iglena i/ili hirurška biopsija |\n| Maligno | 98 % (91–100 %) | korelacija; odluka multidisciplinarnog tima; obično iglena i/ili hirurška biopsija pre lečenja |\n\nTabela 1.01 knjige SZO (meka tkiva): jedna velika studija sa kategorijama SZO, u zagradama druge studije; za STNUMP podaci su još oskudni."
   }
  },
  "code_rules": [],
@@ -206,7 +206,7 @@
        "input": "text"
       }
      ],
-     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Nedijagnostički”",
+     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Insuficijentan”",
      "note": "A"
     }
    ]
@@ -223,7 +223,7 @@
      "options": [
       {
        "id": "nd",
-       "label": "Nedijagnostički (insuficijentan / neadekvatan)"
+       "label": "Insuficijentan"
       },
       {
        "id": "benign",

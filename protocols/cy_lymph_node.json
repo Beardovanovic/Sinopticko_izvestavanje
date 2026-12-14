@@ -15,7 +15,7 @@
   },
   "B": {
    "title": "Kategorije, rizik maligniteta i preporuke (limfni čvor, SZO 2024)",
-   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| Nedijagnostički | 34 % (17–67 %) | korelacija; ponovna punkcija uz ROSE i dodatne analize, razmotriti iglenu biopsiju |\n| Benigno | 5 % (2–16 %) | korelacija; ako se slaže, kliničko praćenje; inače ponovna punkcija i/ili iglena biopsija |\n| Atipično | 65 % (29–77 %) | korelacija; ponovna punkcija uz ROSE i dodatne analize i/ili iglena biopsija ili ekscizija |\n| Suspektno na malignitet | 93 % (88–100 %) | ponovna punkcija uz ROSE i dodatne analize i/ili iglena biopsija ili ekscizija; kod sumnje na Hodžkinov ili T-ćelijski limfom hirurška biopsija |\n| Maligno | 100 % (98–100 %) | ako se ne slaže ili treba materijala za dodatne analize, ponovna punkcija i/ili iglena biopsija ili ekscizija; ekscizija kod Hodžkinovog i T-ćelijskih limfoma |\n\nTabela 1.04 knjige SZO 2024 (limfni čvor). Za slezinu i timus rizik maligniteta nije utvrđen."
+   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| Insuficijentan | 34 % (17–67 %) | korelacija; ponovna punkcija uz ROSE i dodatne analize, razmotriti iglenu biopsiju |\n| Benigno | 5 % (2–16 %) | korelacija; ako se slaže, kliničko praćenje; inače ponovna punkcija i/ili iglena biopsija |\n| Atipično | 65 % (29–77 %) | korelacija; ponovna punkcija uz ROSE i dodatne analize i/ili iglena biopsija ili ekscizija |\n| Suspektno na malignitet | 93 % (88–100 %) | ponovna punkcija uz ROSE i dodatne analize i/ili iglena biopsija ili ekscizija; kod sumnje na Hodžkinov ili T-ćelijski limfom hirurška biopsija |\n| Maligno | 100 % (98–100 %) | ako se ne slaže ili treba materijala za dodatne analize, ponovna punkcija i/ili iglena biopsija ili ekscizija; ekscizija kod Hodžkinovog i T-ćelijskih limfoma |\n\nTabela 1.04 knjige SZO 2024 (limfni čvor). Za slezinu i timus rizik maligniteta nije utvrđen."
   }
  },
  "code_rules": [],
@@ -192,7 +192,7 @@
        "input": "text"
       }
      ],
-     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Nedijagnostički”",
+     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Insuficijentan”",
      "note": "A"
     }
    ]
@@ -209,7 +209,7 @@
      "options": [
       {
        "id": "nd",
-       "label": "Nedijagnostički (insuficijentan / neadekvatan)"
+       "label": "Insuficijentan"
       },
       {
        "id": "benign",

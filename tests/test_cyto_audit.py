@@ -258,3 +258,18 @@ def test_breast_template_follows_who_2026(protocols, rom_on):
     assert labels["nst"] == "Karcinom, nespecijalni tip (NST)" and "carcinoma_nos" in labels   # FNAB cannot prove invasion
     old = {"fibroadenoma", "fibrocystic", "cyst", "fat_necrosis", "mastitis", "lymph_node", "other"}
     assert old <= {o.id for o in p.item("sub_benign").options}                                # saved answers keep ids
+
+
+# ------------------------------------------------------------------ one term for the first category (Bojan 14 Dec)
+@pytest.mark.parametrize("pid, term", [
+    ("cy_lung", "Nedijagnostički"), ("cy_pancreatobiliary", "Nedijagnostički"), ("cy_breast", "Nedijagnostički"),
+    ("cy_lymph_node", "Insuficijentan"), ("cy_soft_tissue", "Insuficijentan")])
+def test_first_category_uses_one_term(protocols, pid, term):
+    """Every WHO book: a department chooses ONE of Insufficient / Inadequate / Non-diagnostic;
+    the lymph node and soft tissue books discourage Non-diagnostic. Option ids stay as they were."""
+    p = protocols[pid]
+    first = p.item("category").options[0]
+    assert first.id in ("nd", "insufficient") and first.label == term
+    assert f"| {term} |" in p.notes["B"]["text"]
+    if term == "Insuficijentan":
+        assert "Nedijagnostički" not in p.notes["B"]["text"]

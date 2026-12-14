@@ -222,7 +222,7 @@
      "options": [
       {
        "id": "insufficient",
-       "label": "Nedijagnostički (insuficijentan / neadekvatan)"
+       "label": "Nedijagnostički"
       },
       {
        "id": "benign",
