@@ -417,9 +417,19 @@
       }
      ],
      "show_if": {
-      "item": "histologic_type",
-      "in": [
-       "squamous_cell_carcinoma_and_subtypes"
+      "any": [
+       {
+        "item": "histologic_type",
+        "in": [
+         "squamous_cell_carcinoma_and_subtypes"
+        ]
+       },
+       {
+        "not": {
+         "item": "histologic_type",
+         "answered": true
+        }
+       }
       ]
      }
     },
@@ -462,9 +472,19 @@
       }
      ],
      "show_if": {
-      "item": "histologic_type",
-      "in": [
-       "neuroendocrine"
+      "any": [
+       {
+        "item": "histologic_type",
+        "in": [
+         "neuroendocrine"
+        ]
+       },
+       {
+        "not": {
+         "item": "histologic_type",
+         "answered": true
+        }
+       }
       ]
      }
     },
@@ -533,9 +553,19 @@
       }
      ],
      "show_if": {
-      "item": "histologic_type",
-      "in": [
-       "other"
+      "any": [
+       {
+        "item": "histologic_type",
+        "in": [
+         "other"
+        ]
+       },
+       {
+        "not": {
+         "item": "histologic_type",
+         "answered": true
+        }
+       }
       ]
      }
     },

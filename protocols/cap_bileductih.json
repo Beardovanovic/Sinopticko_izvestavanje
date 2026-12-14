@@ -118,9 +118,19 @@
       }
      ],
      "show_if": {
-      "item": "histologic_type",
-      "in": [
-       "large_duct"
+      "any": [
+       {
+        "item": "histologic_type",
+        "in": [
+         "large_duct"
+        ]
+       },
+       {
+        "not": {
+         "item": "histologic_type",
+         "answered": true
+        }
+       }
       ]
      }
     },
@@ -158,9 +168,19 @@
       }
      ],
      "show_if": {
-      "item": "histologic_type",
-      "in": [
-       "small_duct"
+      "any": [
+       {
+        "item": "histologic_type",
+        "in": [
+         "small_duct"
+        ]
+       },
+       {
+        "not": {
+         "item": "histologic_type",
+         "answered": true
+        }
+       }
       ]
      }
     },
@@ -246,9 +266,19 @@
       }
      ],
      "show_if": {
-      "item": "histologic_type",
-      "in": [
-       "other"
+      "any": [
+       {
+        "item": "histologic_type",
+        "in": [
+         "other"
+        ]
+       },
+       {
+        "not": {
+         "item": "histologic_type",
+         "answered": true
+        }
+       }
       ]
      }
     },
