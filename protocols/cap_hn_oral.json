@@ -1273,7 +1273,7 @@
        "tumor_bed_margins_assessed"
       ]
      },
-     "hint": "obavezno samo ako je primenljivo",
+     "hint": "Obavezno samo za skvamocelularni karcinom, kada je neinvazivni tumor bliži margini od invazivnog.",
      "options": [
       {
        "id": "not_applicable",
