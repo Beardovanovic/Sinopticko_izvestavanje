@@ -3,13 +3,13 @@
  "title": "GIST – resekcija",
  "report_title": "Sinoptički izveštaj: GIST – resekcija",
  "source": "CAP GIST 4.4.0.0",
- "version": "4.4.0.0-sr1-auto",
+ "version": "4.4.0.0-sr2",
  "staging": "AJCC 8",
  "summary": "tnm",
  "category": "Gastrointestinalni trakt",
  "kind": "Resekcija",
  "cap_file": "GIST_4.4.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -176,7 +176,7 @@
      "label_en": "Multiple Primary Sites (e.g., stomach and small intestine)",
      "type": "choice",
      "required": true,
-     "hint": "obavezno samo ako je primenljivo",
+     "hint": "Obavezno samo ako je primenljivo. Za svaku primarnu lokalizaciju popuniti poseban obrazac.",
      "options": [
       {
        "id": "not_applicable_present",
@@ -427,7 +427,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Mitoze brojati u 5 mm² tumora, počevši od polja sa najvećom mitotskom aktivnošću, u uzastopnim poljima velikog uvećanja (kod starijih mikroskopa 50 polja = 5 mm², kod savremenih oko 20–25 polja; po potrebi izmeriti vidno polje). Piknotična i apoptotska jedra se ne broje."
     },
     {
      "id": "histologic_grade",
@@ -586,7 +587,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Posle terapije najbolje je navesti procenat vijabilnog tumora."
     },
     {
      "id": "percentage_of_necrosis",
@@ -670,7 +672,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "Procena rizika prema tabeli AFIP (Miettinen i Lasota): lokalizacija, veličina i broj mitoza na 5 mm². Za lokalizacije kojih nema u tabeli (jednjak, mezenterijum, peritoneum) i za polja sa nedovoljno podataka koristiti kriterijume za jejunum/ileum. Najbolje važi za GIST sa mutacijom KIT/PDGFRA; SDH-deficijentni GIST je nepredvidiv."
     },
     {
      "id": "tumor_comment",
@@ -793,8 +796,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost GIST-a od najbliže margine",
+     "label_en": "Distance from GIST to Closest Margin",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -815,49 +818,7 @@
        "id": "greater_than_1_cm",
        "label": "Veće od 10 mm",
        "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "specify_in_millimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status",
-      "in": [
-       "all_margins_negative_for_gist"
-      ]
-     },
-     "options": [
-      {
-       "id": "exact_distance_in_mm",
-       "label": "Tačna udaljenost u mm",
-       "label_en": "Exact distance in mm",
-       "input": "number",
-       "unit": "mm"
       },
-      {
-       "id": "greater_than_10_mm",
-       "label": "Veće od 10 mm",
-       "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "other",
-     "label": "Drugo",
-     "label_en": "Other",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status",
-      "in": [
-       "all_margins_negative_for_gist"
-      ]
-     },
-     "options": [
       {
        "id": "other",
        "label": "Drugo (navesti)",
@@ -1103,7 +1064,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Metastaza u jetri znači tumor u parenhimu jetre; priraslica uz kapsulu jetre, i opsežna, nije metastaza. Više primarnih GIST kod NF1 ili porodičnog GIST sindroma nisu intraabdominalne metastaze."
     }
    ]
   },
@@ -1146,8 +1108,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
@@ -1179,7 +1140,8 @@
        "label_en": "pT4: Tumor more than 100 mm in greatest dimension",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "Stadiranje se ne primenjuje na pedijatrijski, porodični (germinativna mutacija KIT/PDGFRA) ni sindromski GIST (NF1, Carney trijas, Carney-Stratakis). Kod rupture tumora veličina se može proceniti iz radioloških podataka."
     },
     {
      "id": "t_suffix",
@@ -1212,14 +1174,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_regional_lymph_node_met",
@@ -1233,7 +1193,8 @@
        "label_en": "pN1: Regional lymph node metastasis",
        "code": "pN1"
       }
-     ]
+     ],
+     "hint": "Kada limfni čvorovi nisu odstranjeni ili nađeni (čest slučaj kod GIST), N kategorija se ne dodeljuje i ne navodi; pNX se ne koristi za GIST."
     },
     {
      "id": "n_suffix",
@@ -1541,7 +1502,8 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false,
+     "hint": "Za biomarkere se može koristiti CAP šablon za biomarkere GIST."
     }
    ]
   }

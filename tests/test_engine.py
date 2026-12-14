@@ -414,8 +414,8 @@ def test_v09_remaining_protocol_calculators(protocols):
     T = "regional_lymph_node_status"
     pos = {T: "regional_lymph_nodes_present_t"}
     n = lambda k, iid="number_of_lymph_nodes_with_tumor": {**pos, **_num(iid, "exact_number", str(k))}
-    # node status → pNX / pN0 for any protocol, generic pN1
-    assert _sug(P["adrenal"], {T: "not_applicable"}, "pn_category") == "pNX"
+    # node status → "pN not assigned" (no pNX code since the CAP check of 14 Dec 2026) / pN0 for any protocol, generic pN1
+    assert _sug(P["adrenal"], {T: "not_applicable"}, "pn_category") == "pN not assigned"
     assert _sug(P["adrenal"], {T: "regional_lymph_nodes_present_a"}, "pn_category") == "pN0"
     assert _sug(P["adrenal"], n(2), "pn_category") == "pN1"
     assert _sug(P["thyroid"], {T: "regional_lymph_nodes_present_a"}, "pn_category") == "pN0a"
@@ -423,7 +423,8 @@ def test_v09_remaining_protocol_calculators(protocols):
     assert _sug(P["ampulla"], {"tumor_extent": ["invades_into_muscularis_propri", "extends_more_than_0_5_cm_into"]},
                 "pt_category") == "pT3b"
     assert _sug(P["bileductph"], {"tumor_extent": "invades_adjacent_liver_parench"}, "pt_category") == "pT2b"
-    assert P["appendix"].suggestions({"tumor_extent": "acellular_mucin_invades_muscul"})["pt_category"][0] \
+    assert P["appendix"].suggestions({"histologic_type": "low_grade_appendiceal_mucinous",   # pTis (LAMN) only for LAMN
+                                      "tumor_extent": "acellular_mucin_invades_muscul"})["pt_category"][0] \
         == "ptis_low_grade_appendiceal_muc"
     assert _sug(P["anus"], _num("tumor_size", "greatest_dimension_in_centimet", "30"), "pt_category") == "pT2"
     assert _sug(P["anus"], {**pos, **_num("number_of_external_iliac_nodes_with_tumo", "exact_number", "1"),

@@ -3,13 +3,13 @@
  "title": "Intrahepatični žučni vodovi",
  "report_title": "Sinoptički izveštaj: intrahepatični žučni vodovi",
  "source": "CAP BileDuctIH 4.4.0.0",
- "version": "4.4.0.0-sr1-auto",
+ "version": "4.4.0.0-sr2",
  "staging": "AJCC 8",
  "summary": "tnm",
  "category": "Gastrointestinalni trakt",
  "kind": "Resekcija",
  "cap_file": "BileDuctIH_4.4.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -62,13 +62,31 @@
      "id": "histologic_type",
      "label": "Histološki tip",
      "label_en": "Histologic Type",
-     "type": "header",
+     "type": "choice",
      "required": true,
-     "note": "B"
+     "note": "B",
+     "options": [
+      {
+       "id": "large_duct",
+       "label": "Intrahepatični holangiokarcinom, tip velikih kanala",
+       "label_en": "Large duct"
+      },
+      {
+       "id": "small_duct",
+       "label": "Intrahepatični holangiokarcinom, tip malih kanala",
+       "label_en": "Small duct"
+      },
+      {
+       "id": "other",
+       "label": "Drugi histološki tip",
+       "label_en": "Other"
+      }
+     ],
+     "hint": "Adenoskvamozni, mucinozni/koloidni, mukoepidermoidni i enteroblastni podtip su varijante tipa velikih kanala; holangiolocelularni, tip malformacije duktalne ploče, limfoepiteliomu sličan i solidno-tubulocistični su varijante tipa malih kanala (SZO, 6. izd.)."
     },
     {
      "id": "large_duct",
-     "label": "Veliki vod",
+     "label": "Tip velikih kanala",
      "label_en": "Large duct",
      "type": "choice",
      "required": true,
@@ -98,11 +116,17 @@
        "label": "Intrahepatični holangiokarcinom, velikih vodova, enteroblastni",
        "label_en": "Intrahepatic cholangiocarcinoma, large duct, enteroblastic"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "large_duct"
+      ]
+     }
     },
     {
      "id": "small_duct",
-     "label": "Mali vod",
+     "label": "Tip malih kanala",
      "label_en": "Small duct",
      "type": "choice",
      "required": true,
@@ -132,11 +156,17 @@
        "label": "Intrahepatični holangiokarcinom, malih vodova, solidno-tubulocističnog tipa",
        "label_en": "Intrahepatic cholangiocarcinoma, small duct, solid-tubulocystic-type"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "small_duct"
+      ]
+     }
     },
     {
      "id": "other",
-     "label": "Drugo",
+     "label": "Drugi histološki tip",
      "label_en": "Other",
      "type": "choice",
      "required": true,
@@ -214,7 +244,13 @@
        "label_en": "Carcinoma, type cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "other"
+      ]
+     }
     },
     {
      "id": "ipn_subtype",
@@ -364,14 +400,15 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kod invazivnog karcinoma u intraduktalnoj ili mucinoznoj cističnoj neoplazmi kategoriju T određuje samo invazivna komponenta (najveće žarište ili najdublja invazija)."
     },
     {
      "id": "aggregate_size_that_combines_sizes_of_al",
      "label": "Zbirna veličina svih žarišta invazivnog karcinoma u milimetrima (mm) (navesti, ako je poznato)",
      "label_en": "Aggregate Size that Combines Sizes of all Foci of Invasive Carcinoma in Millimeters (mm) (specify, if known)",
      "type": "number",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "tumor_size",
       "in": [
@@ -384,14 +421,15 @@
      "id": "invasive_component_as_a_percentage_of_en",
      "label": "Invazivna komponenta kao procenat celog tumora (navesti, ako je poznato)",
      "label_en": "Invasive Component as a Percentage of Entire Tumor (specify, if known)",
-     "type": "text",
-     "required": true,
+     "type": "number",
+     "required": false,
      "show_if": {
       "item": "tumor_size",
       "in": [
        "multifocal_invasive_carcinoma"
       ]
-     }
+     },
+     "unit": "%"
     },
     {
      "id": "tumor_extent",
@@ -681,10 +719,10 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost invazivnog karcinoma od najbliže margine",
+     "label_en": "Distance from Invasive Carcinoma to Closest Margin",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status_for_invasive_carcinoma",
       "in": [
@@ -703,49 +741,7 @@
        "id": "greater_than_1_cm",
        "label": "Veće od 10 mm",
        "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "specify_in_millimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status_for_invasive_carcinoma",
-      "in": [
-       "all_margins_negative_for_invas"
-      ]
-     },
-     "options": [
-      {
-       "id": "exact_distance_in_mm",
-       "label": "Tačna udaljenost u mm",
-       "label_en": "Exact distance in mm",
-       "input": "number",
-       "unit": "mm"
       },
-      {
-       "id": "greater_than_10_mm",
-       "label": "Veće od 10 mm",
-       "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "other_2",
-     "label": "Drugo",
-     "label_en": "Other",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status_for_invasive_carcinoma",
-      "in": [
-       "all_margins_negative_for_invas"
-      ]
-     },
-     "options": [
       {
        "id": "other",
        "label": "Drugo (navesti)",
@@ -928,7 +924,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Izolovane tumorske ćelije i mikrometastaze tumačiti kao pozitivne čvorove i opisati u komentaru."
     },
     {
      "id": "number_of_lymph_nodes_examined",
@@ -1021,7 +1018,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Zahvaćenost celijačnih, periaortnih ili perikavalnih limfnih čvorova je udaljena metastaza (pM1)."
     }
    ]
   },
@@ -1064,8 +1062,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
@@ -1115,7 +1112,8 @@
        "label_en": "pT4: Tumor involving local extrahepatic structures by direct invasion",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "Satelitski čvorovi, multifokalni primarni tumori i intrahepatične metastaze računaju se kao multipli tumori (pT2). Vaskularna invazija obuhvata makroskopsku i mikroskopsku invaziju krvnih sudova. Invazija visceralnog peritoneuma je pT3; invazija susednih organa (kolon, duodenum, želudac, zajednički žučni vod, portni limfni čvorovi, trbušni zid, dijafragma) je pT4. Periduktalni obrazac rasta ne utiče na T."
     },
     {
      "id": "t_suffix",
@@ -1148,14 +1146,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_regional_lymph_node_met",
@@ -1291,7 +1287,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

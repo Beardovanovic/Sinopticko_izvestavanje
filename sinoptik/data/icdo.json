@@ -1780,7 +1780,33 @@
 "colorectal_res:tumor_site:descending": "C18.6",
 "colorectal_res:tumor_site:sigmoid": "C18.7",
 "colorectal_res:tumor_site:rectosigmoid": "C19.9",
-"colorectal_res:tumor_site:rectum": "C20.9"
+"colorectal_res:tumor_site:rectum": "C20.9",
+"skin_inv_melanoma_bx:tumor_site:penis": "C60.9",
+"skin_inv_melanoma_bx:tumor_site:penis_prepuce": "C60.0",
+"skin_inv_melanoma_bx:tumor_site:penis_glans_penis": "C60.1",
+"skin_inv_melanoma_bx:tumor_site:penis_body_of_penis": "C60.2",
+"skin_inv_melanoma_bx:tumor_site:penis_penis_nos": "C60.9",
+"skin_inv_melanoma_bx:tumor_site:scrotum": "C63.2",
+"skin_inv_melanoma_bx:tumor_site:vulva": "C51.9",
+"skin_inv_melanoma_bx:tumor_site:vulva_labium_majus": "C51.0",
+"skin_inv_melanoma_bx:tumor_site:vulva_labium_minus": "C51.1",
+"skin_inv_melanoma_bx:tumor_site:vulva_clitoris": "C51.2",
+"skin_inv_melanoma_bx:tumor_site:vulva_vulva_nos": "C51.9",
+"skin_inv_melanoma_bx:tumor_site:overlapping_lesion_of_skin": "C44.8",
+"skin_inv_melanoma_bx:tumor_site:skin_nos": "C44.9",
+"skin_inv_melanoma_res:tumor_site:penis": "C60.9",
+"skin_inv_melanoma_res:tumor_site:penis_prepuce": "C60.0",
+"skin_inv_melanoma_res:tumor_site:penis_glans_penis": "C60.1",
+"skin_inv_melanoma_res:tumor_site:penis_body_of_penis": "C60.2",
+"skin_inv_melanoma_res:tumor_site:penis_penis_nos": "C60.9",
+"skin_inv_melanoma_res:tumor_site:scrotum": "C63.2",
+"skin_inv_melanoma_res:tumor_site:vulva": "C51.9",
+"skin_inv_melanoma_res:tumor_site:vulva_labium_majus": "C51.0",
+"skin_inv_melanoma_res:tumor_site:vulva_labium_minus": "C51.1",
+"skin_inv_melanoma_res:tumor_site:vulva_clitoris": "C51.2",
+"skin_inv_melanoma_res:tumor_site:vulva_vulva_nos": "C51.9",
+"skin_inv_melanoma_res:tumor_site:overlapping_lesion_of_skin": "C44.8",
+"skin_inv_melanoma_res:tumor_site:skin_nos": "C44.9"
 },
 "morphology": {
 "ampulla:histologic_type:adenocarcinoma_pancreaticobili": "8163/3",
@@ -3103,7 +3129,8 @@
 "colorectal_res:histologic_type:sarcomatoid": "8033/3",
 "colorectal_res:histologic_type:lcnec": "8013/3",
 "colorectal_res:histologic_type:scnec": "8041/3",
-"colorectal_res:histologic_type:minen": "8154/3"
+"colorectal_res:histologic_type:minen": "8154/3",
+"stomach:histologic_type:mixed_adenocarcinoma_neuroendo_2": "8154/3"
 },
 "type_items": {
 "ampulla": [

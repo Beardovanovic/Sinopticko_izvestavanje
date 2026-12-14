@@ -138,7 +138,7 @@ def test_thyroid_pt_thresholds(P, mm, code):
         == code
 
 
-@pytest.mark.parametrize("mm,code", [(5, "pT1a"), (5.5, "pT1b"), (10, "pT1b"), (11, "pT1c"), (20, "pT1c"),
+@pytest.mark.parametrize("mm,code", [(5, "pT1a"), (5.5, "pT1b"), (10, "pT1c"), (11, "pT1c"), (20, "pT1c"),
                                      (21, "pT2"), (40, "pT2"), (41, "pT3")])
 def test_pancreas_pt_thresholds(P, mm, code):
     p = P["panc_exo"]

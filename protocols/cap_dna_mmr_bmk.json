@@ -3,13 +3,13 @@
  "title": "DNK mismatch repair (MMR) – testiranje",
  "report_title": "Sinoptički izveštaj: DNK mismatch repair (MMR) – testiranje",
  "source": "CAP DNA.MMR.Bmk 1.0.0.2",
- "version": "1.0.0.2-sr1-auto",
+ "version": "1.0.0.2-sr2",
  "staging": "",
  "summary": null,
  "category": "Opšti",
  "kind": "Biomarkeri",
  "cap_file": "DNA.MMR.Bmk_1.0.0.2.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -62,7 +62,8 @@
        "label": "Okolno neneoplastično tkivo / unutrašnja kontrola pokazuje očuvanu nuklearnu ekspresiju",
        "label_en": "Background non-neoplastic tissue / internal control shows intact nuclear expression"
       }
-     ]
+     ],
+     "hint": "Heterogena ekspresija MLH1 i PMS2 retko se viđa u karcinomima endometrijuma (do 3% slučajeva); učestalost u drugim tumorima i značaj za predviđanje odgovora na inhibitore kontrolnih tačaka još nisu poznati."
     },
     {
      "id": "mlh1_result",
@@ -257,7 +258,8 @@
        "label_en": "MSI-Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "MSI-H / deficijentan mismatch repair može biti i indikacija za dodatno testiranje na Lynch sindrom i genetsko savetovanje."
     }
    ]
   },
@@ -270,7 +272,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
