@@ -112,7 +112,7 @@ def test_built_in_sources_keep_their_old_names_and_rules():
         L.BREAST_BX: "samo CAP protokoli biopsije dojke (invazivni karcinom ili DCIS)",
         L.BREAST_BX | L.LYMPH_NODE: "CAP protokoli biopsije dojke ili obrazac limfnog čvora",
         L.THYROID_CYTOLOGY: "samo Betezda citologija štitaste žlezde",
-        L.BREAST_CYTOLOGY: "samo citologija dojke (Jokohama sistem)"}
+        L.BREAST_CYTOLOGY: "samo citologija dojke (sistem SZO)"}
     assert L.allowed_for_order(L.NM, None) == L.THYROID_CYTOLOGY and L.allowed_for_order(L.IMG, None) is None
     assert L.allowed_for_order("nepoznat", {"answers": {}}) is None
     assert (L.source_tab(L.IMG), L.source_tab(L.NM), L.source_tab("nepoznat")) == \
