@@ -87,36 +87,36 @@ ROM: dict[str, tuple[str, dict[str, tuple[str | None, str]]]] = {
         "suspicious": ("približno 79–92 %", "obavezna histološka potvrda (iglena biopsija)"),
         "malignant": ("99–100 %", "iglena (core) biopsija za potvrdu i biomarkere pre lečenja"),
     }),
-    "cy_lymph_node": ("SZO 2024, limfni čvor", {
-        "nd": ("34 % (17–67 %)", "ponovna punkcija uz ROSE i dodatne analize, ili iglena (core) biopsija"),
-        "benign": ("5 % (2–16 %)", "kliničko praćenje ako se nalaz slaže sa kliničkim; inače ponovna punkcija ili biopsija"),
-        "atypical": ("65 % (29–77 %)", "ponovna punkcija uz protočnu citometriju, iglena (core) biopsija ili ekscizija"),
-        "suspicious": ("93 % (88–100 %)", "iglena (core) biopsija ili ekscizija prema suspektnom entitetu"),
-        "malignant": ("100 % (98–100 %)", "dodatni materijal za klasifikaciju (ćelijski blok, protočna citometrija, molekularno)"),
+    "cy_lymph_node": ("SZO 2024, limfni čvor", LN_ADVICE := {
+        "nd": ("34 % (17–67 %)", "korelacija; ponovna punkcija, po mogućstvu uz ROSE i dodatne analize, i razmotriti iglenu (core) biopsiju"),
+        "benign": ("5 % (2–16 %)", "korelacija; ako se nalaz slaže, kliničko praćenje; ako se ne slaže, ponovna punkcija uz ROSE i dodatne analize i/ili iglena (core) biopsija"),
+        "atypical": ("65 % (29–77 %)", "korelacija; ponovna punkcija uz ROSE i dodatne analize i/ili iglena (core) biopsija ili ekscizija; pri niskoj kliničkoj sumnji kliničko i radiološko praćenje"),
+        "suspicious": ("93 % (88–100 %)", "korelacija; ponovna punkcija uz ROSE i dodatne analize i/ili iglena (core) biopsija ili ekscizija; kod sumnje na Hodžkinov ili T-ćelijski limfom preporučuje se hirurška biopsija"),
+        "malignant": ("100 % (98–100 %)", "korelacija; ako se nalaz ne slaže ili je potrebno više materijala za dodatne analize, ponovna punkcija i/ili iglena (core) biopsija ili ekscizija; ekscizija čvora kod Hodžkinovog i T-ćelijskih limfoma, bez dodatnih analiza ili kada specifična dijagnoza nije moguća"),
     }),
-    "cy_lung": ("SZO 2022", {
-        "nd": (None, "korelacija sa kliničkim nalazom i imidžingom, multidisciplinarni sastanak, ponovno uzorkovanje"),
-        "benign": (None, "korelacija; praćenje imidžingom; ponovno uzorkovanje ako se nalaz ne slaže"),
-        "atypical": (None, "ponovna punkcija uz ROSE ili iglena (core) biopsija"),
-        "suspicious": (None, "ponovna punkcija ili biopsija pre lečenja"),
-        "malignant": (None, "tipizacija tumora i prediktivni biomarkeri"),
+    "cy_lung": ("SZO 2022", LUNG_FNAB_ADVICE := {
+        "nd": (None, "korelacija sa kliničkim, radiološkim i mikrobiološkim nalazom, po mogućstvu na multidisciplinarnom sastanku; ponovna punkcija sa ili bez iglene (core) biopsije"),
+        "benign": (None, "korelacija; ako potvrđuje benigni nalaz, praćenje za 3–6 meseci; ako se ne slaže, ponovna punkcija sa ili bez iglene (core) biopsije"),
+        "atypical": (None, "korelacija, po mogućstvu na multidisciplinarnom sastanku; ako sve upućuje na benigni nalaz, praćenje za 3–6 meseci; inače ponovna punkcija uz ROSE sa ili bez iglene (core) biopsije; preporučuje se drugo mišljenje citopatologa"),
+        "suspicious": (None, "korelacija, po mogućstvu na multidisciplinarnom sastanku; nalaz nije jedina osnova za lečenje; ako klinički, radiološki i citološki nalaz svi upućuju na malignitet, razmotriti definitivno lečenje, inače ponovna punkcija uz ROSE sa ili bez iglene (core) biopsije; preporučuje se drugo mišljenje citopatologa"),
+        "malignant": (None, "korelacija, po mogućstvu na multidisciplinarnom sastanku; definitivno lečenje uz tipizaciju i prediktivne biomarkere; ako se nalaz ne slaže, razmotriti ponovnu punkciju uz ROSE sa ili bez iglene (core) biopsije"),
     }),
-    "cy_pancreatobiliary": ("SZO 2022", {
-        "nd": ("5–25 %", "ponovno uzorkovanje uz korelaciju sa imidžingom"),
-        "benign": ("0–15 %", "praćenje prema kliničkom nalazu i imidžingu"),
-        "atypical": ("0–14 % (četkanje žučnih puteva 25–77 %)", "ponovno uzorkovanje ili dalja obrada"),
-        "pan_low": ("5–20 %", "praćenje prema smernicama za cistične lezije"),
-        "pan_high": ("60–95 %", "razmotriti hiruršku resekciju"),
-        "suspicious": ("80–100 %", "potvrda ili lečenje prema odluci multidisciplinarnog tima"),
-        "malignant": ("97–100 %", "lečenje; tipizacija i dodatne analize"),
+    "cy_pancreatobiliary": ("SZO 2022, punkcija pankreasa", {
+        "nd": ("5–25 %", "ponoviti punkciju uz korelaciju sa imidžingom"),
+        "benign": ("0–15 %", "klinička korelacija"),
+        "atypical": ("30–40 %", "ponoviti punkciju; razmotriti multidisciplinarni sastanak i dodatne analize"),
+        "pan_low": ("5–20 %", "klinička korelacija; praćenje prema smernicama za cistične lezije"),
+        "pan_high": ("60–95 %", "hirurška resekcija kod operabilnih pacijenata; konzervativni pristup je moguć"),
+        "suspicious": ("80–100 %", "ako se planira operacija, postupak kao kod malignog nalaza; ako je potrebna preoperativna terapija, ponoviti punkciju"),
+        "malignant": ("99–100 %", "lečenje prema kliničkom stadijumu"),
     }),
-    "cy_soft_tissue": ("SZO 2026", {
-        "nd": (None, "ponovna punkcija uz ROSE ili iglena (core) biopsija"),
-        "benign": (None, "kliničko i radiološko praćenje"),
-        "atypical": (None, "korelacija, ponovna punkcija ili iglena (core) biopsija, dodatne analize"),
-        "stnump": (None, "multidisciplinarni sastanak i iglena (core) biopsija; duboke ili rastuće promene ekscizija"),
-        "suspicious": (None, "imunocitohemija i molekularno testiranje, biopsija ili ekscizija"),
-        "malignant": (None, "upućivanje onkologu radi određivanja stadijuma i lečenja"),
+    "cy_soft_tissue": ("SZO, meka tkiva", {
+        "nd": ("30 % (9–42 %)", "korelacija; ponovna punkcija, po mogućstvu uz ROSE"),
+        "benign": ("2 % (0–4 %)", "korelacija; ako se nalaz ne slaže, ponovna punkcija i/ili iglena (core) biopsija; ako se slaže, dalje prema veličini, dubini i lokalizaciji promene"),
+        "atypical": ("40 %", "korelacija; multidisciplinarni sastanak; ponovna punkcija i/ili iglena (core) biopsija i/ili hirurška biopsija"),
+        "stnump": ("51 %", "korelacija; multidisciplinarni sastanak; ponovna punkcija i/ili iglena (core) biopsija i/ili hirurška biopsija; u većini slučajeva kompletna resekcija"),
+        "suspicious": ("68 % (71–80 %)", "korelacija; multidisciplinarni sastanak; razmotriti ponovnu punkciju radi materijala za dodatne analize, ali je obično potrebna iglena (core) i/ili hirurška biopsija; nalaz nije jedina osnova za lečenje"),
+        "malignant": ("98 % (91–100 %)", "korelacija; odluka multidisciplinarnog tima; obično je potrebna iglena (core) i/ili hirurška biopsija pre definitivnog lečenja"),
     }),
     "cy_other_fluid": ("opšti citološki šablon", {
         "nd": (None, "ponoviti uzorak ako je klinički indikovano"),
@@ -142,6 +142,69 @@ CHILD_ROM: dict[str, tuple[str, str, tuple[str, dict[str, tuple[str | None, str]
 }
 
 
+# The WHO books give the risk of malignancy per kind of specimen (check of 14 Dec 2026, thread "Check cytology templates
+# against WHO books"): the row set that applies is chosen by an answer of the case, (item, options, (system, table)),
+# first match wins; no match = the main ROM row set. A table with None instead of a figure gives advice only.
+VARIANTS: dict[str, list[tuple[str, frozenset, tuple[str, dict[str, tuple[str | None, str]]]]]] = {
+    # WHO Lung 2022 Table 1.04 (sputum, bronchial washing BW, bronchial brushing BB) and Table 1.05 (FNAB: EBUS,
+    # transthoracic; EUS taken as FNAB). BAL has no row in the book: advice only.
+    "cy_lung": [
+        ("procedure", frozenset({"sputum"}), ("SZO 2022, sputum", SPUTUM := {
+            "nd": ("0–100 %", "razmotriti ponovno uzorkovanje ili bronhijalni lavat/četkanje i/ili punkciju, prema kliničkom, radiološkom i mikrobiološkom nalazu"),
+            "benign": ("0–42 %", "korelacija sa kliničkim, radiološkim i mikrobiološkim nalazom; ako potvrđuje benigni nalaz, praćenje za 3–6 meseci; inače novo uzorkovanje"),
+            "atypical": ("86–100 %", "korelacija; ako je ona benigna, ponoviti; ako je atipična ili suspektna, bronhijalni lavat/četkanje ili punkcija sa ili bez iglene (core) biopsije; preporučuje se drugo mišljenje citopatologa"),
+            "suspicious": ("100 %", "korelacija i bronhijalni lavat/četkanje ili punkcija sa ili bez iglene (core) biopsije; razmatra se na multidisciplinarnom sastanku; preporučuje se drugo mišljenje citopatologa"),
+            "malignant": ("100 %", "korelacija i bronhijalni lavat/četkanje ili punkcija sa ili bez iglene (core) biopsije radi potvrde pre definitivnog lečenja"),
+        })),
+        ("procedure", frozenset({"bronchial_wash"}), ("SZO 2022, bronhijalni lavat", {
+            "nd": ("38–81 %", SPUTUM["nd"][1]), "benign": ("38–42 %", SPUTUM["benign"][1]),
+            "atypical": ("62–86 %", SPUTUM["atypical"][1]), "suspicious": ("83–100 %", SPUTUM["suspicious"][1]),
+            "malignant": ("98–100 %", SPUTUM["malignant"][1]),
+        })),
+        ("procedure", frozenset({"bronchial_brush"}), ("SZO 2022, bronhijalno četkanje", {
+            "nd": ("0–75 %", SPUTUM["nd"][1]), "benign": ("32–38 %", SPUTUM["benign"][1]),
+            "atypical": ("79–100 %", SPUTUM["atypical"][1]), "suspicious": ("75–100 %", SPUTUM["suspicious"][1]),
+            "malignant": ("94–100 %", SPUTUM["malignant"][1]),
+        })),
+        ("procedure", frozenset({"ebus", "eus", "ttna"}), ("SZO 2022, punkcija (FNAB)", {
+            "nd": ("43–53 %", LUNG_FNAB_ADVICE["nd"][1]), "benign": ("19–64 %", LUNG_FNAB_ADVICE["benign"][1]),
+            "atypical": ("46–55 %", LUNG_FNAB_ADVICE["atypical"][1]),
+            "suspicious": ("75–88 %", LUNG_FNAB_ADVICE["suspicious"][1]),
+            "malignant": ("87–100 %", LUNG_FNAB_ADVICE["malignant"][1]),
+        })),
+    ],
+    # WHO Pancreaticobiliary 2022 Table 1.02 (bile duct brushing); footnote c: no criteria for PaN-low/-high there
+    "cy_pancreatobiliary": [
+        ("procedure", frozenset({"bile_brush"}), ("SZO 2022, četkanje žučnih puteva", {
+            "nd": ("28–69 %", "ponoviti ERCP sa holangioskopijom, četkanjem i biopsijama"),
+            "benign": ("26–55 %", "klinička korelacija"),
+            "atypical": ("25–77 %", "ponoviti ERCP sa holangioskopijom, četkanjem i biopsijama; razmotriti FISH i/ili NGS"),
+            "pan_low": (None, "citološki kriterijumi za premaligne neoplazme žučnih puteva ne postoje; klinička korelacija"),
+            "pan_high": (None, "citološki kriterijumi za premaligne neoplazme žučnih puteva ne postoje; klinička korelacija"),
+            "suspicious": ("74–100 %", "ponovno uzorkovanje uz dodatne analize (FISH i/ili NGS) ili, ako drugi nalazi upućuju na malignitet, hirurško lečenje; pre neoadjuvantne terapije ponoviti ERCP sa holangioskopijom, četkanjem, biopsijama i dodatnim analizama"),
+            "malignant": ("96–100 %", "lečenje prema kliničkom stadijumu"),
+        })),
+    ],
+    # WHO Lymph Node, Spleen, and Thymus 2024, ch 1.1.1.6: the ROM of spleen and thymus FNAB cannot be defined yet
+    "cy_lymph_node": [
+        ("specimen_site", frozenset({"spleen", "thymus"}), ("SZO 2024, slezina i timus (rizik maligniteta nije utvrđen)",
+                                                          {k: (None, advice) for k, (_rom, advice) in LN_ADVICE.items()})),
+    ],
+}
+
+
+def _picked(value, options) -> bool:
+    return any(v in options for v in value) if isinstance(value, (list, tuple)) else value in options
+
+
+def variant_table(protocol_id: str, answers: dict | None):
+    """The (system, table) for this case from VARIANTS, or None when the main ROM row set applies."""
+    for item, options, table in VARIANTS.get(protocol_id, ()):
+        if _picked((answers or {}).get(item), options):
+            return table
+    return None
+
+
 def is_child_case(protocol_id: str, answers: dict | None) -> bool:
     item, option, _table = CHILD_ROM.get(protocol_id, (None, None, None))
     value = (answers or {}).get(item) if item else None
@@ -152,8 +215,11 @@ def is_cytology(protocol) -> bool:
     return protocol.category == CATEGORY
 
 
-def rom_text(protocol_id: str, category: str | None, child: bool = False) -> str | None:
-    system, table = CHILD_ROM[protocol_id][2] if child and protocol_id in CHILD_ROM else ROM.get(protocol_id, (None, {}))
+def rom_text(protocol_id: str, category: str | None, child: bool = False, answers: dict | None = None) -> str | None:
+    if child and protocol_id in CHILD_ROM:
+        system, table = CHILD_ROM[protocol_id][2]
+    else:
+        system, table = variant_table(protocol_id, answers) or ROM.get(protocol_id, (None, {}))
     row = table.get(category or "")
     if not row:
         return None
@@ -168,7 +234,7 @@ def suggest_rom(answers: dict, protocol):
     if not ENABLED[ROM_KEY]:
         return None
     cat = answers.get(CATEGORY_ITEM)
-    text = rom_text(protocol.id, cat if isinstance(cat, str) else None, is_child_case(protocol.id, answers))
+    text = rom_text(protocol.id, cat if isinstance(cat, str) else None, is_child_case(protocol.id, answers), answers)
     if not text:
         return None
     return text, "prema dijagnostičkoj kategoriji"

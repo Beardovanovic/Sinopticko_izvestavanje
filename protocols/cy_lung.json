@@ -11,11 +11,11 @@
  "notes": {
   "A": {
    "title": "Adekvatnost (SZO 2022)",
-   "text": "- Univerzalni kriterijumi ne postoje. Orijentaciono: sputum sa alveolarnim makrofagima; EBUS limfni čvor sa mnogo limfocita ili ćelijama lezije.\n- Preporučuje se brza procena na licu mesta (ROSE).\n- Uzorak sa samo normalnim ćelijama može se izdati kao Benigno, uz napomenu o korelaciji."
+   "text": "- Univerzalni brojčani kriterijumi ne postoje. Orijentaciono (SZO 2022, pogl. 3): sputum mora imati alveolarne makrofage (bar 2 razmaza); bronhijalni lavat i BAL više od 10 alveolarnih makrofaga na 2 mm² (20 na 10 polja velikog uveličanja); bronhijalno četkanje obilje bronhijalnih ćelija; EBUS limfni čvor više od 40 limfocita u najcelularnijem polju ili reaktivne cilijarne ćelije; transtorakalna punkcija bar nešto alveolarnih makrofaga.\n- Bez ROSE uzeti bar 3 prolaza; brza procena na licu mesta (ROSE) se preporučuje.\n- Svaka atipija, i u oskudnom uzorku, svrstava nalaz u Atipično, a ne u Nedijagnostički; razlog nedijagnostičkog nalaza se uvek navodi.\n- Benigni materijal koji ne objašnjava promenu na imidžingu izdaje se uz obaveznu napomenu da možda ne predstavlja leziju i da se preporučuje dalja dijagnostika."
   },
   "B": {
-   "title": "Kategorije i preporuke (SZO 2022)",
-   "text": "- Nedijagnostički: korelacija sa kliničkim nalazom i imidžingom, multidisciplinarni sastanak, ponovno uzorkovanje.\n- Benigno: korelacija; praćenje imidžingom; ponovno uzorkovanje ako se ne slaže.\n- Atipično: ponovna punkcija uz ROSE ili core biopsija.\n- Suspektno: ponovna punkcija ili biopsija pre lečenja.\n- Maligno: tipizacija tumora i prediktivni biomarkeri.\n\nObjavljeni rizici maligniteta se razlikuju među izvorima, pa se u izveštaju daje samo preporuka."
+   "title": "Kategorije, rizik maligniteta i preporuke (SZO 2022)",
+   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| Nedijagnostički | sputum 0–100 %, lavat 38–81 %, četkanje 0–75 %, punkcija 43–53 % | korelacija, multidisciplinarni sastanak, ponovno uzorkovanje sa ili bez iglene biopsije |\n| Benigno | sputum 0–42 %, lavat 38–42 %, četkanje 32–38 %, punkcija 19–64 % | korelacija; ako se slaže, praćenje za 3–6 meseci; inače novo uzorkovanje |\n| Atipično | sputum 86–100 %, lavat 62–86 %, četkanje 79–100 %, punkcija 46–55 % | korelacija i multidisciplinarni sastanak; ponovno uzorkovanje uz ROSE sa ili bez iglene biopsije; drugo mišljenje |\n| Suspektno na malignitet | sputum 100 %, lavat 83–100 %, četkanje 75–100 %, punkcija 75–88 % | korelacija i multidisciplinarni sastanak; nije jedina osnova za lečenje; drugo mišljenje |\n| Maligno | sputum 100 %, lavat 98–100 %, četkanje 94–100 %, punkcija 87–100 % | korelacija i multidisciplinarni sastanak; potvrda pre definitivnog lečenja; tipizacija i prediktivni biomarkeri |\n\nRasponi su iz tabela 1.04 i 1.05 knjige (mali broj retrospektivnih studija) i zavise od vrste uzorka; za BAL knjiga ne daje rizik."
   }
  },
  "code_rules": [],
@@ -266,6 +266,11 @@
        "label": "Hamartom"
       },
       {
+       "id": "benign_tumour",
+       "label": "Benigni tumor (navesti)",
+       "input": "text"
+      },
+      {
        "id": "other",
        "label": "Drugo (navesti)",
        "input": "text"
@@ -296,7 +301,7 @@
       },
       {
        "id": "nsclc_nos",
-       "label": "Nesitnoćelijski karcinom, bez dalje specifikacije (NSCLC-NOS)",
+       "label": "Nesitnoćelijski karcinom, NOS (NSCC-NOS)",
        "icd10": "C34.9"
       },
       {
@@ -306,8 +311,28 @@
       },
       {
        "id": "carcinoid",
-       "label": "Karcinoidni tumor",
+       "label": "Dobro diferentovani neuroendokrini tumor, NOS (karcinoid)",
        "icd10": "C34.9"
+      },
+      {
+       "id": "nscc_fav_adeno",
+       "label": "Nesitnoćelijski karcinom, verovatno adenokarcinom",
+       "icd10": "C34.9"
+      },
+      {
+       "id": "nscc_fav_scc",
+       "label": "Nesitnoćelijski karcinom, verovatno planocelularni karcinom",
+       "icd10": "C34.9"
+      },
+      {
+       "id": "nscc_ne",
+       "label": "Nesitnoćelijski karcinom sa neuroendokrinom morfologijom, moguće krupnoćelijski neuroendokrini karcinom",
+       "icd10": "C34.9"
+      },
+      {
+       "id": "lymphoma",
+       "label": "Limfom (navesti)",
+       "input": "text"
       },
       {
        "id": "metastatic",
@@ -327,6 +352,112 @@
        "malignant"
       ]
      }
+    },
+    {
+     "id": "basis",
+     "label": "Osnova dijagnoze",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "morphology",
+       "label": "Samo morfologija"
+      },
+      {
+       "id": "icc",
+       "label": "Morfologija i imunocitohemija"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "malignant"
+      ]
+     }
+    },
+    {
+     "id": "tumour_fraction",
+     "label": "Udeo tumorskih ćelija (razmaz / ćelijski blok)",
+     "type": "text",
+     "show_if": {
+      "item": "category",
+      "in": [
+       "malignant"
+      ]
+     },
+     "hint": "SZO: navesti kada se rade molekularne analize; za NGS je potrebno najmanje 20 % tumorskih ćelija"
+    },
+    {
+     "id": "nd_reason",
+     "label": "Razlog nedijagnostičkog nalaza",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "scant",
+       "label": "Oskudna celularnost ili acelularan uzorak"
+      },
+      {
+       "id": "blood",
+       "label": "Krv ili inflamacija zaklanja ćelije"
+      },
+      {
+       "id": "artefact",
+       "label": "Artefakt (sušenje, gnječenje, debeo razmaz, loša fiksacija)"
+      },
+      {
+       "id": "buccal",
+       "label": "Sputum bez alveolarnih makrofaga (pljuvačka)"
+      },
+      {
+       "id": "not_target",
+       "label": "Samo normalno tkivo, ne predstavlja ciljanu leziju"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "nd"
+      ]
+     },
+     "hint": "SZO: razlog nedijagnostičkog nalaza uvek se navodi u izveštaju"
+    },
+    {
+     "id": "benign_caveat",
+     "label": "Napomena uz benigni nalaz",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "not_representative",
+       "label": "Materijal možda ne predstavlja leziju viđenu na imidžingu; preporučuje se dalja dijagnostika"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "benign"
+      ]
+     },
+     "hint": "SZO: obavezna napomena kada benigni nalaz ne objašnjava promenu na imidžingu"
+    },
+    {
+     "id": "differential",
+     "label": "Opis atipičnog / suspektnog nalaza i diferencijalna dijagnoza",
+     "type": "text",
+     "show_if": {
+      "item": "category",
+      "in": [
+       "atypical",
+       "suspicious"
+      ]
+     },
+     "hint": "SZO: uvek navesti šta je atipično ili suspektno, diferencijalnu dijagnozu i najverovatniju dijagnozu"
     },
     {
      "id": "micro_description",
@@ -358,6 +489,21 @@
       {
        "id": "molecular",
        "label": "Molekularno testiranje (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "flow",
+       "label": "Protočna citometrija (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "fish",
+       "label": "FISH (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "special",
+       "label": "Specijalna bojenja / mikrobiologija (navesti)",
        "input": "text"
       },
       {

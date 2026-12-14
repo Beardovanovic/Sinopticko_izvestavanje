@@ -11,11 +11,11 @@
  "notes": {
   "A": {
    "title": "Adekvatnost i opis",
-   "text": "- Opisati celularnost, obrazac, odlike jedra i citoplazme, matriks u pozadini i mitoze.\n- Nalaz se tumači uz sedište, veličinu, dubinu i raniji malignitet."
+   "text": "- Opisati celularnost, obrazac, odlike jedra i citoplazme, matriks u pozadini i mitoze.\n- Nalaz se tumači uz sedište, veličinu, dubinu i raniji malignitet.\n- Brojčani prag adekvatnosti ne postoji; razlog nedijagnostičkog nalaza (krv, gel, artefakt sušenja ili gnječenja, malo ćelija) uvek se navodi.\n- Svaka atipija svrstava nalaz u Atipično, a suspektan oskudan uzorak u Suspektno, ne u nedijagnostičku kategoriju.\n- Samo masno tkivo ili mišić iz sumnjive promene: nedijagnostički nalaz ili Benigno uz obaveznu napomenu da materijal možda ne predstavlja leziju; odeljenje bira jedan način; ponovna biopsija je potrebna u oba slučaja.\n- STNUMP: prepoznata je određena neoplazma čiji se rizik ne može proceniti (npr. DFSP, IMT, AFH, mioepitelna neoplazma, PEKom, SFT); Atipično: neoplazma nije prepoznata."
   },
   "B": {
-   "title": "Kategorije i preporuke (SZO 2026)",
-   "text": "- Nedijagnostički: ponovna punkcija uz ROSE ili core biopsija.\n- Benigno: kliničko i radiološko praćenje.\n- Atipično: korelacija, ponovna punkcija ili core biopsija, dodatne analize.\n- STNUMP: multidisciplinarni sastanak, core biopsija; duboke ili rastuće promene ekscizija.\n- Suspektno: imunocitohemija i molekularno, biopsija ili ekscizija.\n- Maligno: upućivanje onkologu.\n\nObjavljeni rizici maligniteta su iz radova pre izlaska knjige i nisu usklađeni, pa se u izveštaju daje samo preporuka."
+   "title": "Kategorije, rizik maligniteta i preporuke (SZO, meka tkiva)",
+   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| Nedijagnostički | 30 % (9–42 %) | korelacija; ponovna punkcija, po mogućstvu uz ROSE |\n| Benigno | 2 % (0–4 %) | korelacija; ako se ne slaže, ponovna punkcija i/ili iglena biopsija |\n| Atipično | 40 % | korelacija; multidisciplinarni sastanak; ponovna punkcija i/ili iglena ili hirurška biopsija |\n| STNUMP | 51 % | kao Atipično; u većini slučajeva kompletna resekcija |\n| Suspektno na malignitet | 68 % (71–80 %) | korelacija; multidisciplinarni sastanak; obično iglena i/ili hirurška biopsija |\n| Maligno | 98 % (91–100 %) | korelacija; odluka multidisciplinarnog tima; obično iglena i/ili hirurška biopsija pre lečenja |\n\nTabela 1.01 knjige SZO (meka tkiva): jedna velika studija sa kategorijama SZO, u zagradama druge studije; za STNUMP podaci su još oskudni."
   }
  },
  "code_rules": [],
@@ -275,6 +275,10 @@
        "label": "Reaktivna / inflamatorna promena"
       },
       {
+       "id": "fibromatosis",
+       "label": "Fibromatoza (dezmoidni tumor)"
+      },
+      {
        "id": "other",
        "label": "Drugo (navesti)",
        "input": "text"
@@ -284,6 +288,49 @@
       "item": "category",
       "in": [
        "benign"
+      ]
+     }
+    },
+    {
+     "id": "sub_stnump",
+     "label": "Vrsta neoplazme",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "dfsp",
+       "label": "Dermatofibrosarcoma protuberans"
+      },
+      {
+       "id": "imt",
+       "label": "Inflamatorni miofibroblastni tumor"
+      },
+      {
+       "id": "afh",
+       "label": "Angiomatoidni fibrozni histiocitom"
+      },
+      {
+       "id": "myoepithelial",
+       "label": "Mioepitelna neoplazma"
+      },
+      {
+       "id": "pecoma",
+       "label": "PEKom"
+      },
+      {
+       "id": "sft",
+       "label": "Solitarni fibrozni tumor"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "stnump"
       ]
      }
     },
@@ -349,6 +396,79 @@
      }
     },
     {
+     "id": "nd_reason",
+     "label": "Razlog nedijagnostičkog nalaza",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "scant",
+       "label": "Oskudna celularnost ili acelularan uzorak"
+      },
+      {
+       "id": "blood",
+       "label": "Krv ili inflamacija zaklanja ćelije"
+      },
+      {
+       "id": "artefact",
+       "label": "Artefakt (sušenje, gnječenje, debeo razmaz, loša fiksacija)"
+      },
+      {
+       "id": "gel",
+       "label": "Ultrazvučni gel ili lokalni anestetik"
+      },
+      {
+       "id": "not_target",
+       "label": "Samo normalno tkivo, ne predstavlja ciljanu leziju"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "nd"
+      ]
+     },
+     "hint": "SZO: razlog nedijagnostičkog nalaza uvek se navodi u izveštaju"
+    },
+    {
+     "id": "benign_caveat",
+     "label": "Napomena uz benigni nalaz",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "not_representative",
+       "label": "Materijal možda ne predstavlja leziju viđenu na imidžingu; preporučuje se dalja dijagnostika"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "benign"
+      ]
+     },
+     "hint": "SZO: obavezna napomena kada benigni nalaz ne objašnjava promenu na imidžingu"
+    },
+    {
+     "id": "differential",
+     "label": "Opis atipičnog / suspektnog nalaza i diferencijalna dijagnoza",
+     "type": "text",
+     "show_if": {
+      "item": "category",
+      "in": [
+       "atypical",
+       "stnump",
+       "suspicious"
+      ]
+     },
+     "hint": "SZO: uvek navesti šta je atipično ili suspektno, diferencijalnu dijagnozu i najverovatniju dijagnozu"
+    },
+    {
      "id": "micro_description",
      "label": "Mikroskopski opis",
      "type": "text"
@@ -378,6 +498,21 @@
       {
        "id": "ngs",
        "label": "NGS (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "flow",
+       "label": "Protočna citometrija (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "pcr",
+       "label": "PCR / sekvenciranje RNK (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "special",
+       "label": "Specijalna bojenja / mikrobiologija (navesti)",
        "input": "text"
       },
       {

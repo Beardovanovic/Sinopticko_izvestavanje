@@ -11,11 +11,11 @@
  "notes": {
   "A": {
    "title": "Adekvatnost (SZO 2024)",
-   "text": "- Ne postoji minimalni broj limfocita; uzorak je adekvatan kada pokazuje proces koji odgovara kliničkom nalazu i imidžingu.\n- Oskudan uzorak sa atipičnim ili sumnjivim ćelijama razvrstava se u Atipično ili Suspektno, ne u Nedijagnostički; nedijagnostički nalaz se nikada ne izdaje kao negativan."
+   "text": "- Ne postoji minimalni broj limfocita; uzorak je adekvatan kada pokazuje proces koji odgovara kliničkom nalazu i imidžingu. Razlog neadekvatnosti se uvek navodi.\n- Oskudan ili loše očuvan uzorak sa atipičnim, sumnjivim ili malignim ćelijama razvrstava se u Atipično, Suspektno ili Maligno, ne u nedijagnostičku kategoriju; nedijagnostički nalaz se nikada ne izdaje kao negativan.\n- Benigni nalaz koji ne objašnjava promenu na imidžingu izdaje se uz obaveznu napomenu da materijal možda ne predstavlja leziju.\n- Kod granulomatoznog zapaljenja potrebna su specijalna bojenja (ZN, PAS-D, Grocott) i mikrobiologija."
   },
   "B": {
    "title": "Kategorije, rizik maligniteta i preporuke (limfni čvor, SZO 2024)",
-   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| Nedijagnostički | 34 % (17–67 %) | ponovna punkcija uz ROSE i dodatne analize, ili core biopsija |\n| Benigno | 5 % (2–16 %) | kliničko praćenje ako se slaže sa kliničkim nalazom |\n| Atipično | 65 % (29–77 %) | ponovna punkcija uz protočnu citometriju, core biopsija ili ekscizija |\n| Suspektno na malignitet | 93 % (88–100 %) | core biopsija ili ekscizija prema suspektnom entitetu |\n| Maligno | 100 % (98–100 %) | dodatni materijal za klasifikaciju (ćelijski blok, protočna, molekularno) |\n\nZa slezinu i timus rizik maligniteta nije utvrđen."
+   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| Nedijagnostički | 34 % (17–67 %) | korelacija; ponovna punkcija uz ROSE i dodatne analize, razmotriti iglenu biopsiju |\n| Benigno | 5 % (2–16 %) | korelacija; ako se slaže, kliničko praćenje; inače ponovna punkcija i/ili iglena biopsija |\n| Atipično | 65 % (29–77 %) | korelacija; ponovna punkcija uz ROSE i dodatne analize i/ili iglena biopsija ili ekscizija |\n| Suspektno na malignitet | 93 % (88–100 %) | ponovna punkcija uz ROSE i dodatne analize i/ili iglena biopsija ili ekscizija; kod sumnje na Hodžkinov ili T-ćelijski limfom hirurška biopsija |\n| Maligno | 100 % (98–100 %) | ako se ne slaže ili treba materijala za dodatne analize, ponovna punkcija i/ili iglena biopsija ili ekscizija; ekscizija kod Hodžkinovog i T-ćelijskih limfoma |\n\nTabela 1.04 knjige SZO 2024 (limfni čvor). Za slezinu i timus rizik maligniteta nije utvrđen."
   }
  },
  "code_rules": [],
@@ -62,6 +62,10 @@
       {
        "id": "eus",
        "label": "EUS-FNA"
+      },
+      {
+       "id": "ct",
+       "label": "Punkcija pod kontrolom CT"
       },
       {
        "id": "other",
@@ -249,11 +253,15 @@
       },
       {
        "id": "necrosis",
-       "label": "Nekroza"
+       "label": "Izražena nekroza (npr. nekrotizujući limfadenitis)"
       },
       {
        "id": "vascular",
        "label": "Vaskularna lezija slezine"
+      },
+      {
+       "id": "thymic",
+       "label": "Hiperplazija ili cista timusa"
       },
       {
        "id": "other",
@@ -265,6 +273,33 @@
       "item": "category",
       "in": [
        "benign"
+      ]
+     }
+    },
+    {
+     "id": "sub_suspicious",
+     "label": "Suspektno na",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "lymphoma",
+       "label": "Limfom"
+      },
+      {
+       "id": "metastasis",
+       "label": "Metastatski tumor"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "suspicious"
       ]
      }
     },
@@ -308,6 +343,18 @@
        "input": "text"
       },
       {
+       "id": "plasma_cell",
+       "label": "Neoplazma plazma ćelija"
+      },
+      {
+       "id": "myeloid",
+       "label": "Mijeloidni sarkom"
+      },
+      {
+       "id": "angiosarcoma",
+       "label": "Angiosarkom slezine"
+      },
+      {
        "id": "other",
        "label": "Drugo (navesti)",
        "input": "text"
@@ -319,6 +366,74 @@
        "malignant"
       ]
      }
+    },
+    {
+     "id": "nd_reason",
+     "label": "Razlog nedijagnostičkog nalaza",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "scant",
+       "label": "Oskudna celularnost ili acelularan uzorak"
+      },
+      {
+       "id": "blood",
+       "label": "Krv ili inflamacija zaklanja ćelije"
+      },
+      {
+       "id": "artefact",
+       "label": "Artefakt (sušenje, gnječenje, debeo razmaz, loša fiksacija)"
+      },
+      {
+       "id": "not_target",
+       "label": "Samo normalno tkivo, ne predstavlja ciljanu leziju"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "nd"
+      ]
+     },
+     "hint": "SZO: razlog nedijagnostičkog nalaza uvek se navodi u izveštaju"
+    },
+    {
+     "id": "benign_caveat",
+     "label": "Napomena uz benigni nalaz",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "not_representative",
+       "label": "Materijal možda ne predstavlja leziju viđenu na imidžingu; preporučuje se dalja dijagnostika"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "benign"
+      ]
+     },
+     "hint": "SZO: obavezna napomena kada benigni nalaz ne objašnjava promenu na imidžingu"
+    },
+    {
+     "id": "differential",
+     "label": "Opis atipičnog / suspektnog nalaza i diferencijalna dijagnoza",
+     "type": "text",
+     "show_if": {
+      "item": "category",
+      "in": [
+       "atypical",
+       "suspicious"
+      ]
+     },
+     "hint": "SZO: uvek navesti šta je atipično ili suspektno, diferencijalnu dijagnozu i najverovatniju dijagnozu"
     },
     {
      "id": "micro_description",
@@ -355,6 +470,21 @@
       {
        "id": "molecular",
        "label": "Molekularno testiranje (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "special",
+       "label": "Specijalna bojenja (ZN, PAS-D, Grocott, Gram) (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "microbiology",
+       "label": "Mikrobiologija (kultura, PCR) (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "ish",
+       "label": "In situ hibridizacija (EBER, kapa / lambda) (navesti)",
        "input": "text"
       },
       {

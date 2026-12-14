@@ -11,11 +11,11 @@
  "notes": {
   "A": {
    "title": "Adekvatnost (SZO 2022)",
-   "text": "- Minimalni broj ćelija ne postoji; uzorak se tumači uz imidžing i analizu cistične tečnosti.\n- Nedijagnostički su npr. samo krv, samo gastrointestinalna kontaminacija, samo normalan pankreas kada je ciljana masa, acelularna solidna lezija ili acelularna nemucinozna cista.\n- Kod četkanja žučnih puteva uzeti u obzir stent, kamen ili primarni sklerozirajući holangitis."
+   "text": "- Minimalni broj ćelija ne postoji; uzorak se tumači uz imidžing i analizu cistične tečnosti. Za četkanje žučnih puteva kriterijumi adekvatnosti nisu utvrđeni.\n- Nedijagnostički su npr. samo krv, artefakt preparata, samo gastrointestinalna kontaminacija, acelularna solidna lezija ili acelularno četkanje i acelularna cista bez dokaza mucina. Razlog se uvek navodi.\n- Svaka ćelijska atipija isključuje kategoriju Nedijagnostički.\n- Acelularna cista sa gustim mucinom ili CEA iznad 192 ng/mL svrstava se u PaN-low, uz napomenu.\n- Samo normalan pankreas kada je ciljana masa: izdaje se kao Nedijagnostički ili kao Benigno uz obaveznu napomenu da materijal možda ne predstavlja leziju na imidžingu i da se preporučuje ponovna punkcija ili četkanje; odeljenje bira jedan način i dogovara ga sa kliničarima.\n- Kod četkanja žučnih puteva uzeti u obzir stent, kamen ili primarni sklerozirajući holangitis."
   },
   "B": {
    "title": "Kategorije, rizik maligniteta i preporuke (SZO 2022)",
-   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| Nedijagnostički | 5–25 % | ponovno uzorkovanje uz korelaciju sa imidžingom |\n| Benigno | 0–15 % | praćenje prema kliničkom nalazu i imidžingu |\n| Atipično | 0–14 % (četkanje 25–77 %) | ponovno uzorkovanje ili dalja obrada |\n| PaN-low | 5–20 % | praćenje prema smernicama za cistične lezije |\n| PaN-high | 60–95 % | razmotriti hiruršku resekciju |\n| Suspektno na malignitet | 80–100 % | potvrda ili lečenje prema multidisciplinarnoj odluci |\n| Maligno | 97–100 % | lečenje; tipizacija i dodatne analize |\n"
+   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| Nedijagnostički | 5–25 % (četkanje žučnih puteva 28–69 %) | ponoviti punkciju; kod četkanja ponoviti ERCP sa holangioskopijom, četkanjem i biopsijama |\n| Benigno | 0–15 % (četkanje 26–55 %) | klinička korelacija |\n| Atipično | 30–40 % (četkanje 25–77 %) | ponoviti punkciju; kod četkanja ponoviti ERCP i razmotriti FISH i/ili NGS |\n| PaN-low | 5–20 % (četkanje: nema kriterijuma) | klinička korelacija; praćenje prema smernicama za cistične lezije |\n| PaN-high | 60–95 % (četkanje: nema kriterijuma) | hirurška resekcija kod operabilnih pacijenata; konzervativni pristup je moguć |\n| Suspektno na malignitet | 80–100 % (četkanje 74–100 %) | ako se planira operacija, kao maligni nalaz; pre preoperativne terapije ponoviti uzorkovanje; nalaz sam nije indikacija za lečenje |\n| Maligno | 99–100 % (četkanje 96–100 %) | lečenje prema kliničkom stadijumu |\n\nTabele 1.01 (punkcija pankreasa) i 1.02 (četkanje žučnih puteva) knjige SZO 2022."
   }
  },
  "code_rules": [
@@ -76,6 +76,10 @@
       {
        "id": "eus_fnb",
        "label": "EUS-FNB"
+      },
+      {
+       "id": "percutaneous",
+       "label": "Perkutana punkcija (ultrazvuk / CT)"
       },
       {
        "id": "other",
@@ -181,7 +185,8 @@
        "id": "no",
        "label": "Ne"
       }
-     ]
+     ],
+     "hint": "ROSE se ne preporučuje kod cističnih lezija pankreasa (SZO 2022)"
     }
    ]
   },
@@ -294,6 +299,10 @@
        "label": "Normalan pankreas"
       },
       {
+       "id": "cholangitis",
+       "label": "Holangitis / reaktivne promene epitela žučnih puteva"
+      },
+      {
        "id": "other",
        "label": "Drugo (navesti)",
        "input": "text"
@@ -327,6 +336,18 @@
       {
        "id": "panin_bilin",
        "label": "PanIN / BilIN"
+      },
+      {
+       "id": "ipnb",
+       "label": "Intraduktalna papilarna neoplazma žučnog voda (IPNB)"
+      },
+      {
+       "id": "iopn",
+       "label": "Intraduktalna onkocitna papilarna neoplazma (IOPN)"
+      },
+      {
+       "id": "itpn",
+       "label": "Intraduktalna tubulopapilarna neoplazma (ITPN)"
       },
       {
        "id": "other",
@@ -380,6 +401,11 @@
        "icd10": "C25.9"
       },
       {
+       "id": "pancreatoblastoma",
+       "label": "Pankreatoblastom",
+       "icd10": "C25.9"
+      },
+      {
        "id": "lymphoma",
        "label": "Limfom"
       },
@@ -401,6 +427,78 @@
        "malignant"
       ]
      }
+    },
+    {
+     "id": "nd_reason",
+     "label": "Razlog nedijagnostičkog nalaza",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "scant",
+       "label": "Oskudna celularnost ili acelularan uzorak"
+      },
+      {
+       "id": "blood",
+       "label": "Krv ili inflamacija zaklanja ćelije"
+      },
+      {
+       "id": "artefact",
+       "label": "Artefakt (sušenje, gnječenje, debeo razmaz, loša fiksacija)"
+      },
+      {
+       "id": "gi_only",
+       "label": "Samo gastrointestinalna kontaminacija"
+      },
+      {
+       "id": "not_target",
+       "label": "Samo normalno tkivo, ne predstavlja ciljanu leziju"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "nd"
+      ]
+     },
+     "hint": "SZO: razlog nedijagnostičkog nalaza uvek se navodi u izveštaju"
+    },
+    {
+     "id": "benign_caveat",
+     "label": "Napomena uz benigni nalaz",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "not_representative",
+       "label": "Materijal možda ne predstavlja leziju viđenu na imidžingu; preporučuje se dalja dijagnostika"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "benign"
+      ]
+     },
+     "hint": "SZO: obavezna napomena kada benigni nalaz ne objašnjava promenu na imidžingu"
+    },
+    {
+     "id": "differential",
+     "label": "Opis atipičnog / suspektnog nalaza i diferencijalna dijagnoza",
+     "type": "text",
+     "show_if": {
+      "item": "category",
+      "in": [
+       "atypical",
+       "suspicious"
+      ]
+     },
+     "hint": "SZO: uvek navesti šta je atipično ili suspektno, diferencijalnu dijagnozu i najverovatniju dijagnozu"
     },
     {
      "id": "micro_description",
@@ -440,10 +538,21 @@
        "input": "text"
       },
       {
+       "id": "fish",
+       "label": "FISH (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "flow",
+       "label": "Protočna citometrija (navesti)",
+       "input": "text"
+      },
+      {
        "id": "not_done",
        "label": "Nisu rađene"
       }
-     ]
+     ],
+     "hint": "CEA u cističnoj tečnosti iznad 192 ng/mL ide u prilog mucinoznoj cisti (granicu određuje laboratorija); amilaza ispod 250 U/L govori protiv pseudociste"
     }
    ]
   },
