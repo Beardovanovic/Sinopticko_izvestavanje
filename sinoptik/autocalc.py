@@ -2445,7 +2445,9 @@ def st_differentiation(a, p):
     if t == "adipocytic_tumors_myxoid_lipos":
         pct = num(a, p, "percentage_of_hypercellular_areas")
         if pct is not None and pct >= 5:
-            return "3", f"Miksoidni liposarkom visokog gradusa (hipercelularna područja {_fmt(pct)}%) – skor 3 (CAP tabela 4)"
+            # cutoff >= 5 % is the WHO definition of high grade; CAP Table 4 names no cutoff (Bojan 14 Dec 2026: keep it)
+            return "3", (f"Miksoidni liposarkom visokog gradusa (hipercelularna područja {_fmt(pct)}%, "
+                         "granica ≥ 5% prema SZO) – skor 3 (CAP tabela 4)")
     return str(score), f"Skor diferencijacije prema histološkom tipu: {score} (CAP, tabela 4 FNCLCC)"
 
 
