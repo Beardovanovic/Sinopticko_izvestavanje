@@ -3,13 +3,13 @@
  "title": "Materica – sarkom",
  "report_title": "Sinoptički izveštaj: materica – sarkom",
  "source": "CAP Uterus.Sarc 4.4.0.0",
- "version": "4.4.0.0-sr1-auto",
+ "version": "4.4.0.0-sr2",
  "staging": "AJCC-UICC 8, FIGO Cancer Report 2018",
  "summary": "tnm",
  "category": "Ginekologija",
  "kind": "Resekcija",
  "cap_file": "Uterus.Sarc_4.4.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -25,8 +25,8 @@
     },
     {
      "id": "for_information_about_lymph_node_samplin",
-     "label": "Za podatke o uzorkovanju limfnih čvorova videti odeljak o regionalnim limfnim čvorovima.",
-     "label_en": "For information about lymph node sampling, please refer to the Regional Lymph Node section.",
+     "label": "Vrsta procedure",
+     "label_en": "Procedure",
      "type": "choice",
      "required": true,
      "options": [
@@ -126,7 +126,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Za uzorkovanje limfnih čvorova vidi deo „Regionalni limfni čvorovi”. CAP dozvoljava više izbora; ovde je jedan izbor (više procedura opisati pod „Drugo”)."
     },
     {
      "id": "hysterectomy_type",
@@ -340,7 +341,8 @@
        "label_en": "Other histologic type not listed (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Karcinosarkom ne spada u sarkome (koristiti protokol za endometrijum). Endometrijski stromalni sarkom niskog gradusa se od benignog stromalnog nodusa razlikuje invazijom miometrijuma 3 mm ili više, LVI ili 3 ili više žarišta invazije bilo koje dubine (jezičci manji od 3 mm su dozvoljeni kod nodusa); ovaj protokol se ne koristi za stromalni nodus. Adenosarkom sa sarkomatoznim prerastanjem: čist sarkom u najmanje 25% tumora."
     },
     {
      "id": "histologic_type_comment",
@@ -378,7 +380,8 @@
        "label_en": "Cannot be assessed",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Obavezno samo za adenosarkom; adenosarkom sa sarkomatoznim prerastanjem je obično visokog gradusa i smatra se visokim gradusom zbog lošije prognoze."
     },
     {
      "id": "myometrial_invasion",
@@ -390,8 +393,8 @@
     },
     {
      "id": "required_only_for_adenosarcoma",
-     "label": "Obavezno samo za adenosarkom",
-     "label_en": "Required only for adenosarcoma",
+     "label": "Miometrijska invazija",
+     "label_en": "Myometrial Invasion",
      "type": "choice",
      "required": true,
      "options": [
@@ -416,7 +419,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Obavezno samo za adenosarkom."
     },
     {
      "id": "depth_of_myometrial_invasion",
@@ -586,7 +590,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "Organ koji nije označen nije zahvaćen ili nije dostavljen."
     },
     {
      "id": "lymphovascular_invasion",
@@ -618,7 +623,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "„Nejasno” kod artefakta retrakcije, artefaktnog prenosa ćelija ili sumnjivih žarišta, uz napomenu o teškoći i obimu. Kod ESS niskog gradusa intravaskularni tumor je obično kohezivan i povezan sa glavnim tumorom (vaskularna intruzija)."
     },
     {
      "id": "peritoneal_ascitic_fluid_involvement",
@@ -734,7 +740,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margins_status",
       "in": [
@@ -890,7 +896,8 @@
        "label_en": "Regional lymph nodes present – cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Regionalni su karlični, obturatorni, unutrašnji i spoljašnji ilijačni, zajednički ilijačni, presakralni, sakralni, parametrijalni i paraaortni čvorovi; ostali zahvaćeni čvorovi su pM1. ITC do 0,2 mm = N0(i+)."
     },
     {
      "id": "number_of_lymph_nodes_with_tumor",
@@ -934,7 +941,7 @@
     {
      "id": "number_of_lymph_nodes_with_isolated_tumo",
      "label": "Broj limfnih čvorova sa izolovanim tumorskim ćelijama (0,2 mm ili manje)",
-     "label_en": "Number of Lymph Nodes with Isolated Tumor Cells# (0.2 mm or less)",
+     "label_en": "Number of Lymph Nodes with Isolated Tumor Cells (0.2 mm or less)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -973,7 +980,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Broj čvorova sa ITC navodi se samo kada u drugim čvorovima nema makro- ni mikrometastaza."
     },
     {
      "id": "nodal_site_with_tumor",
@@ -1088,9 +1096,7 @@
      "required": false,
      "show_if": {
       "item": "number_of_lymph_nodes_examined",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -1249,7 +1255,8 @@
        "label": "Za adenosarkom",
        "label_en": "For Adenosarcoma"
       }
-     ]
+     ],
+     "hint": "Izabrati sistem: adenosarkom ima posebne pT1a–pT1c kategorije prema miometrijskoj invaziji; za ostale sarkome pT1a/pT1b prema veličini (50 mm). Validnost T zavisi od potpunosti hirurškog određivanja stadijuma."
     },
     {
      "id": "pt_category_2",
@@ -1472,7 +1479,7 @@
      "label_en": "pM Category",
      "type": "choice",
      "required": true,
-     "hint": "obavezno samo ako je patološki potvrđeno",
+     "hint": "obavezno samo ako je patološki potvrđeno Ne uključuje adnekse, tkiva karlice i abdomena ni regionalne čvorove.",
      "options": [
       {
        "id": "not_applicable_pm_cannot_be_de",
@@ -1566,7 +1573,8 @@
        "label": "IVB: udaljene metastaze",
        "label_en": "IVB: Distant metastasis"
       }
-     ]
+     ],
+     "hint": "Za leiomiosarkom, endometrijski stromalni sarkom i nediferentovani sarkom; za adenosarkom koristiti sledeće pitanje."
     },
     {
      "id": "figo_stage_for_adenosarcoma",
@@ -1684,7 +1692,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
