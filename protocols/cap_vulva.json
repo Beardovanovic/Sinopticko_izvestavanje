@@ -3,13 +3,13 @@
  "title": "Vulva – karcinom",
  "report_title": "Sinoptički izveštaj: vulva – karcinom",
  "source": "CAP Vulva 5.1.0.0",
- "version": "5.1.0.0-sr1-auto",
+ "version": "5.1.0.0-sr2",
  "staging": "AJCC-UICC 9, FIGO Cancer Report 2021",
  "summary": "tnm",
  "category": "Ginekologija",
  "kind": "Resekcija",
  "cap_file": "Vulva_5.1.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -59,7 +59,8 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "hint": "Margine uzeti normalno na ivicu (posebno kod HPV-nezavisnih lezija). Sentinel čvorove obraditi po lokalnom protokolu i navesti da li je urađeno ultrastadijumiranje."
     }
    ],
    "note": "A"
@@ -187,7 +188,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Najveća dimenzija odlučuje između ≤20 mm i >20 mm (pT1a/pT1b); kod velike razlike između makroskopske i mikroskopske mere tumor pažljivo izmeriti mikroskopski."
     },
     {
      "id": "additional_dimension_in_centimeters",
@@ -371,7 +373,8 @@
        "label": "Karcinom, tip se ne može odrediti",
        "label_en": "Carcinoma, type cannot be determined"
       }
-     ]
+     ],
+     "hint": "SCC se deli na HPV-udružen i HPV-nezavisan (p16 i p53 imunohistohemija su potrebne za razvrstavanje); NOS kada se ne može razlikovati. Za karcinom Bartolinijeve žlezde tumor treba da je u predelu žlezde, sa prelazom iz benigne žlezde ili ciste i bez drugog primarnog mesta. Znatan deo žlezdanih malignoma vulve je sekundaran."
     },
     {
      "id": "histologic_type_comment",
@@ -421,7 +424,8 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Gradiranje SCC vulve se ne preporučuje (nema validiran sistem, gradus ne predviđa prognozu); CAP ga ipak traži kao polje – po potrebi „Nije primenljivo”."
     },
     {
      "id": "depth_of_invasion_in_millimeters",
@@ -450,7 +454,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "FIGO 2021 / AJCC: od bazalne membrane najdubljeg susednog (ili najbližeg) displastičnog grebena bez tumora do najdublje tačke invazije. Debljina tumora nije dubina invazije. Ako je dubina nejasna, to navesti."
     },
     {
      "id": "depth_of_invasion_in_millimeters_2",
@@ -479,7 +484,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Konvencionalna metoda: od najpovršnije dermalne papile uz tumor do najdublje tačke invazije (AJCC je preporučuje kao pomoćni podatak)."
     },
     {
      "id": "tumor_growth_pattern",
@@ -505,7 +511,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Pretežno infiltrativni nasuprot širokom potiskujućem frontu; opcioni podatak."
     },
     {
      "id": "other_tissue_organ_involvement",
@@ -576,7 +583,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Organ koji nije označen nije zahvaćen ili nije dostavljen. Za bešiku i rektum tumor mora da zahvata površinu sluznice."
     },
     {
      "id": "lymphatic_and_or_vascular_invasion",
@@ -657,7 +665,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "Status margina za prekursorske lezije i Pagetovu bolest navesti ako su prisutne, čak i kada je margina zahvaćena invazivnim karcinomom. Rastojanje se meri pravom linijom od tumora do najbliže obojene ivice."
     },
     {
      "id": "closest_margin_to_invasive_carcinoma",
@@ -716,7 +725,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status_for_invasive_carcinoma",
       "in": [
@@ -859,7 +868,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "Prekursorske lezije: HSIL, dVIN i/ili VAM / HPVi (p53wt) vaVIN."
     },
     {
      "id": "margin_involved_by_squamous_precursor_le",
@@ -1140,7 +1150,8 @@
        "label_en": "Regional lymph nodes present – cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Regionalni su samo ingvinalni i femoralni čvorovi; ostali zahvaćeni čvorovi su pM1 (opisati u delu o udaljenim metastazama). ITC do 0,2 mm ili do 200 ćelija = N0(i+), uz komentar kako su nađene. Navesti da li je metastaza nađena rutinski ili ultrastadijumiranjem."
     },
     {
      "id": "number_of_nodes_with_metastasis_greater",
@@ -1261,8 +1272,8 @@
     },
     {
      "id": "greater_than_0_2_mm_in_other_lymph_nodes",
-     "label": "veće od 0,2 mm u drugim limfnim čvorovima.",
-     "label_en": "greater than 0.2 mm in other lymph nodes.",
+     "label": "Broj čvorova sa izolovanim tumorskim ćelijama (do 0,2 mm, ili pojedinačne ćelije, ili grupe do 200 ćelija u jednom preseku čvora)",
+     "label_en": "Number of Nodes with Isolated Tumor Cells (0.2 mm or Less, or Single Cells, or Cell Clusters not more than 200 Cells in a Single Node Cross-section)",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1301,7 +1312,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Obavezno samo kada u drugim čvorovima nema metastaza većih od 0,2 mm; inače „Nije primenljivo”."
     },
     {
      "id": "size_of_largest_nodal_metastatic_deposit",
@@ -1321,7 +1333,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -1439,7 +1451,7 @@
        "regional_lymph_nodes_present_t"
       ]
      },
-     "hint": "obavezno samo ako je primenljivo",
+     "hint": "obavezno samo ako je primenljivo Ekstranodalno širenje i veličinu metastaze uvek navesti (prognostički značaj).",
      "options": [
       {
        "id": "not_applicable",
@@ -1525,9 +1537,7 @@
      "required": false,
      "show_if": {
       "item": "total_number_of_lymph_nodes_examined",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -1712,7 +1722,8 @@
        "label": "Ne može se odrediti",
        "label_en": "Cannot be determined"
       }
-     ]
+     ],
+     "hint": "Unutrašnji ilijačni (hipogastrični), spoljašnji ilijačni i zajednički ilijačni čvorovi su udaljene metastaze (pM1)."
     }
    ]
   },
@@ -1799,7 +1810,8 @@
        "label_en": "pT4: Tumor fixed to pelvic bone",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "Dubina invazije se meri od bazalne membrane najdubljeg susednog grebena bez tumora do najdublje tačke invazije."
     },
     {
      "id": "t_suffix",
@@ -1886,7 +1898,8 @@
        "label_en": "pN2: Tumor involvement of fixed or ulcerated regional lymph nodes",
        "code": "pN2"
       }
-     ]
+     ],
+     "hint": "Ingvinofemoralna limfadenektomija obično daje 6 ili više čvorova; ako su čvorovi negativni a taj broj nije dostignut, pN nije dodeljen (ne može se odrediti). Zabeležiti mesto, veličinu i stranu metastaza."
     },
     {
      "id": "n_suffix",
@@ -2003,7 +2016,8 @@
        "label": "IVB: udaljene metastaze",
        "label_en": "IVB: Distant metastases"
       }
-     ]
+     ],
+     "hint": "Regionalni čvorovi su ingvinalni i femoralni. Dubina invazije po FIGO 2021 metodi."
     }
    ]
   },
@@ -2064,7 +2078,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Lichen sclerosus uz HPV-nezavisni SCC može povećati rizik recidiva i novog primarnog tumora – preporučuje se navesti."
     }
    ],
    "note": "J"
@@ -2097,7 +2112,8 @@
        "label": "Negativno (bez bojenja ili fokalna ili mrljasta ekspresija)",
        "label_en": "Negative (no staining, or focal or patchy expression)"
       }
-     ]
+     ],
+     "hint": "Difuzna blok-ekspresija = HPV-udruženo; fokalna/mrljasta ili negativna = HPV-nezavisno."
     },
     {
      "id": "p53_immunohistochemistry",
@@ -2110,6 +2126,11 @@
        "id": "normal",
        "label": "Normalno (divlji tip)",
        "label_en": "Normal (wild-type)"
+      },
+      {
+       "id": "abnormal_mutated",
+       "label": "Abnormalno (mutirano)",
+       "label_en": "Abnormal (mutated)"
       },
       {
        "id": "abnormal_basal_overexpression",
@@ -2131,7 +2152,8 @@
        "label": "Abnormalno (mutirano) – citoplazmatska ekspresija (sa ili bez nuklearne ekspresije)",
        "label_en": "Abnormal (mutated) – cytoplasmic expression (with or without nuclear expression)"
       }
-     ]
+     ],
+     "hint": "Divlji tip je obično mrljast u bazalnim/parabazalnim ćelijama; HPV-udružene lezije često imaju jaku srednjeepitelnu ekspresiju sa pošteđenim bazalnim slojem. Bazalna prekomerna ekspresija nije specifična (vidi se i kod lichen sclerosus, lichen planus, spongiotskog dermatitisa)."
     },
     {
      "id": "hpv_ish",
@@ -2169,7 +2191,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
