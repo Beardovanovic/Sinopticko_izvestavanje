@@ -3,13 +3,13 @@
  "title": "Kolon i rektum – polipektomija (ekscizijska biopsija)",
  "report_title": "Sinoptički izveštaj: kolon i rektum – polipektomija (ekscizijska biopsija)",
  "source": "CAP ColoRectal.Bx 4.3.0.0",
- "version": "4.3.0.0-sr1-auto",
+ "version": "4.3.0.0-sr2",
  "staging": "AJCC-UICC 8",
  "summary": null,
  "category": "Gastrointestinalni trakt",
  "kind": "Biopsija",
  "cap_file": "ColoRectal.Bx_4.3.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -302,7 +302,8 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Četvorostepena shema važi za adenokarcinom bez drugih oznaka, ne za histološke varijante (npr. medularni karcinom se ponaša kao nizak gradus) ni za slabo diferentovane neuroendokrine karcinome."
     },
     {
      "id": "size_of_invasive_carcinoma",
@@ -411,7 +412,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Meriti dubinu od mišićnog sloja sluznice (ako je razoren, od zamišljene linije koja spaja očuvane delove na ivicama tumora; ako ni to nije moguće, od površine tumora). Rizik je minimalan ispod 1 mm i značajan od 2 mm."
     },
     {
      "id": "lymphatic_and_or_vascular_invasion",
@@ -447,7 +449,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Invaziju malih sudova (limfni sudovi, kapilari, postkapilarne venule) navesti odvojeno od venske invazije (sud sa mišićnim slojem ili elastičnom laminom)."
     },
     {
      "id": "perineural_invasion",
@@ -504,7 +507,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Brojati na HE preseku u jednom \"hotspot\" polju od 0,785 mm² (ITBCC); za drugo polje broj podeliti normalizacionim faktorom. Nizak 0–4, srednji 5–9, visok 10 i više."
     },
     {
      "id": "number_of_tumor_buds",
@@ -628,7 +632,7 @@
      "label_en": "Polyp Configuration",
      "type": "choice",
      "required": true,
-     "hint": "obavezno samo za preparate polipektomije",
+     "hint": "Odgovori \"Nije primenljivo\" (drugi), \"Najveća dimenzija\" i \"Ne može se odrediti\" su ostali iz ranije verzije šablona; dimenzije tumora sada se upisuju u posebnu stavku \"Dimenzije tumora\".",
      "options": [
       {
        "id": "not_applicable",
@@ -709,6 +713,55 @@
       "item": "polyp_configuration",
       "in": [
        "greatest_dimension_in_centimet"
+      ]
+     }
+    },
+    {
+     "id": "tumor_dimensions",
+     "label": "Dimenzije tumora",
+     "label_en": "Tumor Dimension(s)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "procedure",
+      "in": [
+       "endoscopic_mucosal_resection",
+       "endoscopic_submucosal_dissecti",
+       "transanal_disk_excision"
+      ]
+     },
+     "hint": "Obavezno samo za intaktne preparate endoskopske mukozne resekcije, endoskopske submukozne disekcije i transanalne disk-ekscizije.",
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "greatest_dimension_in_mm",
+       "label": "Najveća dimenzija u milimetrima (mm)",
+       "label_en": "Greatest dimension in Millimeters (mm)",
+       "input": "number",
+       "unit": "mm"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "tumor_dimensions_additional",
+     "label": "Dodatne dimenzije u milimetrima (mm)",
+     "label_en": "Additional Dimension in Millimeters (mm)",
+     "type": "text",
+     "required": false,
+     "show_if": {
+      "item": "tumor_dimensions",
+      "in": [
+       "greatest_dimension_in_mm"
       ]
      }
     },
@@ -862,8 +915,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost invazivnog karcinoma od duboke margine / margine drške",
+     "label_en": "Distance from Invasive Carcinoma to Deep / Stalk Margin",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -884,22 +937,7 @@
        "id": "greater_than_1_cm",
        "label": "Veće od 10 mm",
        "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "other",
-     "label": "Drugo",
-     "label_en": "Other",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status_for_invasive_carcinoma",
-      "in": [
-       "all_margins_negative_for_invas"
-      ]
-     },
-     "options": [
+      },
       {
        "id": "other",
        "label": "Drugo (navesti)",
@@ -918,7 +956,8 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Tumor na margini ili na 1 mm ili manje od nje je obeležje visokog rizika."
     },
     {
      "id": "distance_from_invasive_carcinoma_to_peri",
@@ -935,10 +974,10 @@
     },
     {
      "id": "specify_in_centimeters_2",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost invazivnog karcinoma od periferne / lateralne mukozne margine",
+     "label_en": "Distance from Invasive Carcinoma to Peripheral / Lateral Mucosal Margin",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status_for_invasive_carcinoma",
       "in": [
@@ -957,22 +996,7 @@
        "id": "greater_than_1_cm",
        "label": "Veće od 10 mm",
        "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "other_2",
-     "label": "Drugo",
-     "label_en": "Other",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status_for_invasive_carcinoma",
-      "in": [
-       "all_margins_negative_for_invas"
-      ]
-     },
-     "options": [
+      },
       {
        "id": "other",
        "label": "Drugo (navesti)",
@@ -1128,7 +1152,8 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false,
+     "hint": "Imunohistohemiju za MMR proteine, MSI i druge biomarkere izveštavati CAP šablonom za biomarkere kolorektuma; testove u toku navesti ovde."
     }
    ]
   }
