@@ -610,7 +610,9 @@ def test_v13_note_defined_rules(protocols):
     assert g("kidney", {"oncocytic_and_chromophobe_renal_tumors": "chromophobe_renal_cell_carcino"}, K) == "not_applicable"
     assert g("gallbladder", {"histologic_type": "signet_ring_cell_carcinoma"}, "histologic_grade") \
         == "g3_poorly_differentiated"
-    assert g("bladder", {"urothelial": "urothelial_carcinoma_micropapi"},
+    # CAP audit A (14 Dec): urology type/grade groups are shown once ticked in their selector
+    assert g("bladder", {"histologic_type_groups": ["urothelial"], "urothelial": "urothelial_carcinoma_micropapi",
+                         "histologic_grade_system": "for_urothelial_carcinoma_other_variants"},
              "for_urothelial_carcinoma_other_variants") == "high_grade"
     meso = {"histologic_type": "epithelioid_mesothelioma", "nuclear_grade": "2"}
     assert g("pleurapericard", {**meso, "necrosis": "present"}, "histologic_grade") == "high_grade"
@@ -1192,12 +1194,20 @@ def test_v27_reviewed_icdo_codes_and_oropharynx_groups():
 
     def code(pid, label, item=None):
         p = P[pid]
-        for _, it in p.visible_items({}):
+        # CAP audit A (14 Dec): a group question behind a group selector is shown once its group is ticked there
+        sel = {o.id: (s.id, s.type) for s in p.items() for o in (s.options or []) if s.id.endswith("_groups")}
+        for it in p.items():
             if item and it.id != item:
                 continue
-            for o in it.options:
+            for o in it.options or []:
                 if o.label_en == label:
-                    s = p.suggestions({it.id: o.id}).get("icdo_morphology")
+                    a = {it.id: o.id}
+                    if it.id in sel:
+                        sid, typ = sel[it.id]
+                        a[sid] = [it.id] if typ == "multi" else it.id
+                    if it not in [x for _, x in p.visible_items(a)]:
+                        continue
+                    s = p.suggestions(a).get("icdo_morphology")
                     return s[0] if s else None
         raise AssertionError((pid, label))
     assert code("kidney", "Fumarate hydratase-deficient renal cell carcinoma") == "8311/3"
