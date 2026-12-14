@@ -3,13 +3,13 @@
  "title": "Žučna kesa – karcinom",
  "report_title": "Sinoptički izveštaj: žučna kesa – karcinom",
  "source": "CAP Gallbladder 4.3.0.0",
- "version": "4.3.0.0-sr1-auto",
+ "version": "4.3.0.0-sr2",
  "staging": "AJCC 8",
  "summary": "tnm",
  "category": "Gastrointestinalni trakt",
  "kind": "Resekcija",
  "cap_file": "Gallbladder_4.3.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -253,7 +253,8 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Prstenasto-ćelijski karcinom je po dogovoru G3; shema se ne primenjuje na slabo diferentovane neuroendokrine karcinome."
     },
     {
      "id": "tumor_size",
@@ -309,7 +310,7 @@
      "label": "Zbirna veličina svih žarišta invazivnog karcinoma u milimetrima (mm) (navesti, ako je poznato)",
      "label_en": "Aggregate Size that Combines Sizes of all Foci of Invasive Carcinoma in Millimeters (mm) (specify, if known)",
      "type": "number",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "tumor_size",
       "in": [
@@ -322,14 +323,15 @@
      "id": "invasive_component_as_a_percentage_of_en",
      "label": "Invazivna komponenta kao procenat celog tumora (navesti, ako je poznato)",
      "label_en": "Invasive Component as a Percentage of Entire Tumor (specify, if known)",
-     "type": "text",
-     "required": true,
+     "type": "number",
+     "required": false,
      "show_if": {
       "item": "tumor_size",
       "in": [
        "multifocal_invasive_carcinoma"
       ]
-     }
+     },
+     "unit": "%"
     },
     {
      "id": "tumor_extent",
@@ -424,6 +426,77 @@
        "id": "no_evidence_of_primary_tumor",
        "label": "Nema dokaza primarnog tumora",
        "label_en": "No evidence of primary tumor"
+      }
+     ],
+     "hint": "Ako su zahvaćene obe strane (peritonealna i hepatična), označiti hepatičnu stranu (pT2b). Za invazivni karcinom u intraholecističnoj ili mucinoznoj cističnoj neoplazmi T određuje najdublje invazivno žarište."
+    },
+    {
+     "id": "other_adjacent_organs_invaded",
+     "label": "Dodatno zahvaćeni susedni organi ili strukture",
+     "label_en": "Directly invades other adjacent organ(s) or structure(s) (select all that apply)",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "tumor_extent",
+      "in": [
+       "directly_invades_other_adjacen",
+       "directly_invades_other_adjacen_2",
+       "directly_invades_other_adjacen_3",
+       "directly_invades_other_adjacen_4",
+       "directly_invades_other_adjacen_5",
+       "directly_invades_other_adjacen_6",
+       "directly_invades_other_adjacen_7",
+       "directly_invades_other_adjacen_8",
+       "directly_invades_other_adjacen_9"
+      ]
+     },
+     "hint": "Označiti ostale zahvaćene organe kada je zahvaćeno više od jednog (dva ili više ekstrahepatičnih organa = pT4).",
+     "options": [
+      {
+       "id": "directly_invades_other_adjacen",
+       "label": "Želudac",
+       "label_en": "Stomach"
+      },
+      {
+       "id": "directly_invades_other_adjacen_2",
+       "label": "Duodenum",
+       "label_en": "Duodenum"
+      },
+      {
+       "id": "directly_invades_other_adjacen_3",
+       "label": "Kolon",
+       "label_en": "Colon"
+      },
+      {
+       "id": "directly_invades_other_adjacen_4",
+       "label": "Pankreas",
+       "label_en": "Pancreas"
+      },
+      {
+       "id": "directly_invades_other_adjacen_5",
+       "label": "Ekstrahepatični žučni vodovi",
+       "label_en": "Extrahepatic bile ducts"
+      },
+      {
+       "id": "directly_invades_other_adjacen_6",
+       "label": "Omentum",
+       "label_en": "Omentum"
+      },
+      {
+       "id": "directly_invades_other_adjacen_7",
+       "label": "Glavna vena porte",
+       "label_en": "Main portal vein"
+      },
+      {
+       "id": "directly_invades_other_adjacen_8",
+       "label": "Hepatična arterija",
+       "label_en": "Hepatic artery"
+      },
+      {
+       "id": "directly_invades_other_adjacen_9",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
       }
      ]
     },
@@ -589,8 +662,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost invazivnog karcinoma od margine cističnog voda",
+     "label_en": "Distance from Invasive Carcinoma to Cystic Duct Margin",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -611,49 +684,7 @@
        "id": "greater_than_1_cm",
        "label": "Veće od 10 mm",
        "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "specify_in_millimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status_for_invasive_carcinoma",
-      "in": [
-       "all_margins_negative_for_invas"
-      ]
-     },
-     "options": [
-      {
-       "id": "exact_distance_in_mm",
-       "label": "Tačna udaljenost u mm",
-       "label_en": "Exact distance in mm",
-       "input": "number",
-       "unit": "mm"
       },
-      {
-       "id": "greater_than_10_mm",
-       "label": "Veće od 10 mm",
-       "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "other",
-     "label": "Drugo",
-     "label_en": "Other",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status_for_invasive_carcinoma",
-      "in": [
-       "all_margins_negative_for_invas"
-      ]
-     },
-     "options": [
       {
        "id": "other",
        "label": "Drugo (navesti)",
@@ -683,10 +714,10 @@
     },
     {
      "id": "specify_in_centimeters_2",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost invazivnog karcinoma od parenhimske margine jetre",
+     "label_en": "Distance from Invasive Carcinoma to Liver Parenchymal Margin",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status_for_invasive_carcinoma",
       "in": [
@@ -705,49 +736,7 @@
        "id": "greater_than_1_cm",
        "label": "Veće od 10 mm",
        "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "specify_in_millimeters_2",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status_for_invasive_carcinoma",
-      "in": [
-       "all_margins_negative_for_invas"
-      ]
-     },
-     "options": [
-      {
-       "id": "exact_distance_in_mm",
-       "label": "Tačna udaljenost u mm",
-       "label_en": "Exact distance in mm",
-       "input": "number",
-       "unit": "mm"
       },
-      {
-       "id": "greater_than_10_mm",
-       "label": "Veće od 10 mm",
-       "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "other_2",
-     "label": "Drugo",
-     "label_en": "Other",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status_for_invasive_carcinoma",
-      "in": [
-       "all_margins_negative_for_invas"
-      ]
-     },
-     "options": [
       {
        "id": "other",
        "label": "Drugo (navesti)",
@@ -967,7 +956,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Preporučuje se pregled najmanje 6 limfnih čvorova."
     },
     {
      "id": "regional_lymph_node_comment",
@@ -1018,7 +1008,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Celijačni, gornji mezenterični i peripankreasni limfni čvorovi su udaljena metastaza (M1)."
     }
    ]
   },
@@ -1124,7 +1115,8 @@
        "label_en": "pT4: Tumor invades the main portal vein or hepatic artery or invades two or more extrahepatic organs or structures",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "pTis je obično displazija visokog stepena sa složenom arhitekturom (npr. intraholecistična papilarna neoplazma) ograničena bazalnom membranom; za većinu takvih lezija bolji je termin displazija visokog stepena."
     },
     {
      "id": "t_suffix",
@@ -1307,7 +1299,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
