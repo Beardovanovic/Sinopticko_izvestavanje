@@ -2514,3 +2514,32 @@ def test_c_heme_labels_follow_who_names(P):
     assert labels and all(x.startswith("Mijelodisplastična / mijeloproliferativna neoplazma") for x in labels)
     o = next(it.option("klkf2_mutation") for it in P["heme_lymphoid_bx_res"].items() if it.option("klkf2_mutation"))
     assert o.label == "Mutacija KLF2 (navesti)" and o.label_en == "KLKF2 mutation (specify)"
+
+
+# variable dictionary: ids that hold something else than their name says (coordinator 14 Dec 2026, waits for Bojan's
+# shared-code card before it goes into the group)
+def test_c_variables_follow_what_the_question_holds(P):
+    from sinoptik import variables as V
+    for key, var in V.ITEM_VARIABLES.items():
+        pid, iid = key.split(":")
+        assert P[pid].item(iid) is not None and P[pid].item(iid).type != "header", key
+    ps = {k: P[k] for k in ("kidney_wilms", "liver_hepatoblastoma", "liver_hepatoblastoma_bx", "pnet_ewing", "colon_res")
+          if k in P}
+    _, m = V.build(ps)
+    assert m[("kidney_wilms", "tumor_extent")] == "post_therapy_classification"
+    assert m[("kidney_wilms", "chemotherapy")] == "siop_stage"
+    assert m[("kidney_wilms", "histologic_type")] == "histologic_type"
+    assert m[("liver_hepatoblastoma", "ancillary_studies_may_be_performed_to_cl")] == "histologic_type"
+    assert m[("liver_hepatoblastoma", "ancillary_studies_may_be_performed_to_cl_2")] == "post_treatment_histologic_type"
+    assert m[("liver_hepatoblastoma", "to_include_necrosis_fibrosis_and_other_t")] == "treatment_effect"
+    assert m[("liver_hepatoblastoma_bx", "ancillary_studies_may_be_performed_to_cl")] == "histologic_type"
+    assert m[("pnet_ewing", "treatment_effect_includes_necrosis_fibro")] == "treatment_effect"
+    # a user override still wins
+    _, m2 = V.build(ps, {"kidney_wilms:tumor_extent": "moja_varijabla"})
+    assert m2[("kidney_wilms", "tumor_extent")] == "moja_varijabla"
+    # the search index row of a hepatoblastoma biopsy carries its type under histologic_type
+    hb = P["liver_hepatoblastoma_bx"]
+    it = hb.item("ancillary_studies_may_be_performed_to_cl")
+    a = {it.id: it.options[0].id}
+    rows = V.extract(hb, a, m)
+    assert any(r["variable"] == "histologic_type" and r["item_id"] == it.id for r in rows)

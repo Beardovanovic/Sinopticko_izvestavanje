@@ -53,6 +53,21 @@ CANONICAL = {
     "her2_ish": "her2_ish", "estrogen_receptor_status": "er_status", "progesterone_receptor_status": "pr_status",
 }
 
+# Questions whose id says something else than what they hold (CAP conversion kept the ids, saved cases use
+# them): "protocol_id:item_id" -> variable. User overrides (OVERRIDES_FILE) still win.
+ITEM_VARIABLES = {
+    # Wilms: "tumor_extent" holds the post-therapy histologic classification (COG/SIOP), "chemotherapy" the SIOP stage
+    "kidney_wilms:tumor_extent": "post_therapy_classification",
+    "kidney_wilms:chemotherapy": "siop_stage",
+    # hepatoblastoma: the histologic type and treatment effect answers sit under header items of those names
+    "liver_hepatoblastoma:ancillary_studies_may_be_performed_to_cl": "histologic_type",
+    "liver_hepatoblastoma:ancillary_studies_may_be_performed_to_cl_2": "post_treatment_histologic_type",
+    "liver_hepatoblastoma:to_include_necrosis_fibrosis_and_other_t": "treatment_effect",
+    "liver_hepatoblastoma_bx:ancillary_studies_may_be_performed_to_cl": "histologic_type",
+    # Ewing: the treatment effect answer sits under a header named treatment_effect
+    "pnet_ewing:treatment_effect_includes_necrosis_fibro": "treatment_effect",
+}
+
 GENERIC = re.compile(r"^(specify.*|exact.*|other|other_specify|cannot_be_determined|distance.*|"
                      r"greater_than.*|less_than.*|number|percentage|comment)$")
 
@@ -94,6 +109,8 @@ def variable_for(p: Protocol, it: Item, previous: str | None, overrides: dict | 
     key = f"{p.id}:{it.id}"
     if overrides and key in overrides:
         return overrides[key]
+    if key in ITEM_VARIABLES:
+        return ITEM_VARIABLES[key]
     codes = _codes(it)
     for prefix, name in (("pT", "pt"), ("pN", "pn"), ("pM", "pm")):
         if codes and codes <= {prefix, ""} | ({"yp", "rp"} if prefix == "pT" else set()) and prefix in codes:
