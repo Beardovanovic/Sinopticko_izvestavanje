@@ -3,13 +3,13 @@
  "title": "Tanko crevo – karcinom",
  "report_title": "Sinoptički izveštaj: tanko crevo – karcinom",
  "source": "CAP Small_Int 4.3.0.0",
- "version": "4.3.0.0-sr1-auto",
+ "version": "4.3.0.0-sr2",
  "staging": "AJCC 8",
  "summary": "tnm",
  "category": "Gastrointestinalni trakt",
  "kind": "Resekcija",
  "cap_file": "Small_Int_4.3.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -172,7 +172,8 @@
        "label_en": "Other histologic type not listed (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "\"Neuroendokrini karcinom (slabo diferentovan)\" birati samo ako se ne može odrediti da li je krupnoćelijski ili sitnoćelijski."
     },
     {
      "id": "histologic_type_comment",
@@ -322,6 +323,11 @@
        "label_en": "Directly invades other organ(s) or structure(s) – abdominal wall (by way of serosa)"
       },
       {
+       "id": "directly_invades_other_organ_nos",
+       "label": "Direktno zahvata druge organe ili strukture (navesti ispod)",
+       "label_en": "Directly invades other organ(s) or structure(s) (specify below)"
+      },
+      {
        "id": "cannot_be_determined",
        "label": "Ne može se odrediti",
        "label_en": "Cannot be determined",
@@ -332,20 +338,22 @@
        "label": "Nema dokaza primarnog tumora",
        "label_en": "No evidence of primary tumor"
       }
-     ]
+     ],
+     "hint": "Za duodenum je invazija pankreasa ili žučnog voda pT4. Tumor u adheziji bez mikroskopske perforacije visceralnog peritoneuma je pT3. Za pT3 je neperitonealizovano perimuskularno tkivo kod jejunuma i ileuma deo mezenterijuma, a kod duodenuma (gde nema seroze) deo granice sa pankreasom."
     },
     {
      "id": "for_duodenum_only",
      "label": "Samo za duodenum",
      "label_en": "For Duodenum Only",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "tumor_extent",
       "in": [
        "directly_invades_other_organ_o",
        "directly_invades_other_organ_o_2",
-       "directly_invades_other_organ_o_3"
+       "directly_invades_other_organ_o_3",
+       "directly_invades_other_organ_nos"
       ]
      },
      "options": [
@@ -363,16 +371,17 @@
     },
     {
      "id": "other",
-     "label": "Drugo",
-     "label_en": "Other",
+     "label": "Drugi zahvaćeni organi ili strukture",
+     "label_en": "Other organ(s) or structure(s)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "tumor_extent",
       "in": [
        "directly_invades_other_organ_o",
        "directly_invades_other_organ_o_2",
-       "directly_invades_other_organ_o_3"
+       "directly_invades_other_organ_o_3",
+       "directly_invades_other_organ_nos"
       ]
      },
      "options": [
@@ -509,7 +518,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Acelularna jezera mucina posle hemoradioterapije nisu rezidualni tumor; za ypT se koristi samo veličina/proširenost vijabilnog tumora."
     },
     {
      "id": "tumor_comment",
@@ -638,10 +648,10 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost invazivnog karcinoma od najbliže margine",
+     "label_en": "Distance from Invasive Carcinoma to Closest Margin",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status_for_invasive_carcinoma",
       "in": [
@@ -660,49 +670,7 @@
        "id": "greater_than_1_cm",
        "label": "Veće od 10 mm",
        "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "specify_in_millimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status_for_invasive_carcinoma",
-      "in": [
-       "all_margins_negative_for_invas"
-      ]
-     },
-     "options": [
-      {
-       "id": "exact_distance_in_mm",
-       "label": "Tačna udaljenost u mm",
-       "label_en": "Exact distance in mm",
-       "input": "number",
-       "unit": "mm"
       },
-      {
-       "id": "greater_than_10_mm",
-       "label": "Veće od 10 mm",
-       "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "other_2",
-     "label": "Drugo",
-     "label_en": "Other",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status_for_invasive_carcinoma",
-      "in": [
-       "all_margins_negative_for_invas"
-      ]
-     },
-     "options": [
       {
        "id": "other",
        "label": "Drugo (navesti)",
@@ -1079,7 +1047,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Metastaze u neregionalnim (celijačnim, paraaortnim) limfnim čvorovima su M1."
     }
    ]
   },
@@ -1122,8 +1091,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
@@ -1205,14 +1173,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_regional_lymph_node_met",
@@ -1342,7 +1308,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
