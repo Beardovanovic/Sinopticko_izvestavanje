@@ -3,13 +3,13 @@
  "title": "Štitasta žlezda – karcinom",
  "report_title": "Sinoptički izveštaj: štitasta žlezda – karcinom",
  "source": "CAP Thyroid 4.4.0.0",
- "version": "4.4.0.0-sr1-auto",
+ "version": "4.4.0.0-sr2",
  "staging": "AJCC-UICC 8",
  "summary": "tnm",
  "category": "Endokrini sistem",
  "kind": "Resekcija",
  "cap_file": "Thyroid_4.4.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -152,7 +152,8 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "hint": "Parcijalna ekscizija = sve manje od lobektomije, uključujući supsternalnu eksciziju."
     }
    ],
    "note": "B"
@@ -192,7 +193,8 @@
      "label": "Karakteristike tumora",
      "label_en": "Tumor Characteristics",
      "type": "header",
-     "required": true
+     "required": false,
+     "hint": "Kod više tumora iste ćelijske loze (npr. multifokalni papilarni karcinom) ovih 10 elemenata (lokalizacija, histološki tip, veličina, proliferativna aktivnost, nekroza, angioinvazija, limfna i perineuralna invazija, ekstratiroidno širenje i status margina) može se ponoviti za klinički značajne tumore. Za medularni karcinom koristiti poseban sinoptički izveštaj."
     },
     {
      "id": "tumor_identifier",
@@ -200,7 +202,12 @@
      "label_en": "Tumor Identifier",
      "type": "text",
      "required": true,
-     "hint": "obavezno samo za slučajeve sa više tumora"
+     "show_if": {
+      "item": "tumor_focality",
+      "in": [
+       "multifocal"
+      ]
+     }
     },
     {
      "id": "tumor_site",
@@ -642,7 +649,8 @@
        "label_en": "Malignant thyroid neoplasm, type cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Papilarni mikrokarcinom (≤ 10 mm) nije podtip – treba ga klasifikovati prema podtipu. Nekadašnji skvamocelularni karcinom štitaste žlezde je po 5. izdanju SZO morfološki obrazac anaplastičnog karcinoma."
     },
     {
      "id": "histology_comment",
@@ -738,8 +746,8 @@
      "label": "Ki-67 indeks obeležavanja",
      "label_en": "Ki-67 Labeling Index",
      "type": "choice",
-     "required": true,
-     "hint": "obavezno samo ako je primenljivo",
+     "required": false,
+     "hint": "Obavezno kod svih medularnih karcinoma i medularne komponente mešovitih medularnih i folikulskih karcinoma; procena prema smernicama IARC/SZO – vizuelna procena „od oka” nije dozvoljena.",
      "options": [
       {
        "id": "not_applicable",
@@ -750,7 +758,8 @@
        "id": "specify_percent",
        "label": "Navesti procenat (%)",
        "label_en": "Specify percent (%)",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "pending",
@@ -858,7 +867,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Navesti proširenost prema broju zahvaćenih krvnih sudova (5. izdanje SZO dovodi u pitanje granicu < 4 / ≥ 4 suda između fokalne i ekstenzivne angioinvazije)."
     },
     {
      "id": "lymphatic_invasion",
@@ -1028,10 +1038,10 @@
     },
     {
      "id": "specify_in_millimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost invazivnog karcinoma od najbliže margine",
+     "label_en": "Distance from Invasive Carcinoma to Closest Margin",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status",
       "in": [
@@ -1070,7 +1080,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Navesti u milimetrima (mm)."
     },
     {
      "id": "margin_involved_by_carcinoma",
@@ -1202,24 +1213,9 @@
      "options": [
       {
        "id": "level_vi_pretracheal_paratrach",
-       "label": "Nivo VI – pretrahealni, paratrahealni i prelaringealni / Delfijski, peritireoidni (centralni",
-       "label_en": "Level VI - pretracheal, paratracheal and prelaryngeal / Delphian, perithyroidal (central"
-      }
-     ]
-    },
-    {
-     "id": "compartment_dissection",
-     "label": "disekcija kompartmana)",
-     "label_en": "compartment dissection)",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "regional_lymph_node_status",
-      "in": [
-       "regional_lymph_nodes_present_t"
-      ]
-     },
-     "options": [
+       "label": "Nivo VI – pretrahealni, paratrahealni i prelaringealni / Delfijski, peritireoidni (disekcija centralnog kompartmana)",
+       "label_en": "Level VI - pretracheal, paratracheal and prelaryngeal / Delphian, perithyroidal (central compartment dissection)"
+      },
       {
        "id": "level_vii",
        "label": "Nivo VII (gornji medijastinalni limfni čvorovi)",
@@ -1294,7 +1290,7 @@
      "label": "Veličina najvećeg metastatskog depozita",
      "label_en": "Size of Largest Metastatic Deposit",
      "type": "header",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -1304,8 +1300,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Veličina najvećeg metastatskog depozita",
+     "label_en": "Size of Largest Metastatic Deposit",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1341,7 +1337,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Navesti u milimetrima (mm)."
     },
     {
      "id": "extranodal_extension",
@@ -1423,32 +1420,20 @@
      "type": "multi",
      "required": true,
      "show_if": {
-      "item": "number_of_lymph_nodes_examined",
+      "item": "regional_lymph_node_status",
       "in": [
-       "cannot_be_determined"
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
       ]
      },
      "options": [
       {
        "id": "level_vi_pretracheal_paratrach",
-       "label": "Nivo VI – pretrahealni, paratrahealni i prelaringealni / Delfijski, peritireoidni (centralni",
-       "label_en": "Level VI - pretracheal, paratracheal and prelaryngeal / Delphian, perithyroidal (central"
-      }
-     ]
-    },
-    {
-     "id": "compartment_dissection_2",
-     "label": "disekcija kompartmana)",
-     "label_en": "compartment dissection)",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "number_of_lymph_nodes_examined",
-      "in": [
-       "cannot_be_determined"
-      ]
-     },
-     "options": [
+       "label": "Nivo VI – pretrahealni, paratrahealni i prelaringealni / Delfijski, peritireoidni (disekcija centralnog kompartmana)",
+       "label_en": "Level VI - pretracheal, paratracheal and prelaryngeal / Delphian, perithyroidal (central compartment dissection)"
+      },
       {
        "id": "level_vii",
        "label": "Nivo VII (gornji medijastinalni limfni čvorovi)",
@@ -1537,7 +1522,7 @@
      "label": "Zahvaćena udaljena mesta, ako je primenljivo",
      "label_en": "Distant Site(s) Involved, if applicable",
      "type": "multi",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "not_applicable",
@@ -1568,7 +1553,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "obavezno samo ako je primenljivo"
     }
    ]
   },
@@ -1581,7 +1567,7 @@
      "label": "Modifikovana klasifikacija",
      "label_en": "Modified Classification",
      "type": "multi",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -1618,7 +1604,8 @@
        "label": "Za medularni karcinom štitaste žlezde",
        "label_en": "For medullary thyroid carcinoma"
       }
-     ]
+     ],
+     "hint": "Karcinomi tipa pljuvačnih žlezda, timusni tumori u štitastoj žlezdi i karcinomi nesigurne citogeneze mogu se stadirati po ovoj shemi (nije validirano). Neoplazme niskog rizika poreklom od folikulskih ćelija ne moraju se stadirati."
     },
     {
      "id": "there_is_no_category_of_carcinoma_in_sit",
@@ -1661,7 +1648,8 @@
       {
        "id": "pt1",
        "label": "pT1 (potkategorija se ne može odrediti)",
-       "label_en": "pT1 (subcategory cannot be determined)"
+       "label_en": "pT1 (subcategory cannot be determined)",
+       "code": "pT1"
       },
       {
        "id": "pt2_tumor_greater_than_2_cm_bu",
@@ -1684,7 +1672,8 @@
       {
        "id": "pt3",
        "label": "pT3 (potkategorija se ne može odrediti)",
-       "label_en": "pT3 (subcategory cannot be determined)"
+       "label_en": "pT3 (subcategory cannot be determined)",
+       "code": "pT3"
       },
       {
        "id": "pt4a_gross_extrathyroidal_exte",
@@ -1701,7 +1690,8 @@
       {
        "id": "pt4",
        "label": "pT4 (potkategorija se ne može odrediti)",
-       "label_en": "pT4 (subcategory cannot be determined)"
+       "label_en": "pT4 (subcategory cannot be determined)",
+       "code": "pT4"
       }
      ]
     },
@@ -1710,7 +1700,7 @@
      "label": "T sufiks",
      "label_en": "T Suffix",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "pt_category",
       "in": [
@@ -1807,28 +1797,14 @@
       {
        "id": "pt4b_very_advanced_disease_tum",
        "label": "pT4b: veoma uznapredovala bolest; tumor bilo koje veličine sa širenjem prema kičmi ili u okolne velike krvne sudove, makroskopsko ekstratiroidno širenje koje invadira prevertebralnu fasciju ili obuhvata karotidnu arteriju ili medijastinalne krvne sudove",
-       "label_en": "pT4b: Very advanced disease; tumor of any size with extension toward the spine or into nearby large blood vessels, gross extrathyroidal extension invading the prevertebral fascia, or encasing the",
+       "label_en": "pT4b: Very advanced disease; tumor of any size with extension toward the spine or into nearby large blood vessels, gross extrathyroidal extension invading the prevertebral fascia, or encasing the carotid artery or mediastinal vessels",
        "code": "pT4b"
-      }
-     ]
-    },
-    {
-     "id": "carotid_artery_or_mediastinal_vessels",
-     "label": "karotidna arterija ili medijastinalni krvni sudovi",
-     "label_en": "carotid artery or mediastinal vessels",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "pt_category",
-      "in": [
-       "for_medullary_thyroid_carcinom"
-      ]
-     },
-     "options": [
+      },
       {
        "id": "pt4",
        "label": "pT4 (potkategorija se ne može odrediti)",
-       "label_en": "pT4 (subcategory cannot be determined)"
+       "label_en": "pT4 (subcategory cannot be determined)",
+       "code": "pT4"
       }
      ]
     },
@@ -1837,7 +1813,7 @@
      "label": "T sufiks",
      "label_en": "T Suffix",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "pt_category",
       "in": [
@@ -1907,14 +1883,15 @@
        "label_en": "pN1 (subcategory cannot be determined)",
        "code": "pN1"
       }
-     ]
+     ],
+     "hint": "pN0 (potkategorija se ne može odrediti) obuhvata i N0b – bez radiološkog ili kliničkog dokaza metastaza u lokoregionalnim limfnim čvorovima."
     },
     {
      "id": "pm_category",
      "label": "pM kategorija",
      "label_en": "pM Category",
      "type": "choice",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je patološki potvrđeno",
      "options": [
       {
@@ -1931,7 +1908,8 @@
      ],
      "suggest": "generic_pm"
     }
-   ]
+   ],
+   "note": "N"
   },
   {
    "id": "additional_findings",
@@ -2123,7 +2101,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

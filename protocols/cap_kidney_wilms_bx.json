@@ -3,13 +3,13 @@
  "title": "Pedijatrijski tumori bubrega – biopsija",
  "report_title": "Sinoptički izveštaj: pedijatrijski tumori bubrega – biopsija",
  "source": "CAP Kidney.Wilms.Bx 5.0.0.1",
- "version": "5.0.0.1-sr1-auto",
+ "version": "5.0.0.1-sr2",
  "staging": "",
  "summary": null,
  "category": "Pedijatrija",
  "kind": "Biopsija",
  "cap_file": "Kidney.Wilms.Bx_5.0.0.1.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -84,6 +84,7 @@
      "label_en": "Specimen Laterality",
      "type": "multi",
      "required": true,
+     "hint": "Kod obostranih tumora popuniti poseban protokol za svaki bubreg.",
      "options": [
       {
        "id": "right",
@@ -277,7 +278,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

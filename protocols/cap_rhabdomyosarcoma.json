@@ -3,13 +3,13 @@
  "title": "Rabdomiosarkom i srodne neoplazme – resekcija",
  "report_title": "Sinoptički izveštaj: rabdomiosarkom i srodne neoplazme – resekcija",
  "source": "CAP Rhabdomyosarcoma 5.0.0.1",
- "version": "5.0.0.1-sr1-auto",
+ "version": "5.0.0.1-sr2",
  "staging": "",
  "summary": null,
  "category": "Pedijatrija",
  "kind": "Resekcija",
  "cap_file": "Rhabdomyosarcoma_5.0.0.1.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -367,7 +367,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -400,7 +401,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -537,7 +539,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "report_label": "Udaljenost tumora od najbliže margine"
     },
     {
      "id": "closest_margin_to_tumor",
@@ -787,16 +790,7 @@
        "label": "Ne može se proceniti (objasniti)",
        "label_en": "Cannot be assessed (explain)",
        "input": "text"
-      }
-     ]
-    },
-    {
-     "id": "group_i",
-     "label": "Grupa I",
-     "label_en": "Group I",
-     "type": "choice",
-     "required": true,
-     "options": [
+      },
       {
        "id": "group_ia_localized_tumor_confi",
        "label": "Grupa IA: lokalizovan tumor, ograničen na mesto nastanka, potpuno uklonjen",
@@ -806,16 +800,7 @@
        "id": "group_ib_localized_tumor_infil",
        "label": "Grupa IB: lokalizovan tumor, infiltriše van mesta nastanka, potpuno uklonjen",
        "label_en": "Group IB Localized tumor, infiltrating beyond site of origin, completely resected"
-      }
-     ]
-    },
-    {
-     "id": "group_ii",
-     "label": "Grupa II",
-     "label_en": "Group II",
-     "type": "choice",
-     "required": true,
-     "options": [
+      },
       {
        "id": "group_iia_localized_tumor_gros",
        "label": "Grupa IIA: lokalizovan tumor, makroskopski kompletna resekcija, ali sa mikroskopskom rezidualnom bolešću",
@@ -830,16 +815,7 @@
        "id": "group_iic_locally_extensive_tu",
        "label": "Grupa IIC: lokalno proširen tumor (širenje u regionalne limfne čvorove), makroskopski kompletna resekcija, ali mikroskopska rezidualna bolest",
        "label_en": "Group IIC Locally extensive tumor (spread to regional lymph nodes), gross total resection, but microscopic residual disease"
-      }
-     ]
-    },
-    {
-     "id": "group_iii",
-     "label": "Grupa III",
-     "label_en": "Group III",
-     "type": "choice",
-     "required": true,
-     "options": [
+      },
       {
        "id": "group_iiia_localized_or_locall",
        "label": "Grupa IIIA: lokalizovan ili lokalno proširen tumor, makroskopska rezidualna bolest nakon samo biopsije",
@@ -849,22 +825,14 @@
        "id": "group_iiib_localized_or_locall",
        "label": "Grupa IIIB: lokalizovan ili lokalno proširen tumor, makroskopska rezidualna bolest nakon velike resekcije (citoredukcija više od 50%)",
        "label_en": "Group IIIB Localized or locally extensive tumor, gross residual disease after major resection (greater than 50% debulking)"
-      }
-     ]
-    },
-    {
-     "id": "group_iv",
-     "label": "Grupa IV",
-     "label_en": "Group IV",
-     "type": "choice",
-     "required": true,
-     "options": [
+      },
       {
        "id": "group_iv_any_size_primary_tumo",
        "label": "Grupa IV: primarni tumor bilo koje veličine, sa ili bez zahvatanja regionalnih limfnih čvorova, sa udaljenim metastazama, bez obzira na hirurški pristup primarnom tumoru.",
        "label_en": "Group IV Any size primary tumor, with or without regional lymph node involvement, with distant metastases, without respect to surgical approach to primary tumor."
       }
-     ]
+     ],
+     "hint": "Grupisanje se zasniva na karakteristikama tumora pre lečenja. Klinički podaci potrebni za konačno određivanje grupe (npr. makroskopska rezidualna bolest ili udaljene metastaze) patologu možda nisu dostupni, a ova lista možda nije primenljiva u nekim situacijama (npr. grupa IIIA). Ako je primenljivo, patolog može odrediti odgovarajuću grupu."
     },
     {
      "id": "modified_site_size_metastasis_staging_fo",
@@ -906,7 +874,8 @@
        "label": "Stadijum IV (zahteva prisustvo udaljenih metastaza)",
        "label_en": "Stage IV (requires that distant metastases be present)"
       }
-     ]
+     ],
+     "hint": "Stadijum se zasniva na karakteristikama tumora pre lečenja. Klinički podaci potrebni za konačno određivanje stadijuma (npr. status limfnih čvorova ili udaljene metastaze) patologu možda nisu dostupni."
     },
     {
      "id": "stage_iii_findings",
@@ -984,12 +953,12 @@
       },
       {
        "id": "foxo1_rearrangement_present_fo",
-       "label": "Prisutno rearanžiranje FOXO1 – Rearanžiranje gena FOXO1-PAX3",
+       "label": "Prisutno rearanžiranje FOXO1 – rearanžiranje gena FOXO1-PAX3",
        "label_en": "FOXO1 rearrangement present – FOXO1-PAX3 gene rearrangement"
       },
       {
        "id": "foxo1_rearrangement_present_fo_2",
-       "label": "Prisutno rearanžiranje FOXO1 – Rearanžiranje gena FOXO1-PAX7",
+       "label": "Prisutno rearanžiranje FOXO1 – rearanžiranje gena FOXO1-PAX7",
        "label_en": "FOXO1 rearrangement present – FOXO1-PAX7 gene rearrangement"
       },
       {
@@ -1006,12 +975,6 @@
      "label_en": "Method for Gene Fusion Studies",
      "type": "choice",
      "required": true,
-     "show_if": {
-      "item": "gene_fusion_studies",
-      "in": [
-       "other"
-      ]
-     },
      "options": [
       {
        "id": "not_applicable",
@@ -1109,6 +1072,10 @@
      "show_if": {
       "item": "molecular_genetic_studies",
       "in": [
+       "dicer1_mutation",
+       "myod1_l122r_point_mutation",
+       "vgll2_ncoa2_gene_fusions",
+       "ewsr1_fus_tfcp2_gene_fusion",
        "other"
       ]
      },
@@ -1148,7 +1115,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

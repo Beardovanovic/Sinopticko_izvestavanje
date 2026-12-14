@@ -3,13 +3,13 @@
  "title": "Pluća – karcinom (resekcija)",
  "report_title": "Sinoptički izveštaj: pluća – karcinom (resekcija)",
  "source": "CAP Lung 5.1.0.0",
- "version": "5.1.0.0-sr1-auto",
+ "version": "5.1.0.0-sr2",
  "staging": "AJCC 9",
  "summary": "tnm",
  "category": "Grudni koš",
  "kind": "Resekcija",
  "cap_file": "Lung_5.1.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -21,7 +21,7 @@
      "label": "Sinhroni tumori",
      "label_en": "Synchronous Tumors",
      "type": "choice",
-     "required": true,
+     "required": false,
      "hint": "obavezno ako su prisutni morfološki različiti nepovezani multipli primarni tumori",
      "options": [
       {
@@ -350,15 +350,15 @@
      "label": "Ako je prisutan samo karcinom in situ, navesti veličinu karcinoma in situ",
      "label_en": "If only in situ carcinoma is present, complete size of in situ carcinoma",
      "type": "header",
-     "required": true
+     "required": false
     },
     {
      "id": "invasive_tumor_size",
      "label": "Veličina invazivnog tumora",
      "label_en": "Invasive Tumor Size",
      "type": "choice",
-     "required": true,
-     "hint": "obavezno samo ako je prisutno",
+     "required": false,
+     "hint": "Obavezno samo ako je prisutan invazivni tumor. Veličina invazivnog tumora jednaka je ukupnoj veličini tumora za sve tipove osim invazivnog nemucinoznog adenokarcinoma sa lepidičnom komponentom, kod kojeg je jednaka veličini invazivne (nelepidične) komponente.",
      "options": [
       {
        "id": "not_applicable",
@@ -395,17 +395,17 @@
     },
     {
      "id": "total_tumor_size_required_only_if_invasi",
-     "label": "Ukupna veličina tumora (obavezno samo ako je invazivni nemucinozni adenokarcinom sa lepidičnom",
-     "label_en": "Total Tumor Size## (required only if invasive non-mucinous adenocarcinoma with lepidic",
+     "label": "Ukupna veličina tumora (obavezno samo kod invazivnog nemucinoznog adenokarcinoma sa lepidičnom komponentom)",
+     "label_en": "Total Tumor Size (required only if invasive non-mucinous adenocarcinoma with lepidic component is present)",
      "type": "header",
-     "required": true
+     "required": false
     },
     {
      "id": "component_is_present",
-     "label": "komponenta prisutna)",
-     "label_en": "component is present)",
+     "label": "Ukupna veličina tumora",
+     "label_en": "Total Tumor Size",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "not_applicable",
@@ -425,7 +425,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Obavezno samo kod invazivnog nemucinoznog adenokarcinoma sa lepidičnom komponentom: ukupna veličina obuhvata invazivnu i lepidičnu komponentu."
     },
     {
      "id": "additional_dimension_in_centimeters_2",
@@ -457,7 +458,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -477,15 +479,8 @@
      "label": "Veličina karcinoma in situ u milimetrima (mm)",
      "label_en": "Size of In Situ Carcinoma in Millimeters (mm)",
      "type": "text",
-     "required": true,
-     "hint": "obavezno samo ako je primenljivo"
-    },
-    {
-     "id": "cm",
-     "label": "mm",
-     "label_en": "mm",
-     "type": "header",
-     "required": true
+     "required": false,
+     "hint": "Obavezno samo ako je prisutan samo karcinom in situ."
     },
     {
      "id": "histologic_type",
@@ -808,7 +803,13 @@
      "label": "Navesti histološki tip(ove)",
      "label_en": "Specify Histologic Type(s)",
      "type": "text",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "carcinosarcoma"
+      ]
+     }
     },
     {
      "id": "percentage_of_sarcomatous_component",
@@ -828,7 +829,13 @@
      "label": "Navesti histološki tip(ove)",
      "label_en": "Specify Histologic Type(s)",
      "type": "text",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "carcinosarcoma"
+      ]
+     }
     },
     {
      "id": "histologic_type_comment",
@@ -843,7 +850,29 @@
        "label_en": "Specify",
        "input": "text",
        "render": "value"
-      },
+      }
+     ]
+    },
+    {
+     "id": "histologic_patterns",
+     "label": "Histološki obrasci (mogu se navesti procenti u koracima od 5 %, ukupno 100 %)",
+     "label_en": "Histologic Patterns (may include percentages in 5% increments totaling 100%) (applicable to non-mucinous adenocarcinomas only)",
+     "type": "multi",
+     "required": true,
+     "hint": "Samo za nemucinozne adenokarcinome; izabrati sve prisutne obrasce.",
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "minimally_invasive_adenocarcin",
+       "invasive_lepidic_adenocarcinom",
+       "invasive_acinar_adenocarcinoma",
+       "invasive_papillary_adenocarcin",
+       "invasive_micropapillary_adenoc",
+       "invasive_solid_adenocarcinoma",
+       "mixed_invasive_mucinous_and_no"
+      ]
+     },
+     "options": [
       {
        "id": "not_applicable",
        "label": "Nije primenljivo",
@@ -853,37 +882,43 @@
        "id": "acinar",
        "label": "Acinarni",
        "label_en": "Acinar",
-       "input": "text"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "papillary",
-       "label": "Papilarno",
+       "label": "Papilarni",
        "label_en": "Papillary",
-       "input": "text"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "lepidic",
        "label": "Lepidični",
        "label_en": "Lepidic",
-       "input": "text"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "solid",
-       "label": "Solidno",
+       "label": "Solidni",
        "label_en": "Solid",
-       "input": "text"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "micropapillary",
        "label": "Mikropapilarni",
        "label_en": "Micropapillary",
-       "input": "text"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "complex_glands",
        "label": "Kompleksne žlezde (kribriformne i spojene žlezde)",
        "label_en": "Complex glands (cribriform and fused glands)",
-       "input": "text"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -939,7 +974,8 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Obrasci visokog gradusa kod invazivnog nemucinoznog adenokarcinoma su solidni, mikropapilarni, kribriformni i obrazac spojenih žlezda."
     },
     {
      "id": "spread_through_air_spaces",
@@ -1272,7 +1308,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -1305,7 +1342,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -1338,7 +1376,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -1532,7 +1571,7 @@
      "label": "Udaljenost invazivnog tumora od najbliže margine",
      "label_en": "Distance from Invasive Tumor to Closest Margin",
      "type": "header",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status_for_invasive_tumor",
       "in": [
@@ -1542,8 +1581,8 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u milimetrima (mm).",
-     "label_en": "Specify in Millimeters (mm).",
+     "label": "Udaljenost invazivnog tumora od najbliže margine",
+     "label_en": "Distance from Invasive Tumor to Closest Margin",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1599,7 +1638,8 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Navesti u milimetrima (mm)."
     },
     {
      "id": "margin_involved_by_invasive_tumor",
@@ -1842,20 +1882,21 @@
      "label": "Mesta limfnih čvorova sa tumorom",
      "label_en": "Nodal Site(s) with Tumor",
      "type": "header",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
        "regional_lymph_nodes_present_t"
       ]
-     }
+     },
+     "hint": "Izabrati sve zahvaćene nodalne stanice (desne, centralne i leve); obavezno je navesti najmanje jednu."
     },
     {
      "id": "right_nodal_stations_involved",
      "label": "Zahvaćene desne nodalne stanice",
      "label_en": "Right Nodal Stations Involved",
-     "type": "choice",
-     "required": true,
+     "type": "multi",
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -1899,6 +1940,11 @@
        "label_en": "11R: Interlobar"
       },
       {
+       "id": "12r_14r_intrapulmonary",
+       "label": "12R–14R: intrapulmonalni",
+       "label_en": "12R-14R: Intrapulmonary"
+      },
+      {
        "id": "12r_14r_intrapulmonary_12r_lob",
        "label": "12R–14R: intrapulmonalni – 12R: lobarni",
        "label_en": "12R-14R: Intrapulmonary – 12R: Lobar"
@@ -1925,8 +1971,8 @@
      "id": "central_nodal_stations_involved",
      "label": "Zahvaćene centralne nodalne stanice",
      "label_en": "Central Nodal Stations Involved",
-     "type": "choice",
-     "required": true,
+     "type": "multi",
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -1961,8 +2007,8 @@
      "id": "left_nodal_stations_involved",
      "label": "Zahvaćene leve nodalne stanice",
      "label_en": "Left Nodal Stations Involved",
-     "type": "choice",
-     "required": true,
+     "type": "multi",
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -2014,6 +2060,11 @@
        "id": "11l_interlobar",
        "label": "11L: interlobarni",
        "label_en": "11L: Interlobar"
+      },
+      {
+       "id": "12l_14l_intrapulmonary",
+       "label": "12L–14L: intrapulmonalni",
+       "label_en": "12L-14L: Intrapulmonary"
       },
       {
        "id": "12l_14l_intrapulmonary_12l_lob",
@@ -2137,24 +2188,31 @@
      "label": "Pregledana mesta limfnih čvorova",
      "label_en": "Nodal Site(s) Examined",
      "type": "header",
-     "required": true,
+     "required": false,
      "show_if": {
-      "item": "number_of_lymph_nodes_examined",
+      "item": "regional_lymph_node_status",
       "in": [
-       "cannot_be_determined"
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
       ]
-     }
+     },
+     "hint": "Izabrati sve pregledane nodalne stanice (desne, centralne i leve); obavezno je navesti najmanje jednu."
     },
     {
      "id": "right_nodal_stations_examined",
      "label": "Pregledane desne nodalne stanice",
      "label_en": "Right Nodal Stations Examined",
-     "type": "choice",
-     "required": true,
+     "type": "multi",
+     "required": false,
      "show_if": {
-      "item": "number_of_lymph_nodes_examined",
+      "item": "regional_lymph_node_status",
       "in": [
-       "cannot_be_determined"
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
       ]
      },
      "options": [
@@ -2194,6 +2252,11 @@
        "label_en": "11R: Interlobar"
       },
       {
+       "id": "12r_14r_intrapulmonary",
+       "label": "12R–14R: intrapulmonalni",
+       "label_en": "12R-14R: Intrapulmonary"
+      },
+      {
        "id": "12r_14r_intrapulmonary_12r_lob",
        "label": "12R–14R: intrapulmonalni – 12R: lobarni",
        "label_en": "12R-14R: Intrapulmonary – 12R: Lobar"
@@ -2220,12 +2283,15 @@
      "id": "central_nodal_stations_examined",
      "label": "Pregledane centralne nodalne stanice",
      "label_en": "Central Nodal Stations Examined",
-     "type": "choice",
-     "required": true,
+     "type": "multi",
+     "required": false,
      "show_if": {
-      "item": "number_of_lymph_nodes_examined",
+      "item": "regional_lymph_node_status",
       "in": [
-       "cannot_be_determined"
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
       ]
      },
      "options": [
@@ -2256,12 +2322,15 @@
      "id": "left_nodal_stations_examined",
      "label": "Pregledane leve nodalne stanice",
      "label_en": "Left Nodal Stations Examined",
-     "type": "choice",
-     "required": true,
+     "type": "multi",
+     "required": false,
      "show_if": {
-      "item": "number_of_lymph_nodes_examined",
+      "item": "regional_lymph_node_status",
       "in": [
-       "cannot_be_determined"
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_o",
+       "regional_lymph_nodes_present_c"
       ]
      },
      "options": [
@@ -2311,6 +2380,11 @@
        "label_en": "11L: Interlobar"
       },
       {
+       "id": "12l_14l_intrapulmonary",
+       "label": "12L–14L: intrapulmonalni",
+       "label_en": "12L-14L: Intrapulmonary"
+      },
+      {
        "id": "12l_14l_intrapulmonary_12l_lob",
        "label": "12L–14L: intrapulmonalni – 12L: lobarni",
        "label_en": "12L-14L: Intrapulmonary – 12L: Lobar"
@@ -2357,7 +2431,7 @@
      "label": "Zahvaćena udaljena mesta, ako je primenljivo",
      "label_en": "Distant Site(s) Involved, if applicable",
      "type": "multi",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "not_applicable",
@@ -2424,7 +2498,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "obavezno samo ako je primenljivo"
     }
    ]
   },
@@ -2437,7 +2512,7 @@
      "label": "Modifikovana klasifikacija",
      "label_en": "Modified Classification",
      "type": "multi",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -2549,7 +2624,7 @@
      "label": "T sufiks",
      "label_en": "T Suffix",
      "type": "choice",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -2626,7 +2701,7 @@
      "label": "N sufiks",
      "label_en": "N Suffix",
      "type": "multi",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -2651,7 +2726,7 @@
      "label": "pM kategorija",
      "label_en": "pM Category",
      "type": "choice",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je patološki potvrđeno",
      "options": [
       {
@@ -2698,7 +2773,8 @@
      ],
      "suggest": "generic_pm"
     }
-   ]
+   ],
+   "note": "J"
   },
   {
    "id": "additional_findings",
@@ -2784,7 +2860,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

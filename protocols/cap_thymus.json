@@ -3,13 +3,13 @@
  "title": "Timus – timom i karcinom timusa",
  "report_title": "Sinoptički izveštaj: timus – timom i karcinom timusa",
  "source": "CAP Thymus 5.0.0.0",
- "version": "5.0.0.0-sr1-auto",
+ "version": "5.0.0.0-sr2",
  "staging": "AJCC 9",
  "summary": "tnm",
  "category": "Grudni koš",
  "kind": "Resekcija",
  "cap_file": "Thymus_5.0.0.0.REL.CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -78,14 +78,15 @@
      "label_en": "Histologic Type",
      "type": "header",
      "required": true,
-     "note": "A"
+     "note": "A",
+     "hint": "Obavezno: izabrati tačno jedan histološki tip, u jednoj od grupa ispod."
     },
     {
      "id": "thymoma",
      "label": "Timom",
      "label_en": "Thymoma",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "type_a_thymoma",
@@ -146,25 +147,29 @@
        "id": "a",
        "label": "A",
        "label_en": "A",
-       "input": "text"
+       "input": "text",
+       "unit": "%"
       },
       {
        "id": "b1",
        "label": "B1",
        "label_en": "B1",
-       "input": "text"
+       "input": "text",
+       "unit": "%"
       },
       {
        "id": "b2",
        "label": "B2",
        "label_en": "B2",
-       "input": "text"
+       "input": "text",
+       "unit": "%"
       },
       {
        "id": "b3",
        "label": "B3",
        "label_en": "B3",
-       "input": "text"
+       "input": "text",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -179,7 +184,7 @@
      "label": "Skvamozni karcinomi",
      "label_en": "Squamous Carcinomas",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "squamous_cell_carcinoma_nos",
@@ -203,7 +208,7 @@
      "label": "Adenokarcinomi",
      "label_en": "Adenocarcinomas",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "adenocarcinoma_nos",
@@ -232,7 +237,7 @@
      "label": "Adenoskvamozni karcinomi",
      "label_en": "Adenosquamous Carcinomas",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "adenosquamous_carcinoma",
@@ -246,7 +251,7 @@
      "label": "NUT karcinomi",
      "label_en": "NUT Carcinomas",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "nut_carcinoma",
@@ -260,7 +265,7 @@
      "label": "Karcinomi nalik karcinomima pljuvačnih žlezda",
      "label_en": "Salivary gland-like Carcinomas",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "mucoepidermoid_carcinoma",
@@ -284,7 +289,7 @@
      "label": "Nediferentovani karcinomi",
      "label_en": "Undifferentiated Carcinomas",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "undifferentiated_carcinoma",
@@ -298,7 +303,7 @@
      "label": "Karcinomi timusa",
      "label_en": "Thymic Carcinomas",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "thymic_carcinoma_nos",
@@ -312,7 +317,7 @@
      "label": "Neuroendokrini tumori",
      "label_en": "Neuroendocrine Tumors",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "carcinoid_tumor_nos_neuroendoc",
@@ -336,7 +341,7 @@
      "label": "Neuroendokrini karcinomi",
      "label_en": "Neuroendocrine Carcinomas",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "small_cell_carcinoma",
@@ -355,7 +360,7 @@
      "label": "Drugo",
      "label_en": "Other",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "other_histologic_type_not_list",
@@ -485,7 +490,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -715,7 +721,7 @@
      "label": "Udaljenost tumora od najbliže margine",
      "label_en": "Distance from Tumor to Closest Margin",
      "type": "header",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status",
       "in": [
@@ -725,8 +731,8 @@
     },
     {
      "id": "specify_in_millimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost tumora od najbliže margine",
+     "label_en": "Distance from Tumor to Closest Margin",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -781,7 +787,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Navesti u milimetrima (mm)."
     },
     {
      "id": "margin_involved_by_tumor",
@@ -1010,7 +1017,7 @@
      "label": "Zahvaćena udaljena mesta, ako je primenljivo",
      "label_en": "Distant Site(s) Involved, if applicable",
      "type": "multi",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "not_applicable",
@@ -1047,7 +1054,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "obavezno samo ako je primenljivo"
     }
    ]
   },
@@ -1060,7 +1068,7 @@
      "label": "Modifikovana klasifikacija",
      "label_en": "Modified Classification",
      "type": "multi",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -1135,14 +1143,15 @@
        "label_en": "pT4: Tumor with direct invasion into any of the following: aorta (ascending, arch, or descending), arch vessels, intrapericardial pulmonary artery or veins, myocardium, trachea, esophagus",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "Zahvatanje struktura treba, ako je moguće, mikroskopski potvrditi za patološki stadijum."
     },
     {
      "id": "t_suffix",
      "label": "T sufiks",
      "label_en": "T Suffix",
      "type": "choice",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -1201,7 +1210,7 @@
      "label": "N sufiks",
      "label_en": "N Suffix",
      "type": "multi",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -1226,7 +1235,7 @@
      "label": "pM kategorija",
      "label_en": "pM Category",
      "type": "choice",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je patološki potvrđeno",
      "options": [
       {
@@ -1255,7 +1264,8 @@
      ],
      "suggest": "generic_pm"
     }
-   ]
+   ],
+   "note": "C"
   },
   {
    "id": "additional_findings",
@@ -1336,7 +1346,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

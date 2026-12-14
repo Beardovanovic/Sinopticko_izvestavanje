@@ -3,13 +3,13 @@
  "title": "Obdukcija – centralni nervni sistem (odrasli)",
  "report_title": "Obdukcioni nalaz – centralni nervni sistem (odrasli)",
  "source": "CAP Autopsy.Adult_CNS 1.0.0.0",
- "version": "1.0.0.0-sr1-auto",
+ "version": "1.0.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Obdukcija",
  "kind": "Obdukcija",
  "cap_file": "Autopsy.Adult_CNS_1.0.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -54,7 +54,8 @@
        "examined_post_formalin_fixatio"
       ]
      },
-     "unit": "g"
+     "unit": "g",
+     "hint": "Preporučene standardne mase organa: CAP Organ and Weight Tables."
     },
     {
      "id": "cerebral_hemispheres",
@@ -142,18 +143,18 @@
       },
       {
        "id": "asymmetric",
-       "label": "Asimetrične (navesti, ako je moguće)",
+       "label": "Asimetričan (navesti, ako je moguće)",
        "label_en": "Asymmetric (specify, if possible)",
        "input": "text"
       },
       {
        "id": "atrophic",
-       "label": "Atrofične",
+       "label": "Atrofičan",
        "label_en": "Atrophic"
       },
       {
        "id": "edematous",
-       "label": "Edematozne",
+       "label": "Edematozan",
        "label_en": "Edematous"
       },
       {
@@ -292,7 +293,7 @@
       },
       {
        "id": "dilated",
-       "label": "Dilatiran (navesti, ako je moguće)",
+       "label": "Dilatirane (navesti, ako je moguće)",
        "label_en": "Dilated (specify, if possible)",
        "input": "text"
       },
@@ -406,7 +407,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kod aneurizme navesti tip (bobičasta/sakularna ili fuziformna) i da li je intaktna ili rupturirana."
     },
     {
      "id": "herniation",
@@ -552,7 +554,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

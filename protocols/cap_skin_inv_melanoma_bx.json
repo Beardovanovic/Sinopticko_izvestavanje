@@ -3,13 +3,13 @@
  "title": "Invazivni melanom kože – biopsija",
  "report_title": "Sinoptički izveštaj: invazivni melanom kože – biopsija",
  "source": "CAP Skin.Inv_Melanoma.Bx 1.1.0.0",
- "version": "1.1.0.0-sr1-auto",
+ "version": "1.1.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Koža",
  "kind": "Biopsija",
  "cap_file": "Skin.Inv_Melanoma.Bx_1.1.0.0.REL.CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -150,6 +150,12 @@
        "input": "text"
       },
       {
+       "id": "penis",
+       "label": "Penis",
+       "label_en": "Penis",
+       "input": "text"
+      },
+      {
        "id": "penis_prepuce",
        "label": "Penis – prepucijum",
        "label_en": "Penis – prepuce"
@@ -173,6 +179,12 @@
        "id": "scrotum",
        "label": "Skrotum",
        "label_en": "Scrotum",
+       "input": "text"
+      },
+      {
+       "id": "vulva",
+       "label": "Vulva",
+       "label_en": "Vulva",
        "input": "text"
       },
       {
@@ -207,8 +219,8 @@
      "label": "Multipla primarna mesta",
      "label_en": "Multiple Primary Sites",
      "type": "choice",
-     "required": true,
-     "hint": "obavezno samo ako je primenljivo",
+     "required": false,
+     "hint": "obavezno samo ako je primenljivo; za svako primarno mesto popuniti poseban protokol",
      "options": [
       {
        "id": "not_applicable_present",
@@ -228,7 +240,7 @@
      "label": "Histološki tip",
      "label_en": "Histologic Type",
      "type": "choice",
-     "required": true,
+     "required": false,
      "note": "C",
      "hint": "obavezno samo ako je primenljivo",
      "options": [
@@ -361,7 +373,7 @@
      "label_en": "Ulceration",
      "type": "choice",
      "required": true,
-     "note": "D",
+     "note": "E",
      "options": [
       {
        "id": "not_identified",
@@ -427,19 +439,19 @@
        "id": "at_least_level_ii",
        "label": "Najmanje nivo II (objasniti)",
        "label_en": "At least level II (explain)",
-       "input": "number"
+       "input": "text"
       },
       {
        "id": "at_least_level_iii",
        "label": "Najmanje nivo III (objasniti)",
        "label_en": "At least level III (explain)",
-       "input": "number"
+       "input": "text"
       },
       {
        "id": "at_least_level_iv",
        "label": "Najmanje nivo IV (objasniti)",
        "label_en": "At least level IV (explain)",
-       "input": "number"
+       "input": "text"
       },
       {
        "id": "cannot_be_determined",
@@ -482,7 +494,7 @@
      "label": "Makroskopske satelitske lezije",
      "label_en": "Macroscopic Satellite Lesions",
      "type": "choice",
-     "required": true,
+     "required": false,
      "note": "G",
      "hint": "obavezno samo ako je primenljivo",
      "options": [
@@ -540,7 +552,7 @@
      "label": "Limfna i/ili vaskularna invazija",
      "label_en": "Lymphatic and / or Vascular Invasion",
      "type": "choice",
-     "required": true,
+     "required": false,
      "note": "H",
      "hint": "obavezno samo ako je primenljivo",
      "options": [
@@ -597,7 +609,7 @@
      "label": "Neurotropizam",
      "label_en": "Neurotropism",
      "type": "choice",
-     "required": true,
+     "required": false,
      "note": "I",
      "hint": "obavezno samo ako je primenljivo",
      "options": [
@@ -731,6 +743,7 @@
      "label_en": "Margin Status for Melanoma",
      "type": "multi",
      "required": true,
+     "hint": "Zahvatanje margine melanomom in situ navesti ako je in situ bolest prisutna u preparatu i ako margine nisu zahvaćene invazivnim melanomom.",
      "options": [
       {
        "id": "all_margins_negative_for_melan",
@@ -773,6 +786,7 @@
        "all_margins_negative_for_melan"
       ]
      },
+     "hint": "Preporučuje se merenje udaljenosti margine od melanoma ako je 1,0 mm ili manje.",
      "unit": "mm"
     },
     {
@@ -787,6 +801,7 @@
        "all_margins_negative_for_melan"
       ]
      },
+     "hint": "Preporučuje se merenje udaljenosti margine od melanoma ako je 1,0 mm ili manje.",
      "unit": "mm"
     },
     {
@@ -801,6 +816,7 @@
        "all_margins_negative_for_melan"
       ]
      },
+     "hint": "Preporučuje se merenje udaljenosti margine od melanoma ako je 1,0 mm ili manje.",
      "unit": "mm"
     },
     {
@@ -884,10 +900,26 @@
     {
      "id": "margin_involvement_by_satellite_present",
      "label": "Zahvatanje margine satelitskim žarištima",
-     "label_en": "Margin Involvement by Satellite(s) present)",
+     "label_en": "Margin Involvement by Satellite(s)",
      "type": "multi",
      "required": true,
-     "hint": "obavezno samo ako su satelitska žarišta",
+     "show_if": {
+      "any": [
+       {
+        "item": "macroscopic_satellite_lesions",
+        "in": [
+         "present"
+        ]
+       },
+       {
+        "item": "microsatellite",
+        "in": [
+         "present"
+        ]
+       }
+      ]
+     },
+     "hint": "obavezno samo ako su prisutna satelitska žarišta",
      "options": [
       {
        "id": "not_applicable_absent",
@@ -926,7 +958,12 @@
      "label_en": "Margin Involvement by Tumor Regression",
      "type": "multi",
      "required": true,
-     "hint": "obavezno samo ako je prisutna regresija tumora",
+     "show_if": {
+      "item": "tumor_regression",
+      "in": [
+       "present"
+      ]
+     },
      "options": [
       {
        "id": "not_applicable",
@@ -972,7 +1009,8 @@
   {
    "id": "ptnm",
    "title": "pT klasifikacija (AJCC 8. izdanje)",
-   "items": []
+   "items": [],
+   "note": "M"
   },
   {
    "id": "additional_findings",
@@ -1010,7 +1048,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

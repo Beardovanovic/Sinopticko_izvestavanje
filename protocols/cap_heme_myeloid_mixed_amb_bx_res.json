@@ -3,13 +3,13 @@
  "title": "Mijeloidne neoplazme i neoplazme mešovite / dvosmislene linije",
  "report_title": "Sinoptički izveštaj: mijeloidne neoplazme i neoplazme mešovite / dvosmislene linije",
  "source": "CAP Heme.Myeloid_Mixed_Amb.Bx_.Res 1.1.0.2",
- "version": "1.1.0.2-sr1-auto",
+ "version": "1.1.0.2-sr2",
  "staging": "",
  "summary": null,
  "category": "Hematologija",
  "kind": "Resekcija",
  "cap_file": "Heme.Myeloid_Mixed_Amb.Bx_.Res_1.1.0.2.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -63,42 +63,45 @@
     },
     {
      "id": "specify_percent_blasts_blast_equivalents",
-     "label": "Navesti procenat blasta / ekvivalenata blasta",
+     "label": "Koštana srž: procenat blasta / ekvivalenata blasta",
      "label_en": "Specify Percent Blasts / Blast Equivalents",
-     "type": "text",
+     "type": "number",
      "required": true,
      "show_if": {
       "item": "site_of_tumor_involvement_in_sample",
       "in": [
        "bone_marrow"
       ]
-     }
+     },
+     "unit": "%"
     },
     {
      "id": "specify_percent_marrow_cellularity",
-     "label": "Navesti procenat celularnosti koštane srži",
+     "label": "Koštana srž: procenat celularnosti",
      "label_en": "Specify Percent Marrow Cellularity",
-     "type": "text",
+     "type": "number",
      "required": true,
      "show_if": {
       "item": "site_of_tumor_involvement_in_sample",
       "in": [
        "bone_marrow"
       ]
-     }
+     },
+     "unit": "%"
     },
     {
      "id": "specify_percent_blasts_blast_equivalents_2",
-     "label": "Navesti procenat blasta / ekvivalenata blasta",
+     "label": "Krv: procenat blasta / ekvivalenata blasta",
      "label_en": "Specify Percent Blasts / Blast Equivalents",
-     "type": "text",
+     "type": "number",
      "required": true,
      "show_if": {
       "item": "site_of_tumor_involvement_in_sample",
       "in": [
        "blood"
       ]
-     }
+     },
+     "unit": "%"
     },
     {
      "id": "final_integrated_diagnosis",
@@ -321,7 +324,44 @@
        "label_en": "Plasmacytoid dendritic cell neoplasms – other plasmacytoid dendritic cell neoplasm (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "mijeloidne prekursorske lezije su neobavezna kategorija; za njih popunjavanje protokola nije obavezno"
+    },
+    {
+     "id": "myelodysplastic_neoplasm_group",
+     "label": "Grupa mijelodisplastičnih neoplazmi",
+     "label_en": "Myelodysplastic neoplasm group",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "mds_genetic",
+       "label": "Mijelodisplastične neoplazme sa definišućim genetskim abnormalnostima",
+       "label_en": "Myelodysplastic neoplasms with defining genetic abnormalities"
+      },
+      {
+       "id": "mds_morphologic",
+       "label": "Mijelodisplastične neoplazme, morfološki definisane",
+       "label_en": "Myelodysplastic neoplasms, morphologically defined"
+      },
+      {
+       "id": "mds_childhood",
+       "label": "Mijelodisplastične neoplazme dečjeg doba",
+       "label_en": "Myelodysplastic neoplasms of childhood"
+      },
+      {
+       "id": "mds_mpn",
+       "label": "Mijelodisplastične / mijeloproliferativne neoplazme",
+       "label_en": "Myelodysplastic / myeloproliferative neoplasms"
+      }
+     ],
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "myelodysplastic_neoplasms"
+      ]
+     },
+     "hint": "izabrati grupu, zatim entitet u njoj"
     },
     {
      "id": "myelodysplastic_neoplasms_with_defining",
@@ -330,9 +370,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "myelodysplastic_neoplasm_group",
       "in": [
-       "myelodysplastic_neoplasms"
+       "mds_genetic"
       ]
      },
      "options": [
@@ -360,9 +400,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "myelodysplastic_neoplasm_group",
       "in": [
-       "myelodysplastic_neoplasms"
+       "mds_morphologic"
       ]
      },
      "options": [
@@ -406,9 +446,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "myelodysplastic_neoplasm_group",
       "in": [
-       "myelodysplastic_neoplasms"
+       "mds_childhood"
       ]
      },
      "options": [
@@ -437,9 +477,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "myelodysplastic_neoplasm_group",
       "in": [
-       "myelodysplastic_neoplasms"
+       "mds_mpn"
       ]
      },
      "options": [
@@ -487,15 +527,46 @@
      ]
     },
     {
+     "id": "acute_myeloid_leukemia_group",
+     "label": "Grupa akutnih mijeloidnih leukemija",
+     "label_en": "Acute myeloid leukemia group",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "aml_genetic",
+       "label": "Akutne mijeloidne leukemije sa definišućim genetskim abnormalnostima",
+       "label_en": "Acute myeloid leukemias with defining genetic abnormalities"
+      },
+      {
+       "id": "aml_differentiation",
+       "label": "Akutne mijeloidne leukemije, definisane diferencijacijom",
+       "label_en": "Acute myeloid leukemias, defined by differentiation"
+      },
+      {
+       "id": "myeloid_sarcoma",
+       "label": "Mijeloidni sarkom",
+       "label_en": "Myeloid sarcoma"
+      }
+     ],
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "acute_myeloid_leukemias"
+      ]
+     },
+     "hint": "izabrati grupu, zatim entitet u njoj"
+    },
+    {
      "id": "acute_myeloid_leukemias_with_defining_ge",
      "label": "Akutne mijeloidne leukemije sa definišućim genetskim abnormalnostima",
      "label_en": "Acute myeloid leukemias with defining genetic abnormalities",
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "acute_myeloid_leukemia_group",
       "in": [
-       "acute_myeloid_leukemias"
+       "aml_genetic"
       ]
      },
      "options": [
@@ -574,9 +645,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "acute_myeloid_leukemia_group",
       "in": [
-       "acute_myeloid_leukemias"
+       "aml_differentiation"
       ]
      },
      "options": [
@@ -635,9 +706,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "acute_myeloid_leukemia_group",
       "in": [
-       "acute_myeloid_leukemias"
+       "myeloid_sarcoma"
       ]
      },
      "options": [
@@ -743,7 +814,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "primenljivo samo za mijeloidne maligne neoplazme"
     }
    ],
    "note": "A"
@@ -1325,7 +1397,8 @@
        "label_en": "Pending",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "označiti sve značajne promene"
     },
     {
      "id": "specify_molecular_alterations_assayed",
@@ -1346,7 +1419,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

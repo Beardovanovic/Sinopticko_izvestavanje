@@ -3,13 +3,13 @@
  "title": "Difuzni pleuralni mezoteliom",
  "report_title": "Sinoptički izveštaj: difuzni pleuralni mezoteliom",
  "source": "CAP PleuraPericard 5.0.1.0",
- "version": "5.0.1.0-sr1-auto",
+ "version": "5.0.1.0-sr2",
  "staging": "AJCC 9",
  "summary": "tnm",
  "category": "Grudni koš",
  "kind": "Resekcija",
  "cap_file": "PleuraPericard_5.0.1.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -267,31 +267,36 @@
        "id": "tubulopapillary",
        "label": "Tubulopapilarni",
        "label_en": "Tubulopapillary",
-       "input": "text"
+       "input": "text",
+       "unit": "%"
       },
       {
        "id": "trabecular",
        "label": "Trabekularni",
        "label_en": "Trabecular",
-       "input": "text"
+       "input": "text",
+       "unit": "%"
       },
       {
        "id": "adenomatoid",
        "label": "Adenomatoidni",
        "label_en": "Adenomatoid",
-       "input": "text"
+       "input": "text",
+       "unit": "%"
       },
       {
        "id": "solid",
        "label": "Solidno",
        "label_en": "Solid",
-       "input": "text"
+       "input": "text",
+       "unit": "%"
       },
       {
        "id": "micropapillary",
        "label": "Mikropapilarni",
        "label_en": "Micropapillary",
-       "input": "text"
+       "input": "text",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -467,7 +472,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -517,7 +523,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Koristi se za određivanje histološkog gradusa epiteloidnog mezotelioma."
     },
     {
      "id": "mitotic_count_score",
@@ -547,12 +554,13 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Koristi se za određivanje histološkog gradusa epiteloidnog mezotelioma."
     },
     {
      "id": "nuclear_grade",
      "label": "Nuklearni gradus (zbir skorova nuklearne atipije i broja mitoza)",
-     "label_en": "Nuclear Grade# (sum of nuclear atypia and mitotic count scores)",
+     "label_en": "Nuclear Grade (sum of nuclear atypia and mitotic count scores)",
      "type": "choice",
      "required": false,
      "options": [
@@ -577,7 +585,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Koristi se za određivanje histološkog gradusa epiteloidnog mezotelioma."
     },
     {
      "id": "necrosis",
@@ -634,7 +643,13 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "epithelioid_mesothelioma"
+      ]
+     }
     },
     {
      "id": "tumor_extent",
@@ -772,7 +787,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -1069,7 +1085,7 @@
      "label": "Zahvaćena udaljena mesta, ako je primenljivo",
      "label_en": "Distant Site(s) Involved, if applicable",
      "type": "multi",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "not_applicable",
@@ -1094,7 +1110,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "obavezno samo ako je primenljivo"
     }
    ]
   },
@@ -1107,7 +1124,7 @@
      "label": "Modifikovana klasifikacija",
      "label_en": "Modified Classification",
      "type": "multi",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -1176,14 +1193,15 @@
        "label_en": "pT4: Tumor with invasion of any of the following: Chest wall bony invasion (rib); or Mediastinal organs (heart, spine, esophagus, trachea, great vessels); or Diffuse chest wall invasion; or Transmural invasion of the diaphragm or pericardium; or Direct extension to the contralateral pleura; or Presence of malignant pericardial effusion",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "TNM deskriptori se primenjuju samo na difuzni pleuralni mezoteliom."
     },
     {
      "id": "t_suffix",
      "label": "T sufiks",
      "label_en": "T Suffix",
      "type": "choice",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -1248,7 +1266,7 @@
      "label": "N sufiks",
      "label_en": "N Suffix",
      "type": "multi",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -1273,7 +1291,7 @@
      "label": "pM kategorija",
      "label_en": "pM Category",
      "type": "choice",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je patološki potvrđeno",
      "options": [
       {
@@ -1290,7 +1308,8 @@
      ],
      "suggest": "generic_pm"
     }
-   ]
+   ],
+   "note": "H"
   },
   {
    "id": "additional_findings",
@@ -1384,7 +1403,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

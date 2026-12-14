@@ -3,13 +3,13 @@
  "title": "Pluća – biomarkeri",
  "report_title": "Sinoptički izveštaj: pluća – biomarkeri",
  "source": "CAP Lung.Bmk 2.2.0.0",
- "version": "2.2.0.0-sr1-auto",
+ "version": "2.2.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Grudni koš",
  "kind": "Biomarkeri",
  "cap_file": "Lung.Bmk_2.2.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -34,11 +34,12 @@
        "label_en": "Suboptimal (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Ako nije izabrano „Adekvatno”, za objašnjenje pogledati originalni laboratorijski izveštaj."
     },
     {
      "id": "specify_estimated_percent_of_tumor_cellu",
-     "label": "Navesti procenjeni procenat celularnosti tumora (područje korišćeno za testiranje)",
+     "label": "Navesti procenjeni procenat celularnosti tumora (područje korišćeno za testiranje) (%)",
      "label_en": "Specify Estimated Percent of Tumor Cellularity (area used for testing)",
      "type": "text",
      "required": false,
@@ -67,7 +68,8 @@
        "label_en": "Relapse specimen (after treatment; specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kod uzorka posle terapije navesti vrstu terapije, ako je poznata (važno za procenu rezistencije na ciljane inhibitore)."
     }
    ]
   },
@@ -1449,80 +1451,46 @@
     },
     {
      "id": "specify_percentage_of_tumor_cells_with_s",
-     "label": "Navesti procenat tumorskih ćelija sa bojenjem (TPS)",
+     "label": "Navesti procenat tumorskih ćelija sa bojenjem (TPS) (%)",
      "label_en": "Specify Percentage of Tumor Cells with Staining (TPS)",
      "type": "text",
      "required": false,
      "show_if": {
       "item": "pd_l1_22c3_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
-     }
-    },
-    {
-     "id": "specify_combined_number_of_tumor_and_imm",
-     "label": "Navesti kombinovani broj tumorskih i imunskih ćelija sa bojenjem na 100 tumorskih ćelija",
-     "label_en": "Specify Combined Number of Tumor and Immune Cells with Staining per 100 Tumor Cells",
-     "type": "header",
-     "required": false,
-     "show_if": {
-      "item": "pd_l1_22c3_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
      "id": "item",
-     "label": "(CPS)",
-     "label_en": "(CPS)",
+     "label": "Navesti kombinovani broj tumorskih i imunskih ćelija sa bojenjem na 100 tumorskih ćelija (CPS)",
+     "label_en": "Specify Combined Number of Tumor and Immune Cells with Staining per 100 Tumor Cells (CPS)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "pd_l1_22c3_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
      "id": "specify_percentage_of_tumor_associated_i",
-     "label": "Navesti procenat imunskih ćelija pridruženih tumoru sa bojenjem",
+     "label": "Navesti procenat imunskih ćelija pridruženih tumoru sa bojenjem (%)",
      "label_en": "Specify Percentage of Tumor-associated Immune Cells with Staining",
      "type": "text",
      "required": false,
      "show_if": {
       "item": "pd_l1_22c3_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
-     }
-    },
-    {
-     "id": "item_2",
-     "label": "%",
-     "label_en": "%",
-     "type": "header",
-     "required": true,
-     "show_if": {
-      "item": "pd_l1_22c3_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
      "id": "specify_percentage_of_tumor_area_occupie",
-     "label": "Navesti procenat površine tumora koju zauzimaju imunske ćelije pridružene tumoru",
+     "label": "Navesti procenat površine tumora koju zauzimaju imunske ćelije pridružene tumoru (%)",
      "label_en": "Specify Percentage of Tumor Area Occupied by Tumor-associated Immune Cells",
      "type": "text",
      "required": false,
      "show_if": {
       "item": "pd_l1_22c3_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
@@ -1614,80 +1582,46 @@
     },
     {
      "id": "specify_percentage_of_tumor_cells_with_s_2",
-     "label": "Navesti procenat tumorskih ćelija sa bojenjem (TPS)",
+     "label": "Navesti procenat tumorskih ćelija sa bojenjem (TPS) (%)",
      "label_en": "Specify Percentage of Tumor Cells with Staining (TPS)",
      "type": "text",
      "required": false,
      "show_if": {
       "item": "pd_l1_28_8_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
-     }
-    },
-    {
-     "id": "specify_combined_number_of_tumor_and_imm_2",
-     "label": "Navesti kombinovani broj tumorskih i imunskih ćelija sa bojenjem na 100 tumorskih ćelija",
-     "label_en": "Specify Combined Number of Tumor and Immune Cells with Staining per 100 Tumor Cells",
-     "type": "header",
-     "required": false,
-     "show_if": {
-      "item": "pd_l1_28_8_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
      "id": "item_3",
-     "label": "(CPS)",
-     "label_en": "(CPS)",
+     "label": "Navesti kombinovani broj tumorskih i imunskih ćelija sa bojenjem na 100 tumorskih ćelija (CPS)",
+     "label_en": "Specify Combined Number of Tumor and Immune Cells with Staining per 100 Tumor Cells (CPS)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "pd_l1_28_8_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
      "id": "specify_percentage_of_tumor_associated_i_2",
-     "label": "Navesti procenat imunskih ćelija pridruženih tumoru sa bojenjem",
+     "label": "Navesti procenat imunskih ćelija pridruženih tumoru sa bojenjem (%)",
      "label_en": "Specify Percentage of Tumor-associated Immune Cells with Staining",
      "type": "text",
      "required": false,
      "show_if": {
       "item": "pd_l1_28_8_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
-     }
-    },
-    {
-     "id": "item_4",
-     "label": "%",
-     "label_en": "%",
-     "type": "header",
-     "required": true,
-     "show_if": {
-      "item": "pd_l1_28_8_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
      "id": "specify_percentage_of_tumor_area_occupie_2",
-     "label": "Navesti procenat površine tumora koju zauzimaju imunske ćelije pridružene tumoru",
+     "label": "Navesti procenat površine tumora koju zauzimaju imunske ćelije pridružene tumoru (%)",
      "label_en": "Specify Percentage of Tumor Area Occupied by Tumor-associated Immune Cells",
      "type": "text",
      "required": false,
      "show_if": {
       "item": "pd_l1_28_8_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
@@ -1779,80 +1713,46 @@
     },
     {
      "id": "specify_percentage_of_tumor_cells_with_s_3",
-     "label": "Navesti procenat tumorskih ćelija sa bojenjem (TPS)",
+     "label": "Navesti procenat tumorskih ćelija sa bojenjem (TPS) (%)",
      "label_en": "Specify Percentage of Tumor Cells with Staining (TPS)",
      "type": "text",
      "required": false,
      "show_if": {
       "item": "pd_l1_sp142_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
-     }
-    },
-    {
-     "id": "specify_combined_number_of_tumor_and_imm_3",
-     "label": "Navesti kombinovani broj tumorskih i imunskih ćelija sa bojenjem na 100 tumorskih ćelija",
-     "label_en": "Specify Combined Number of Tumor and Immune Cells with Staining per 100 Tumor Cells",
-     "type": "header",
-     "required": false,
-     "show_if": {
-      "item": "pd_l1_sp142_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
      "id": "item_5",
-     "label": "(CPS)",
-     "label_en": "(CPS)",
+     "label": "Navesti kombinovani broj tumorskih i imunskih ćelija sa bojenjem na 100 tumorskih ćelija (CPS)",
+     "label_en": "Specify Combined Number of Tumor and Immune Cells with Staining per 100 Tumor Cells (CPS)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "pd_l1_sp142_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
      "id": "specify_percentage_of_tumor_associated_i_3",
-     "label": "Navesti procenat imunskih ćelija pridruženih tumoru sa bojenjem",
+     "label": "Navesti procenat imunskih ćelija pridruženih tumoru sa bojenjem (%)",
      "label_en": "Specify Percentage of Tumor-associated Immune Cells with Staining",
      "type": "text",
      "required": false,
      "show_if": {
       "item": "pd_l1_sp142_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
-     }
-    },
-    {
-     "id": "item_6",
-     "label": "%",
-     "label_en": "%",
-     "type": "header",
-     "required": true,
-     "show_if": {
-      "item": "pd_l1_sp142_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
      "id": "specify_percentage_of_tumor_area_occupie_3",
-     "label": "Navesti procenat površine tumora koju zauzimaju imunske ćelije pridružene tumoru",
+     "label": "Navesti procenat površine tumora koju zauzimaju imunske ćelije pridružene tumoru (%)",
      "label_en": "Specify Percentage of Tumor Area Occupied by Tumor-associated Immune Cells",
      "type": "text",
      "required": false,
      "show_if": {
       "item": "pd_l1_sp142_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
@@ -1944,67 +1844,46 @@
     },
     {
      "id": "specify_percentage_of_tumor_cells_with_s_4",
-     "label": "Navesti procenat tumorskih ćelija sa bojenjem (TPS)",
+     "label": "Navesti procenat tumorskih ćelija sa bojenjem (TPS) (%)",
      "label_en": "Specify Percentage of Tumor Cells with Staining (TPS)",
      "type": "text",
      "required": false,
      "show_if": {
       "item": "pd_l1_sp263_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
-     }
-    },
-    {
-     "id": "specify_combined_number_of_tumor_and_imm_4",
-     "label": "Navesti kombinovani broj tumorskih i imunskih ćelija sa bojenjem na 100 tumorskih ćelija",
-     "label_en": "Specify Combined Number of Tumor and Immune Cells with Staining per 100 Tumor Cells",
-     "type": "header",
-     "required": false,
-     "show_if": {
-      "item": "pd_l1_sp263_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
      "id": "item_7",
-     "label": "(CPS)",
-     "label_en": "(CPS)",
+     "label": "Navesti kombinovani broj tumorskih i imunskih ćelija sa bojenjem na 100 tumorskih ćelija (CPS)",
+     "label_en": "Specify Combined Number of Tumor and Immune Cells with Staining per 100 Tumor Cells (CPS)",
      "type": "text",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "pd_l1_sp263_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
      "id": "specify_percentage_of_tumor_associated_i_4",
-     "label": "Navesti procenat imunskih ćelija pridruženih tumoru sa bojenjem",
+     "label": "Navesti procenat imunskih ćelija pridruženih tumoru sa bojenjem (%)",
      "label_en": "Specify Percentage of Tumor-associated Immune Cells with Staining",
      "type": "text",
      "required": false,
      "show_if": {
       "item": "pd_l1_sp263_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
      "id": "specify_percentage_of_tumor_area_occupie_4",
-     "label": "Navesti procenat površine tumora koju zauzimaju imunske ćelije pridružene tumoru",
+     "label": "Navesti procenat površine tumora koju zauzimaju imunske ćelije pridružene tumoru (%)",
      "label_en": "Specify Percentage of Tumor Area Occupied by Tumor-associated Immune Cells",
      "type": "text",
      "required": false,
      "show_if": {
       "item": "pd_l1_sp263_ihc_interpretation",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      }
     },
     {
@@ -2109,7 +1988,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

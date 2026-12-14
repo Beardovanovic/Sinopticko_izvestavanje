@@ -3,13 +3,13 @@
  "title": "Nadbubrežna žlezda – karcinom",
  "report_title": "Sinoptički izveštaj: nadbubrežna žlezda – karcinom",
  "source": "CAP Adrenal 4.3.1.0",
- "version": "4.3.1.0-sr1-auto",
+ "version": "4.3.1.0-sr2",
  "staging": "AJCC-UICC 8",
  "summary": "tnm",
  "category": "Endokrini sistem",
  "kind": "Resekcija",
  "cap_file": "Adrenal_4.3.1.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -220,8 +220,8 @@
      "label_en": "Mitotic Tumor Grade",
      "type": "choice",
      "required": true,
-     "note": "C",
-     "hint": "obavezno samo za odrasle pacijente",
+     "note": "D",
+     "hint": "obavezno samo za odrasle pacijente. „Ne može se proceniti” je obično kod biopsije iglom, kada nema dovoljno vijabilnog tumora za brojanje na 10 mm².",
      "options": [
       {
        "id": "not_applicable",
@@ -442,7 +442,7 @@
      "options": [
       {
        "id": "hemorrhagic",
-       "label": "Hemoragični",
+       "label": "Hemoragičan",
        "label_en": "Hemorrhagic"
       },
       {
@@ -547,7 +547,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status",
       "in": [
@@ -961,8 +961,8 @@
     },
     {
      "id": "category",
-     "label": "Kategorija",
-     "label_en": "Category",
+     "label": "pM kategorija",
+     "label_en": "pM Category",
      "type": "choice",
      "required": true,
      "note": "K",
@@ -982,7 +982,8 @@
      ],
      "suggest": "generic_pm"
     }
-   ]
+   ],
+   "note": "J"
   },
   {
    "id": "additional_findings",
@@ -1040,7 +1041,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -1052,7 +1054,17 @@
        "id": "pending",
        "label": "U toku",
        "label_en": "Pending"
-      },
+      }
+     ]
+    },
+    {
+     "id": "biomarkers_confirming_adrenal_cortical_origin",
+     "label": "Biomarkeri koji potvrđuju adrenokortikalno poreklo (označiti pozitivne)",
+     "label_en": "Biomarkers Confirming Adrenal Cortical Origin (select positive biomarker(s))",
+     "type": "multi",
+     "required": true,
+     "hint": "Obavezno samo ako je primenljivo: za sve nefunkcionalne tumore nadbubrega. SF1 (steroidogeni faktor-1) je najpouzdaniji marker; ostali navedeni markeri su nespecifični.",
+     "options": [
       {
        "id": "not_applicable",
        "label": "Nije primenljivo",
@@ -1084,7 +1096,7 @@
        "label_en": "Synaptophysin"
       },
       {
-       "id": "other_2",
+       "id": "other",
        "label": "Drugo (navesti)",
        "label_en": "Other (specify)",
        "input": "text"
@@ -1172,7 +1184,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

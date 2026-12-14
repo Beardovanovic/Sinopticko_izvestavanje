@@ -3,13 +3,13 @@
  "title": "Meka tkiva – biopsija",
  "report_title": "Sinoptički izveštaj: meka tkiva – biopsija",
  "source": "CAP Soft.Tissue.Bx 4.2.0.0",
- "version": "4.2.0.0-sr1-auto",
+ "version": "4.2.0.0-sr2",
  "staging": "AJCC-UICC 8",
  "summary": null,
  "category": "Kosti i meka tkiva",
  "kind": "Biopsija",
  "cap_file": "Soft.Tissue.Bx_4.2.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -353,7 +353,7 @@
       {
        "id": "histiocytic_giant_cell_rich_tu_2",
        "label": "Histiocitni tumori / tumori bogati džinovskim ćelijama – sarkom Langerhansovih ćelija",
-       "label_en": "Histiocytic / giant cell rich tumors – langerhans cell sarcoma"
+       "label_en": "Histiocytic / giant cell rich tumors – Langerhans cell sarcoma"
       },
       {
        "id": "histiocytic_giant_cell_rich_tu_3",
@@ -382,42 +382,42 @@
       },
       {
        "id": "tyrosine_kinase_fusion_tumors",
-       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena D) – Tumor sa fuzijom NTRK 1/2/3",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put – tumor sa fuzijom NTRK 1/2/3",
        "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – NTRK 1/2/3 fusion tumor"
       },
       {
        "id": "tyrosine_kinase_fusion_tumors_2",
-       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena D) – Tumor sa fuzijom BRAF",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put – tumor sa fuzijom BRAF",
        "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – BRAF fusion tumor"
       },
       {
        "id": "tyrosine_kinase_fusion_tumors_3",
-       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena D) – Tumor sa fuzijom RET",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put – tumor sa fuzijom RET",
        "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – RET fusion tumor"
       },
       {
        "id": "tyrosine_kinase_fusion_tumors_4",
-       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena D) – Tumor sa fuzijom RAF",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put – tumor sa fuzijom RAF",
        "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – RAF fusion tumor"
       },
       {
        "id": "tyrosine_kinase_fusion_tumors_5",
-       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena D) – Tumor sa fuzijom ALK, NOS",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put – tumor sa fuzijom ALK, NOS",
        "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – ALK fusion tumor, NOS"
       },
       {
        "id": "tyrosine_kinase_fusion_tumors_6",
-       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena D) – inflamatorni miofibroblastni tumor",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put – inflamatorni miofibroblastni tumor",
        "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – inflammatory myofibroblastic tumor"
       },
       {
        "id": "tyrosine_kinase_fusion_tumors_7",
-       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena D) – epiteloidni inflamatorni miofibroblastni sarkom",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put – epiteloidni inflamatorni miofibroblastni sarkom",
        "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – epithelioid inflammatory myofibroblastic sarcoma"
       },
       {
        "id": "tyrosine_kinase_fusion_tumors_8",
-       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put (napomena D) – infantilni fibrosarkom",
+       "label": "Tumori sa fuzijom tirozin-kinaze, RAS-MAP put – infantilni fibrosarkom",
        "label_en": "Tyrosine kinase fusion tumors, RAS-MAP pathway (Note D) – infantile fibrosarcoma"
       },
       {
@@ -433,7 +433,7 @@
       {
        "id": "vascular_tumors_kaposiform_hem",
        "label": "Vaskularni tumori – kaposiformni hemangioendoteliom",
-       "label_en": "Vascular tumors – kaposiform hemangioendothelioma"
+       "label_en": "Vascular tumors – Kaposiform hemangioendothelioma"
       },
       {
        "id": "vascular_tumors_papillary_intr",
@@ -458,7 +458,7 @@
       {
        "id": "vascular_tumors_kaposi_sarcoma",
        "label": "Vaskularni tumori – Kaposijev sarkom",
-       "label_en": "Vascular tumors – kaposi sarcoma"
+       "label_en": "Vascular tumors – Kaposi sarcoma"
       },
       {
        "id": "vascular_tumors_epithelioid_he",
@@ -497,7 +497,7 @@
       },
       {
        "id": "smooth_muscle_tumors_ebv_assoc",
-       "label": "Tumori glatkih mišića – Tumor glatkih mišića povezan sa EBV",
+       "label": "Tumori glatkih mišića – tumor glatkih mišića povezan sa EBV",
        "label_en": "Smooth muscle tumors – EBV-associated smooth muscle tumor"
       },
       {
@@ -632,7 +632,7 @@
       },
       {
        "id": "tumors_of_uncertain_differenti_9",
-       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – osificirajući fibromiksoidni tumor (napomena E)",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – osificirajući fibromiksoidni tumor",
        "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – ossifying fibromyxoid tumor (Note E)"
       },
       {
@@ -687,7 +687,7 @@
       },
       {
        "id": "tumors_of_uncertain_differenti_20",
-       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – Sarkom sa rearanžiranjem CIC",
+       "label": "Tumori nesigurne diferencijacije / dodatni tumori okruglih i vretenastih ćelija – sarkom sa rearanžiranjem CIC",
        "label_en": "Tumors of uncertain differentiation / additional round and spindle cell tumors – CIC-rearranged sarcoma"
       },
       {
@@ -742,7 +742,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Lista prema SZO klasifikaciji tumora mekih tkiva (5. izdanje), samo tumori intermedijarnog (lokalno agresivni i retko metastazirajući) i malignog potencijala. Tumori sa fuzijom tirozin-kinaze: v. napomenu D."
     },
     {
      "id": "percentage_of_hypercellular_areas",
@@ -761,7 +762,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -831,13 +833,13 @@
        "id": "specify_mitotic_rate_per_mm2",
        "label": "Navesti broj mitoza na mm²",
        "label_en": "Specify mitotic rate per mm2",
-       "input": "text"
+       "input": "number"
       },
       {
        "id": "specify_mitotic_rate_per_10_hi",
        "label": "Navesti broj mitoza na 10 polja velikog uvećanja (HPF)",
        "label_en": "Specify mitotic rate per 10 high-power fields (HPF)",
-       "input": "text"
+       "input": "number"
       },
       {
        "id": "cannot_be_determined",
@@ -889,7 +891,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "cannot_be_determined",
@@ -1122,7 +1125,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

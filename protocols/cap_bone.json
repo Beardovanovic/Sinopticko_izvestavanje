@@ -3,13 +3,13 @@
  "title": "Kost – resekcija",
  "report_title": "Sinoptički izveštaj: kost – resekcija",
  "source": "CAP Bone 4.2.0.0",
- "version": "4.2.0.0-sr1-auto",
+ "version": "4.2.0.0-sr2",
  "staging": "AJCC-UICC 8",
  "summary": "tnm",
  "category": "Kosti i meka tkiva",
  "kind": "Resekcija",
  "cap_file": "Bone_4.2.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -233,7 +233,7 @@
      "label": "Više mesta",
      "label_en": "Multiple Sites",
      "type": "choice",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -538,7 +538,7 @@
       {
        "id": "undifferentiated_small_round_c",
        "label": "Nediferentovani sarkomi malih okruglih ćelija – Ewingov sarkom",
-       "label_en": "Undifferentiated small round cell sarcomas – ewing sarcoma"
+       "label_en": "Undifferentiated small round cell sarcomas – Ewing sarcoma"
       },
       {
        "id": "undifferentiated_small_round_c_2",
@@ -548,7 +548,7 @@
       },
       {
        "id": "undifferentiated_small_round_c_3",
-       "label": "Nediferentovani sarkomi malih okruglih ćelija – Sarkom sa rearanžiranjem CIC",
+       "label": "Nediferentovani sarkomi malih okruglih ćelija – sarkom sa rearanžiranjem CIC",
        "label_en": "Undifferentiated small round cell sarcomas – CIC-rearranged sarcoma"
       },
       {
@@ -579,7 +579,7 @@
       {
        "id": "fibrogenic_fibrohistiocytic_hi_5",
        "label": "Fibrogeni / fibrohistiocitni / histiocitni tumori – histiocitoza Langerhansovih ćelija",
-       "label_en": "Fibrogenic / fibrohistiocytic / histiocytic tumors – langerhans cell histiocytosis"
+       "label_en": "Fibrogenic / fibrohistiocytic / histiocytic tumors – Langerhans cell histiocytosis"
       },
       {
        "id": "fibrogenic_fibrohistiocytic_hi_6",
@@ -649,7 +649,7 @@
       },
       {
        "id": "other_mesenchymal_tumors_or_tu_3",
-       "label": "Drugi mezenhimni tumori ili tumori nesigurne diferencijacije – Tumor sa TK-fuzijom (NTRK, ALK, BRAF), primarno intraosealni (navesti fuziju, ako je poznata)",
+       "label": "Drugi mezenhimni tumori ili tumori nesigurne diferencijacije – tumor sa TK-fuzijom (NTRK, ALK, BRAF), primarno intraosealni (navesti fuziju, ako je poznata)",
        "label_en": "Other mesenchymal tumors or tumors of uncertain differentiation – TK-fusion (NTRK, ALK, BRAF) tumor, primary intraosseous (specify fusion, if known)",
        "input": "text"
       },
@@ -670,7 +670,8 @@
        "label_en": "Other histologic type not listed (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Lista prema SZO klasifikaciji tumora kostiju (5. izdanje), samo tumori intermedijarnog (lokalno agresivni i retko metastazirajući) i malignog potencijala."
     },
     {
      "id": "precipitating_factor_for_secondary_osteo",
@@ -773,13 +774,13 @@
        "id": "specify_mitotic_rate_per_mm2",
        "label": "Navesti broj mitoza na mm²",
        "label_en": "Specify mitotic rate per mm2",
-       "input": "text"
+       "input": "number"
       },
       {
        "id": "specify_mitotic_rate_per_10_hi",
        "label": "Navesti broj mitoza na 10 polja velikog uvećanja (HPF)",
        "label_en": "Specify mitotic rate per 10 high-power fields (HPF)",
-       "input": "text"
+       "input": "number"
       },
       {
        "id": "cannot_be_determined",
@@ -808,50 +809,73 @@
        "label_en": "Not identified"
       },
       {
-       "id": "present_geographic_necrosis",
-       "label": "Prisutan (navesti ukupni procenat efekta terapije) – geografska nekroza",
-       "label_en": "Present (specify overall percentage of treatment effect) – geographic necrosis"
-      },
-      {
-       "id": "present_fibrosis",
-       "label": "Prisutan (navesti ukupni procenat efekta terapije) – fibroza",
-       "label_en": "Present (specify overall percentage of treatment effect) – fibrosis"
-      },
-      {
-       "id": "present_hyalinization",
-       "label": "Prisutan (navesti ukupni procenat efekta terapije) – hijalinizacija",
-       "label_en": "Present (specify overall percentage of treatment effect) – hyalinization"
-      },
-      {
-       "id": "present_hemorrhage",
-       "label": "Prisutan (navesti ukupni procenat efekta terapije) – krvarenje",
-       "label_en": "Present (specify overall percentage of treatment effect) – hemorrhage"
-      },
-      {
-       "id": "present_cystic_change",
-       "label": "Prisutan (navesti ukupni procenat efekta terapije) – cistična promena",
-       "label_en": "Present (specify overall percentage of treatment effect) – cystic change"
-      },
-      {
-       "id": "present_histiocytic_response",
-       "label": "Prisutan (navesti ukupni procenat efekta terapije) – histiocitni odgovor",
-       "label_en": "Present (specify overall percentage of treatment effect) – histiocytic response"
-      },
-      {
-       "id": "present_inflammation",
-       "label": "Prisutan (navesti ukupni procenat efekta terapije) – zapaljenje",
-       "label_en": "Present (specify overall percentage of treatment effect) – inflammation"
-      },
-      {
-       "id": "present_other",
-       "label": "Prisutan (navesti ukupni procenat efekta terapije) – drugo (navesti)",
-       "label_en": "Present (specify overall percentage of treatment effect) – other (specify)",
-       "input": "text"
+       "id": "present",
+       "label": "Prisutan (navesti ukupni procenat efekta terapije)",
+       "label_en": "Present (specify overall percentage of treatment effect)",
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "cannot_be_determined",
        "label": "Ne može se odrediti",
        "label_en": "Cannot be determined"
+      }
+     ],
+     "hint": "Odgovor na terapiju izražava se kao procenat ukupne površine tumora koja nije vijabilna."
+    },
+    {
+     "id": "treatment_effect_features",
+     "label": "Vrsta efekta terapije",
+     "label_en": "Treatment Effect (select all that apply)",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "treatment_effect",
+      "in": [
+       "present"
+      ]
+     },
+     "options": [
+      {
+       "id": "geographic_necrosis",
+       "label": "Geografska nekroza",
+       "label_en": "Geographic necrosis"
+      },
+      {
+       "id": "fibrosis",
+       "label": "Fibroza",
+       "label_en": "Fibrosis"
+      },
+      {
+       "id": "hyalinization",
+       "label": "Hijalinizacija",
+       "label_en": "Hyalinization"
+      },
+      {
+       "id": "hemorrhage",
+       "label": "Krvarenje",
+       "label_en": "Hemorrhage"
+      },
+      {
+       "id": "cystic_change",
+       "label": "Cistična promena",
+       "label_en": "Cystic change"
+      },
+      {
+       "id": "histiocytic_response",
+       "label": "Histiocitni odgovor",
+       "label_en": "Histiocytic response"
+      },
+      {
+       "id": "inflammation",
+       "label": "Zapaljenje",
+       "label_en": "Inflammation"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
       }
      ]
     },
@@ -883,7 +907,16 @@
        "label": "Ne može se odrediti",
        "label_en": "Cannot be determined"
       }
-     ]
+     ],
+     "show_if": {
+      "not": {
+       "item": "treatment_effect",
+       "in": [
+        "not_identified",
+        "present"
+       ]
+      }
+     }
     },
     {
      "id": "extent_of_necrosis",
@@ -902,7 +935,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -1340,8 +1374,8 @@
      "label": "pTNM klasifikacija",
      "label_en": "pTNM Classification",
      "type": "choice",
-     "required": true,
-     "hint": "obavezno samo ako je primenljivo",
+     "required": false,
+     "hint": "obavezno samo ako je primenljivo; neki tipovi tumora za koje pTNM nije klinički relevantan isključeni su iz stadijumiranja (napomena L)",
      "options": [
       {
        "id": "not_applicable",
@@ -1360,7 +1394,7 @@
      "label": "Modifikovana klasifikacija",
      "label_en": "Modified Classification",
      "type": "multi",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "ptnm_classification_2",
       "in": [
@@ -1518,8 +1552,8 @@
       },
       {
        "id": "pt4",
-       "label": "pT4 (potkategorija se ne može odrediti)",
-       "label_en": "pT4 (subcategory cannot be determined)",
+       "label": "pT4 (potkategorija se ne može odrediti): širenje u kičmeni kanal ili velike krvne sudove",
+       "label_en": "pT4 (subcategory cannot be determined): extension into the spinal canal or great vessels",
        "code": "pT4"
       }
      ]
@@ -1551,56 +1585,56 @@
       },
       {
        "id": "pt1a_tumor_less_than_or_equal",
-       "label": "pT1a: tumor 80 mm ili manji u najvećoj dimenziji",
-       "label_en": "pT1a: Tumor less than or equal to 80 mm in greatest dimension",
+       "label": "pT1a: tumor ograničen na jedan karlični segment bez ekstraosealnog širenja – tumor 80 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT1a: Tumor confined to one pelvic segment with no extraosseous extension – tumor less than or equal to 80 mm in greatest dimension",
        "code": "pT1a"
       },
       {
        "id": "pt1b_tumor_greater_than_8_cm_i",
-       "label": "pT1b: tumor veći od 80 mm u najvećoj dimenziji",
-       "label_en": "pT1b: Tumor greater than 80 mm in greatest dimension",
+       "label": "pT1b: tumor ograničen na jedan karlični segment bez ekstraosealnog širenja – tumor veći od 80 mm u najvećoj dimenziji",
+       "label_en": "pT1b: Tumor confined to one pelvic segment with no extraosseous extension – tumor greater than 80 mm in greatest dimension",
        "code": "pT1b"
       },
       {
        "id": "pt1",
-       "label": "pT1 (potkategorija se ne može odrediti)",
-       "label_en": "pT1 (subcategory cannot be determined)",
+       "label": "pT1 (potkategorija se ne može odrediti): tumor ograničen na jedan karlični segment bez ekstraosealnog širenja",
+       "label_en": "pT1 (subcategory cannot be determined): tumor confined to one pelvic segment with no extraosseous extension",
        "code": "pT1"
       },
       {
        "id": "pt2a_tumor_less_than_or_equal",
-       "label": "pT2a: tumor 80 mm ili manji u najvećoj dimenziji",
-       "label_en": "pT2a: Tumor less than or equal to 80 mm in greatest dimension",
+       "label": "pT2a: tumor ograničen na jedan karlični segment sa ekstraosealnim širenjem ili na dva segmenta bez ekstraosealnog širenja – tumor 80 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT2a: Tumor confined to one pelvic segment with extraosseous extension or two segments without extraosseous extension – tumor less than or equal to 80 mm in greatest dimension",
        "code": "pT2a"
       },
       {
        "id": "pt2b_tumor_greater_than_8_cm_i",
-       "label": "pT2b: tumor veći od 80 mm u najvećoj dimenziji",
-       "label_en": "pT2b: Tumor greater than 80 mm in greatest dimension",
+       "label": "pT2b: tumor ograničen na jedan karlični segment sa ekstraosealnim širenjem ili na dva segmenta bez ekstraosealnog širenja – tumor veći od 80 mm u najvećoj dimenziji",
+       "label_en": "pT2b: Tumor confined to one pelvic segment with extraosseous extension or two segments without extraosseous extension – tumor greater than 80 mm in greatest dimension",
        "code": "pT2b"
       },
       {
        "id": "pt2",
-       "label": "pT2 (potkategorija se ne može odrediti)",
-       "label_en": "pT2 (subcategory cannot be determined)",
+       "label": "pT2 (potkategorija se ne može odrediti): tumor ograničen na jedan karlični segment sa ekstraosealnim širenjem ili na dva segmenta bez ekstraosealnog širenja",
+       "label_en": "pT2 (subcategory cannot be determined): tumor confined to one pelvic segment with extraosseous extension or two segments without extraosseous extension",
        "code": "pT2"
       },
       {
        "id": "pt3a_tumor_less_than_or_equal",
-       "label": "pT3a: tumor 80 mm ili manji u najvećoj dimenziji",
-       "label_en": "pT3a: Tumor less than or equal to 80 mm in greatest dimension",
+       "label": "pT3a: tumor zahvata dva karlična segmenta sa ekstraosealnim širenjem – tumor 80 mm ili manji u najvećoj dimenziji",
+       "label_en": "pT3a: Tumor spanning two pelvic segments with extraosseous extension – tumor less than or equal to 80 mm in greatest dimension",
        "code": "pT3a"
       },
       {
        "id": "pt3b_tumor_greater_than_8_cm_i",
-       "label": "pT3b: tumor veći od 80 mm u najvećoj dimenziji",
-       "label_en": "pT3b: Tumor greater than 80 mm in greatest dimension",
+       "label": "pT3b: tumor zahvata dva karlična segmenta sa ekstraosealnim širenjem – tumor veći od 80 mm u najvećoj dimenziji",
+       "label_en": "pT3b: Tumor spanning two pelvic segments with extraosseous extension – tumor greater than 80 mm in greatest dimension",
        "code": "pT3b"
       },
       {
        "id": "pt3",
-       "label": "pT3 (potkategorija se ne može odrediti)",
-       "label_en": "pT3 (subcategory cannot be determined)",
+       "label": "pT3 (potkategorija se ne može odrediti): tumor zahvata dva karlična segmenta sa ekstraosealnim širenjem",
+       "label_en": "pT3 (subcategory cannot be determined): tumor spanning two pelvic segments with extraosseous extension",
        "code": "pT3"
       },
       {
@@ -1617,8 +1651,8 @@
       },
       {
        "id": "pt4",
-       "label": "pT4 (potkategorija se ne može odrediti)",
-       "label_en": "pT4 (subcategory cannot be determined)",
+       "label": "pT4 (potkategorija se ne može odrediti): tumor zahvata tri karlična segmenta ili prelazi sakroilijačni zglob",
+       "label_en": "pT4 (subcategory cannot be determined): tumor spanning three pelvic segments or crossing the sacroiliac joint",
        "code": "pT4"
       }
      ]
@@ -1628,7 +1662,7 @@
      "label": "T sufiks",
      "label_en": "T Suffix",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "ptnm_classification_2",
       "in": [
@@ -1666,14 +1700,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_regional_lymph_node_met",
@@ -1694,7 +1726,7 @@
      "label": "pM kategorija",
      "label_en": "pM Category",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "ptnm_classification_2",
       "in": [
@@ -1729,7 +1761,8 @@
      ],
      "suggest": "generic_pm"
     }
-   ]
+   ],
+   "note": "L"
   },
   {
    "id": "additional_findings",
@@ -1784,7 +1817,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Prethodno prijavljeni rezultati imunohistohemije, citogenetike i molekularnih analiza iz biopsije mogu se uključiti u izveštaj o resekciji."
     },
     {
      "id": "cytogenetics",
@@ -1874,7 +1908,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

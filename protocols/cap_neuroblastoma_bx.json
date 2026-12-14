@@ -3,13 +3,13 @@
  "title": "Neuroblastom – biopsija",
  "report_title": "Sinoptički izveštaj: neuroblastom – biopsija",
  "source": "CAP Neuroblastoma.Bx 5.0.0.1",
- "version": "5.0.0.1-sr1-auto",
+ "version": "5.0.0.1-sr2",
  "staging": "",
  "summary": null,
  "category": "Pedijatrija",
  "kind": "Biopsija",
  "cap_file": "Neuroblastoma.Bx_5.0.0.1.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -234,12 +234,7 @@
      "label_en": "Number of Nodules",
      "type": "choice",
      "required": true,
-     "show_if": {
-      "item": "histologic_type",
-      "in": [
-       "ganglioneuroblastoma_nodular_s"
-      ]
-     },
+     "hint": "Kod nodularnog (kompozitnog) ganglioneuroblastoma sa više od jednog čvora stepen diferencijacije i MKI moraju se dati za svaki čvor. U ovom protokolu navesti diferencijaciju i MKI najnepovoljnijeg čvora; klasifikaciju ostalih čvorova opisati u komentaru.",
      "options": [
       {
        "id": "specify_number",
@@ -259,7 +254,13 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type",
+      "in": [
+       "ganglioneuroblastoma_nodular_s"
+      ]
+     }
     },
     {
      "id": "nodular_subtype",
@@ -286,15 +287,17 @@
      "label": "Stepen diferencijacije (neuroblastna komponenta)",
      "label_en": "Degree of Differentiation (neuroblastic component)",
      "type": "header",
-     "required": true,
+     "required": false,
      "note": "E"
     },
     {
      "id": "report_neuroblastic_component_if_not_pre",
-     "label": "Navesti neuroblastnu komponentu ako tumor nije prethodno lečen",
-     "label_en": "Report neuroblastic component if not previously treated",
+     "label": "Stepen diferencijacije (neuroblastna komponenta)",
+     "label_en": "Degree of Differentiation (neuroblastic component)",
      "type": "choice",
      "required": true,
+     "note": "E",
+     "hint": "Navesti za neuroblastnu komponentu ako tumor nije prethodno lečen.",
      "options": [
       {
        "id": "not_applicable",
@@ -329,15 +332,17 @@
      "label": "Mitotsko-karioreksični indeks (MKI)",
      "label_en": "Mitotic-Karyorrhectic Index (MKI)",
      "type": "header",
-     "required": true,
+     "required": false,
      "note": "F"
     },
     {
      "id": "report_neuroblastic_component_if_not_pre_2",
-     "label": "Navesti neuroblastnu komponentu ako tumor nije prethodno lečen.",
-     "label_en": "Report neuroblastic component if not previously treated.",
+     "label": "Mitotsko-karioreksični indeks (MKI)",
+     "label_en": "Mitotic-Karyorrhectic Index (MKI)",
      "type": "choice",
      "required": true,
+     "note": "F",
+     "hint": "Navesti za neuroblastnu komponentu ako tumor nije prethodno lečen.",
      "options": [
       {
        "id": "low",
@@ -388,6 +393,7 @@
      "type": "choice",
      "required": true,
      "note": "G",
+     "hint": "INPC se primenjuje na netretirane primarne tumore i tumore na metastatskim mestima ako ima dovoljno materijala za histološku klasifikaciju. Klasifikacija na ograničenom materijalu (biopsija ili nepotpuna resekcija) može biti podložna grešci uzorkovanja i to treba navesti. Biopsija koštane srži korisna je samo za procenu stepena neuroblastne diferencijacije, ali ne i za određivanje MKI.",
      "options": [
       {
        "id": "favorable_histopathology_as_sa",
@@ -517,20 +523,13 @@
    "title": "Posebne studije",
    "items": [
     {
-     "id": "mycn_amplification_status",
+     "id": "results_of_mycn_amplification_informatio",
      "label": "Status amplifikacije MYCN",
      "label_en": "MYCN Amplification Status",
-     "type": "header",
-     "required": true,
-     "note": "K",
-     "hint": "obavezno za sve tumore osim ganglioneuroma"
-    },
-    {
-     "id": "results_of_mycn_amplification_informatio",
-     "label": "Rezultati amplifikacije MYCN možda nisu dostupni patologu u vreme izveštaja.",
-     "label_en": "Results of MYCN amplification information may not be available to the pathologist at the time of the report.",
      "type": "choice",
      "required": true,
+     "note": "K",
+     "hint": "Obavezno za sve tumore osim ganglioneuroma. Rezultati amplifikacije MYCN možda nisu dostupni patologu u vreme izveštaja.",
      "options": [
       {
        "id": "not_applicable",
@@ -565,7 +564,15 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "not": {
+       "item": "histologic_type",
+       "in": [
+        "ganglioneuroma"
+       ]
+      }
+     }
     },
     {
      "id": "molecular_genetic_studies",
@@ -656,7 +663,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

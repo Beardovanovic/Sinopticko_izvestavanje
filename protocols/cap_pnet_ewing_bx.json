@@ -3,13 +3,13 @@
  "title": "Ewingov sarkom – biopsija",
  "report_title": "Sinoptički izveštaj: ewingov sarkom – biopsija",
  "source": "CAP PNET_Ewing.Bx 5.0.0.1",
- "version": "5.0.0.1-sr1-auto",
+ "version": "5.0.0.1-sr2",
  "staging": "",
  "summary": null,
  "category": "Kosti i meka tkiva",
  "kind": "Biopsija",
  "cap_file": "PNET_Ewing.Bx_5.0.0.1.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -466,7 +466,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "report_label": "Udaljenost tumora od najbliže margine"
     },
     {
      "id": "margin_involved_by_tumor",
@@ -649,7 +650,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

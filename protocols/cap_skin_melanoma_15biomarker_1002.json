@@ -3,13 +3,13 @@
  "title": "Melanom – biomarkeri",
  "report_title": "Sinoptički izveštaj: melanom – biomarkeri",
  "source": "CAP Melanoma Biomarker 1.0.0.2",
- "version": "1.0.0.2-sr1-auto",
+ "version": "1.0.0.2-sr2",
  "staging": "",
  "summary": null,
  "category": "Koža",
  "kind": "Biomarkeri",
  "cap_file": "cp-skin-melanoma-15biomarker-1002.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -257,6 +257,11 @@
        "label_en": "Mass spectrophotometry genotyping (Sequenom)"
       },
       {
+       "id": "next_generation_sequencing",
+       "label": "Sekvenciranje nove generacije (NGS)",
+       "label_en": "Next-generation sequencing"
+      },
+      {
        "id": "next_generation_sequencing_amp",
        "label": "Sekvenciranje nove generacije (NGS) – amplikonski",
        "label_en": "Next-generation sequencing – amplicon"
@@ -279,7 +284,8 @@
      "label": "Osetljivost testa za BRAF (navesti)",
      "label_en": "BRAF assay sensitivity (specify)",
      "type": "text",
-     "required": false
+     "required": false,
+     "hint": "Osetljivost testa izraziti kao najmanji prihvatljiv procenat tumorskih ćelija u uzorku prema proceni patologa."
     },
     {
      "id": "nras_mutational_analysis_testing_method",
@@ -309,6 +315,11 @@
        "label_en": "Mass spectrophotometry genotyping (Sequenom)"
       },
       {
+       "id": "next_generation_sequencing",
+       "label": "Sekvenciranje nove generacije (NGS)",
+       "label_en": "Next-generation sequencing"
+      },
+      {
        "id": "next_generation_sequencing_amp",
        "label": "Sekvenciranje nove generacije (NGS) – amplikonski",
        "label_en": "Next-generation sequencing – amplicon"
@@ -331,7 +342,8 @@
      "label": "Osetljivost testa za NRAS (navesti)",
      "label_en": "NRAS assay sensitivity (specify)",
      "type": "text",
-     "required": false
+     "required": false,
+     "hint": "Osetljivost testa izraziti kao najmanji prihvatljiv procenat tumorskih ćelija u uzorku prema proceni patologa."
     },
     {
      "id": "kit_mutational_analysis_testing_method",
@@ -356,6 +368,11 @@
        "label_en": "Mass spectrophotometry genotyping (Sequenom)"
       },
       {
+       "id": "next_generation_sequencing",
+       "label": "Sekvenciranje nove generacije (NGS)",
+       "label_en": "Next-generation sequencing"
+      },
+      {
        "id": "next_generation_sequencing_amp",
        "label": "Sekvenciranje nove generacije (NGS) – amplikonski",
        "label_en": "Next-generation sequencing – amplicon"
@@ -378,7 +395,8 @@
      "label": "Osetljivost testa za KIT (navesti)",
      "label_en": "KIT assay sensitivity (specify)",
      "type": "text",
-     "required": false
+     "required": false,
+     "hint": "Osetljivost testa izraziti kao najmanji prihvatljiv procenat tumorskih ćelija u uzorku prema proceni patologa."
     },
     {
      "id": "testing_method_for_other_markers",
@@ -403,10 +421,11 @@
     },
     {
      "id": "comment",
-     "label": "KOMENTARI",
-     "label_en": "COMMENT(S)",
+     "label": "Komentar(i)",
+     "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false,
+     "hint": "Ako je marker testiran sa više metoda (npr. PCR i imunohistohemija), dodatne rezultate i metode navesti ovde."
     }
    ]
   }

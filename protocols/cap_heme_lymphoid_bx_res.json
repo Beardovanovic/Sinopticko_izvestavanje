@@ -3,13 +3,13 @@
  "title": "Limfoidne neoplazme (prekursorske i zrele)",
  "report_title": "Sinoptički izveštaj: limfoidne neoplazme (prekursorske i zrele)",
  "source": "CAP Heme.Lymphoid.Bx_.Res 1.0.0.2",
- "version": "1.0.0.2-sr1-auto",
+ "version": "1.0.0.2-sr2",
  "staging": "",
  "summary": null,
  "category": "Hematologija",
  "kind": "Resekcija",
  "cap_file": "Heme.Lymphoid.Bx_.Res_1.0.0.2.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -28,13 +28,15 @@
        "id": "bone_marrow",
        "label": "Koštana srž (navesti procenat zahvatanja neoplastičnim ćelijama)",
        "label_en": "Bone marrow (specify percent involvement of neoplastic cells)",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "blood",
        "label": "Krv (navesti procenat zahvatanja neoplastičnim ćelijama)",
        "label_en": "Blood (specify percent involvement of neoplastic cells)",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "anterior_mediastinum",
@@ -131,15 +133,41 @@
      ]
     },
     {
+     "id": "precursor_b_cell_neoplasm_group",
+     "label": "Grupa prekursorskih B-ćelijskih neoplazmi",
+     "label_en": "Precursor B-cell neoplasm group",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "b_lymphoblastic",
+       "label": "B-limfoblastne leukemije / limfomi",
+       "label_en": "B-lymphoblastic leukemia / lymphomas"
+      },
+      {
+       "id": "other_precursor_b",
+       "label": "Druga prekursorska B-ćelijska neoplazma",
+       "label_en": "Other precursor B-cell neoplasm"
+      }
+     ],
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "precursor_b_cell_neoplasms"
+      ]
+     },
+     "hint": "izabrati grupu, zatim entitet u njoj"
+    },
+    {
      "id": "b_lymphoblastic_leukemia_lymphomas",
      "label": "B-limfoblastne leukemije / limfomi",
      "label_en": "B-lymphoblastic leukemia / lymphomas",
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "precursor_b_cell_neoplasm_group",
       "in": [
-       "precursor_b_cell_neoplasms"
+       "b_lymphoblastic"
       ]
      },
      "options": [
@@ -217,9 +245,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "precursor_b_cell_neoplasm_group",
       "in": [
-       "precursor_b_cell_neoplasms"
+       "other_precursor_b"
       ]
      },
      "options": [
@@ -232,91 +260,112 @@
      ]
     },
     {
+     "id": "mature_b_cell_neoplasm_group",
+     "label": "Grupa zrelih B-ćelijskih neoplazmi",
+     "label_en": "Mature B-cell neoplasm group",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "pre_neoplastic",
+       "label": "Preneoplastične limfoidne proliferacije (opciono se navode)",
+       "label_en": "Pre-neoplastic lymphoid proliferations (optionally reported)"
+      },
+      {
+       "id": "cll_sll",
+       "label": "CLL / SLL",
+       "label_en": "CLL / SLL"
+      },
+      {
+       "id": "follicular",
+       "label": "Folikularne neoplazme",
+       "label_en": "Follicular neoplasms"
+      },
+      {
+       "id": "mantle_cell",
+       "label": "Neoplazme mantle ćelija",
+       "label_en": "Mantle cell neoplasms"
+      },
+      {
+       "id": "lymphoplasmacytic",
+       "label": "Limfoplazmocitni limfom",
+       "label_en": "Lymphoplasmacytic lymphoma"
+      },
+      {
+       "id": "marginal_zone",
+       "label": "Limfomi marginalne zone",
+       "label_en": "Marginal zone lymphomas"
+      },
+      {
+       "id": "splenic",
+       "label": "Splenični B-ćelijski limfomi / leukemije",
+       "label_en": "Splenic B-cell lymphomas / leukemias"
+      },
+      {
+       "id": "large_b_cell",
+       "label": "Krupnoćelijski B-limfomi",
+       "label_en": "Large B-cell lymphomas"
+      },
+      {
+       "id": "kshv_hhv8",
+       "label": "B-ćelijske limfoidne proliferacije i limfomi udruženi sa KSHV / HHV8",
+       "label_en": "KSHV / HHV8-associated B-cell lymphoid proliferations and lymphomas"
+      },
+      {
+       "id": "hodgkin",
+       "label": "Hočkinovi limfomi",
+       "label_en": "Hodgkin lymphomas"
+      },
+      {
+       "id": "other_mature_b",
+       "label": "Druga zrela B-ćelijska neoplazma",
+       "label_en": "Other mature B-cell neoplasm"
+      }
+     ],
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_b_cell_neoplasms"
+      ]
+     },
+     "hint": "izabrati grupu, zatim entitet u njoj"
+    },
+    {
      "id": "pre_neoplastic_lymphoid_proliferations",
      "label": "Preneoplastične limfoidne proliferacije (opciono se navode)",
      "label_en": "Pre-neoplastic lymphoid proliferations (optionally reported)",
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_b_cell_neoplasm_group",
       "in": [
-       "mature_b_cell_neoplasms"
+       "pre_neoplastic"
       ]
      },
      "options": [
       {
        "id": "monoclonal_b_cell_lymphocytosi",
-       "label": "Monoklonska B-ćelijska limfocitoza, CLL tipa, niskog broja (navesti apsolutni broj klonskih ćelija, ako je",
-       "label_en": "Monoclonal B-cell lymphocytosis, CLL-type, low-count (specify absolute count of clonal cells, if"
-      }
-     ]
-    },
-    {
-     "id": "possible",
-     "label": "moguće) (× 10⁹/L)",
-     "label_en": "possible) (x 10*9/L)",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "final_integrated_diagnosis",
-      "in": [
-       "mature_b_cell_neoplasms"
-      ]
-     },
-     "options": [
-      {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "label": "Monoklonska B-ćelijska limfocitoza, CLL tipa, niskog broja (navesti apsolutni broj klonskih ćelija, ako je moguće)",
+       "label_en": "Monoclonal B-cell lymphocytosis, CLL-type, low-count (specify absolute count of clonal cells, if possible) (x 10*9/L)",
+       "input": "number",
+       "unit": "× 10⁹/L"
       },
       {
-       "id": "monoclonal_b_cell_lymphocytosi",
-       "label": "Monoklonska B-ćelijska limfocitoza, CLL tipa (navesti apsolutni broj klonskih ćelija, ako je moguće) (×",
-       "label_en": "Monoclonal B-cell lymphocytosis, CLL-type (specify absolute count of clonal cells, if possible) (x"
-      }
-     ]
-    },
-    {
-     "id": "10_9_l",
-     "label": "10⁹/L)",
-     "label_en": "10*9/L)",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "final_integrated_diagnosis",
-      "in": [
-       "mature_b_cell_neoplasms"
-      ]
-     },
-     "options": [
-      {
-       "id": "specify",
-       "label": "Navesti",
-       "label_en": "Specify",
-       "input": "text",
-       "render": "value"
+       "id": "monoclonal_b_cell_lymphocytosi_2",
+       "label": "Monoklonska B-ćelijska limfocitoza, CLL tipa (navesti apsolutni broj klonskih ćelija, ako je moguće)",
+       "label_en": "Monoclonal B-cell lymphocytosis, CLL-type (specify absolute count of clonal cells, if possible) (x 10*9/L)",
+       "input": "number",
+       "unit": "× 10⁹/L"
       },
       {
-       "id": "monoclonal_b_cell_lymphocytosi",
-       "label": "Monoklonska B-ćelijska limfocitoza, ne-CLL tipa (navesti apsolutni broj klonskih ćelija, ako je",
-       "label_en": "Monoclonal B-cell lymphocytosis, non-CLL type (specify absolute count of clonal cells, if"
+       "id": "monoclonal_b_cell_lymphocytosi_3",
+       "label": "Monoklonska B-ćelijska limfocitoza, ne-CLL tipa (navesti apsolutni broj klonskih ćelija, ako je moguće)",
+       "label_en": "Monoclonal B-cell lymphocytosis, non-CLL type (specify absolute count of clonal cells, if possible) (x 10*9/L)",
+       "input": "number",
+       "unit": "× 10⁹/L"
       }
-     ]
-    },
-    {
-     "id": "possible_2",
-     "label": "moguće) (× 10⁹/L)",
-     "label_en": "possible) (x 10*9/L)",
-     "type": "text",
-     "required": true,
-     "show_if": {
-      "item": "final_integrated_diagnosis",
-      "in": [
-       "mature_b_cell_neoplasms"
-      ]
-     }
+     ],
+     "hint": "neobavezna kategorija (navodi se po izboru)"
     },
     {
      "id": "cll_sll",
@@ -325,9 +374,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_b_cell_neoplasm_group",
       "in": [
-       "mature_b_cell_neoplasms"
+       "cll_sll"
       ]
      },
      "options": [
@@ -345,9 +394,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_b_cell_neoplasm_group",
       "in": [
-       "mature_b_cell_neoplasms"
+       "follicular"
       ]
      },
      "options": [
@@ -400,9 +449,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_b_cell_neoplasm_group",
       "in": [
-       "mature_b_cell_neoplasms"
+       "mantle_cell"
       ]
      },
      "options": [
@@ -430,9 +479,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_b_cell_neoplasm_group",
       "in": [
-       "mature_b_cell_neoplasms"
+       "lymphoplasmacytic"
       ]
      },
      "options": [
@@ -450,9 +499,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_b_cell_neoplasm_group",
       "in": [
-       "mature_b_cell_neoplasms"
+       "marginal_zone"
       ]
      },
      "options": [
@@ -485,9 +534,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_b_cell_neoplasm_group",
       "in": [
-       "mature_b_cell_neoplasms"
+       "splenic"
       ]
      },
      "options": [
@@ -520,9 +569,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_b_cell_neoplasm_group",
       "in": [
-       "mature_b_cell_neoplasms"
+       "large_b_cell"
       ]
      },
      "options": [
@@ -630,9 +679,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_b_cell_neoplasm_group",
       "in": [
-       "mature_b_cell_neoplasms"
+       "kshv_hhv8"
       ]
      },
      "options": [
@@ -660,9 +709,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_b_cell_neoplasm_group",
       "in": [
-       "mature_b_cell_neoplasms"
+       "hodgkin"
       ]
      },
      "options": [
@@ -685,9 +734,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_b_cell_neoplasm_group",
       "in": [
-       "mature_b_cell_neoplasms"
+       "other_mature_b"
       ]
      },
      "options": [
@@ -700,15 +749,81 @@
      ]
     },
     {
+     "id": "mature_t_nk_cell_neoplasm_group",
+     "label": "Grupa zrelih T- i NK-ćelijskih neoplazmi",
+     "label_en": "Mature T-cell and NK-cell neoplasm group",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "t_nk_leukemias",
+       "label": "Zrele T-ćelijske i NK-ćelijske leukemije",
+       "label_en": "Mature T-cell and NK-cell leukemias"
+      },
+      {
+       "id": "primary_cutaneous_t",
+       "label": "Primarne kutane T-ćelijske limfoidne proliferacije i limfomi",
+       "label_en": "Primary cutaneous T-cell lymphoid proliferations and lymphomas"
+      },
+      {
+       "id": "intestinal_t_nk",
+       "label": "Intestinalne T-ćelijske i NK-ćelijske limfoidne proliferacije i limfomi",
+       "label_en": "Intestinal T-cell and NK-cell lymphoid proliferations and lymphomas"
+      },
+      {
+       "id": "hepatosplenic_t",
+       "label": "Hepatosplenični T-ćelijski limfom",
+       "label_en": "Hepatosplenic T-cell lymphoma"
+      },
+      {
+       "id": "alcl",
+       "label": "Anaplastični krupnoćelijski limfomi",
+       "label_en": "Anaplastic large cell lymphomas"
+      },
+      {
+       "id": "nodal_tfh",
+       "label": "Nodalni limfomi T-folikularnih pomoćničkih (TFH) ćelija",
+       "label_en": "Nodal T-follicular helper (TFH) cell lymphomas"
+      },
+      {
+       "id": "other_ptcl",
+       "label": "Drugi periferni T-ćelijski limfom",
+       "label_en": "Other peripheral T-cell lymphoma"
+      },
+      {
+       "id": "ebv_nk_t",
+       "label": "EBV-pozitivni NK / T-ćelijski limfomi",
+       "label_en": "EBV-positive NK / T-cell lymphomas"
+      },
+      {
+       "id": "ebv_childhood",
+       "label": "EBV-pozitivne T-ćelijske i NK-ćelijske limfoidne proliferacije i limfomi dečjeg doba",
+       "label_en": "EBV-positive T-cell and NK-cell lymphoid proliferations and lymphomas of childhood"
+      },
+      {
+       "id": "other_mature_t_nk",
+       "label": "Druga zrela T- ili NK-ćelijska neoplazma",
+       "label_en": "Other mature T- or NK-cell neoplasm"
+      }
+     ],
+     "show_if": {
+      "item": "final_integrated_diagnosis",
+      "in": [
+       "mature_t_cell_and_nk_cell_neop"
+      ]
+     },
+     "hint": "izabrati grupu, zatim entitet u njoj"
+    },
+    {
      "id": "mature_t_cell_and_nk_cell_leukemias",
      "label": "Zrele T-ćelijske i NK-ćelijske leukemije",
      "label_en": "Mature T-cell and NK-cell leukemias",
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_t_nk_cell_neoplasm_group",
       "in": [
-       "mature_t_cell_and_nk_cell_neop"
+       "t_nk_leukemias"
       ]
      },
      "options": [
@@ -751,9 +866,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_t_nk_cell_neoplasm_group",
       "in": [
-       "mature_t_cell_and_nk_cell_neop"
+       "primary_cutaneous_t"
       ]
      },
      "options": [
@@ -811,9 +926,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_t_nk_cell_neoplasm_group",
       "in": [
-       "mature_t_cell_and_nk_cell_neop"
+       "intestinal_t_nk"
       ]
      },
      "options": [
@@ -851,9 +966,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_t_nk_cell_neoplasm_group",
       "in": [
-       "mature_t_cell_and_nk_cell_neop"
+       "hepatosplenic_t"
       ]
      },
      "options": [
@@ -871,9 +986,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_t_nk_cell_neoplasm_group",
       "in": [
-       "mature_t_cell_and_nk_cell_neop"
+       "alcl"
       ]
      },
      "options": [
@@ -901,9 +1016,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_t_nk_cell_neoplasm_group",
       "in": [
-       "mature_t_cell_and_nk_cell_neop"
+       "nodal_tfh"
       ]
      },
      "options": [
@@ -931,9 +1046,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_t_nk_cell_neoplasm_group",
       "in": [
-       "mature_t_cell_and_nk_cell_neop"
+       "other_ptcl"
       ]
      },
      "options": [
@@ -951,9 +1066,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_t_nk_cell_neoplasm_group",
       "in": [
-       "mature_t_cell_and_nk_cell_neop"
+       "ebv_nk_t"
       ]
      },
      "options": [
@@ -981,9 +1096,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_t_nk_cell_neoplasm_group",
       "in": [
-       "mature_t_cell_and_nk_cell_neop"
+       "ebv_childhood"
       ]
      },
      "options": [
@@ -1016,9 +1131,9 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "final_integrated_diagnosis",
+      "item": "mature_t_nk_cell_neoplasm_group",
       "in": [
-       "mature_t_cell_and_nk_cell_neop"
+       "other_mature_t_nk"
       ]
      },
      "options": [
@@ -1643,7 +1758,8 @@
        "label_en": "Pending",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "označiti sve značajne promene"
     },
     {
      "id": "specify_molecular_alterations_assayed",
@@ -1664,7 +1780,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
