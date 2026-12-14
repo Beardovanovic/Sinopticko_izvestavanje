@@ -72,7 +72,7 @@ def reveal(p, item_id, a):
     """Answer the simple {"item": x, "in": [...]} show_if chain (item and section) that hides item_id."""
     it = p.item(item_id)
     for cond in (next(s.show_if for s in p.sections if it in s.items), it.show_if):
-        if cond and "item" in cond and "in" in cond and not p.is_visible(it, a):
+        if cond and "item" in cond and cond.get("in") and not p.is_visible(it, a):
             parent = p.item(cond["item"])
             reveal(p, parent.id, a)
             a[parent.id] = [cond["in"][0]] if parent.type == "multi" else cond["in"][0]
