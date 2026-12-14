@@ -3,13 +3,13 @@
  "title": "Kolon i rektum – neuroendokrini tumor",
  "report_title": "Sinoptički izveštaj: kolon i rektum – neuroendokrini tumor",
  "source": "CAP ColoRectal.NET 5.0.0.0",
- "version": "5.0.0.0-sr1-auto",
+ "version": "5.0.0.0-sr2",
  "staging": "AJCC-UICC 9",
  "summary": "tnm",
  "category": "Gastrointestinalni trakt",
  "kind": "Resekcija",
  "cap_file": "ColoRectal.NET_5.0.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -215,7 +215,8 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Za slabo diferentovane neuroendokrine karcinome koristiti CAP protokol za karcinom kolona i rektuma. Ako su urađeni i mitoze i Ki-67, važi viši gradus (G1: <2 mitoze/2 mm² i Ki-67 <3%; G2: 2–20 i 3–20%; G3: >20 i >20%)."
     },
     {
      "id": "histologic_type_and_grade_comment",
@@ -230,41 +231,13 @@
      "label_en": "Histologic Grade Determination",
      "type": "header",
      "required": true,
-     "note": "D"
-    },
-    {
-     "id": "mitotic_rate_and_or_ki_67_labeling_index",
-     "label": "Za određivanje histološkog gradusa potrebni su mitotska aktivnost i/ili Ki-67 indeks obeležavanja",
-     "label_en": "Mitotic rate and / or Ki-67 labeling index is required to determine histologic grade",
-     "type": "header",
-     "required": true
-    },
-    {
-     "id": "mitotic_rate",
-     "label": "Mitotska aktivnost",
-     "label_en": "Mitotic Rate",
-     "type": "header",
-     "required": true,
-     "hint": "obavezno samo kada Ki-67 indeks obeležavanja nije naveden"
-    },
-    {
-     "id": "mitotically_active_part_of_the_tumor_e_g",
-     "label": "mitotski najaktivnijem delu tumora (npr. kod mikroskopa sa prečnikom polja 0,55 mm izbrojati 42 polja velikog",
-     "label_en": "mitotically active part of the tumor (e.g., if using a microscope with a field diameter of 0.55 mm, count 42 high",
-     "type": "header",
-     "required": true
-    },
-    {
-     "id": "power_fields_and_divide_the_resulting_nu",
-     "label": "uvećanja (10 mm²) i dobijeni broj mitoza podeliti sa 5 da bi se dobio broj mitoza na 2",
-     "label_en": "power fields (10 mm2) and divide the resulting number of mitoses by 5 to determine the number of mitoses per 2",
-     "type": "header",
-     "required": true
+     "note": "D",
+     "hint": "Za određivanje histološkog gradusa potrebni su mitotska aktivnost i/ili Ki-67 indeks obeležavanja"
     },
     {
      "id": "mm2_needed_to_assign_tumor_grade",
-     "label": "mm² potrebnih za određivanje gradusa tumora).",
-     "label_en": "mm2 needed to assign tumor grade).",
+     "label": "Mitotska aktivnost",
+     "label_en": "Mitotic Rate",
      "type": "choice",
      "required": true,
      "options": [
@@ -300,7 +273,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "obavezno samo kada Ki-67 indeks obeležavanja nije naveden. Mitotsku aktivnost izraziti kao broj mitoza na 2 mm², pregledom najmanje 10 mm² u mitotski najaktivnijem delu tumora (npr. kod mikroskopa sa prečnikom polja 0,55 mm izbrojati 42 polja velikog uvećanja (10 mm²) i dobijeni broj mitoza podeliti sa 5)."
     },
     {
      "id": "ki_67_labeling_index",
@@ -308,7 +282,7 @@
      "label_en": "Ki-67 Labeling Index",
      "type": "choice",
      "required": true,
-     "hint": "obavezno samo kada mitotska aktivnost nije navedena",
+     "hint": "Procenat pozitivnih tumorskih ćelija u \"hot spot\" polju; izbrojati najmanje 500 ćelija (ako ih je manje, navesti to).",
      "options": [
       {
        "id": "not_applicable",
@@ -319,7 +293,8 @@
        "id": "specify_ki_67_percentage",
        "label": "Navesti procenat Ki-67",
        "label_en": "Specify Ki-67 percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "less_than_3",
@@ -607,7 +582,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "Kod lokalnih ekscizija pouzdana procena margina moguća je samo na nefragmentisanom preparatu (lateralna mukozna i duboka margina)."
     },
     {
      "id": "closest_margin_to_tumor",
@@ -687,10 +663,10 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost tumora od najbliže margine",
+     "label_en": "Distance from Tumor to Closest Margin",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status",
       "in": [
@@ -709,49 +685,7 @@
        "id": "greater_than_1_cm",
        "label": "Veće od 10 mm",
        "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "specify_in_millimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status",
-      "in": [
-       "all_margins_negative_for_tumor"
-      ]
-     },
-     "options": [
-      {
-       "id": "exact_distance_in_mm",
-       "label": "Tačna udaljenost u mm",
-       "label_en": "Exact distance in mm",
-       "input": "number",
-       "unit": "mm"
       },
-      {
-       "id": "greater_than_10_mm",
-       "label": "Veće od 10 mm",
-       "label_en": "Greater than 10 mm"
-      }
-     ]
-    },
-    {
-     "id": "other",
-     "label": "Drugo",
-     "label_en": "Other",
-     "type": "choice",
-     "required": true,
-     "show_if": {
-      "item": "margin_status",
-      "in": [
-       "all_margins_negative_for_tumor"
-      ]
-     },
-     "options": [
       {
        "id": "other",
        "label": "Drugo (navesti)",
@@ -1121,7 +1055,8 @@
        "label_en": "pT4: Tumor invades the visceral peritoneum (serosa), or other organs or adjacent structures",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "Više tumora označiti kao takve (kategoriju T odrediti prema najvećem tumoru): T(#), npr. pT3(4) N0 M0, ili sufiks m, npr. pT3(m) N0 M0."
     },
     {
      "id": "t_suffix",
@@ -1259,7 +1194,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
