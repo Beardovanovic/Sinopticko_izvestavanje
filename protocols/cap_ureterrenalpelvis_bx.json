@@ -3,13 +3,13 @@
  "title": "Ureter i pijelon – biopsija",
  "report_title": "Sinoptički izveštaj: ureter i pijelon – biopsija",
  "source": "CAP UreterRenalPelvis.Bx 2.4.0.0",
- "version": "2.4.0.0-sr1-auto",
+ "version": "2.4.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Genitourinarni trakt",
  "kind": "Biopsija",
  "cap_file": "UreterRenalPelvis.Bx_2.4.0.0.REL.CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -45,7 +45,8 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "hint": "Navesti anamnezu: kamen, nedavne procedure, infekcije, opstrukcija, prethodne neoplazme (tip, mesto, gradus) i prethodnu terapiju; tumori pijelona su češći kod zloupotrebe analgetika."
     },
     {
      "id": "specimen_laterality",
@@ -84,6 +85,46 @@
      "type": "header",
      "required": true,
      "note": "B"
+    },
+    {
+     "id": "histologic_type_groups",
+     "label": "Histološki tip – grupa",
+     "label_en": "Histologic Type – group",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "urothelial",
+       "label": "Urotelni",
+       "label_en": "Urothelial"
+      },
+      {
+       "id": "squamous",
+       "label": "Skvamozna",
+       "label_en": "Squamous"
+      },
+      {
+       "id": "glandular",
+       "label": "Žlezdana",
+       "label_en": "Glandular"
+      },
+      {
+       "id": "m_llerian",
+       "label": "Milerovski",
+       "label_en": "Müllerian"
+      },
+      {
+       "id": "neuroendocrine",
+       "label": "Neuroendokrino",
+       "label_en": "Neuroendocrine"
+      },
+      {
+       "id": "other",
+       "label": "Drugo",
+       "label_en": "Other"
+      }
+     ],
+     "hint": "Izabrati grupu koja odgovara tumoru; više grupa samo kod mešanih tumora (svaku komponentu navesti). Čist skvamocelularni karcinom, adenokarcinom ili Milerov tip samo kada nema urotelne komponente (papilarne, invazivne ili CIS); inače je to urotelni karcinom sa divergentnom diferencijacijom. Kod mešanih podtipova i divergentnih diferencijacija navesti svaku komponentu, uključujući primešani neuroendokrini karcinom. Gornji urotrakt: misliti na Linč sindrom (do 28% nosilaca razvije urotelni karcinom gornjeg trakta) i odgovarajuće testiranje tkiva."
     },
     {
      "id": "urothelial",
@@ -177,7 +218,13 @@
        "label": "Urotelni karcinom sa milerovskom diferencijacijom",
        "label_en": "Urothelial carcinoma with Müllerian differentiation"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "urothelial"
+      ]
+     }
     },
     {
      "id": "squamous",
@@ -201,7 +248,13 @@
        "label": "Skvamocelularni karcinom in situ (invazivni karcinom nije identifikovan)",
        "label_en": "Squamous cell carcinoma in situ (no invasive carcinoma identified)"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "squamous"
+      ]
+     }
     },
     {
      "id": "glandular",
@@ -240,7 +293,13 @@
        "label": "Adenokarcinom in situ (invazivni karcinom nije identifikovan)",
        "label_en": "Adenocarcinoma in situ (no invasive carcinoma identified)"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "glandular"
+      ]
+     }
     },
     {
      "id": "m_llerian",
@@ -259,7 +318,13 @@
        "label": "Endometrioidni karcinom",
        "label_en": "Endometrioid carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "m_llerian"
+      ]
+     }
     },
     {
      "id": "neuroendocrine",
@@ -283,7 +348,13 @@
        "label": "Dobro diferentovan neuroendokrini tumor",
        "label_en": "Well-differentiated neuroendocrine tumor"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "neuroendocrine"
+      ]
+     }
     },
     {
      "id": "other",
@@ -304,7 +375,13 @@
        "label_en": "Carcinoma, type cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "other"
+      ]
+     }
     },
     {
      "id": "specify_percentages_of_histologic_subtyp",
@@ -313,9 +390,31 @@
      "type": "multi",
      "required": false,
      "show_if": {
-      "item": "other",
-      "in": [
-       "carcinoma_type_cannot_be_deter"
+      "any": [
+       {
+        "item": "urothelial",
+        "answered": true
+       },
+       {
+        "item": "squamous",
+        "answered": true
+       },
+       {
+        "item": "glandular",
+        "answered": true
+       },
+       {
+        "item": "m_llerian",
+        "answered": true
+       },
+       {
+        "item": "neuroendocrine",
+        "answered": true
+       },
+       {
+        "item": "other",
+        "answered": true
+       }
       ]
      },
      "options": [
@@ -433,7 +532,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Za mešane podtipove, divergentne diferencijacije i druge karcinome (ukupno 100%)."
     },
     {
      "id": "histologic_type_comment",
@@ -449,6 +549,31 @@
      "type": "header",
      "required": true,
      "note": "C"
+    },
+    {
+     "id": "histologic_grade_system",
+     "label": "Histološki gradus – sistem",
+     "label_en": "Histologic Grade – system",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "for_urothelial_carcinoma_other_variants",
+       "label": "Za urotelni karcinom, druge varijante ili divergentnu diferencijaciju",
+       "label_en": "For urothelial carcinoma, other variants, or divergent differentiation"
+      },
+      {
+       "id": "for_squamous_cell_carcinoma_or_adenocarc",
+       "label": "Za skvamocelularni karcinom ili adenokarcinom",
+       "label_en": "For squamous cell carcinoma or adenocarcinoma"
+      },
+      {
+       "id": "other_2",
+       "label": "Drugo / ne može se proceniti / nije primenljivo",
+       "label_en": "Other / cannot be assessed / not applicable"
+      }
+     ],
+     "hint": "Jedan odgovor ukupno: urotelni karcinom i njegovi podtipovi – nizak / visok gradus; čist skvamocelularni karcinom ili adenokarcinom – G1–G3; inače „Drugo”. Podtipovi invazivnog urotelnog karcinoma su visokog gradusa. Ravne intraepitelne i papilarne / invazivne lezije gradiraju se odvojeno."
     },
     {
      "id": "for_urothelial_carcinoma_other_variants",
@@ -467,7 +592,13 @@
        "label": "Visok gradus",
        "label_en": "High-grade"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_grade_system",
+      "in": [
+       "for_urothelial_carcinoma_other_variants"
+      ]
+     }
     },
     {
      "id": "for_squamous_cell_carcinoma_or_adenocarc",
@@ -497,7 +628,13 @@
        "label_en": "GX, cannot be assessed",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_grade_system",
+      "in": [
+       "for_squamous_cell_carcinoma_or_adenocarc"
+      ]
+     }
     },
     {
      "id": "other_2",
@@ -524,7 +661,13 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_grade_system",
+      "in": [
+       "other_2"
+      ]
+     }
     },
     {
      "id": "tumor_extent",
@@ -576,7 +719,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Muskularis mukoze praktično ne postoji u ureteru / pijelonu – svaka invazija mišića je pT2; lamina propria nedostaje ispod urotela papila i tanka je uz male čašice. Invertni neinvazivni rast (Ta) razlikovati od prave invazije. Pijelon: in situ širenje u sabirne kanaliće i tubule ne menja stadijum; invazija parenhima bubrega = pT3."
     },
     {
      "id": "lymphatic_and_or_vascular_invasion",
@@ -790,7 +934,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
