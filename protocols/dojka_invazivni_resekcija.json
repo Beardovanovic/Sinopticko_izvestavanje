@@ -492,7 +492,7 @@
           {"id": "r", "label": "r (recidiv)"}
         ]},
         {"id": "pt", "hint": "Invazija samo dermisa ne daje pT4. pT0 i pTis (DCIS) koriste se samo posle neoadjuvantne terapije kada prethodno dijagnostikovani invazivni karcinom više ne postoji; potpuni patološki odgovor (dojka i čvorovi) je ypT0N0 ili ypTisN0, ne ypTX. Karcinomi uz Pagetovu bolest klasifikuju se prema parenhimskoj bolesti. Mere od 1,0 do 1,9 mm zaokružiti na 2 mm. Inflamatorni karcinom (T4d) zahteva klinički eritem i edem bar trećine kože dojke.", "note": "N", "label": "pT kategorija", "type": "choice", "required": true, "suggest": "breast_pt", "options": [
-          {"id": "not_assigned", "label": "pT nije dodeljen (ne može se odrediti)", "code": "pTX"},
+          {"id": "not_assigned", "label": "pT nije dodeljen (ne može se odrediti)"},
           {"id": "pT0", "label": "pT0: nema dokaza primarnog tumora", "code": "pT0"},
           {"id": "pTis_dcis", "label": "pTis (DCIS)", "code": "pTis(DCIS)"},
           {"id": "pTis_paget", "label": "pTis (Paget): Pagetova bolest bradavice bez invazivnog karcinoma i/ili DCIS", "code": "pTis(Paget)"},
@@ -514,8 +514,8 @@
           {"id": "m", "label": "(m) multipli sinhroni primarni tumori u istom organu"}
         ]},
         {"id": "pn", "hint": "Kategorija se bira prema dostavljenim čvorovima; IHH i molekularne analize nisu obavezne. Čvorovi samo sa ITC ne ulaze u broj pozitivnih, ali ulaze u ukupan broj pregledanih. Više od 200 ćelija u jednom preseku čvora = mikrometastaza (pN1mi); ćelije iz različitih preseka ili nivoa se ne sabiraju.", "note": "N", "label": "pN kategorija", "type": "choice", "required": true, "suggest": "breast_pn", "options": [
-          {"id": "na_none", "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)", "code": "pNX"},
-          {"id": "na_cnd", "label": "pN nije dodeljen (ne može se odrediti)", "code": "pNX"},
+          {"id": "na_none", "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)"},
+          {"id": "na_cnd", "label": "pN nije dodeljen (ne može se odrediti)"},
           {"id": "pN0", "label": "pN0: bez metastaza u regionalnim limfnim čvorovima ili samo ITC", "code": "pN0"},
           {"id": "pN0i", "label": "pN0(i+): samo izolovane tumorske ćelije (ITC)", "code": "pN0(i+)"},
           {"id": "pN0mol", "label": "pN0(mol+): pozitivan molekularni nalaz (RT-PCR), bez ITC", "code": "pN0(mol+)"},

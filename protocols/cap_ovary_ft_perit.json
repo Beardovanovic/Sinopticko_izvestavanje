@@ -3,13 +3,13 @@
  "title": "Jajnik, jajovod i primarni peritoneum",
  "report_title": "Sinoptički izveštaj: jajnik, jajovod i primarni peritoneum",
  "source": "CAP Ovary_FT_Perit 1.5.0.0",
- "version": "1.5.0.0-sr1-auto",
+ "version": "1.5.0.0-sr2",
  "staging": "AJCC-UICC 8, FIGO Cancer Report 2021",
  "summary": "tnm",
  "category": "Ginekologija",
  "kind": "Resekcija",
  "cap_file": "Ovary_FT_Perit_1.5.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -58,8 +58,8 @@
     },
     {
      "id": "for_information_about_lymph_node_samplin",
-     "label": "Za podatke o uzorkovanju limfnih čvorova videti odeljak o regionalnim limfnim čvorovima.",
-     "label_en": "For information about lymph node sampling, please refer to the Regional Lymph Node section.",
+     "label": "Vrsta procedure",
+     "label_en": "Procedure",
      "type": "choice",
      "required": true,
      "options": [
@@ -179,7 +179,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Za uzorkovanje limfnih čvorova vidi deo „Regionalni limfni čvorovi”. CAP dozvoljava više izbora; ovde je jedan izbor (više procedura opisati pod „Drugo”)."
     },
     {
      "id": "hysterectomy_type",
@@ -268,7 +269,8 @@
        "label": "Jajovodna tuba, lateralnost nije navedena",
        "label_en": "Fallopian tube, laterality not specified"
       }
-     ]
+     ],
+     "hint": "Ako je jajnik sa primarnim tumorom izvađen neoštećen u laparoskopskoj kesi i hirurg ga je otvorio u kesi bez prosipanja u trbušnu duplju, navesti „kapsula očuvana” uz komentar. Kod primarnih tumora peritoneuma posle ranije salpingo-ooforektomije izabrati „Nije primenljivo”."
     },
     {
      "id": "right_ovary_integrity",
@@ -582,12 +584,6 @@
      "label_en": "Uterus Integrity",
      "type": "choice",
      "required": false,
-     "show_if": {
-      "item": "specimen_integrity",
-      "in": [
-       "fallopian_tube_laterality_not"
-      ]
-     },
      "options": [
       {
        "id": "intact",
@@ -610,7 +606,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Popuniti kada je dostavljena materica."
     }
    ],
    "note": "A"
@@ -711,7 +708,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Izabrati samo primarno mesto nastanka. Kod obostranih tumora jajnika istog histološkog tipa izabrati „obostrano jajnici”. Kriterijumi za serozni karcinom visokog gradusa: napomena C (STIC ili mukozni HGSC u jajovodu = jajovod; „tubo-ovarijalno” samo za male biopsije ili nepotpuno pregledane adnekse)."
     },
     {
      "id": "tumor_size",
@@ -733,7 +731,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kod obostranih tumora navesti najveću dimenziju najvećeg (ako je samo granični) ili malignog tumora. Za karcinom nastao u graničnom tumoru navesti veličinu samo karcinomske komponente."
     },
     {
      "id": "additional_dimension_in_centimeters",
@@ -885,13 +884,13 @@
        "id": "mixed_epithelial_borderline_tu",
        "label": "Mešoviti epitelni granični tumor (navesti tipove i procente)",
        "label_en": "Mixed epithelial borderline tumor (specify types and percentages)",
-       "input": "number"
+       "input": "text"
       },
       {
        "id": "mixed_carcinoma",
        "label": "Mešoviti karcinom (navesti tipove i procente)",
        "label_en": "Mixed carcinoma (specify types and percentages)",
-       "input": "number"
+       "input": "text"
       },
       {
        "id": "endometrioid_stromal_sarcoma_l",
@@ -995,17 +994,8 @@
        "id": "mixed_malignant_germ_cell_tumo",
        "label": "Mešoviti maligni tumor germinativnih ćelija (navesti tipove i procente)",
        "label_en": "Mixed malignant germ cell tumor (specify types and percentages)",
-       "input": "number"
-      }
-     ]
-    },
-    {
-     "id": "primary_peritoneal_tumors",
-     "label": "Primarni peritonealni tumori",
-     "label_en": "Primary Peritoneal Tumors",
-     "type": "choice",
-     "required": true,
-     "options": [
+       "input": "text"
+      },
       {
        "id": "gastrointestinal_stromal_tumor",
        "label": "Gastrointestinalni stromalni tumor",
@@ -1027,7 +1017,39 @@
        "label_en": "Other histologic type not listed (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Ako je više malignih tipova, navesti „mešoviti karcinom” (glavni i sporedni tip sa procentima) ili najagresivniji tip. Ako maligni tumor nastaje u graničnom ili benignom tumoru, označiti oba tipa. Dva različita maligna tumora u dva jajnika = posebni sinoptički izveštaji."
+    },
+    {
+     "id": "primary_peritoneal_tumors",
+     "label": "Primarni peritonealni tumori (staro pitanje)",
+     "label_en": "Primary Peritoneal Tumors (old question)",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "gastrointestinal_stromal_tumor",
+       "label": "Gastrointestinalni stromalni tumor (stari izbor, ne koristiti)",
+       "label_en": "Gastrointestinal stromal tumor (old choice, do not use)"
+      },
+      {
+       "id": "solitary_fibrous_tumor_maligna",
+       "label": "Solitarni fibrozni tumor, maligni (stari izbor, ne koristiti)",
+       "label_en": "Solitary fibrous tumor, malignant (old choice, do not use)"
+      },
+      {
+       "id": "desmoplastic_small_round_cell",
+       "label": "Dezmoplastični tumor malih okruglih ćelija (stari izbor, ne koristiti)",
+       "label_en": "Desmoplastic small round cell tumor (old choice, do not use)"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti) (stari izbor, ne koristiti)",
+       "label_en": "Other histologic type not listed (specify) (old choice, do not use)",
+       "input": "text"
+      }
+     ],
+     "hint": "Ovi tipovi su sada izbori u pitanju „Histološki tip”. Izbori označeni kao „stari izbor” ostaju samo zbog ranije sačuvanih odgovora."
     },
     {
      "id": "histologic_type_comment",
@@ -1038,24 +1060,54 @@
     },
     {
      "id": "histologic_grade",
-     "label": "Histološki gradus",
-     "label_en": "Histologic Grade",
+     "label": "Histološki gradus – sistem gradiranja",
+     "label_en": "Histologic Grade – grading system",
      "type": "choice",
      "required": true,
      "note": "H",
-     "hint": "obavezno za endometrioidne i mucinozne karcinome, nezrele teratome i tumore Sertoli-Leydigovih ćelija",
+     "hint": "Obavezno za endometrioidne i mucinozne karcinome, nezrele teratome i tumore Sertoli-Leydigovih ćelija. Ne gradiraju se: karcinom svetlih ćelija, maligni Brennerov tumor, ne-/dediferentovani karcinom, mezonefroidni adenokarcinom, karcinosarkom i serozni karcinomi (nizak i visok gradus su posebni tipovi). Endometrioidni: FIGO (izražena nuklearna atipija u većini ćelija podiže gradus 1 ili 2 za jedan). Mucinozni: Silverberg, FIGO ili obrazac rasta. Nezreli teratom: dvostepeni ili trostepeni sistem. Sertoli-Leydig: SZO G1–G3. Kod mešovitih tumora navesti najviši gradus, ostale u komentaru.",
      "options": [
       {
        "id": "not_applicable",
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
+      },
+      {
+       "id": "who",
+       "label": "SZO sistem gradiranja (GB, G1–G3, GX)",
+       "label_en": "WHO Grading System"
+      },
+      {
+       "id": "figo",
+       "label": "FIGO sistem gradiranja (endometrioidni karcinomi; može i za mucinozne)",
+       "label_en": "FIGO Grading System"
+      },
+      {
+       "id": "silverberg",
+       "label": "Silverbergov sistem gradiranja",
+       "label_en": "Silverberg Grading System"
+      },
+      {
+       "id": "growth_pattern",
+       "label": "Gradiranje na osnovu obrasca rasta",
+       "label_en": "Growth Pattern-based Grading"
+      },
+      {
+       "id": "two_tier",
+       "label": "Dvostepeni sistem (nezreli teratom)",
+       "label_en": "2-Tier Grading System"
+      },
+      {
+       "id": "three_tier",
+       "label": "Trostepeni sistem (nezreli teratom)",
+       "label_en": "3-Tier Grading System"
       }
      ]
     },
     {
      "id": "who_grading_system",
-     "label": "SZO sistem gradiranja",
-     "label_en": "WHO Grading System",
+     "label": "SZO / FIGO gradus",
+     "label_en": "WHO / FIGO Grade",
      "type": "choice",
      "required": true,
      "options": [
@@ -1100,7 +1152,25 @@
        "label": "FIGO gradus 3 (više od 50% neskvamoznog solidnog rasta)",
        "label_en": "FIGO Grade 3 (more than 50% of non-squamous solid growth)"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "item": "histologic_grade",
+        "in": [
+         "who",
+         "figo"
+        ]
+       },
+       {
+        "not": {
+         "item": "histologic_grade",
+         "answered": true
+        }
+       }
+      ]
+     },
+     "hint": "FIGO gradusi 1–3 su na kraju liste. Silverberg: zbir arhitekture (1 žlezdana, 2 papilarna, 3 solidna), nuklearne atipije (1–3) i mitoza na 10 HPF (1 = 0–9, 2 = 10–24, 3 = 25 ili više)."
     },
     {
      "id": "silverberg_grading_system",
@@ -1124,7 +1194,24 @@
        "label": "Silverbergov gradus 3 (zbir 8–9)",
        "label_en": "Silverberg Grade 3 (scores 8-9)"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "item": "histologic_grade",
+        "in": [
+         "silverberg"
+        ]
+       },
+       {
+        "not": {
+         "item": "histologic_grade",
+         "answered": true
+        }
+       }
+      ]
+     },
+     "hint": "Zbir tri parametra: arhitektura (1 žlezdana, 2 papilarna, 3 solidna), nuklearna atipija (1 blaga, 2 umerena, 3 teška), mitoze na 10 HPF (1 = 0–9, 2 = 10–24, 3 = 25 ili više)."
     },
     {
      "id": "growth_pattern_based_grading",
@@ -1149,7 +1236,23 @@
        "label_en": "Other growth pattern-based grading (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "item": "histologic_grade",
+        "in": [
+         "growth_pattern"
+        ]
+       },
+       {
+        "not": {
+         "item": "histologic_grade",
+         "answered": true
+        }
+       }
+      ]
+     }
     },
     {
      "id": "2_tier_grading_system",
@@ -1168,7 +1271,23 @@
        "label": "Visok gradus",
        "label_en": "High-grade"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "item": "histologic_grade",
+        "in": [
+         "two_tier"
+        ]
+       },
+       {
+        "not": {
+         "item": "histologic_grade",
+         "answered": true
+        }
+       }
+      ]
+     }
     },
     {
      "id": "3_tier_grading_system",
@@ -1192,7 +1311,24 @@
        "label": "Gradus 3 (visok gradus)",
        "label_en": "Grade 3 (high-grade)"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "item": "histologic_grade",
+        "in": [
+         "three_tier"
+        ]
+       },
+       {
+        "not": {
+         "item": "histologic_grade",
+         "answered": true
+        }
+       }
+      ]
+     },
+     "hint": "Broj polja malog uvećanja (40x) sa nezrelim neuroepitelom na jednom preparatu: gradus 1 manje od 1, gradus 2 od 1 do 3, gradus 3 4 ili više."
     },
     {
      "id": "ovarian_surface_involvement",
@@ -1293,7 +1429,7 @@
      "type": "choice",
      "required": true,
      "note": "I",
-     "hint": "obavezno samo za serozne / seromucinozne granične tumore uznapredovalog stadijuma",
+     "hint": "obavezno samo za serozne / seromucinozne granične tumore uznapredovalog stadijuma „Invazivni implanti” se sada smatraju ekstraovarijalnim seroznim karcinomom niskog gradusa. Ako se žarišta ne mogu svrstati u neinvazivna ili invazivna, označiti „neodređeno”.",
      "options": [
       {
        "id": "not_applicable",
@@ -1505,7 +1641,8 @@
        "label": "Rezultati u toku",
        "label_en": "Results pending"
       }
-     ]
+     ],
+     "hint": "Ako jajnik sadrži granični tumor, a u tečnosti ima neoplastičnih ćelija, svrstati ih u „atipija neodređenog značaja”, ne „sumnjivo na malignitet” (Međunarodni sistem za serozne tečnosti); kategorija T1 tada je T1c3. „Sumnjivo” samo za maligne tumore jajnika."
     },
     {
      "id": "chemotherapy_response_score",
@@ -1514,7 +1651,7 @@
      "type": "choice",
      "required": true,
      "note": "K",
-     "hint": "obavezno samo ako je primenljivo",
+     "hint": "obavezno samo ako je primenljivo Obavezno samo za serozni karcinom visokog gradusa posle neoadjuvantne hemioterapije; procenjuje se na preseku omentuma sa najmanjim odgovorom (napomena K).",
      "options": [
       {
        "id": "not_applicable",
@@ -1596,7 +1733,8 @@
        "label_en": "Regional lymph nodes present – cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Regionalni su karlični (parametrijalni, obturatorni, unutrašnji i spoljašnji ilijačni, zajednički ilijačni, sakralni), paraaortni i retroperitonealni čvorovi. Intraomentalni i periintestinalni čvorovi nisu regionalni (deo T3 bolesti); ostali zahvaćeni čvorovi su pM1. ITC do 0,2 mm = N0(i+)."
     },
     {
      "id": "number_of_nodes_with_metastasis_greater",
@@ -1692,8 +1830,8 @@
     },
     {
      "id": "greater_than_0_2_mm_in_other_lymph_nodes",
-     "label": "veće od 0,2 mm u drugim limfnim čvorovima.",
-     "label_en": "greater than 0.2 mm in other lymph nodes.",
+     "label": "Broj čvorova sa ITC",
+     "label_en": "Number of Nodes with ITCs",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1732,7 +1870,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Broj čvorova sa izolovanim tumorskim ćelijama navodi se samo kada u drugim čvorovima nema metastaza većih od 0,2 mm."
     },
     {
      "id": "nodal_site_with_tumor",
@@ -1815,7 +1954,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -1978,9 +2117,7 @@
      "required": false,
      "show_if": {
       "item": "number_of_lymph_nodes_examined",
-      "in": [
-       "cannot_be_determined"
-      ]
+      "answered": true
      },
      "options": [
       {
@@ -2106,7 +2243,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Ne uključuje metastaze u retroperitonealnim, karličnim, paraaortnim ni drugim regionalnim čvorovima. Pozitivna citologija = potvrđene maligne ćelije."
     }
    ]
   },
@@ -2149,8 +2287,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
@@ -2236,7 +2373,8 @@
        "label_en": "pT3 (subcategory cannot be determined)",
        "code": "pT3"
       }
-     ]
+     ],
+     "hint": "Slučajno nađen STIC (rizik-redukujuća operacija) ne zahteva sinoptički izveštaj. Ako je urađena procedura određivanja stadijuma: STIC bez invazije u jednom jajovodu = pT1a, u oba = pT1b, uz pozitivnu ispirak/ascites = pT1c3, uz napomenu da nema invazivnog karcinoma. Ascites bez malignih ćelija ne menja stadijum."
     },
     {
      "id": "t_suffix",
@@ -2268,14 +2406,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_regional_lymph_node_met",
@@ -2307,7 +2443,8 @@
        "label_en": "pN1 (subcategory cannot be determined)",
        "code": "pN1"
       }
-     ]
+     ],
+     "hint": "Regionalni su karlični, paraaortni i retroperitonealni čvorovi; intraomentalni i periintestinalni nisu (T3). ITC do 0,2 mm = pN0(i+)."
     },
     {
      "id": "n_suffix",
@@ -2340,7 +2477,7 @@
      "label_en": "pM Category",
      "type": "choice",
      "required": true,
-     "hint": "obavezno samo ako je patološki potvrđeno",
+     "hint": "obavezno samo ako je patološki potvrđeno Metastaze u parenhim jetre ili slezine su IV stadijum, u kapsulu – III stadijum. Neregionalni čvorovi (ingvinalni, supraklavikularni, aksilarni) su M1. Površina dijafragme = pT3; zahvatanje mišića dijafragme ili trbušnog zida iza peritoneuma = M1.",
      "options": [
       {
        "id": "not_applicable_pm_cannot_be_de",
@@ -2481,7 +2618,8 @@
        "label": "IVB: parenhimske metastaze i metastaze u ekstraabdominalnim organima (uključujući ingvinalne limfne čvorove i limfne čvorove van trbušne duplje)",
        "label_en": "IVB: Parenchymal metastases and metastases to extra-abdominal organs (including inguinal lymph nodes and lymph nodes outside of the abdominal cavity)"
       }
-     ]
+     ],
+     "hint": "Mere se odnose na veličinu tumora u čvoru, ne na veličinu čvora. IVB obuhvata metastaze u parenhim jetre ili slezine (samo kapsula = IIIC), prodor kroz zid creva do sluznice i metastaze u organe van trbušne duplje."
     }
    ]
   },
@@ -2598,7 +2736,8 @@
        "label": "Subklonska abnormalna (mutirana) ekspresija – samo citoplazmatski (sa ili bez nuklearne ekspresije)",
        "label_en": "Subclonal abnormal (mutated) expression – cytoplasmic only (with or without nuclear expression)"
       }
-     ]
+     ],
+     "hint": "Raditi kod karcinoma i tumora granuloza ćelija sa transformacijom u visok gradus. Abnormalni obrasci: prekomerna ekspresija, nulti tip (uz pozitivnu unutrašnju kontrolu) i samo citoplazmatski."
     }
    ],
    "note": "N"
@@ -2612,7 +2751,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
