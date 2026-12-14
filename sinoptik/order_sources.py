@@ -199,7 +199,7 @@ register(Source(
     what_allowed={
         BREAST_BX: "samo CAP protokoli biopsije dojke (invazivni karcinom ili DCIS)",
         BREAST_BX | LYMPH_NODE: "CAP protokoli biopsije dojke ili obrazac limfnog čvora",
-        BREAST_CYTOLOGY: "samo citologija dojke (Jokohama sistem)",
+        BREAST_CYTOLOGY: "samo citologija dojke (sistem SZO)",
     },
     tab="Radiologija", start=_img_start, exempt=img_fna_before_rule, fixation=_img_fixation,
     labels={"imaging_reports": "nalazi imidžinga", "imaging_orders": "uputi imidžinga",
