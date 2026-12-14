@@ -3,13 +3,13 @@
  "title": "Mukozni melanom glave i vrata",
  "report_title": "Sinoptički izveštaj: mukozni melanom glave i vrata",
  "source": "CAP HN.MucosalMelanoma.Res 1.1.0.0",
- "version": "1.1.0.0-sr1-auto",
+ "version": "1.1.0.0-sr2",
  "staging": "AJCC 8",
  "summary": "tnm",
  "category": "Glava i vrat",
  "kind": "Resekcija",
  "cap_file": "HN.MucosalMelanoma.Res_1.1.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -187,7 +187,8 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "hint": "Ex tempore analiza biopsije/ekscizije melanocitnih lezija i sentinel čvorova se ne preporučuje."
     }
    ],
    "note": "A"
@@ -784,7 +785,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Podtip i gradus nisu obavezni. Ako je melanom metastaza u sluznici iz nemukoznog mesta, sinoptički izveštaj i stadijum se ne daju."
     },
     {
      "id": "histologic_type_comment",
@@ -816,108 +818,74 @@
      "id": "tumor_extent",
      "label": "Proširenost tumora",
      "label_en": "Tumor Extent",
-     "type": "header",
-     "required": false
-    },
-    {
-     "id": "pt3",
-     "label": "pT3",
-     "label_en": "pT3",
-     "type": "choice",
-     "required": true,
+     "type": "multi",
+     "required": false,
      "options": [
       {
        "id": "limited_to_mucosa_and_or_submu",
-       "label": "Ograničen na mukozu i/ili submukozu",
-       "label_en": "Limited to mucosa and / or submucosa"
-      }
-     ]
-    },
-    {
-     "id": "pt4a",
-     "label": "pT4a",
-     "label_en": "pT4a",
-     "type": "choice",
-     "required": true,
-     "options": [
+       "label": "Ograničen na mukozu i/ili submukozu (pT3)",
+       "label_en": "Limited to mucosa and / or submucosa (pT3)"
+      },
       {
        "id": "deep_soft_tissues_or_muscle",
-       "label": "Duboka meka tkiva ili mišić",
-       "label_en": "Deep soft tissues or muscle"
+       "label": "Duboka meka tkiva ili mišić (pT4a)",
+       "label_en": "Deep soft tissues or muscle (pT4a)"
       },
       {
        "id": "cartilage",
-       "label": "Hrskavica",
-       "label_en": "Cartilage"
+       "label": "Hrskavica (pT4a)",
+       "label_en": "Cartilage (pT4a)"
       },
       {
        "id": "bone",
-       "label": "Kost",
-       "label_en": "Bone"
+       "label": "Kost (pT4a)",
+       "label_en": "Bone (pT4a)"
       },
       {
        "id": "overlying_skin",
-       "label": "Koža iznad tumora",
-       "label_en": "Overlying Skin"
-      }
-     ]
-    },
-    {
-     "id": "pt4b",
-     "label": "pT4b",
-     "label_en": "pT4b",
-     "type": "choice",
-     "required": true,
-     "options": [
+       "label": "Koža iznad tumora (pT4a)",
+       "label_en": "Overlying Skin (pT4a)"
+      },
       {
        "id": "brain",
-       "label": "Mozak",
-       "label_en": "Brain"
+       "label": "Mozak (pT4b)",
+       "label_en": "Brain (pT4b)"
       },
       {
        "id": "dura",
-       "label": "Dura",
-       "label_en": "Dura"
+       "label": "Dura (pT4b)",
+       "label_en": "Dura (pT4b)"
       },
       {
        "id": "skull_base",
-       "label": "Baza lobanje",
-       "label_en": "Skull base"
+       "label": "Baza lobanje (pT4b)",
+       "label_en": "Skull base (pT4b)"
       },
       {
        "id": "any_lower_cranial_nerves",
-       "label": "Bilo koji donji kranijalni nerv (IX, X, XI, XII)",
-       "label_en": "Any lower cranial nerves (IX, X, XI, XII)"
+       "label": "Bilo koji donji kranijalni nerv (IX, X, XI, XII) (pT4b)",
+       "label_en": "Any lower cranial nerves (IX, X, XI, XII) (pT4b)"
       },
       {
        "id": "masticator_space",
-       "label": "Mastikatorni prostor",
-       "label_en": "Masticator space"
+       "label": "Mastikatorni prostor (pT4b)",
+       "label_en": "Masticator space (pT4b)"
       },
       {
        "id": "carotid_artery_encasement",
-       "label": "Obuhvatanje karotidne arterije",
-       "label_en": "Carotid artery encasement"
+       "label": "Obuhvatanje karotidne arterije (pT4b)",
+       "label_en": "Carotid artery encasement (pT4b)"
       },
       {
        "id": "prevertebral_space",
-       "label": "Prevertebralni prostor",
-       "label_en": "Prevertebral space"
+       "label": "Prevertebralni prostor (pT4b)",
+       "label_en": "Prevertebral space (pT4b)"
       },
       {
        "id": "mediastinal_structures",
-       "label": "Strukture medijastinuma",
-       "label_en": "Mediastinal structures"
-      }
-     ]
-    },
-    {
-     "id": "other",
-     "label": "Drugo",
-     "label_en": "Other",
-     "type": "choice",
-     "required": true,
-     "options": [
+       "label": "Strukture medijastinuma (pT4b)",
+       "label_en": "Mediastinal structures (pT4b)"
+      },
       {
        "id": "other",
        "label": "Drugo (navesti)",
@@ -930,7 +898,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "pT3 = ograničen na sluznicu i neposredno ispod nje meko tkivo (epitel i/ili lamina proprija), bez obzira na debljinu i veličinu; pT4a = duboko meko tkivo, hrskavica, kost ili koža iznad tumora; pT4b = mozak, dura, baza lobanje, donji kranijalni nervi, mastikatorni prostor, karotidna arterija, prevertebralni prostor, medijastinum."
     },
     {
      "id": "lymphatic_and_or_vascular_invasion",
@@ -1070,7 +1039,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "Pozitivna margina: invazivni melanom ili melanom in situ na margini; navesti i udaljenost od margine (najvažniji morfološki prognostički činilac)."
     },
     {
      "id": "distance_from_invasive_melanoma_to_close",
@@ -1087,8 +1057,8 @@
     },
     {
      "id": "specify_in_millimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost invazivnog melanoma od najbliže margine preparata",
+     "label_en": "Distance from Invasive Melanoma to Closest Specimen Margin",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1264,10 +1234,10 @@
     },
     {
      "id": "specify_in_millimeters_2",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost melanoma in situ od najbliže margine preparata",
+     "label_en": "Distance from Melanoma In Situ to Closest Specimen Margin",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "specimen_margin_status_for_melanoma_in_s",
       "in": [
@@ -1464,10 +1434,10 @@
     },
     {
      "id": "specify_in_millimeters_3",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost melanoma od prave površine margine (za orijentisane preparate sečene upravno)",
+     "label_en": "Distance from Melanoma to True Margin Surface (pertinent to oriented specimens which are sectioned perpendicularly)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "tumor_bed_margin_status_for_melanoma",
       "in": [
@@ -1587,10 +1557,10 @@
     },
     {
      "id": "specify_in_millimeters_4",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost melanoma in situ od prave površine margine (za orijentisane preparate sečene upravno)",
+     "label_en": "Distance from Melanoma In Situ to True Margin Surface (pertinent to oriented specimens which are sectioned perpendicularly)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "tumor_bed_margin_status_for_melanoma_in",
       "in": [
@@ -1706,7 +1676,8 @@
        "label_en": "Regional lymph nodes present – cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Svaki čvor sa metastatskim ćelijama (bez obzira na veličinu, broj ćelija ili da li su nađene na HE ili imunohistohemijski) je pozitivan. Kod naizgled negativnih sentinel čvorova razmotriti IHH (HMB45, MelanA, SOX10). Nivo VII je regionalan; čvorovi u srednjoj liniji su ipsilateralni."
     },
     {
      "id": "number_of_sentinel_lymph_node_with_tumor",
@@ -1876,10 +1847,10 @@
     },
     {
      "id": "specify_in_millimeters_5",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Veličina najvećeg metastatskog depozita u sentinel čvoru",
+     "label_en": "Size of Largest Sentinel Node Metastatic Deposit",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -1927,7 +1898,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Meri se najveći poprečni prečnik metastatskog depozita (ne samog limfnog čvora)."
     },
     {
      "id": "size_of_largest_non_sentinel_node_metast",
@@ -1944,10 +1916,10 @@
     },
     {
      "id": "specify_in_millimeters_6",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Veličina najvećeg metastatskog depozita u nesentinel čvoru",
+     "label_en": "Size of Largest Non-sentinel Node Metastatic Deposit",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -2026,7 +1998,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "U objašnjenjima CAP navodi da veličina depozita i ENE nisu ključni za stadijum mukoznog melanoma."
     },
     {
      "id": "matted_nodes",
@@ -2269,7 +2242,8 @@
        "label_en": "pT4 (subgroup cannot be determined)",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "Melanom in situ sluznice se ne stadira. Tumori ograničeni na sluznicu su pT3 (agresivno ponašanje)."
     },
     {
      "id": "t_suffix",
@@ -2301,14 +2275,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_regional_lymph_node_met",
@@ -2382,7 +2354,8 @@
      "label": "Navesti test i rezultate (ponoviti po potrebi)",
      "label_en": "Specify Test and Results (repeat as needed)",
      "type": "text",
-     "required": false
+     "required": false,
+     "hint": "Biomarkere u toku navesti u komentaru."
     }
    ]
   },
@@ -2395,7 +2368,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
