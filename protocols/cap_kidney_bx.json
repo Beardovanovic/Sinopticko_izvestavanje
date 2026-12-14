@@ -3,13 +3,13 @@
  "title": "Bubreg – biopsija",
  "report_title": "Sinoptički izveštaj: bubreg – biopsija",
  "source": "CAP Kidney.Bx 4.3.0.0",
- "version": "4.3.0.0-sr1-auto",
+ "version": "4.3.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Genitourinarni trakt",
  "kind": "Biopsija",
  "cap_file": "Kidney.Bx_4.3.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -126,6 +126,51 @@
      "note": "A"
     },
     {
+     "id": "histologic_type_groups",
+     "label": "Histološki tip – grupa",
+     "label_en": "Histologic Type – group",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "clear_cell_tumors",
+       "label": "Svetloćelijski tumori",
+       "label_en": "Clear cell tumors"
+      },
+      {
+       "id": "papillary_renal_tumors",
+       "label": "Papilarni tumori bubrega",
+       "label_en": "Papillary renal tumors"
+      },
+      {
+       "id": "oncocytic_and_chromophobe_renal_tumors",
+       "label": "Onkocitni i hromofobni tumori bubrega",
+       "label_en": "Oncocytic and chromophobe renal tumors"
+      },
+      {
+       "id": "collecting_duct_tumors",
+       "label": "Tumori sabirnih kanala",
+       "label_en": "Collecting duct tumors"
+      },
+      {
+       "id": "other_renal_tumors",
+       "label": "Drugi tumori bubrega",
+       "label_en": "Other renal tumors"
+      },
+      {
+       "id": "molecularly_defined_renal_carcinomas",
+       "label": "Molekularno definisani karcinomi bubrega",
+       "label_en": "Molecularly defined renal carcinomas"
+      },
+      {
+       "id": "other",
+       "label": "Drugo",
+       "label_en": "Other"
+      }
+     ],
+     "hint": "Papilarni RCC se više ne deli na tip 1 i 2. „RCC, NOS” samo za karcinome koji se ne mogu svrstati (obično visokog gradusa); teško klasifikovani onkocitni tumori niskog gradusa idu u „Druge onkocitne tumore”. „Podtip čeka dodatne studije” omogućava preliminarni nalaz; po završetku studija izdati dopunski nalaz. Kod sarkomatoidne promene navesti osnovni podtip ako se prepoznaje; čist sarkomatoidni karcinom = RCC, NOS."
+    },
+    {
      "id": "clear_cell_tumors",
      "label": "Svetloćelijski tumori",
      "label_en": "Clear cell tumors",
@@ -142,7 +187,13 @@
        "label": "Multilokularna cistična neoplazma bubrega niskog malignog potencijala",
        "label_en": "Multilocular cystic renal neoplasm of low malignant potential"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "clear_cell_tumors"
+      ]
+     }
     },
     {
      "id": "papillary_renal_tumors",
@@ -156,7 +207,13 @@
        "label": "Papilarni karcinom bubrežnih ćelija",
        "label_en": "Papillary renal cell carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "papillary_renal_tumors"
+      ]
+     }
     },
     {
      "id": "oncocytic_and_chromophobe_renal_tumors",
@@ -176,7 +233,13 @@
        "label_en": "Other oncocytic tumors of the kidney (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "oncocytic_and_chromophobe_renal_tumors"
+      ]
+     }
     },
     {
      "id": "collecting_duct_tumors",
@@ -190,7 +253,13 @@
        "label": "Karcinom sabirnih kanala",
        "label_en": "Collecting duct carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "collecting_duct_tumors"
+      ]
+     }
     },
     {
      "id": "other_renal_tumors",
@@ -229,7 +298,13 @@
        "label": "Karcinom bubrežnih ćelija, NOS (neklasifikovan)",
        "label_en": "Renal cell carcinoma, NOS (unclassified)"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "other_renal_tumors"
+      ]
+     }
     },
     {
      "id": "molecularly_defined_renal_carcinomas",
@@ -273,7 +348,13 @@
        "label": "SMARCB1-deficijentni medularni karcinom bubrega",
        "label_en": "SMARCB1-deficient renal medullary carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "molecularly_defined_renal_carcinomas"
+      ]
+     }
     },
     {
      "id": "other",
@@ -293,7 +374,13 @@
        "label_en": "Other histologic type not listed (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "other"
+      ]
+     }
     },
     {
      "id": "histologic_type_comment",
@@ -308,12 +395,15 @@
      "label_en": "Histologic Grade (WHO / ISUP)",
      "type": "header",
      "required": true,
-     "note": "B"
+     "note": "B",
+     "show_if": {
+      "any": []
+     }
     },
     {
      "id": "see_table_for_renal_carcinoma_subtype_gr",
-     "label": "Videti tabelu sa zahtevima za gradiranje podtipova karcinoma bubrega",
-     "label_en": "See table for renal carcinoma subtype grading requirements",
+     "label": "Histološki gradus (SZO / ISUP)",
+     "label_en": "Histologic Grade (WHO / ISUP)",
      "type": "choice",
      "required": true,
      "options": [
@@ -349,7 +439,9 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "note": "B",
+     "hint": "SZO/ISUP gradus prema ćelijama najvišeg gradusa u jednom polju velikog uvećanja (ne prema preovlađujućem obrascu). Validiran za svetloćelijski i papilarni RCC; nije primenljiv za hromofobni RCC; kod karcinoma sabirnih kanalića i SMARCB1-deficijentnog medularnog karcinoma nije potreban (inherentno agresivni); može biti obmanjujući kod tubulocističnog, RCC uz stečenu cističnu bolest i eozinofilnog solidnog i cističnog RCC. Sarkomatoidna ili rabdoidna diferencijacija = G4. U biopsiji gradus može biti potcenjen (niži gradus ne isključuje područja višeg gradusa), ali se gradiranje preporučuje."
     },
     {
      "id": "histologic_grade_comment",
@@ -382,7 +474,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Rabdoidne ćelije (obilna eozinofilna citoplazma, ekscentrično jedro, istaknuto jedarce) znak su bolesti visokog gradusa; oko 25% ima i sarkomatoidnu promenu."
     },
     {
      "id": "specify_percentage_of_rhabdoid_component",
@@ -421,7 +514,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Sarkomatoidna promena je obrazac dediferencijacije bilo kog podtipa i nepovoljan je prognostički znak."
     },
     {
      "id": "specify_percentage_of_sarcomatoid_compon",
@@ -454,7 +548,8 @@
        "label": "Prisutno",
        "label_en": "Present"
       }
-     ]
+     ],
+     "hint": "U biopsiji podložno grešci uzorkovanja; ne procenjuje se posle preoperativne arterijske embolizacije."
     },
     {
      "id": "lymphatic_and_or_vascular_invasion",
@@ -525,7 +620,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
