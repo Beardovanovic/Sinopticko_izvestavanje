@@ -39,7 +39,8 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "hint": "Za eksciziju (polipektomiju) ili transanalnu disk-eksciziju koristiti CAP protokol za ekscizione uzorke anusa."
     }
    ],
    "note": "A"
@@ -512,7 +513,20 @@
      ]
     },
     {
-     "id": "specify_in_millimeters",
+     "id": "distance_from_invasive_carcinoma_to_clos",
+     "label": "Udaljenost invazivnog karcinoma od najbliže margine",
+     "label_en": "Distance from Invasive Carcinoma to Closest Margin",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "margin_status_for_invasive_carcinoma",
+      "in": [
+       "all_margins_negative_for_invas"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_centimeters",
      "label": "Udaljenost invazivnog karcinoma od najbliže margine",
      "label_en": "Distance from Invasive Carcinoma to Closest Margin",
      "type": "choice",
@@ -525,14 +539,14 @@
      },
      "options": [
       {
-       "id": "exact_distance_in_mm",
+       "id": "exact_distance_in_cm",
        "label": "Tačna udaljenost u mm",
        "label_en": "Exact distance in mm",
        "input": "number",
        "unit": "mm"
       },
       {
-       "id": "greater_than_10_mm",
+       "id": "greater_than_1_cm",
        "label": "Veće od 10 mm",
        "label_en": "Greater than 10 mm"
       },
@@ -1095,6 +1109,14 @@
    "id": "ptnm",
    "title": "pTNM klasifikacija (AJCC verzija 9)",
    "items": [
+    {
+     "id": "pathologic_stage_classification",
+     "label": "PATOLOŠKA KLASIFIKACIJA STADIJUMA (pTNM, AJCC verzija 9)",
+     "label_en": "PATHOLOGIC STAGE CLASSIFICATION (pTNM, AJCC 9th Version)",
+     "type": "header",
+     "required": true,
+     "note": "F"
+    },
     {
      "id": "tnm_descriptors",
      "label": "TNM deskriptori",

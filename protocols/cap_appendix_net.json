@@ -469,7 +469,20 @@
      ]
     },
     {
-     "id": "specify_in_millimeters",
+     "id": "distance_from_tumor_to_closest_margin",
+     "label": "Udaljenost tumora od najbliže margine",
+     "label_en": "Distance from Tumor to Closest Margin",
+     "type": "header",
+     "required": false,
+     "show_if": {
+      "item": "margin_status",
+      "in": [
+       "all_margins_negative_for_tumor"
+      ]
+     }
+    },
+    {
+     "id": "specify_in_centimeters",
      "label": "Udaljenost tumora od najbliže margine",
      "label_en": "Distance from Tumor to Closest Margin",
      "type": "choice",
@@ -482,14 +495,14 @@
      },
      "options": [
       {
-       "id": "exact_distance_in_mm",
+       "id": "exact_distance_in_cm",
        "label": "Tačna udaljenost u mm",
        "label_en": "Exact distance in mm",
        "input": "number",
        "unit": "mm"
       },
       {
-       "id": "greater_than_10_mm",
+       "id": "greater_than_1_cm",
        "label": "Veće od 10 mm",
        "label_en": "Greater than 10 mm"
       },
