@@ -3,13 +3,13 @@
  "title": "Endometrijum – karcinom",
  "report_title": "Sinoptički izveštaj: endometrijum – karcinom",
  "source": "CAP Uterus 5.1.0.0",
- "version": "5.1.0.0-sr1-auto",
+ "version": "5.1.0.0-sr2",
  "staging": "AJCC 8, FIGO 2009 Staging (2018 Annual Report), FIGO 2023 Staging",
  "summary": "tnm",
  "category": "Ginekologija",
  "kind": "Resekcija",
  "cap_file": "Uterus_5.1.0.0.REL.CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -52,8 +52,8 @@
     },
     {
      "id": "for_information_about_lymph_node_samplin",
-     "label": "Za podatke o uzorkovanju limfnih čvorova videti odeljak o regionalnim limfnim čvorovima.",
-     "label_en": "For information about lymph node sampling, please refer to the Regional Lymph Node section.",
+     "label": "Vrsta procedure",
+     "label_en": "Procedure",
      "type": "choice",
      "required": true,
      "options": [
@@ -158,7 +158,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Za uzorkovanje limfnih čvorova vidi deo „Regionalni limfni čvorovi”. CAP dozvoljava više izbora; ovde je jedan izbor (više procedura opisati pod „Drugo”)."
     },
     {
      "id": "specimen_integrity",
@@ -224,7 +225,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Opcioni podatak. Najveća makroskopska dimenzija ako postoji masa, inače najveća mikroskopska dimenzija."
     },
     {
      "id": "additional_dimension_in_centimeters",
@@ -309,7 +311,7 @@
        "id": "mixed_carcinoma",
        "label": "Mešoviti karcinom (navesti tipove i procente)",
        "label_en": "Mixed carcinoma (specify types and percentages)",
-       "input": "number"
+       "input": "text"
       },
       {
        "id": "small_cell_neuroendocrine_carc",
@@ -327,7 +329,8 @@
        "label_en": "Other histologic type not listed (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Mešoviti karcinom: dva različita tipa, obično bar jedan serozni ili karcinom svetlih ćelija; navesti tipove, procente i miometrijsku invaziju svake komponente. Udružen neuroendokrini karcinom = „karcinom pomešan sa neuroendokrinim karcinomom”."
     },
     {
      "id": "histologic_type_comment",
@@ -376,7 +379,8 @@
        "label_en": "Cannot be assessed (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "FIGO gradiranje važi samo za endometrioidni karcinom (5% ili manje / 6–50% / više od 50% neskvamoznog solidnog rasta); teška citološka atipija u više od 50% ćelija podiže gradus za jedan. Svi ostali tipovi su visokog gradusa."
     },
     {
      "id": "molecular_type",
@@ -427,49 +431,130 @@
        "label_en": "Intact nuclear expression of MLH1, PMS2, MSH2 and MSH6"
       },
       {
+       "id": "loss_of_nuclear_mmr_protein",
+       "label": "Gubitak nuklearne ekspresije MMR proteina",
+       "label_en": "Loss of nuclear MMR protein expression"
+      },
+      {
        "id": "loss_of_nuclear_mmr_protein_ex",
-       "label": "Gubitak nuklearne ekspresije MMR proteina – MLH1",
-       "label_en": "Loss of nuclear MMR protein expression – MLH1"
+       "label": "Gubitak nuklearne ekspresije MMR proteina – MLH1 (stari izbor, ne koristiti)",
+       "label_en": "Loss of nuclear MMR protein expression – MLH1 (old choice, do not use)"
       },
       {
        "id": "loss_of_nuclear_mmr_protein_ex_2",
-       "label": "Gubitak nuklearne ekspresije MMR proteina – PMS2",
-       "label_en": "Loss of nuclear MMR protein expression – PMS2"
+       "label": "Gubitak nuklearne ekspresije MMR proteina – PMS2 (stari izbor, ne koristiti)",
+       "label_en": "Loss of nuclear MMR protein expression – PMS2 (old choice, do not use)"
       },
       {
        "id": "loss_of_nuclear_mmr_protein_ex_3",
-       "label": "Gubitak nuklearne ekspresije MMR proteina – MSH2",
-       "label_en": "Loss of nuclear MMR protein expression – MSH2"
+       "label": "Gubitak nuklearne ekspresije MMR proteina – MSH2 (stari izbor, ne koristiti)",
+       "label_en": "Loss of nuclear MMR protein expression – MSH2 (old choice, do not use)"
       },
       {
        "id": "loss_of_nuclear_mmr_protein_ex_4",
-       "label": "Gubitak nuklearne ekspresije MMR proteina – MSH6",
-       "label_en": "Loss of nuclear MMR protein expression – MSH6"
+       "label": "Gubitak nuklearne ekspresije MMR proteina – MSH6 (stari izbor, ne koristiti)",
+       "label_en": "Loss of nuclear MMR protein expression – MSH6 (old choice, do not use)"
+      },
+      {
+       "id": "subclonal_loss_of_nuclear_mmr_protein",
+       "label": "Subklonski gubitak nuklearne ekspresije MMR proteina",
+       "label_en": "Subclonal loss of nuclear MMR protein expression"
       },
       {
        "id": "subclonal_loss_of_nuclear_mmr",
-       "label": "Subklonski gubitak nuklearne ekspresije MMR proteina – MLH1",
-       "label_en": "Subclonal loss of nuclear MMR protein expression – MLH1"
+       "label": "Subklonski gubitak nuklearne ekspresije MMR proteina – MLH1 (stari izbor, ne koristiti)",
+       "label_en": "Subclonal loss of nuclear MMR protein expression – MLH1 (old choice, do not use)"
       },
       {
        "id": "subclonal_loss_of_nuclear_mmr_2",
-       "label": "Subklonski gubitak nuklearne ekspresije MMR proteina – PMS2",
-       "label_en": "Subclonal loss of nuclear MMR protein expression – PMS2"
+       "label": "Subklonski gubitak nuklearne ekspresije MMR proteina – PMS2 (stari izbor, ne koristiti)",
+       "label_en": "Subclonal loss of nuclear MMR protein expression – PMS2 (old choice, do not use)"
       },
       {
        "id": "subclonal_loss_of_nuclear_mmr_3",
-       "label": "Subklonski gubitak nuklearne ekspresije MMR proteina – MSH2",
-       "label_en": "Subclonal loss of nuclear MMR protein expression – MSH2"
+       "label": "Subklonski gubitak nuklearne ekspresije MMR proteina – MSH2 (stari izbor, ne koristiti)",
+       "label_en": "Subclonal loss of nuclear MMR protein expression – MSH2 (old choice, do not use)"
       },
       {
        "id": "subclonal_loss_of_nuclear_mmr_4",
-       "label": "Subklonski gubitak nuklearne ekspresije MMR proteina – MSH6",
-       "label_en": "Subclonal loss of nuclear MMR protein expression – MSH6"
+       "label": "Subklonski gubitak nuklearne ekspresije MMR proteina – MSH6 (stari izbor, ne koristiti)",
+       "label_en": "Subclonal loss of nuclear MMR protein expression – MSH6 (old choice, do not use)"
       },
       {
        "id": "mmr_immunohistochemistry_pendi",
        "label": "MMR imunohistohemija u toku",
        "label_en": "MMR immunohistochemistry pending"
+      }
+     ],
+     "hint": "Izbori označeni kao „stari izbor” ostaju samo zbog ranije sačuvanih odgovora. Gubitak se navodi samo ako su unutrašnje kontrolne ćelije pozitivne. Subklonski gubitak: jasna područja tumora bez nuklearne ekspresije uz tumor sa očuvanom ekspresijom (razlikovati od mrljaste ekspresije)."
+    },
+    {
+     "id": "mmr_proteins_lost",
+     "label": "Proteini sa gubitkom ekspresije",
+     "label_en": "Proteins with loss of expression",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "mmr_immunohistochemistry",
+      "in": [
+       "loss_of_nuclear_mmr_protein"
+      ]
+     },
+     "options": [
+      {
+       "id": "mlh1",
+       "label": "MLH1",
+       "label_en": "MLH1"
+      },
+      {
+       "id": "pms2",
+       "label": "PMS2",
+       "label_en": "PMS2"
+      },
+      {
+       "id": "msh2",
+       "label": "MSH2",
+       "label_en": "MSH2"
+      },
+      {
+       "id": "msh6",
+       "label": "MSH6",
+       "label_en": "MSH6"
+      }
+     ]
+    },
+    {
+     "id": "mmr_proteins_subclonal_loss",
+     "label": "Proteini sa subklonskim gubitkom ekspresije",
+     "label_en": "Proteins with subclonal loss of expression",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "mmr_immunohistochemistry",
+      "in": [
+       "subclonal_loss_of_nuclear_mmr_protein"
+      ]
+     },
+     "options": [
+      {
+       "id": "mlh1",
+       "label": "MLH1",
+       "label_en": "MLH1"
+      },
+      {
+       "id": "pms2",
+       "label": "PMS2",
+       "label_en": "PMS2"
+      },
+      {
+       "id": "msh2",
+       "label": "MSH2",
+       "label_en": "MSH2"
+      },
+      {
+       "id": "msh6",
+       "label": "MSH6",
+       "label_en": "MSH6"
       }
      ]
     },
@@ -613,7 +698,8 @@
        "label": "p53 imunohistohemija u toku",
        "label_en": "p53 immunohistochemistry pending"
       }
-     ]
+     ],
+     "hint": "Divlji tip: nuklearno bojenje različitog intenziteta pomešano sa negativnim jedrima. Prekomerna ekspresija: jako nuklearno bojenje u najmanje 80% ćelija. Nulti tip: potpuno odsustvo uz pozitivnu unutrašnju kontrolu. Subklonski abnormalni obrazac navesti uz najverovatnije objašnjenje (dMMR, POLE ili mešoviti karcinom)."
     },
     {
      "id": "tp53_mutation_testing",
@@ -799,7 +885,7 @@
      "type": "choice",
      "required": true,
      "note": "F",
-     "hint": "obavezno samo ako je primenljivo",
+     "hint": "obavezno samo ako je primenljivo Dubina se procenjuje od endometrijsko-miometrijske granice do najdublje tačke invazije u odnosu na debljinu miometrijuma. Egzofitični deo i polip ne ulaze u debljinu; ne meriti u kornuu; invazija u leiomiom se računa (debljina uključuje leiomiom); invazija iz adenomioze u spoljašnjoj polovini = pT1b uz komentar; žarišta LVI se ne računaju.",
      "options": [
       {
        "id": "not_applicable",
@@ -847,7 +933,13 @@
      "label": "Komentar invazije miometrijuma",
      "label_en": "Myometrial Invasion Comment",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "myometrial_invasion",
+      "in": [
+       "present_inner_half"
+      ]
+     }
     },
     {
      "id": "specify_percentage_2",
@@ -867,7 +959,13 @@
      "label": "Komentar invazije miometrijuma",
      "label_en": "Myometrial Invasion Comment",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "myometrial_invasion",
+      "in": [
+       "present_outer_half"
+      ]
+     }
     },
     {
      "id": "adenomyosis",
@@ -923,7 +1021,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Seroza je zahvaćena kada tumor prođe ceo miometrijum i dosegne submezotelno vezivo ili mezotel, bez obzira na tumorske ćelije ili dezmoplaziju na površini."
     },
     {
      "id": "lower_uterine_segment_involvement",
@@ -990,7 +1089,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Invazija strome grlića = pT2/FIGO II (dezmoplazija i/ili izmenjena arhitektura u nivou ili distalno od normalnih endocervikalnih žlezda). Zahvatanje samo endocervikalnih žlezda nije pT2, ali se navodi."
     },
     {
      "id": "percentage_of_cervical_wall_involved",
@@ -1124,7 +1224,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Organ koji nije označen nije zahvaćen ili nije dostavljen. Tumorski fragmenti samo u lumenu jajovoda se ne računaju; LVI u jajniku ili jajovodu bez invazije strome ne menja stadijum."
     },
     {
      "id": "peritoneal_pelvic_washings_ascitic_fluid",
@@ -1166,7 +1267,8 @@
        "label": "Rezultati u toku",
        "label_en": "Results pending"
       }
-     ]
+     ],
+     "hint": "Pozitivna citologija više ne menja stadijum."
     },
     {
      "id": "lymphatic_and_or_vascular_invasion",
@@ -1197,7 +1299,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Navesti najveći broj žarišta LVI na jednom preparatu sa najviše žarišta. CAP: 4 ili više krvnih sudova na jednom preparatu = značajna LVI (AJCC i FIGO 2009); za FIGO 2023 granica je 5 ili više. Isključiti retrakciju, artefaktno pomerene ćelije i MELF obrazac."
     },
     {
      "id": "specify_number_of_foci",
@@ -1231,7 +1334,7 @@
      "label_en": "Margin Status",
      "type": "choice",
      "required": true,
-     "hint": "obavezno samo ako su grlić i/ili parametrijum / paracerviks zahvaćeni karcinomom",
+     "hint": "obavezno samo ako su grlić i/ili parametrijum / paracerviks zahvaćeni karcinomom Prave margine kod totalne histerektomije su parametrijalno/paracervikalno meko tkivo i ektocervikalna margina / margina vaginalnog patrljka. Kod supracervikalne histerektomije navesti stanje margine donjeg segmenta materice.",
      "options": [
       {
        "id": "not_applicable",
@@ -1325,7 +1428,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status",
       "in": [
@@ -1453,22 +1556,46 @@
        "id": "regional_lymph_nodes_present_t",
        "label": "Regionalni limfni čvorovi prisutni – tumor prisutan u karličnim limfnim čvorovima",
        "label_en": "Regional lymph nodes present – tumor present in pelvic lymph node(s)"
+      },
+      {
+       "id": "regional_lymph_nodes_present_p",
+       "label": "Regionalni limfni čvorovi prisutni – tumor prisutan u paraaortnim limfnim čvorovima",
+       "label_en": "Regional lymph nodes present – tumor present in para-aortic lymph node(s)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
       }
-     ]
+     ],
+     "hint": "Regionalni su karlični (parametrijalni, obturatorni, unutrašnji i spoljašnji ilijačni, zajednički ilijačni, sakralni, presakralni) i paraaortni čvorovi; ostali zahvaćeni čvorovi su pM1. ITC (0,2 mm ili manje, ili do 200 ćelija) = N0(i+). Kada je tumor i u karličnim i u paraaortnim čvorovima, izabrati karlične i potvrditi paraaortne u sledećem pitanju. Navesti da li je rađeno ultrastadiranje sentinel čvorova."
     },
     {
      "id": "pelvic_lymph_nodes",
-     "label": "Karlični limfni čvorovi",
-     "label_en": "Pelvic Lymph Nodes",
+     "label": "Tumor prisutan i u paraaortnim limfnim čvorovima",
+     "label_en": "Tumor also present in para-aortic lymph node(s)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "tumor_present_in_para_aortic_l",
-       "label": "Tumor prisutan u paraaortnim limfnim čvorovima",
+       "label": "Da – tumor prisutan u paraaortnim limfnim čvorovima",
        "label_en": "Tumor present in para-aortic lymph node(s)"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     }
     },
     {
      "id": "total_number_of_pelvic_nodes_with_macrom",
@@ -1497,23 +1624,30 @@
       },
       {
        "id": "exact_number_2",
-       "label": "Tačan broj",
-       "label_en": "Exact number",
+       "label": "Tačan broj (stari izbor, ne koristiti)",
+       "label_en": "Exact number (old choice, do not use)",
        "input": "number"
       },
       {
        "id": "at_least_2",
-       "label": "Najmanje",
-       "label_en": "At least",
+       "label": "Najmanje (stari izbor, ne koristiti)",
+       "label_en": "At least (old choice, do not use)",
        "input": "number"
       },
       {
        "id": "cannot_be_determined_2",
-       "label": "Ne može se odrediti (objasniti)",
-       "label_en": "Cannot be determined (explain)",
+       "label": "Ne može se odrediti (objasniti) (stari izbor, ne koristiti)",
+       "label_en": "Cannot be determined (explain) (old choice, do not use)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "hint": "Izbori označeni kao „stari izbor” ostaju samo zbog ranije sačuvanih odgovora."
     },
     {
      "id": "number_of_pelvic_sentinel_nodes_with_mac",
@@ -1522,9 +1656,42 @@
      "type": "choice",
      "required": false,
      "show_if": {
-      "item": "total_number_of_pelvic_nodes_with_macrom",
+      "item": "regional_lymph_node_status",
       "in": [
-       "cannot_be_determined"
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "total_number_of_pelvic_nodes_with_micro",
+     "label": "Ukupan broj karličnih čvorova sa mikrometastazom (više od 0,2 mm do 2 mm i/ili više od 200 ćelija) (sentinel i nesentinel)",
+     "label_en": "Total Number of Pelvic Nodes with Micrometastasis (greater than 0.2 mm up to 2 mm and / or greater than 200 cells) (sentinel and non-sentinel)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
       ]
      },
      "options": [
@@ -1555,9 +1722,9 @@
      "type": "choice",
      "required": false,
      "show_if": {
-      "item": "total_number_of_pelvic_nodes_with_macrom",
+      "item": "regional_lymph_node_status",
       "in": [
-       "cannot_be_determined_2"
+       "regional_lymph_nodes_present_t"
       ]
      },
      "options": [
@@ -1583,15 +1750,21 @@
     },
     {
      "id": "total_number_of_pelvic_nodes_with_isolat",
-     "label": "Ukupan broj karličnih čvorova sa izolovanim tumorskim ćelijama (0,2 mm ili manje, ili",
-     "label_en": "Total Number of Pelvic Nodes with Isolated Tumor Cells (less than or equal to 0.2 mm, or",
+     "label": "Karlični čvorovi sa izolovanim tumorskim ćelijama (0,2 mm ili manje, ili grupe od 200 ili manje ćelija)",
+     "label_en": "Pelvic Nodes with Isolated Tumor Cells (less than or equal to 0.2 mm, or clusters of cells less than or equal to 200 cells)",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     }
     },
     {
      "id": "clusters_of_cells_less_than_or_equal_to",
-     "label": "grupe od 200 ili manje ćelija) (navodi se samo ako je primenljivo)",
-     "label_en": "clusters of cells less than or equal to 200 cells) (reported only if applicable)",
+     "label": "Ukupan broj karličnih čvorova sa ITC",
+     "label_en": "Total Number of Pelvic Nodes with ITCs",
      "type": "choice",
      "required": true,
      "options": [
@@ -1618,7 +1791,14 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "hint": "Broj čvorova sa ITC navodi se samo kada u drugim čvorovima nema makro- ni mikrometastaza. ITC se dijagnostikuju na HE ili na HE i keratinu, ne samo na keratinu bez morfološke potvrde."
     },
     {
      "id": "number_of_pelvic_sentinel_nodes_with_iso",
@@ -1627,9 +1807,9 @@
      "type": "choice",
      "required": false,
      "show_if": {
-      "item": "clusters_of_cells_less_than_or_equal_to",
+      "item": "regional_lymph_node_status",
       "in": [
-       "cannot_be_determined"
+       "regional_lymph_nodes_present_t"
       ]
      },
      "options": [
@@ -1690,21 +1870,33 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     }
     },
     {
      "id": "size_of_largest_pelvic_nodal_metastatic",
      "label": "Veličina najvećeg metastatskog depozita u karličnom čvoru",
      "label_en": "Size of Largest Pelvic Nodal Metastatic Deposit",
      "type": "header",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     }
     },
     {
      "id": "specify_in_millimeters_2",
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "specify_exact_size",
@@ -1733,28 +1925,41 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     }
     },
     {
      "id": "para_aortic_nodes",
-     "label": "Paraaortni čvorovi",
-     "label_en": "Para-aortic Nodes",
+     "label": "Status čvorova – drugo (staro pitanje)",
+     "label_en": "Node status – other (old question)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "other",
-       "label": "Drugo (navesti)",
-       "label_en": "Other (specify)",
+       "label": "Drugo (navesti) (stari izbor, ne koristiti)",
+       "label_en": "Other (specify) (old choice, do not use)",
        "input": "text"
       },
       {
        "id": "cannot_be_determined",
-       "label": "Ne može se odrediti (objasniti)",
-       "label_en": "Cannot be determined (explain)",
+       "label": "Ne može se odrediti (objasniti) (stari izbor, ne koristiti)",
+       "label_en": "Cannot be determined (explain) (old choice, do not use)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_t"
+      ]
+     },
+     "hint": "Izbori označeni kao „stari izbor” ostaju samo zbog ranije sačuvanih odgovora. „Drugo” i „Ne može se odrediti” su sada izbori u pitanju „Status regionalnih limfnih čvorova”."
     },
     {
      "id": "total_number_of_para_aortic_nodes_with_m",
@@ -1783,46 +1988,61 @@
       },
       {
        "id": "exact_number_2",
-       "label": "Tačan broj",
-       "label_en": "Exact number",
+       "label": "Tačan broj (stari izbor, ne koristiti)",
+       "label_en": "Exact number (old choice, do not use)",
        "input": "number"
       },
       {
        "id": "at_least_2",
-       "label": "Najmanje",
-       "label_en": "At least",
+       "label": "Najmanje (stari izbor, ne koristiti)",
+       "label_en": "At least (old choice, do not use)",
        "input": "number"
       },
       {
        "id": "cannot_be_determined_2",
-       "label": "Ne može se odrediti (objasniti)",
-       "label_en": "Cannot be determined (explain)",
+       "label": "Ne može se odrediti (objasniti) (stari izbor, ne koristiti)",
+       "label_en": "Cannot be determined (explain) (old choice, do not use)",
        "input": "text"
       },
       {
        "id": "not_applicable",
-       "label": "Nije primenljivo",
-       "label_en": "Not applicable"
+       "label": "Nije primenljivo (stari izbor, ne koristiti)",
+       "label_en": "Not applicable (old choice, do not use)"
       },
       {
        "id": "exact_number_3",
-       "label": "Tačan broj",
-       "label_en": "Exact number",
+       "label": "Tačan broj (stari izbor, ne koristiti)",
+       "label_en": "Exact number (old choice, do not use)",
        "input": "number"
       },
       {
        "id": "at_least_3",
-       "label": "Najmanje",
-       "label_en": "At least",
+       "label": "Najmanje (stari izbor, ne koristiti)",
+       "label_en": "At least (old choice, do not use)",
        "input": "number"
       },
       {
        "id": "cannot_be_determined_3",
-       "label": "Ne može se odrediti (objasniti)",
-       "label_en": "Cannot be determined (explain)",
+       "label": "Ne može se odrediti (objasniti) (stari izbor, ne koristiti)",
+       "label_en": "Cannot be determined (explain) (old choice, do not use)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "item": "regional_lymph_node_status",
+        "in": [
+         "regional_lymph_nodes_present_p"
+        ]
+       },
+       {
+        "item": "pelvic_lymph_nodes",
+        "answered": true
+       }
+      ]
+     },
+     "hint": "Izbori označeni kao „stari izbor” ostaju samo zbog ranije sačuvanih odgovora."
     },
     {
      "id": "number_of_para_aortic_sentinel_nodes_wit",
@@ -1831,9 +2051,58 @@
      "type": "choice",
      "required": false,
      "show_if": {
-      "item": "total_number_of_para_aortic_nodes_with_m",
-      "in": [
-       "cannot_be_determined"
+      "any": [
+       {
+        "item": "regional_lymph_node_status",
+        "in": [
+         "regional_lymph_nodes_present_p"
+        ]
+       },
+       {
+        "item": "pelvic_lymph_nodes",
+        "answered": true
+       }
+      ]
+     },
+     "options": [
+      {
+       "id": "exact_number",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "total_number_of_para_aortic_nodes_with_micro",
+     "label": "Ukupan broj paraaortnih čvorova sa mikrometastazom (više od 0,2 mm do 2 mm i/ili više od 200 ćelija) (sentinel i nesentinel)",
+     "label_en": "Total Number of Para-aortic Nodes with Micrometastasis (greater than 0.2 mm up to 2 mm and / or greater than 200 cells) (sentinel and non-sentinel)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "any": [
+       {
+        "item": "regional_lymph_node_status",
+        "in": [
+         "regional_lymph_nodes_present_p"
+        ]
+       },
+       {
+        "item": "pelvic_lymph_nodes",
+        "answered": true
+       }
       ]
      },
      "options": [
@@ -1864,9 +2133,17 @@
      "type": "choice",
      "required": false,
      "show_if": {
-      "item": "total_number_of_para_aortic_nodes_with_m",
-      "in": [
-       "cannot_be_determined_2"
+      "any": [
+       {
+        "item": "regional_lymph_node_status",
+        "in": [
+         "regional_lymph_nodes_present_p"
+        ]
+       },
+       {
+        "item": "pelvic_lymph_nodes",
+        "answered": true
+       }
       ]
      },
      "options": [
@@ -1891,15 +2168,70 @@
      ]
     },
     {
+     "id": "total_number_of_para_aortic_nodes_with_itc",
+     "label": "Ukupan broj paraaortnih čvorova sa ITC (0,2 mm ili manje, ili grupe od 200 ili manje ćelija)",
+     "label_en": "Total Number of Para-aortic Nodes with Isolated Tumor Cells (less than or equal to 0.2 mm, or clusters of cells less than or equal to 200 cells)",
+     "type": "choice",
+     "required": true,
+     "show_if": {
+      "any": [
+       {
+        "item": "regional_lymph_node_status",
+        "in": [
+         "regional_lymph_nodes_present_p"
+        ]
+       },
+       {
+        "item": "pelvic_lymph_nodes",
+        "answered": true
+       }
+      ]
+     },
+     "options": [
+      {
+       "id": "not_applicable",
+       "label": "Nije primenljivo",
+       "label_en": "Not applicable"
+      },
+      {
+       "id": "exact_number",
+       "label": "Tačan broj",
+       "label_en": "Exact number",
+       "input": "number"
+      },
+      {
+       "id": "at_least",
+       "label": "Najmanje",
+       "label_en": "At least",
+       "input": "number"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ],
+     "hint": "Broj čvorova sa ITC navodi se samo kada u drugim čvorovima nema makro- ni mikrometastaza. ITC se dijagnostikuju na HE ili na HE i keratinu, ne samo na keratinu bez morfološke potvrde."
+    },
+    {
      "id": "number_of_para_aortic_sentinel_nodes_wit_3",
      "label": "Broj paraaortnih sentinel čvorova sa izolovanim tumorskim ćelijama",
      "label_en": "Number of Para-aortic Sentinel Nodes with Isolated Tumor Cells",
      "type": "choice",
      "required": false,
      "show_if": {
-      "item": "total_number_of_para_aortic_nodes_with_m",
-      "in": [
-       "cannot_be_determined_3"
+      "any": [
+       {
+        "item": "regional_lymph_node_status",
+        "in": [
+         "regional_lymph_nodes_present_p"
+        ]
+       },
+       {
+        "item": "pelvic_lymph_nodes",
+        "answered": true
+       }
       ]
      },
      "options": [
@@ -1960,21 +2292,49 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "item": "regional_lymph_node_status",
+        "in": [
+         "regional_lymph_nodes_present_p"
+        ]
+       },
+       {
+        "item": "pelvic_lymph_nodes",
+        "answered": true
+       }
+      ]
+     }
     },
     {
      "id": "size_of_largest_para_aortic_nodal_metast",
      "label": "Veličina najvećeg metastatskog depozita u paraaortnom čvoru",
      "label_en": "Size of Largest Para-aortic Nodal Metastatic Deposit",
      "type": "header",
-     "required": false
+     "required": false,
+     "show_if": {
+      "any": [
+       {
+        "item": "regional_lymph_node_status",
+        "in": [
+         "regional_lymph_nodes_present_p"
+        ]
+       },
+       {
+        "item": "pelvic_lymph_nodes",
+        "answered": true
+       }
+      ]
+     }
     },
     {
      "id": "specify_in_millimeters_3",
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "specify_exact_size",
@@ -2003,14 +2363,38 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "item": "regional_lymph_node_status",
+        "in": [
+         "regional_lymph_nodes_present_p"
+        ]
+       },
+       {
+        "item": "pelvic_lymph_nodes",
+        "answered": true
+       }
+      ]
+     }
     },
     {
      "id": "lymph_nodes_examined",
      "label": "Pregledani limfni čvorovi",
      "label_en": "Lymph Nodes Examined",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_p",
+       "other",
+       "cannot_be_determined"
+      ]
+     }
     },
     {
      "id": "total_number_of_pelvic_nodes_examined",
@@ -2037,7 +2421,17 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_p",
+       "other",
+       "cannot_be_determined"
+      ]
+     }
     },
     {
      "id": "number_of_pelvic_sentinel_nodes_examined",
@@ -2070,7 +2464,17 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_p",
+       "other",
+       "cannot_be_determined"
+      ]
+     }
     },
     {
      "id": "total_number_of_para_aortic_nodes_examin",
@@ -2097,7 +2501,17 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_p",
+       "other",
+       "cannot_be_determined"
+      ]
+     }
     },
     {
      "id": "number_of_para_aortic_sentinel_nodes_exa",
@@ -2130,7 +2544,17 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "regional_lymph_node_status",
+      "in": [
+       "regional_lymph_nodes_present_a",
+       "regional_lymph_nodes_present_t",
+       "regional_lymph_nodes_present_p",
+       "other",
+       "cannot_be_determined"
+      ]
+     }
     },
     {
      "id": "regional_lymph_node_comment",
@@ -2206,7 +2630,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Ne uključuje metastaze u karlične ili paraaortne čvorove, vaginu, serozu materice ili adnekse."
     }
    ]
   },
@@ -2305,7 +2730,8 @@
        "label_en": "pT4: Tumor invading bladder mucosa and / or bowel mucosa (bullous edema is not sufficient to classify a tumor as T4)",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "Validnost T zavisi od potpunosti hirurškog određivanja stadijuma. Zahvatanje samo endocervikalnih žlezda je pT1; pT4 zahteva zahvatanje sluznice mokraćne bešike ili creva (bulozni edem nije dovoljan)."
     },
     {
      "id": "t_suffix",
@@ -2392,7 +2818,8 @@
        "label_en": "pN2 (subcategory cannot be determined)",
        "code": "pN2"
       }
-     ]
+     ],
+     "hint": "Mikrometastaza: više od 0,2 mm do 2 mm; makrometastaza: više od 2 mm (i jedna veća od 2 mm daje pN1a ili pN2a). ITC = pN0(i+), uz komentar kako su nađene."
     },
     {
      "id": "n_suffix",
@@ -2425,7 +2852,7 @@
      "label_en": "pM Category",
      "type": "choice",
      "required": true,
-     "hint": "obavezno samo ako je patološki potvrđeno",
+     "hint": "obavezno samo ako je patološki potvrđeno Zahvatanje peritoneuma u maloj karlici (Daglasov prostor, seroza bešike, sigme) bez širenja iznad ivice karlice je pT3, a omentum i abdominalni peritoneum su pM1.",
      "options": [
       {
        "id": "not_applicable_pm_cannot_be_de",
@@ -2520,7 +2947,8 @@
        "label": "IVB: udaljene metastaze, uključujući intraabdominalne metastaze i/ili ingvinalne čvorove",
        "label_en": "IVB: Distant metastasis, including intra-abdominal metastases and / or inguinal nodes"
       }
-     ]
+     ],
+     "hint": "CAP je oba FIGO sistema (2009 i 2023) učinio opcionim; FIGO 2023 uključuje histološki tip, gradus, LVSI i molekularnu klasifikaciju."
     },
     {
      "id": "figo_stage_2",
@@ -2730,7 +3158,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
