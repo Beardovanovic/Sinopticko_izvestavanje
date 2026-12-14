@@ -3,13 +3,13 @@
  "title": "Testis – orhiektomija",
  "report_title": "Sinoptički izveštaj: testis – orhiektomija",
  "source": "CAP Testis 4.3.0.0",
- "version": "4.3.0.0-sr1-auto",
+ "version": "4.3.0.0-sr2",
  "staging": "AJCC 8",
  "summary": "tnm",
  "category": "Genitourinarni trakt",
  "kind": "Resekcija",
  "cap_file": "Testis_4.3.0.0.REL.CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -56,7 +56,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Povišen AFP ili b-hCG koji nalaz ne objašnjava zahteva dodatne preseke."
     },
     {
      "id": "post_orchiectomy_serum_tumor_marker",
@@ -133,7 +134,8 @@
        "label": "S3 (LDH više od 10 × gornje granice normale, ili HCG više od 50 000 mIU/mL, ili AFP više od 10 000 ng/mL)",
        "label_en": "S3 (greater than 10 x the upper limit of normal for the LDH assay, or HCG greater than 50,000 mIU / mL, or AFP greater than 10,000 ng / mL)"
       }
-     ]
+     ],
+     "hint": "S kategorija se određuje prema postorhiektomijskim vrednostima (poluživot AFP 5–7 dana, hCG 1–3 dana); važna za stadijum IS."
     }
    ]
   },
@@ -246,7 +248,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Do 10 blokova ukalupiti ceo tumor; veći tumori – 10 blokova, a preko 100 mm po jedan blok na svakih 10 mm. Blokovi moraju obuhvatiti granicu sa testisom i tuniku albugineu."
     },
     {
      "id": "additional_dimension_of_main_tumor_mass",
@@ -304,11 +307,59 @@
      "note": "B"
     },
     {
+     "id": "histologic_type_groups",
+     "label": "Histološki tip – grupa",
+     "label_en": "Histologic Type – group",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "non_invasive_germ_cell_neoplasia",
+       "label": "Neinvazivna neoplazija germinativnih ćelija",
+       "label_en": "Non-invasive germ cell neoplasia"
+      },
+      {
+       "id": "the_germinoma_family_of_tumors",
+       "label": "Familija tumora germinoma",
+       "label_en": "The germinoma family of tumors"
+      },
+      {
+       "id": "non_seminomatous_germ_cell_tumors",
+       "label": "Neseminomski tumori germinativnih ćelija",
+       "label_en": "Non-seminomatous germ cell tumors"
+      },
+      {
+       "id": "mixed_germ_cell_tumors",
+       "label": "Mešoviti tumori germinativnih ćelija",
+       "label_en": "Mixed germ cell tumors"
+      },
+      {
+       "id": "germ_cell_tumors_of_unknown_type",
+       "label": "Tumori germinativnih ćelija nepoznatog tipa",
+       "label_en": "Germ cell tumors of unknown type"
+      },
+      {
+       "id": "germ_cell_tumors_unrelated_to_germ_cell",
+       "label": "Tumori germinativnih ćelija nepovezani sa neoplazijom germinativnih ćelija in situ",
+       "label_en": "Germ cell tumors unrelated to germ cell neoplasia in situ"
+      },
+      {
+       "id": "malignant_sex_cord_stromal_tumors",
+       "label": "Maligni tumori polnih traka i strome / drugi tip / ne može se odrediti",
+       "label_en": "Malignant sex cord-stromal tumors / other type / cannot be determined"
+      }
+     ],
+     "hint": "SZO 2022. Prve četiri grupe su tumori nastali iz neoplazije germinativnih ćelija in situ (GCNIS). Više grupa označiti samo kada su prisutni različiti tumori (npr. GCNIS uz invazivni tumor); tumor sa više germinativnih komponenti je „Mešoviti tumor germinativnih ćelija”. Grupa polnih traka i strome sadrži i „Drugi histološki tip” i „Ne može se odrediti”."
+    },
+    {
      "id": "germ_cell_tumors_derived_from_germ_cell",
      "label": "Tumori germinativnih ćelija nastali iz neoplazije germinativnih ćelija in situ",
      "label_en": "Germ cell tumors derived from germ cell neoplasia in situ",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "any": []
+     }
     },
     {
      "id": "non_invasive_germ_cell_neoplasia",
@@ -333,7 +384,13 @@
        "label": "Gonadoblastom",
        "label_en": "Gonadoblastoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "non_invasive_germ_cell_neoplasia"
+      ]
+     }
     },
     {
      "id": "the_germinoma_family_of_tumors",
@@ -352,7 +409,13 @@
        "label": "Seminom sa sincicijotrofoblastnim ćelijama",
        "label_en": "Seminoma with syncytiotrophoblastic cells"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "the_germinoma_family_of_tumors"
+      ]
+     }
     },
     {
      "id": "non_seminomatous_germ_cell_tumors",
@@ -422,14 +485,21 @@
        "label_en": "Teratoma with somatic-type malignancy – other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "non_seminomatous_germ_cell_tumors"
+      ]
+     },
+     "hint": "Čist tumor; više komponenti = mešoviti tumor germinativnih ćelija. Kod teratoma sa više somatskih malignih tipova ostale navesti u komentaru histološkog tipa."
     },
     {
      "id": "mixed_germ_cell_tumors",
-     "label": "Mešoviti tumori germinativnih ćelija",
+     "label": "Mešoviti tumori germinativnih ćelija (staro pitanje – jedna komponenta)",
      "label_en": "Mixed germ cell tumors",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "mixed_germ_cell_tumor_seminoma",
@@ -465,7 +535,76 @@
        "id": "mixed_germ_cell_tumor_other",
        "label": "Mešoviti tumor germinativnih ćelija – drugo (navesti tip i procenat)",
        "label_en": "Mixed germ cell tumor – other (specify type and percentage)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "all": [
+       {
+        "item": "histologic_type_groups",
+        "in": [
+         "mixed_germ_cell_tumors"
+        ]
+       },
+       {
+        "not": {
+         "item": "mixed_germ_cell_tumor_components",
+         "answered": true
+        }
+       }
+      ]
+     },
+     "hint": "Staro pitanje (moglo je da primi samo jednu komponentu). Komponente uneti u pitanje iznad; ovo pitanje se tada skriva."
+    },
+    {
+     "id": "mixed_germ_cell_tumor_components",
+     "type": "multi",
+     "required": true,
+     "label": "Mešoviti tumor germinativnih ćelija – komponente (sa procentom)",
+     "label_en": "Mixed germ cell tumor – components (with percentage)",
+     "hint": "Označiti sve prisutne komponente i za svaku upisati procenat.",
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "mixed_germ_cell_tumors"
+      ]
+     },
+     "options": [
+      {
+       "id": "mixed_germ_cell_tumor_seminoma",
+       "label": "Mešoviti tumor germinativnih ćelija – seminom (navesti procenat)",
+       "label_en": "Mixed germ cell tumor – seminoma (specify percentage)",
        "input": "number"
+      },
+      {
+       "id": "mixed_germ_cell_tumor_embryona",
+       "label": "Mešoviti tumor germinativnih ćelija – embrionalni karcinom (navesti procenat)",
+       "label_en": "Mixed germ cell tumor – embryonal carcinoma (specify percentage)",
+       "input": "number"
+      },
+      {
+       "id": "mixed_germ_cell_tumor_yolk_sac",
+       "label": "Mešoviti tumor germinativnih ćelija – tumor žumančane kese, postpubertetski tip (navesti procenat)",
+       "label_en": "Mixed germ cell tumor – yolk sac tumor, postpubertal-type (specify percentage)",
+       "input": "number"
+      },
+      {
+       "id": "mixed_germ_cell_tumor_chorioca",
+       "label": "Mešoviti tumor germinativnih ćelija – horiokarcinom (navesti procenat)",
+       "label_en": "Mixed germ cell tumor – choriocarcinoma (specify percentage)",
+       "input": "number"
+      },
+      {
+       "id": "mixed_germ_cell_tumor_teratoma",
+       "label": "Mešoviti tumor germinativnih ćelija – teratom (navesti procenat)",
+       "label_en": "Mixed germ cell tumor – teratoma (specify percentage)",
+       "input": "number"
+      },
+      {
+       "id": "mixed_germ_cell_tumor_other",
+       "label": "Mešoviti tumor germinativnih ćelija – drugo (navesti tip i procenat)",
+       "label_en": "Mixed germ cell tumor – other (specify type and percentage)",
+       "input": "text"
       }
      ]
     },
@@ -486,7 +625,14 @@
        "label": "Ožiljak suspektan na regresiran tumor germinativnih ćelija",
        "label_en": "Scar suspicious for regressed germ cell tumor"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "germ_cell_tumors_of_unknown_type"
+      ]
+     },
+     "hint": "Ožiljak dijagnostički za regresiran tumor: uz GCNIS ili grube intratubularne kalcifikacije u proširenim tubulima. Suspektno: atrofija, mikrolitijaza, limfoplazmocitni infiltrat i izražena vaskularizacija u ožiljku."
     },
     {
      "id": "germ_cell_tumors_unrelated_to_germ_cell",
@@ -520,7 +666,13 @@
        "label": "Tumor žumančane kese, prepubertetski tip",
        "label_en": "Yolk sac tumor, prepubertal-type"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "germ_cell_tumors_unrelated_to_germ_cell"
+      ]
+     }
     },
     {
      "id": "malignant_sex_cord_stromal_tumors",
@@ -558,7 +710,7 @@
        "id": "sex_cord_stromal_tumor_mixed_t",
        "label": "Tumor polnih traka i strome, mešoviti tip (navesti komponente i približne procente)",
        "label_en": "Sex cord-stromal tumor, mixed type (specify components and approximate percentages)",
-       "input": "number"
+       "input": "text"
       },
       {
        "id": "sex_cord_stromal_tumor_type_un",
@@ -577,7 +729,14 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "malignant_sex_cord_stromal_tumors"
+      ]
+     },
+     "hint": "Proceniti obeležja većeg rizika malignog ponašanja: velika veličina, infiltrativne ivice, nekroza, povećana mitotska aktivnost, atipija jedara, LVI."
     },
     {
      "id": "histologic_type_comment",
@@ -651,7 +810,8 @@
        "label": "Nema dokaza primarnog tumora",
        "label_en": "No evidence of primary tumor"
       }
-     ]
+     ],
+     "hint": "Invazija rete testis (strome, sa ili bez lumena) ne povećava pT; pagetoidno širenje GCNIS u rete testis nije invazija. Hilusno meko tkivo, epididimis i probijanje mezotela tunike vaginalis = pT2; semenična vrpca direktno = pT3; skrotum = pT4."
     },
     {
      "id": "lymphatic_and_or_vascular_invasion",
@@ -677,7 +837,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Diskontinuirano zahvatanje semenične vrpce vaskularnim trombom = metastatski depozit (pM1); samo intravaskularni tumor u vrpci bez invazije parenhima = pT2."
     },
     {
      "id": "tumor_comment",
@@ -763,7 +924,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Parenhimska margina testisa – samo kod parcijalne orhiektomije."
     },
     {
      "id": "margin_comment",
@@ -946,7 +1108,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -1513,7 +1675,8 @@
        "label_en": "pT4: Tumor invades scrotum with or without lymphovascular invasion",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "Podela pT1 na pT1a / pT1b primenjuje se samo na čist seminom."
     },
     {
      "id": "t_suffix",
@@ -1656,7 +1819,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Važni nalazi: hiperplazija Lejdigovih ćelija (uz povišen b-hCG), ožiljak, makrofagi sa hemosiderinom i grube intratubularne kalcifikacije (regresija tumora), atrofija, nodusi Sertolijevih ćelija."
     }
    ],
    "note": "H"
@@ -1670,7 +1834,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
