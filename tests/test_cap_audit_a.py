@@ -336,3 +336,35 @@ def test_urethra_bx_title_line_not_asked():
 def test_optional_per_cap(pid, items):
     p = PS[pid]
     assert not [i for i in items if p.item(i).required]
+
+
+# ---------------------------------------------------------------- shared code (Bojan's allow card, 14 Dec 13:21)
+def test_konzilijum_her2_ish_reads_the_result_item():
+    """The konzilijum list read the breast ISH heading (never has a value): HER2 ISH never showed."""
+    from sinoptik import konzilijum as K
+    a = {"test_performed": ["her2_by_in_situ_hybridization"], "ratio_less_than_2_0_and_less_than_4_0_he": "positive"}
+    out = K.markers(PS, "breast_bmk", a)
+    ish = [x for x in out if x.startswith("HER2 ISH:")]
+    assert ish and "Pozitivan" in ish[0], out
+    g = {"her2_in_situ_hybridization_testing_statu": "her2_in_situ_hybridization_tes",
+         "number_of_observers_and_number_of_tumor": "negative"}
+    assert any(x.startswith("HER2 ISH:") for x in K.markers(PS, "gynecologic_bmk", g))
+
+
+def test_positivity_p53_every_abnormal_and_subclonal_answer_counts():
+    """CAP nests the p53 patterns under plain parents (abnormal / subclonal_abnormal, added in v0.150.0): every
+    abnormal or subclonal answer of the p53 questions must count in "Stope pozitivnosti"."""
+    from sinoptik import positivity as P
+    seen = 0
+    for m in P.MARKERS:
+        for s in m.sources:
+            if s.cats is not P._P53:
+                continue
+            for pid in s.protocols:
+                for o in PS[pid].item(s.item).options:
+                    if o.id.startswith("subclonal"):
+                        assert s.cats.get(o.id) == "subclonal", (pid, o.id)
+                        seen += 1
+                    elif o.id.startswith("abnormal"):
+                        assert s.cats.get(o.id) == "aberrant", (pid, o.id)
+    assert seen and P._P53["subclonal_abnormal"] == "subclonal"

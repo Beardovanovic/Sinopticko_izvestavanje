@@ -350,7 +350,9 @@ KEY_MARKERS: tuple[tuple[str, tuple[str, ...], str | None], ...] = (
     ("ER", ("er_percent", "estrogen_receptor_status"), r"^\s*(er|esr1?|estrogen\w*|estrogensk\w*)\b"),
     ("PR", ("pr_percent", "progesterone_receptor_status"), r"^\s*(pr|pgr|progesteron\w*)\b"),
     ("HER2", ("her2_ihc", "her2_by_immunohistochemistry_status", "her2_by_ihc", "her2"), _HER2),
-    ("HER2 ISH", ("her2_ish", "her2_by_in_situ_hybridization_status", "her2_by_ish"), None),
+    ("HER2 ISH", ("her2_ish", "ratio_less_than_2_0_and_less_than_4_0_he", "number_of_observers_and_number_of_tumor",
+                  "her2_by_in_situ_hybridization_status", "her2_by_ish"), None),   # v0.150.0: CAP breast / gyn
+                  # biomarker ISH result items (the "…_status" id is a heading and never has a value)
     ("Ki-67", ("ki67", "ki_67_proliferative_index", "ki_67_labeling_index", "ki_67_ihc_results"),
      r"(ki[\s-]?67|mib[\s-]?1)"),
     ("MMR", ("mmr_interpretation", "mmr_ihc_results", "mmr_immunohistochemistry"), None),
