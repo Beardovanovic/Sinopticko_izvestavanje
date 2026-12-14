@@ -3,13 +3,13 @@
  "title": "Ewingov sarkom – resekcija",
  "report_title": "Sinoptički izveštaj: ewingov sarkom – resekcija",
  "source": "CAP PNET_Ewing 5.0.0.1",
- "version": "5.0.0.1-sr1-auto",
+ "version": "5.0.0.1-sr2",
  "staging": "",
  "summary": null,
  "category": "Kosti i meka tkiva",
  "kind": "Resekcija",
  "cap_file": "PNET_Ewing_5.0.0.1.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -150,7 +150,8 @@
        "label_en": "Present",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Za svako primarno mesto popuniti poseban protokol."
     },
     {
      "id": "tumor_site",
@@ -480,8 +481,8 @@
     },
     {
      "id": "treatment_effect_includes_necrosis_fibro",
-     "label": "Efekat terapije uključuje nekrozu, fibrozu i druge promene povezane sa terapijom.",
-     "label_en": "Treatment effect includes necrosis, fibrosis and other treatment related changes.",
+     "label": "Efekat terapije",
+     "label_en": "Treatment Effect",
      "type": "choice",
      "required": true,
      "options": [
@@ -506,7 +507,9 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Efekat terapije uključuje nekrozu, fibrozu i druge promene povezane sa terapijom.",
+     "note": "E"
     },
     {
      "id": "percentage_of_treatment_effect",
@@ -525,7 +528,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -675,7 +679,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "report_label": "Udaljenost tumora od najbliže margine"
     },
     {
      "id": "margin_involved_by_tumor",
@@ -831,7 +836,7 @@
        "id": "number_cannot_be_determined",
        "label": "Broj se ne može odrediti (objasniti)",
        "label_en": "Number cannot be determined (explain)",
-       "input": "number"
+       "input": "text"
       }
      ]
     },
@@ -891,7 +896,18 @@
   {
    "id": "ptnm",
    "title": "pTNM klasifikacija (AJCC 8. izdanje)",
-   "items": []
+   "items": [
+    {
+     "id": "ptnm_ajcc_optional",
+     "label": "Patološko stadijumiranje po AJCC (opciono)",
+     "label_en": "pTNM CLASSIFICATION (AJCC 8th Edition)",
+     "type": "header",
+     "required": false,
+     "note": "G",
+     "hint": "Za patološko stadijumiranje mogu se, po želji, koristiti AJCC sistemi stadijumiranja tumora kostiju i mekih tkiva (upisati u Komentar)."
+    }
+   ],
+   "note": "G"
   },
   {
    "id": "special_studies",
@@ -1038,7 +1054,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

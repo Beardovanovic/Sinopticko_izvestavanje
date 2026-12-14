@@ -3,13 +3,13 @@
  "title": "Karcinom Merkelovih ćelija kože",
  "report_title": "Sinoptički izveštaj: karcinom Merkelovih ćelija kože",
  "source": "CAP Skin.Merkel 4.2.0.0",
- "version": "4.2.0.0-sr1-auto",
+ "version": "4.2.0.0-sr2",
  "staging": "AJCC 8",
  "summary": "tnm",
  "category": "Koža",
  "kind": "Resekcija",
  "cap_file": "Skin.Merkel_4.2.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -99,6 +99,7 @@
      "label_en": "Tumor Site",
      "type": "choice",
      "required": true,
+     "hint": "Kod više sinhronih karcinoma Merkelovih ćelija isključiti metastazu i za svako primarno mesto popuniti poseban protokol.",
      "options": [
       {
        "id": "face",
@@ -218,7 +219,8 @@
      "show_if": {
       "item": "maximum_tumor_dimension_in_centimeters",
       "in": [
-       "cannot_be_determined"
+       "exact_dimension",
+       "at_least"
       ]
      },
      "options": [
@@ -279,6 +281,7 @@
      "type": "choice",
      "required": false,
      "note": "E",
+     "hint": "Kod kombinovanog karcinoma Merkelovih ćelija mitotsku aktivnost odrediti u neuroendokrinoj komponenti (MCC).",
      "options": [
       {
        "id": "none_identified",
@@ -294,9 +297,9 @@
     },
     {
      "id": "specify_mitotic_rate",
-     "label": "Navesti mitotsku aktivnost",
-     "label_en": "Specify Mitotic Rate",
-     "type": "text",
+     "label": "Navesti mitotsku aktivnost (broj mitoza na mm²)",
+     "label_en": "Specify Mitotic Rate (mitoses per mm2)",
+     "type": "number",
      "required": false,
      "show_if": {
       "item": "mitotic_rate",
@@ -521,19 +524,13 @@
      ]
     },
     {
-     "id": "second_malignancy",
+     "id": "combined_merkel_cell_carcinoma_does_not",
      "label": "Drugi malignitet",
      "label_en": "Second Malignancy",
-     "type": "header",
-     "required": false,
-     "note": "L"
-    },
-    {
-     "id": "combined_merkel_cell_carcinoma_does_not",
-     "label": "Kombinovani karcinom Merkelovih ćelija (MCC sa morfološkom raznovrsnošću) ne smatra se drugim malignitetom.",
-     "label_en": "Combined Merkel cell carcinoma (MCC with morphological diversity) does not qualify as a second malignancy.",
      "type": "choice",
-     "required": true,
+     "required": false,
+     "note": "L",
+     "hint": "Kombinovani karcinom Merkelovih ćelija (MCC sa morfološkom raznovrsnošću) ne smatra se drugim malignitetom.",
      "options": [
       {
        "id": "not_identified",
@@ -582,14 +579,15 @@
      "label": "Status margina",
      "label_en": "Margin Status",
      "type": "header",
-     "required": true
+     "required": false
     },
     {
      "id": "margin_involvement_by_merkel_cell_carcin",
-     "label": "Zahvatanje margine karcinomom Merkelovih ćelija in situ treba navesti ako je in situ bolest prisutna u preparatu.",
-     "label_en": "Margin involvement by Merkel cell carcinoma in situ should be recorded if in situ disease is present in the specimen.",
-     "type": "choice",
+     "label": "Status margina",
+     "label_en": "Margin Status",
+     "type": "multi",
      "required": true,
+     "hint": "Zahvatanje margine karcinomom Merkelovih ćelija in situ treba navesti ako je in situ bolest prisutna u preparatu.",
      "options": [
       {
        "id": "all_margins_negative_for_merke",
@@ -637,6 +635,7 @@
        "all_margins_negative_for_merke"
       ]
      },
+     "hint": "Preporučuje se merenje udaljenosti margine od karcinoma ako je 1,0 mm ili manje.",
      "unit": "mm"
     },
     {
@@ -664,6 +663,7 @@
        "all_margins_negative_for_merke"
       ]
      },
+     "hint": "Preporučuje se merenje udaljenosti margine od karcinoma ako je 1,0 mm ili manje.",
      "unit": "mm"
     },
     {
@@ -769,6 +769,7 @@
        "metastatic_merkel_cell_carcino"
       ]
      },
+     "hint": "Limfna ili vaskularna invazija na margini ne predstavlja metastazu.",
      "options": [
       {
        "id": "peripheral",
@@ -915,7 +916,7 @@
      "label": "Broj sentinel limfnih čvorova sa tumorom",
      "label_en": "Number of Sentinel Lymph Nodes with Tumor",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -999,7 +1000,7 @@
      "label": "Veličina najvećeg metastatskog depozita u sentinel čvoru",
      "label_en": "Size of Largest Sentinel Node Metastatic Deposit",
      "type": "header",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -1013,13 +1014,14 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
        "regional_lymph_nodes_present_t"
       ]
      },
+     "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
        "id": "not_applicable",
@@ -1045,14 +1047,15 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "report_label": "Veličina najvećeg metastatskog depozita u sentinel čvoru"
     },
     {
      "id": "size_of_largest_non_sentinel_node_metast",
      "label": "Veličina najvećeg metastatskog depozita u nesentinel čvoru",
      "label_en": "Size of Largest Non-sentinel Node Metastatic Deposit",
      "type": "header",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -1066,13 +1069,14 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
        "regional_lymph_nodes_present_t"
       ]
      },
+     "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
        "id": "not_applicable",
@@ -1098,7 +1102,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "report_label": "Veličina najvećeg metastatskog depozita u nesentinel čvoru"
     },
     {
      "id": "extranodal_extension",
@@ -1209,7 +1214,7 @@
      "label": "Ukupan broj pregledanih sentinel limfnih čvorova",
      "label_en": "Total Number of Sentinel Lymph Node(s) Examined",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -1271,7 +1276,7 @@
      "label": "Zahvaćena udaljena mesta",
      "label_en": "Distant Site(s) Involved",
      "type": "multi",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -1318,6 +1323,7 @@
      "label_en": "Prior Procedure Classification",
      "type": "choice",
      "required": true,
+     "hint": "Podaci iz prethodne procedure mogu se uključiti u patološku klasifikaciju; tada u izveštaju navesti i pojedinosti te procedure.",
      "options": [
       {
        "id": "no_information_from_a_prior_pr",
@@ -1337,7 +1343,7 @@
      "label": "Modifikovana klasifikacija",
      "label_en": "Modified Classification",
      "type": "multi",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -1363,12 +1369,12 @@
      "label_en": "pT Category",
      "type": "choice",
      "required": true,
+     "hint": "Ako klinička veličina tumora nije dostupna, za pT kategoriju koristiti makroskopsko ili mikroskopsko merenje.",
      "options": [
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
@@ -1413,7 +1419,7 @@
      "label": "T sufiks",
      "label_en": "T Suffix",
      "type": "choice",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -1434,18 +1440,17 @@
      "label_en": "pN Category",
      "type": "choice",
      "required": true,
+     "hint": "Potkategorija pN1b zavisi od kliničkih podataka koji patologu mogu biti nedostupni; ako nisu dostupni, izabrati nadređenu kategoriju (pN1).",
      "options": [
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_regional_lymph_node_met",
@@ -1496,7 +1501,7 @@
      "label": "N sufiks",
      "label_en": "N Suffix",
      "type": "multi",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -1521,7 +1526,7 @@
      "label": "pM kategorija",
      "label_en": "pM Category",
      "type": "choice",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je patološki potvrđeno",
      "options": [
       {
@@ -1556,7 +1561,8 @@
      ],
      "suggest": "generic_pm"
     }
-   ]
+   ],
+   "note": "P"
   },
   {
    "id": "additional_findings",
@@ -1582,6 +1588,7 @@
      "type": "choice",
      "required": true,
      "note": "Q",
+     "hint": "Biomarkere čije je testiranje još u toku navesti u Komentarima.",
      "options": [
       {
        "id": "not_performed",
@@ -1633,9 +1640,9 @@
      "type": "multi",
      "required": true,
      "show_if": {
-      "item": "merkel_cell_polyoma_virus_status",
+      "item": "merkel_cell_polyoma_virus",
       "in": [
-       "cannot_be_determined"
+       "performed"
       ]
      },
      "options": [
@@ -1680,7 +1687,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

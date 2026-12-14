@@ -3,13 +3,13 @@
  "title": "Kost – biopsija",
  "report_title": "Sinoptički izveštaj: kost – biopsija",
  "source": "CAP Bone.Bx 4.2.0.0",
- "version": "4.2.0.0-sr1-auto",
+ "version": "4.2.0.0-sr2",
  "staging": "AJCC-UICC 8",
  "summary": null,
  "category": "Kosti i meka tkiva",
  "kind": "Biopsija",
  "cap_file": "Bone.Bx_4.2.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -181,7 +181,7 @@
      "label": "Više mesta",
      "label_en": "Multiple Sites",
      "type": "choice",
-     "required": true,
+     "required": false,
      "hint": "obavezno samo ako je primenljivo",
      "options": [
       {
@@ -464,7 +464,7 @@
       {
        "id": "undifferentiated_small_round_c",
        "label": "Nediferentovani sarkomi malih okruglih ćelija – Ewingov sarkom",
-       "label_en": "Undifferentiated small round cell sarcomas – ewing sarcoma"
+       "label_en": "Undifferentiated small round cell sarcomas – Ewing sarcoma"
       },
       {
        "id": "undifferentiated_small_round_c_2",
@@ -474,7 +474,7 @@
       },
       {
        "id": "undifferentiated_small_round_c_3",
-       "label": "Nediferentovani sarkomi malih okruglih ćelija – Sarkom sa rearanžiranjem CIC",
+       "label": "Nediferentovani sarkomi malih okruglih ćelija – sarkom sa rearanžiranjem CIC",
        "label_en": "Undifferentiated small round cell sarcomas – CIC-rearranged sarcoma"
       },
       {
@@ -505,7 +505,7 @@
       {
        "id": "fibrogenic_fibrohistiocytic_hi_5",
        "label": "Fibrogeni / fibrohistiocitni / histiocitni tumori – histiocitoza Langerhansovih ćelija",
-       "label_en": "Fibrogenic / fibrohistiocytic / histiocytic tumors – langerhans cell histiocytosis"
+       "label_en": "Fibrogenic / fibrohistiocytic / histiocytic tumors – Langerhans cell histiocytosis"
       },
       {
        "id": "fibrogenic_fibrohistiocytic_hi_6",
@@ -575,7 +575,7 @@
       },
       {
        "id": "other_mesenchymal_or_tumors_of_3",
-       "label": "Drugi mezenhimni tumori ili tumori nesigurne diferencijacije – Tumor sa TK-fuzijom (NTRK, ALK, BRAF), primarno intraosealni (navesti fuziju, ako je poznata)",
+       "label": "Drugi mezenhimni tumori ili tumori nesigurne diferencijacije – tumor sa TK-fuzijom (NTRK, ALK, BRAF), primarno intraosealni (navesti fuziju, ako je poznata)",
        "label_en": "Other mesenchymal or tumors of uncertain differentiation – TK-fusion (NTRK, ALK, BRAF) tumor, primary intraosseous (specify fusion, if known)",
        "input": "text"
       },
@@ -596,7 +596,8 @@
        "label_en": "Other histologic type not listed (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Lista prema SZO klasifikaciji tumora kostiju (5. izdanje), samo tumori intermedijarnog (lokalno agresivni i retko metastazirajući) i malignog potencijala."
     },
     {
      "id": "precipitating_factor_for_secondary_osteo",
@@ -699,13 +700,13 @@
        "id": "specify_mitotic_rate_per_mm2",
        "label": "Navesti broj mitoza na mm²",
        "label_en": "Specify mitotic rate per mm2",
-       "input": "text"
+       "input": "number"
       },
       {
        "id": "specify_mitotic_rate_per_10_hi",
        "label": "Navesti broj mitoza na 10 polja velikog uvećanja (HPF)",
        "label_en": "Specify mitotic rate per 10 high-power fields (HPF)",
-       "input": "text"
+       "input": "number"
       },
       {
        "id": "cannot_be_determined",
@@ -756,7 +757,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -949,7 +951,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

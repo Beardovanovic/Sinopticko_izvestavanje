@@ -3,13 +3,13 @@
  "title": "Ekstragonadni tumor germinativnih ćelija – biopsija",
  "report_title": "Sinoptički izveštaj: ekstragonadni tumor germinativnih ćelija – biopsija",
  "source": "CAP ExGonad.GCT.Bx 5.0.0.1",
- "version": "5.0.0.1-sr1-auto",
+ "version": "5.0.0.1-sr2",
  "staging": "",
  "summary": null,
  "category": "Genitourinarni trakt",
  "kind": "Biopsija",
  "cap_file": "ExGonad.GCT.Bx_5.0.0.1.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -170,8 +170,28 @@
      "label": "Histološki tip",
      "label_en": "Histologic Type",
      "type": "header",
-     "required": true,
+     "required": false,
      "note": "D"
+    },
+    {
+     "id": "histologic_type_group",
+     "label": "Grupa histološkog tipa",
+     "label_en": "Histologic Type Group",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "teratoma",
+       "label": "Teratom",
+       "label_en": "Teratoma"
+      },
+      {
+       "id": "malignant_germ_cell",
+       "label": "Maligne germinativne ćelije",
+       "label_en": "Malignant Germ Cell"
+      }
+     ],
+     "hint": "Izabrati grupu histološkog tipa; zatim se prikazuje pitanje te grupe."
     },
     {
      "id": "teratoma",
@@ -196,7 +216,13 @@
        "label_en": "Mature or immature teratoma with associated somatic-type malignancy (specify type, e.g., epithelial malignancy, sarcoma)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_group",
+      "in": [
+       "teratoma"
+      ]
+     }
     },
     {
      "id": "percentage_of_teratoma_composed_of_immat",
@@ -215,7 +241,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -275,7 +302,13 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_group",
+      "in": [
+       "malignant_germ_cell"
+      ]
+     }
     },
     {
      "id": "histologic_type_comment",
@@ -465,7 +498,8 @@
      "label": "Imunohistohemija",
      "label_en": "Immunohistochemistry",
      "type": "header",
-     "required": true
+     "required": true,
+     "note": "H"
     },
     {
      "id": "sall4_ihc",
@@ -740,7 +774,8 @@
      "label": "Citogenetske analize",
      "label_en": "Cytogenetic Studies",
      "type": "header",
-     "required": true
+     "required": true,
+     "note": "G"
     },
     {
      "id": "results_of_cytogenetic_studies",
@@ -787,7 +822,8 @@
      "label": "Serološki markeri",
      "label_en": "Serologic Markers",
      "type": "header",
-     "required": true
+     "required": true,
+     "note": "H"
     },
     {
      "id": "serologic_marker_testing",
@@ -843,7 +879,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

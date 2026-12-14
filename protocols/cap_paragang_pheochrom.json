@@ -3,13 +3,13 @@
  "title": "Paragangliom i feohromocitom",
  "report_title": "Sinoptički izveštaj: paragangliom i feohromocitom",
  "source": "CAP Paragang_Pheochrom 1.0.0.0",
- "version": "1.0.0.0-sr1-auto",
+ "version": "1.0.0.0-sr2",
  "staging": "AJCC 8",
  "summary": "tnm",
  "category": "Endokrini sistem",
  "kind": "Resekcija",
  "cap_file": "Paragang_Pheochrom_1.0.0.0.REL.CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -66,6 +66,11 @@
        "input": "text"
       },
       {
+       "id": "biochemically_functioning",
+       "label": "Biohemijski funkcionalan",
+       "label_en": "Biochemically functioning"
+      },
+      {
        "id": "nonfunctional",
        "label": "Nefunkcionalan (biohemijski nefunkcionalan)",
        "label_en": "Nonfunctional (biochemically non-functioning)"
@@ -86,11 +91,48 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
+     ],
+     "hint": "Opcije „Biohemijski funkcionalan – …” su stari oblik unosa (zbog sačuvanih nalaza); za nov nalaz izabrati „Biohemijski funkcionalan”, pa lučene produkte ispod."
+    },
+    {
+     "id": "biochemically_functioning_profile",
+     "label": "Biohemijski funkcionalan – lučeni produkti (označiti sve što važi)",
+     "label_en": "Biochemically functioning (select all that apply)",
+     "type": "multi",
+     "required": true,
+     "show_if": {
+      "item": "functional_status",
+      "in": [
+       "biochemically_functioning"
+      ]
+     },
+     "options": [
+      {
+       "id": "metanephrine",
+       "label": "Metanefrin i/ili adrenalin",
+       "label_en": "Metanephrine and / or adrenaline"
+      },
+      {
+       "id": "normetanephrine",
+       "label": "Normetanefrin i/ili noradrenalin",
+       "label_en": "Normetanephrine and / or noradrenaline"
+      },
+      {
+       "id": "methoxytyramine",
+       "label": "3-metoksitiramin i/ili dopamin",
+       "label_en": "3-Methoxytyramine and / or dopamine"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
+       "input": "text"
+      }
      ]
     },
     {
      "id": "tumor_scintigraphy_or_pet_avidity",
-     "label": "Scintigrafska ili PET aviditet tumora",
+     "label": "Scintigrafski ili PET aviditet tumora",
      "label_en": "Tumor Scintigraphy or PET Avidity",
      "type": "multi",
      "required": false,
@@ -161,41 +203,48 @@
      }
     },
     {
-     "id": "cm",
-     "label": "mm",
-     "label_en": "mm",
-     "type": "header",
-     "required": true,
-     "show_if": {
-      "item": "tumor_size_from_imaging_studies",
-      "in": [
-       "greatest_dimension_of_tumor_si"
-      ]
-     }
-    },
-    {
      "id": "greatest_dimension_of_second_dominant_tu",
      "label": "Najveća dimenzija drugog dominantnog tumora prema radiološkim nalazima u milimetrima (mm)",
      "label_en": "Greatest Dimension of Second Dominant Tumor from Imaging Studies in Millimeters (mm)",
      "type": "header",
-     "required": true,
+     "required": false,
      "show_if": {
-      "item": "tumor_size_from_imaging_studies",
-      "in": [
-       "greatest_dimension_of_tumor_si"
+      "all": [
+       {
+        "item": "tumor_size_from_imaging_studies",
+        "in": [
+         "greatest_dimension_of_tumor_si"
+        ]
+       },
+       {
+        "item": "tumor_number",
+        "in": [
+         "multifocal"
+        ]
+       }
       ]
      }
     },
     {
      "id": "item",
-     "label": "Najveća dimenzija drugog dominantnog tumora prema radiološkim nalazima u milimetrima (mm) (nastavak)",
-     "label_en": "",
+     "label": "Najveća dimenzija drugog dominantnog tumora prema radiološkim nalazima u milimetrima (mm)",
+     "label_en": "Greatest Dimension of Second Dominant Tumor from Imaging Studies in Millimeters (mm)",
      "type": "number",
      "required": true,
      "show_if": {
-      "item": "tumor_size_from_imaging_studies",
-      "in": [
-       "greatest_dimension_of_tumor_si"
+      "all": [
+       {
+        "item": "tumor_size_from_imaging_studies",
+        "in": [
+         "greatest_dimension_of_tumor_si"
+        ]
+       },
+       {
+        "item": "tumor_number",
+        "in": [
+         "multifocal"
+        ]
+       }
       ]
      },
      "unit": "mm",
@@ -263,7 +312,7 @@
      "options": [
       {
        "id": "intact",
-       "label": "Očuvano (intact)",
+       "label": "Intaktan",
        "label_en": "Intact"
       },
       {
@@ -400,9 +449,19 @@
      "type": "number",
      "required": true,
      "show_if": {
-      "item": "tumor_size",
-      "in": [
-       "greatest_dimension_in_centimet"
+      "all": [
+       {
+        "item": "tumor_size",
+        "in": [
+         "greatest_dimension_in_centimet"
+        ]
+       },
+       {
+        "item": "tumor_number",
+        "in": [
+         "multifocal"
+        ]
+       }
       ]
      },
      "unit": "mm",
@@ -548,9 +607,9 @@
      "type": "multi",
      "required": true,
      "show_if": {
-      "item": "histologic_type",
+      "item": "tumor_number",
       "in": [
-       "other_histologic_type_not_list"
+       "multifocal"
       ]
      },
      "hint": "obavezno samo ako je prisutno više tumora",
@@ -846,8 +905,8 @@
     },
     {
      "id": "microscopic_examination_is_not_allowed",
-     "label": "mikroskopska procena „od oka” nije dozvoljena.",
-     "label_en": "microscopic examination (also known as eyeballing) is not allowed.",
+     "label": "Ki-67 indeks obeležavanja (rezultat)",
+     "label_en": "Ki-67 Labeling Index",
      "type": "choice",
      "required": true,
      "options": [
@@ -855,7 +914,8 @@
        "id": "specify_ki_67_percentage",
        "label": "Navesti procenat Ki-67",
        "label_en": "Specify Ki-67 percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "pending",
@@ -869,7 +929,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Procena Ki-67 treba da prati smernice IARC/SZO; vizuelna procena „od oka” pri rutinskom mikroskopskom pregledu nije dozvoljena."
     },
     {
      "id": "ki_67_methodology",
@@ -979,7 +1040,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status",
       "in": [
@@ -1265,8 +1326,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt1_pheochromocytoma_less_than",
@@ -1286,7 +1346,8 @@
        "label_en": "pT3: Tumor any size with invasion into surrounding organs / tissues (e.g., liver, pancreas, spleen, kidneys)",
        "code": "pT3"
       }
-     ]
+     ],
+     "hint": "Primenjuje se na sve simpatičke paragangliome i feohromocitome. Za parasimpatičke paragangliome i kompozitne paragangliome/feohromocitome TNM nije definisan, ali se ista šema (granica 50 mm i invazija) može primeniti radi ujednačenog prikupljanja podataka."
     },
     {
      "id": "t_suffix",
@@ -1318,14 +1379,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_lymph_node_metastasis",
@@ -1381,7 +1440,8 @@
      ],
      "suggest": "generic_pm"
     }
-   ]
+   ],
+   "note": "F"
   },
   {
    "id": "additional_findings",
@@ -1466,13 +1526,13 @@
      "options": [
       {
        "id": "positive",
-       "label": "Pozitivno (navesti)",
+       "label": "Pozitivni (navesti)",
        "label_en": "Positive (specify)",
        "input": "text"
       },
       {
        "id": "negative",
-       "label": "Negativan",
+       "label": "Negativni",
        "label_en": "Negative"
       }
      ]
@@ -1696,7 +1756,7 @@
      "label": "Drugi markeri (ponoviti ovaj odeljak za do 10 markera)",
      "label_en": "Other Markers (repeat this section for up to 10 markers)",
      "type": "header",
-     "required": true
+     "required": false
     },
     {
      "id": "other_marker",
@@ -1710,7 +1770,11 @@
      "label": "Navesti rezultate",
      "label_en": "Specify Results",
      "type": "text",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "other_marker",
+      "answered": true
+     }
     }
    ],
    "note": "H"
@@ -1724,7 +1788,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

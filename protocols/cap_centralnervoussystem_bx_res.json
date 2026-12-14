@@ -3,13 +3,13 @@
  "title": "Centralni nervni sistem – tumori",
  "report_title": "Sinoptički izveštaj: centralni nervni sistem – tumori",
  "source": "CAP CentralNervousSystem.Bx_.Res 1.0.0.1",
- "version": "1.0.0.1-sr1-auto",
+ "version": "1.0.0.1-sr2",
  "staging": "",
  "summary": null,
  "category": "Centralni nervni sistem",
  "kind": "Resekcija",
  "cap_file": "CentralNervousSystem.Bx_.Res_1.0.0.1.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -36,6 +36,11 @@
        "input": "text"
       },
       {
+       "id": "administered",
+       "label": "Primenjena",
+       "label_en": "Administered"
+      },
+      {
        "id": "administered_chemotherapy",
        "label": "Primenjena – hemioterapija",
        "label_en": "Administered – chemotherapy"
@@ -57,13 +62,60 @@
       },
       {
        "id": "administered_therapy_performed",
-       "label": "Primenjena – primenjena terapija, tip nije naveden",
+       "label": "Primenjena – terapija primenjena, tip nije naveden",
        "label_en": "Administered – therapy performed, type not specified"
       },
       {
        "id": "administered_other",
        "label": "Primenjena – drugo (navesti)",
        "label_en": "Administered – other (specify)",
+       "input": "text"
+      }
+     ],
+     "hint": "Opcije „Primenjena – …” su stari oblik unosa (zbog sačuvanih nalaza); za nov nalaz izabrati „Primenjena”, pa vrstu terapije ispod."
+    },
+    {
+     "id": "administered_therapy_type",
+     "label": "Primenjena terapija (označiti sve što važi)",
+     "label_en": "Administered (select all that apply)",
+     "type": "multi",
+     "required": false,
+     "show_if": {
+      "item": "history_of_prior_therapy_for_this_neopla",
+      "in": [
+       "administered"
+      ]
+     },
+     "options": [
+      {
+       "id": "chemotherapy",
+       "label": "Hemioterapija",
+       "label_en": "Chemotherapy"
+      },
+      {
+       "id": "radiation_therapy",
+       "label": "Radioterapija",
+       "label_en": "Radiation therapy"
+      },
+      {
+       "id": "corticosteroids",
+       "label": "Kortikosteroidi",
+       "label_en": "Corticosteroids"
+      },
+      {
+       "id": "embolization",
+       "label": "Embolizacija",
+       "label_en": "Embolization"
+      },
+      {
+       "id": "therapy_performed_type_not_specified",
+       "label": "Terapija primenjena, tip nije naveden",
+       "label_en": "Therapy performed, type not specified"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "label_en": "Other (specify)",
        "input": "text"
       }
      ]
@@ -168,13 +220,13 @@
      "label": "Veličina preparata, makroskopski opis",
      "label_en": "Specimen Size, Gross Description",
      "type": "header",
-     "required": true,
+     "required": false,
      "note": "D"
     },
     {
      "id": "for_fragmented_tissue_an_aggregate_size",
-     "label": "Za fragmentisano tkivo može se navesti zbirna veličina",
-     "label_en": "For fragmented tissue, an aggregate size may be given",
+     "label": "Veličina preparata",
+     "label_en": "Specimen Size, Gross Description",
      "type": "choice",
      "required": true,
      "options": [
@@ -191,7 +243,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Za fragmentisano tkivo može se navesti zbirna veličina."
     },
     {
      "id": "additional_dimension_in_centimeters",
@@ -1456,14 +1509,15 @@
        "label": "U toku",
        "label_en": "Pending"
       }
-     ]
+     ],
+     "hint": "Kod gliomskih, mezenhimnih, melanocitnih i hematolimfoidnih tumora izabrati tačan tip u odgovarajućoj podgrupi ispod (jedan tip u jednoj podgrupi). Kod meduloblastoma izabrati i molekularno i histološki definisani podtip."
     },
     {
      "id": "adult_type_diffuse_gliomas",
      "label": "Difuzni gliomi adultnog tipa",
      "label_en": "Adult-type diffuse gliomas",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
@@ -1493,7 +1547,7 @@
      "label": "Difuzni gliomi niskog gradusa pedijatrijskog tipa",
      "label_en": "Pediatric-type diffuse low-grade gliomas",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
@@ -1528,7 +1582,7 @@
      "label": "Difuzni gliomi visokog gradusa pedijatrijskog tipa",
      "label_en": "Pediatric-type diffuse high-grade gliomas",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
@@ -1563,7 +1617,7 @@
      "label": "Ograničeni astrocitni gliomi",
      "label_en": "Circumscribed astrocytic gliomas",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
@@ -1608,7 +1662,7 @@
      "label": "Glioneuronski i neuronski tumori",
      "label_en": "Glioneuronal and neuronal tumors",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
@@ -1698,7 +1752,7 @@
      "label": "Ependimski tumori",
      "label_en": "Ependymal tumors",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
@@ -1846,7 +1900,7 @@
      "label": "Fibroblastni i miofibroblastni tumori",
      "label_en": "Fibroblastic and myofibroblastic tumors",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
@@ -1866,7 +1920,7 @@
      "label": "Vaskularni tumori",
      "label_en": "Vascular tumors",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
@@ -1906,7 +1960,7 @@
      "label": "Tumori skeletnih mišića",
      "label_en": "Skeletal muscle tumors",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
@@ -1941,7 +1995,7 @@
      "label": "Tumori nesigurne diferencijacije",
      "label_en": "Tumors of uncertain differentiation",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
@@ -1976,7 +2030,7 @@
      "label": "Hondrogeni tumori",
      "label_en": "Chondrogenic tumors",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
@@ -2006,7 +2060,7 @@
      "label": "Notohordalni tumori",
      "label_en": "Notochordal tumors",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
@@ -2026,7 +2080,7 @@
      "label": "Difuzne meningealne melanocitne neoplazme",
      "label_en": "Diffuse meningeal melanocytic neoplasms",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
@@ -2051,7 +2105,7 @@
      "label": "Ograničene meningealne melanocitne neoplazme",
      "label_en": "Circumscribed meningeal melanocytic neoplasms",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
@@ -2076,7 +2130,7 @@
      "label": "Limfomi CNS",
      "label_en": "CNS Lymphomas",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
@@ -2111,7 +2165,7 @@
      "label": "Ostali retki limfomi CNS",
      "label_en": "Miscellaneous rare lymphomas in the CNS",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
@@ -2152,7 +2206,7 @@
      "label": "Histiocitni tumori",
      "label_en": "Histiocytic tumors",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "integrated_diagnosis",
       "in": [
@@ -2291,14 +2345,15 @@
      "id": "specify_percentage_of_tumor_that_is_necr",
      "label": "Navesti procenat tumora koji je nekrotičan",
      "label_en": "Specify Percentage of Tumor that is Necrotic",
-     "type": "text",
+     "type": "number",
      "required": false,
      "show_if": {
       "item": "treatment_effect",
       "in": [
        "present"
       ]
-     }
+     },
+     "unit": "%"
     }
    ]
   },
@@ -2371,7 +2426,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

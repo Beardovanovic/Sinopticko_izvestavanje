@@ -3,13 +3,13 @@
  "title": "Hipofiza – neuroendokrini tumor",
  "report_title": "Sinoptički izveštaj: hipofiza – neuroendokrini tumor",
  "source": "CAP Pituitary.NET 1.0.0.0",
- "version": "1.0.0.0-sr1-auto",
+ "version": "1.0.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Endokrini sistem",
  "kind": "Resekcija",
  "cap_file": "Pituitary.NET_1.0.0.0.REL_.CAPCP_.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -87,19 +87,6 @@
      "label_en": "Additional Dimension of Tumor Size from Imaging Studies in Millimeters (mm)",
      "type": "text",
      "required": false,
-     "show_if": {
-      "item": "tumor_size_from_imaging_studies",
-      "in": [
-       "greatest_dimension_of_tumor_si"
-      ]
-     }
-    },
-    {
-     "id": "cm",
-     "label": "mm",
-     "label_en": "mm",
-     "type": "header",
-     "required": true,
      "show_if": {
       "item": "tumor_size_from_imaging_studies",
       "in": [
@@ -198,7 +185,7 @@
      "options": [
       {
        "id": "intact",
-       "label": "Očuvano (intact)",
+       "label": "Intaktan",
        "label_en": "Intact"
       },
       {
@@ -292,28 +279,8 @@
      "label": "Karakteristike tumora",
      "label_en": "Tumor Characteristics",
      "type": "header",
-     "required": true
-    },
-    {
-     "id": "for_multiple_pituitary_neuroendocrine_tu",
-     "label": "Kod multiplih neuroendokrinih tumora hipofize ponoviti sledećih 5 elemenata za svaki zasebni tumor",
-     "label_en": "For multiple pituitary neuroendocrine tumors, repeat the following 5 elements for each distinct pituitary",
-     "type": "header",
-     "required": true
-    },
-    {
-     "id": "neuroendocrine_tumor_tumor_types_and_sub",
-     "label": "neuroendokrini tumor (tipovi i podtipovi tumora, proliferativna aktivnost tumora, histološki potvrđena",
-     "label_en": "neuroendocrine tumor (Tumor Types and Subtypes, Tumor Proliferative Activity, Histologically Confirmed",
-     "type": "header",
-     "required": true
-    },
-    {
-     "id": "invasion_histochemical_features_and_immu",
-     "label": "Invazija, histohemijske i imunohistohemijske karakteristike). Ovaj odeljak se može ponoviti do 10",
-     "label_en": "Invasion, Histochemical Features, and Immunohistochemical Features). This section can be repeated up to 10",
-     "type": "header",
-     "required": true
+     "required": true,
+     "hint": "Kod multiplih neuroendokrinih tumora hipofize ponoviti sledećih 5 elemenata za svaki zasebni tumor (histološki tip i podtip, proliferativna aktivnost, histološki potvrđena invazija, histohemijske i imunohistohemijske karakteristike); odeljak se može ponoviti do 10 puta."
     },
     {
      "id": "histologic_tumor_type_and_subtype",
@@ -336,7 +303,7 @@
       {
        "id": "tpit_lineage_pituitary_neuroen_3",
        "label": "Neuroendokrini tumor hipofize TPIT linije (kortikotropni tumor) – tumor Krukovih ćelija",
-       "label_en": "TPIT-lineage pituitary neuroendocrine tumor (corticotroph tumor) – crooke cell tumor"
+       "label_en": "TPIT-lineage pituitary neuroendocrine tumor (corticotroph tumor) – Crooke cell tumor"
       },
       {
        "id": "tpit_lineage_pituitary_neuroen_4",
@@ -392,7 +359,7 @@
       {
        "id": "pit1_lineage_pituitary_neuroen_10",
        "label": "Neuroendokrini tumor hipofize PIT1 linije – mešoviti somatotropni i laktotropni tumor (navesti podtip)",
-       "label_en": "PIT1-lineage pituitary neuroendocrine tumor – mixed somatotroph and lactotroph tumor# (specify subtype)",
+       "label_en": "PIT1-lineage pituitary neuroendocrine tumor – mixed somatotroph and lactotroph tumor (specify subtype)",
        "input": "text"
       },
       {
@@ -434,7 +401,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kod mešovitog somatotropnog i laktotropnog tumora za svaku komponentu navesti podtip kao gore (npr. mešoviti retko granulisani somatotropni i retko granulisani laktotropni tumor)."
     },
     {
      "id": "histologic_type_comment",
@@ -462,7 +430,8 @@
        "id": "specify_ki_67_percentage",
        "label": "Navesti procenat Ki-67",
        "label_en": "Specify Ki-67 percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "pending",
@@ -476,7 +445,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Procena Ki-67 treba da prati smernice IARC/SZO; vizuelna procena „od oka” pri rutinskom mikroskopskom pregledu nije dozvoljena."
     },
     {
      "id": "ki_67_methodology",
@@ -577,7 +547,7 @@
       },
       {
        "id": "expanded_acini",
-       "label": "Proširene acinuse",
+       "label": "Prošireni acinusi",
        "label_en": "Expanded acini"
       },
       {
@@ -1020,7 +990,7 @@
      "options": [
       {
        "id": "intact",
-       "label": "Očuvano (intact)",
+       "label": "Očuvana",
        "label_en": "Intact"
       },
       {
@@ -1045,7 +1015,7 @@
      "options": [
       {
        "id": "intact",
-       "label": "Očuvano (intact)",
+       "label": "Očuvana",
        "label_en": "Intact"
       },
       {
@@ -1083,7 +1053,17 @@
        "label": "Drugo (navesti)",
        "label_en": "Other (specify)",
        "input": "text"
-      },
+      }
+     ]
+    },
+    {
+     "id": "low_molecular_weight_keratins",
+     "label": "Keratini niske molekulske mase",
+     "label_en": "Low Molecular Weight Keratins",
+     "type": "choice",
+     "required": true,
+     "hint": "Obavezno za tumore PIT1 i TPIT linije i tumore bez određene ćelijske linije (npr. tumor nultih ćelija).",
+     "options": [
       {
        "id": "not_applicable",
        "label": "Nije primenljivo",
@@ -1091,17 +1071,17 @@
       },
       {
        "id": "positive",
-       "label": "Pozitivno (navesti, npr. CAM5.2, CK8/18)",
+       "label": "Pozitivni (navesti, npr. CAM5.2, CK8/18)",
        "label_en": "Positive (specify, e.g., CAM5.2, CK8/18)",
        "input": "text"
       },
       {
        "id": "negative",
-       "label": "Negativan",
+       "label": "Negativni",
        "label_en": "Negative"
       },
       {
-       "id": "other_2",
+       "id": "other",
        "label": "Drugo (navesti)",
        "label_en": "Other (specify)",
        "input": "text"
@@ -1115,7 +1095,7 @@
      "type": "choice",
      "required": true,
      "show_if": {
-      "item": "p53",
+      "item": "low_molecular_weight_keratins",
       "in": [
        "positive"
       ]
@@ -1146,7 +1126,7 @@
      "type": "multi",
      "required": true,
      "show_if": {
-      "item": "p53",
+      "item": "low_molecular_weight_keratins",
       "in": [
        "positive"
       ]
@@ -1195,7 +1175,7 @@
      "label": "Drugi markeri (ponoviti ovaj odeljak za do 10 markera)",
      "label_en": "Other Markers (repeat this section for up to 10 markers)",
      "type": "header",
-     "required": true
+     "required": false
     },
     {
      "id": "other_marker",
@@ -1209,7 +1189,11 @@
      "label": "Navesti rezultate",
      "label_en": "Specify Results",
      "type": "text",
-     "required": true
+     "required": true,
+     "show_if": {
+      "item": "other_marker",
+      "answered": true
+     }
     },
     {
      "id": "metastatic_site",
@@ -1402,7 +1386,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

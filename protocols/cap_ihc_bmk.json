@@ -3,13 +3,13 @@
  "title": "Kvantitativni IHH biomarkeri",
  "report_title": "Sinoptički izveštaj: kvantitativni IHH biomarkeri",
  "source": "CAP IHC.Bmk 1.2.0.0",
- "version": "1.2.0.0-sr1-auto",
+ "version": "1.2.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Opšti",
  "kind": "Biomarkeri",
  "cap_file": "IHC.Bmk_1.2.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -60,7 +60,9 @@
        "id": "specify_in_minutes",
        "label": "Navesti u minutima",
        "label_en": "Specify in minutes",
-       "input": "text"
+       "input": "number",
+       "unit": "min",
+       "render": "value"
       },
       {
        "id": "not_known",
@@ -110,7 +112,9 @@
        "id": "specify_in_hours",
        "label": "Navesti u satima",
        "label_en": "Specify in hours",
-       "input": "text"
+       "input": "number",
+       "unit": "h",
+       "render": "value"
       },
       {
        "id": "not_known",
@@ -130,15 +134,57 @@
        "id": "pd_l1_ihc",
        "label": "PD-L1 IHH",
        "label_en": "PD-L1 IHC"
+      },
+      {
+       "id": "mmr_ihc",
+       "label": "MMR IHH",
+       "label_en": "MMR IHC"
+      },
+      {
+       "id": "her2_ihc",
+       "label": "HER2 IHH",
+       "label_en": "HER2 IHC"
+      },
+      {
+       "id": "estrogen_receptor_ihc",
+       "label": "Estrogenski receptor IHH",
+       "label_en": "Estrogen Receptor IHC"
+      },
+      {
+       "id": "progesterone_receptor_ihc",
+       "label": "Progesteronski receptor IHH",
+       "label_en": "Progesterone Receptor IHC"
+      },
+      {
+       "id": "ki_67_ihc",
+       "label": "Ki-67 IHH",
+       "label_en": "Ki-67 IHC"
       }
-     ]
+     ],
+     "hint": "za ER, PR, Ki-67 i HER2 kod karcinoma dojke koristiti šablon biomarkera dojke; bez izbora su prikazani svi blokovi"
     },
     {
      "id": "pd_l1_ihc_results",
      "label": "Rezultati PD-L1 IHH",
      "label_en": "PD-L1 IHC Results",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "pd_l1_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "interpretation",
@@ -162,63 +208,164 @@
        "label": "Ne može se odrediti",
        "label_en": "Cannot be determined"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "pd_l1_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "specify_percentage_of_tumor_cells_with_s",
      "label": "Navesti procenat tumorskih ćelija sa bojenjem (TPS)",
      "label_en": "Specify Percentage of Tumor Cells with Staining (TPS)",
-     "type": "text",
-     "required": false
-    },
-    {
-     "id": "specify_combined_number_of_tumor_and_imm",
-     "label": "Navesti kombinovani broj tumorskih i imunskih ćelija sa bojenjem na 100 tumorskih ćelija",
-     "label_en": "Specify Combined Number of Tumor and Immune Cells with Staining per 100 Tumor Cells",
-     "type": "header",
-     "required": false
+     "type": "number",
+     "required": false,
+     "unit": "%",
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "pd_l1_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "item",
-     "label": "(CPS)",
-     "label_en": "(CPS)",
-     "type": "text",
-     "required": true
+     "label": "Navesti kombinovani broj tumorskih i imunskih ćelija sa bojenjem na 100 tumorskih ćelija (CPS)",
+     "label_en": "Specify Combined Number of Tumor and Immune Cells with Staining per 100 Tumor Cells (CPS)",
+     "type": "number",
+     "required": false,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "pd_l1_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "specify_percentage_of_tumor_associated_i",
      "label": "Navesti procenat imunskih ćelija pridruženih tumoru sa bojenjem",
      "label_en": "Specify Percentage of Tumor-associated Immune Cells with Staining",
-     "type": "text",
-     "required": false
+     "type": "number",
+     "required": false,
+     "unit": "%",
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "pd_l1_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "specify_percentage_of_tumor_area_occupie",
      "label": "Navesti procenat površine tumora koju zauzimaju imunske ćelije pridružene tumoru",
      "label_en": "Specify Percentage of Tumor Area Occupied by Tumor-associated Immune Cells",
-     "type": "text",
-     "required": false
+     "type": "number",
+     "required": false,
+     "unit": "%",
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "pd_l1_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "comments",
      "label": "Komentari",
      "label_en": "Comments",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "pd_l1_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "pd_l1_ihc_methods",
      "label": "Metode PD-L1 IHH",
      "label_en": "PD-L1 IHC Methods",
-     "type": "choice",
+     "type": "header",
      "required": true,
-     "options": [
-      {
-       "id": "mmr_ihc",
-       "label": "MMR IHH",
-       "label_en": "MMR IHC"
-      }
-     ]
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "pd_l1_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "antibody",
@@ -253,7 +400,23 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "pd_l1_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "controls",
@@ -282,7 +445,23 @@
        "label": "Spoljašnje kontrole dostupne; bez imunoreaktivnosti u očekivanim ćelijama",
        "label_en": "External controls available; no immunoreactivity in expected cells"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "pd_l1_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "assay_information",
@@ -302,21 +481,69 @@
        "label": "Laboratorijski razvijen test",
        "label_en": "Laboratory-developed test"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "pd_l1_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "specify_quantitative_imaging_analytics_p",
      "label": "Navesti urađene kvantitativne analize slike",
      "label_en": "Specify Quantitative Imaging Analytics Performed",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "pd_l1_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "mmr_ihc_results",
      "label": "Rezultati MMR IHH",
      "label_en": "MMR IHC Results",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "mmr_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "interpretation_2",
@@ -356,21 +583,69 @@
        "label": "Ne može se odrediti",
        "label_en": "Cannot be determined"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "mmr_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "comments_2",
      "label": "Komentari",
      "label_en": "Comments",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "mmr_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "mmr_staining",
      "label": "Bojenje MMR",
      "label_en": "MMR Staining",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "mmr_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "nuclear_mlh1_staining",
@@ -395,7 +670,23 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "mmr_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "nuclear_pms2_staining",
@@ -420,7 +711,23 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "mmr_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "nuclear_msh2_staining",
@@ -445,7 +752,23 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "mmr_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "nuclear_msh6_staining",
@@ -470,21 +793,46 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "mmr_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "mmr_ihc_methods",
      "label": "Metode MMR IHH",
      "label_en": "MMR IHC Methods",
-     "type": "choice",
+     "type": "header",
      "required": true,
-     "options": [
-      {
-       "id": "her2_ihc",
-       "label": "HER2 IHH",
-       "label_en": "HER2 IHC"
-      }
-     ]
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "mmr_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "controls_2",
@@ -513,7 +861,23 @@
        "label": "Spoljašnje kontrole dostupne; bez imunoreaktivnosti u očekivanim ćelijama",
        "label_en": "External controls available; no immunoreactivity in expected cells"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "mmr_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "assay_information_2",
@@ -533,21 +897,69 @@
        "label": "Laboratorijski razvijen test",
        "label_en": "Laboratory-developed test"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "mmr_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "specify_quantitative_imaging_analytics_p_2",
      "label": "Navesti urađene kvantitativne analize slike",
      "label_en": "Specify Quantitative Imaging Analytics Performed",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "mmr_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "her2_ihc_results",
      "label": "Rezultati HER2 IHH",
      "label_en": "HER2 IHC Results",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "her2_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "interpretation_3",
@@ -576,7 +988,23 @@
        "label": "Ne može se odrediti",
        "label_en": "Cannot be determined"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "her2_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "scoring_system",
@@ -601,7 +1029,23 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "her2_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "score",
@@ -636,14 +1080,47 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "her2_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "specify_percentage_of_cells_with_complet",
      "label": "Navesti procenat ćelija sa kompletnim membranskim bojenjem",
      "label_en": "Specify Percentage of Cells with Complete Membrane Staining",
-     "type": "text",
-     "required": false
+     "type": "number",
+     "required": false,
+     "unit": "%",
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "her2_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "membranous_staining_intensity",
@@ -673,28 +1150,69 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "her2_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "comments_3",
      "label": "Komentari",
      "label_en": "Comments",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "her2_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "her2_ihc_methods",
      "label": "Metode HER2 IHH",
      "label_en": "HER2 IHC Methods",
-     "type": "choice",
+     "type": "header",
      "required": true,
-     "options": [
-      {
-       "id": "estrogen_receptor_ihc",
-       "label": "Estrogenski receptor IHH",
-       "label_en": "Estrogen Receptor IHC"
-      }
-     ]
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "her2_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "antibody_2",
@@ -724,7 +1242,23 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "her2_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "controls_3",
@@ -753,7 +1287,23 @@
        "label": "Spoljašnje kontrole dostupne; bez imunoreaktivnosti u očekivanim ćelijama",
        "label_en": "External controls available; no immunoreactivity in expected cells"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "her2_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "assay_information_3",
@@ -773,21 +1323,69 @@
        "label": "Laboratorijski razvijen test",
        "label_en": "Laboratory-developed test"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "her2_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "specify_quantitative_imaging_analytics_p_3",
      "label": "Navesti urađene kvantitativne analize slike",
      "label_en": "Specify Quantitative Imaging Analytics Performed",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "her2_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "estrogen_receptor_ihc_results",
      "label": "Rezultati IHH za estrogenski receptor",
      "label_en": "Estrogen Receptor IHC Results",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "estrogen_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "interpretation_4",
@@ -811,14 +1409,47 @@
        "label": "Ne može se odrediti",
        "label_en": "Cannot be determined"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "estrogen_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "specify_tumor_cell_percent_positive",
      "label": "Navesti procenat pozitivnih tumorskih ćelija",
      "label_en": "Specify Tumor Cell Percent Positive",
-     "type": "text",
-     "required": false
+     "type": "number",
+     "required": false,
+     "unit": "%",
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "estrogen_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "tumor_cell_staining_intensity",
@@ -848,28 +1479,69 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "estrogen_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "comments_4",
      "label": "Komentari",
      "label_en": "Comments",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "estrogen_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "estrogen_receptor_ihc_methods",
      "label": "Metode IHH za estrogenski receptor",
      "label_en": "Estrogen Receptor IHC Methods",
-     "type": "choice",
+     "type": "header",
      "required": true,
-     "options": [
-      {
-       "id": "progesterone_receptor_ihc",
-       "label": "Progesteronski receptor IHH",
-       "label_en": "Progesterone Receptor IHC"
-      }
-     ]
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "estrogen_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "antibody_3",
@@ -899,7 +1571,23 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "estrogen_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "controls_4",
@@ -928,7 +1616,23 @@
        "label": "Spoljašnje kontrole dostupne; bez imunoreaktivnosti u očekivanim ćelijama",
        "label_en": "External controls available; no immunoreactivity in expected cells"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "estrogen_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "assay_information_4",
@@ -948,21 +1652,69 @@
        "label": "Laboratorijski razvijen test",
        "label_en": "Laboratory-developed test"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "estrogen_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "specify_quantitative_imaging_analytics_p_4",
      "label": "Navesti urađene kvantitativne analize slike",
      "label_en": "Specify Quantitative Imaging Analytics Performed",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "estrogen_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "progesterone_receptor_ihc_results",
      "label": "Rezultati IHH za progesteronski receptor",
      "label_en": "Progesterone Receptor IHC Results",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "progesterone_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "interpretation_5",
@@ -986,14 +1738,47 @@
        "label": "Ne može se odrediti",
        "label_en": "Cannot be determined"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "progesterone_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "specify_tumor_cell_percent_positive_2",
      "label": "Navesti procenat pozitivnih tumorskih ćelija",
      "label_en": "Specify Tumor Cell Percent Positive",
-     "type": "text",
-     "required": false
+     "type": "number",
+     "required": false,
+     "unit": "%",
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "progesterone_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "tumor_cell_staining_intensity_2",
@@ -1023,28 +1808,69 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "progesterone_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "comments_5",
      "label": "Komentari",
      "label_en": "Comments",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "progesterone_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "progesterone_receptor_ihc_methods",
      "label": "Metode IHH za progesteronski receptor",
      "label_en": "Progesterone Receptor IHC Methods",
-     "type": "choice",
+     "type": "header",
      "required": true,
-     "options": [
-      {
-       "id": "ki_67_ihc",
-       "label": "Ki-67 IHH",
-       "label_en": "Ki-67 IHC"
-      }
-     ]
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "progesterone_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "antibody_4",
@@ -1074,7 +1900,23 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "progesterone_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "controls_5",
@@ -1103,7 +1945,23 @@
        "label": "Spoljašnje kontrole dostupne; bez imunoreaktivnosti u očekivanim ćelijama",
        "label_en": "External controls available; no immunoreactivity in expected cells"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "progesterone_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "assay_information_5",
@@ -1123,42 +1981,139 @@
        "label": "Laboratorijski razvijen test",
        "label_en": "Laboratory-developed test"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "progesterone_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "specify_quantitative_imaging_analytics_p_5",
      "label": "Navesti urađene kvantitativne analize slike",
      "label_en": "Specify Quantitative Imaging Analytics Performed",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "progesterone_receptor_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "ki_67_ihc_results",
      "label": "Rezultati Ki-67 IHH",
      "label_en": "Ki-67 IHC Results",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "ki_67_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "specify_tumor_cell_percent_positive_3",
      "label": "Navesti procenat pozitivnih tumorskih ćelija",
      "label_en": "Specify Tumor Cell Percent Positive",
-     "type": "text",
-     "required": false
+     "type": "number",
+     "required": false,
+     "unit": "%",
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "ki_67_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "comments_6",
      "label": "Komentari",
      "label_en": "Comments",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "ki_67_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "ki_67_ihc_methods",
      "label": "Metode Ki-67 IHH",
      "label_en": "Ki-67 IHC Methods",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "ki_67_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "antibody_5",
@@ -1178,7 +2133,23 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "ki_67_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "controls_6",
@@ -1207,21 +2178,69 @@
        "label": "Spoljašnje kontrole dostupne; bez imunoreaktivnosti u očekivanim ćelijama",
        "label_en": "External controls available; no immunoreactivity in expected cells"
       }
-     ]
+     ],
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "ki_67_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "specify_assay_information",
      "label": "Navesti podatke o testu (npr. laboratorijski razvijen test)",
      "label_en": "Specify Assay Information (e.g., Laboratory-developed Test)",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "ki_67_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "specify_quantitative_imaging_analytics_p_6",
      "label": "Navesti urađene kvantitativne analize slike",
      "label_en": "Specify Quantitative Imaging Analytics Performed",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "any": [
+       {
+        "not": {
+         "item": "biomarker_assessed",
+         "answered": true
+        }
+       },
+       {
+        "item": "biomarker_assessed",
+        "in": [
+         "ki_67_ihc"
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "other_biomarker",
@@ -1278,8 +2297,9 @@
      "id": "tumor_cell_staining_intensity_3",
      "label": "Intenzitet bojenja tumorskih ćelija (navesti procenat)",
      "label_en": "Tumor Cell Staining Intensity (specify percentage)",
-     "type": "text",
-     "required": false
+     "type": "number",
+     "required": false,
+     "unit": "%"
     },
     {
      "id": "comments_7",
@@ -1369,7 +2389,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

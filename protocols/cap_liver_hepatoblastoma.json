@@ -3,13 +3,13 @@
  "title": "Hepatoblastom – resekcija",
  "report_title": "Sinoptički izveštaj: hepatoblastom – resekcija",
  "source": "CAP Liver.Hepatoblastoma 5.0.0.1",
- "version": "5.0.0.1-sr1-auto",
+ "version": "5.0.0.1-sr2",
  "staging": "",
  "summary": null,
  "category": "Pedijatrija",
  "kind": "Resekcija",
  "cap_file": "Liver.Hepatoblastoma_5.0.0.1.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -240,11 +240,12 @@
     },
     {
      "id": "ancillary_studies_may_be_performed_to_cl",
-     "label": "Za razjašnjenje histološkog tipa mogu se uraditi dodatne analize (imunohistohemija, molekularne)",
-     "label_en": "Ancillary studies (immunohistochemistry, molecular) may be performed to clarify histologic type",
+     "label": "Histološki tip",
+     "label_en": "Histologic Type",
      "type": "choice",
      "required": true,
-     "note": "H",
+     "note": "C",
+     "hint": "Za razjašnjenje histološkog tipa mogu se uraditi dodatne analize (imunohistohemija, molekularne) (napomena H).",
      "options": [
       {
        "id": "hepatoblastoma_epithelial_type",
@@ -304,16 +305,23 @@
      "label": "Histološki tip nakon terapije",
      "label_en": "Post Treatment Histologic Type",
      "type": "header",
-     "required": true,
+     "required": false,
      "note": "D",
-     "hint": "obavezno samo ako je primenjena preoperativna terapija"
+     "show_if": {
+      "item": "preoperative_treatment",
+      "in": [
+       "preoperative_therapy_given"
+      ]
+     }
     },
     {
      "id": "ancillary_studies_may_be_performed_to_cl_2",
-     "label": "Za razjašnjenje histološkog tipa mogu se uraditi dodatne analize (imunohistohemija).",
-     "label_en": "Ancillary studies (immunohistochemistry) may be performed to clarify histologic type.",
+     "label": "Histološki tip nakon terapije",
+     "label_en": "Post Treatment Histologic Type",
      "type": "choice",
      "required": true,
+     "note": "D",
+     "hint": "Obavezno ako je primenjena preoperativna terapija. Za razjašnjenje histološkog tipa mogu se uraditi dodatne analize (imunohistohemija).",
      "options": [
       {
        "id": "not_applicable",
@@ -376,7 +384,13 @@
        "label": "Bez vijabilnog tumora",
        "label_en": "No viable tumor"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "preoperative_treatment",
+      "in": [
+       "preoperative_therapy_given"
+      ]
+     }
     },
     {
      "id": "histologic_type_comment",
@@ -519,10 +533,12 @@
     },
     {
      "id": "to_include_necrosis_fibrosis_and_other_t",
-     "label": "Uključuje nekrozu, fibrozu i druge efekte terapije",
-     "label_en": "To include necrosis, fibrosis, and other treatment effects",
+     "label": "Efekat terapije",
+     "label_en": "Treatment Effect",
      "type": "choice",
-     "required": true,
+     "required": false,
+     "note": "D",
+     "hint": "Uključuje nekrozu, fibrozu i druge efekte terapije.",
      "options": [
       {
        "id": "not_identified",
@@ -564,7 +580,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       },
       {
        "id": "other",
@@ -603,6 +620,11 @@
        "id": "all_resection_margins_negative",
        "label": "Sve resekcione margine negativne na tumor",
        "label_en": "All resection margins negative for tumor"
+      },
+      {
+       "id": "tumor_present_at_margin",
+       "label": "Tumor prisutan na resekcionoj margini",
+       "label_en": "Tumor present at resection margin"
       },
       {
        "id": "tumor_present_at_resection_mar",
@@ -731,7 +753,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "report_label": "Udaljenost tumora od najbliže resekcione margine"
     },
     {
      "id": "resection_margin_involved_by_tumor",
@@ -742,6 +765,7 @@
      "show_if": {
       "item": "resection_margin_status",
       "in": [
+       "tumor_present_at_margin",
        "tumor_present_at_resection_mar",
        "tumor_present_at_resection_mar_2"
       ]
@@ -1060,7 +1084,11 @@
      "show_if": {
       "item": "distant_site_involved_if_applicable",
       "in": [
-       "cannot_be_determined"
+       "inferior_phrenic_lymph_node",
+       "lymph_node_distal_to_hilum",
+       "hepatoduodenal_ligament_lymph",
+       "caval_region_lymph_node",
+       "other"
       ]
      },
      "options": [
@@ -1136,19 +1164,13 @@
    "title": "Posebne studije",
    "items": [
     {
-     "id": "serum_alpha_fetoprotein_level_at_diagnos",
+     "id": "level_at_time_of_diagnosis_may_be_progno",
      "label": "Nivo serumskog alfa-fetoproteina (AFP) u vreme dijagnoze",
      "label_en": "Serum Alpha-Fetoprotein (AFP) Level at Diagnosis",
-     "type": "header",
-     "required": true,
-     "note": "I"
-    },
-    {
-     "id": "level_at_time_of_diagnosis_may_be_progno",
-     "label": "Nivo u vreme dijagnoze može biti prognostički značajan.",
-     "label_en": "Level at time of diagnosis may be prognostically important.",
      "type": "choice",
      "required": true,
+     "note": "I",
+     "hint": "Nivo u vreme dijagnoze može biti prognostički značajan.",
      "options": [
       {
        "id": "less_than_100_ng_ml",
@@ -1255,14 +1277,42 @@
        "positive"
       ]
      }
-    }
-   ],
-   "note": "I"
-  },
-  {
-   "id": "ini_1_ihc",
-   "title": "INI-1 IHH",
-   "items": [
+    },
+    {
+     "id": "ini_1_ihc",
+     "label": "INI-1 IHH",
+     "label_en": "INI-1 IHC",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "not_performed",
+       "label": "Nije urađeno",
+       "label_en": "Not performed"
+      },
+      {
+       "id": "pending",
+       "label": "U toku",
+       "label_en": "Pending"
+      },
+      {
+       "id": "expression_retained",
+       "label": "Ekspresija očuvana",
+       "label_en": "Expression retained"
+      },
+      {
+       "id": "expression_lost",
+       "label": "Ekspresija izgubljena",
+       "label_en": "Expression lost"
+      },
+      {
+       "id": "cannot_be_determined",
+       "label": "Ne može se odrediti (objasniti)",
+       "label_en": "Cannot be determined (explain)",
+       "input": "text"
+      }
+     ]
+    },
     {
      "id": "other_ancillary_studies",
      "label": "Druge dodatne studije (navesti)",
@@ -1270,7 +1320,8 @@
      "type": "text",
      "required": false
     }
-   ]
+   ],
+   "note": "I"
   },
   {
    "id": "comments",
@@ -1281,7 +1332,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
