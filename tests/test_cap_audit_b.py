@@ -91,7 +91,7 @@ def test_stage_codes(name):
                 continue                                    # hidden legacy item (HPV-independent oropharynx)
             for o in it.get("options", []):
                 en = o.get("label_en") or ""
-                if "not assigned" in en:
+                if "not assigned" in en or "nije dodeljen" in (o.get("label") or ""):
                     assert not o.get("code"), (name, it["id"], o["id"])
                 if "subgroup cannot" in en or "subcategory cannot" in en:
                     assert o.get("code") == en.split(" ")[0], (name, it["id"], o["id"])

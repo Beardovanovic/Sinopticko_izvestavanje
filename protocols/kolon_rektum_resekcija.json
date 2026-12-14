@@ -1283,7 +1283,7 @@
       {
        "id": "not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti)",
-       "code": "pTX"
+       "code": null
       },
       {
        "id": "pT0",
@@ -1355,12 +1355,12 @@
       {
        "id": "na_none",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "code": "pNX"
+       "code": null
       },
       {
        "id": "na_cnd",
        "label": "pN nije dodeljen (ne može se odrediti)",
-       "code": "pNX"
+       "code": null
       },
       {
        "id": "pN0",
