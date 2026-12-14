@@ -3,13 +3,13 @@
  "title": "Dojka – filodes tumor (resekcija)",
  "report_title": "Sinoptički izveštaj: dojka – filodes tumor (resekcija)",
  "source": "CAP Breast.Phyllodes 1.2.0.0",
- "version": "1.2.0.0-sr1-auto",
+ "version": "1.2.0.0-sr2",
  "staging": "AJCC 8",
  "summary": "tnm",
  "category": "Dojka",
  "kind": "Resekcija",
  "cap_file": "Breast.Phyllodes_1.2.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -94,7 +94,8 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "hint": "Lokalizaciju navesti prema radiološkoj oznaci i/ili makroskopskom nalazu (npr. „D1, 3 h, 20 mm od bradavice“ ili „gornji spoljašnji kvadrant“)."
     },
     {
      "id": "tumor_size",
@@ -154,7 +155,8 @@
        "label": "Filoidni tumor, maligni",
        "label_en": "Phyllodes tumor, malignant"
       }
-     ]
+     ],
+     "hint": "SZO (6. izdanje): maligni filoidni tumor zahteva najmanje 4 od 5 nepovoljnih osobina (izražena celularnost strome, izražena atipija strome, prerastanje strome, infiltrativna granica, ≥10 mitoza/10 HPF). Maligni je i kada postoje maligni heterologni elementi osim čistog dobro diferentovanog liposarkoma. Do 3 nepovoljne osobine – granični (vidi napomenu A)."
     },
     {
      "id": "histologic_type_comment",
@@ -254,7 +256,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Prerastanje strome postoji kada bar jedno polje malog uvećanja (objektiv 4x, okular 10x ili 22,9 mm²) sadrži samo stromu bez epitela. Proširenje strome zbog edema, infarkta ili miksoidne promene se ne računa."
     },
     {
      "id": "mitotic_rate",
@@ -282,7 +285,8 @@
        "label_en": "Specify number of mitoses per square Millimeter (mm)",
        "input": "number"
       }
-     ]
+     ],
+     "hint": "Maligni filoidni tumori obično imaju ≥10 mitoza/10 HPF (objektiv 40x, okular 10x) ili ≥5 mitoza/mm²; benigni obično <5 mitoza/10 HPF (<2,5/mm²). Brojati u mitotski najaktivnijem delu, najčešće u najcelularnijoj stromi."
     },
     {
      "id": "histologic_tumor_border",
@@ -295,6 +299,11 @@
        "id": "circumscribed",
        "label": "Ograničen (jasno definisan; potiskujući)",
        "label_en": "Circumscribed (well-defined; pushing)"
+      },
+      {
+       "id": "infiltrative",
+       "label": "Infiltrativni (permeativni)",
+       "label_en": "Infiltrative (permeative)"
       },
       {
        "id": "infiltrative_focal_limited",
@@ -312,7 +321,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Ograničena granica je glatka i jasna ili minimalno nepravilna. Infiltrativna (permeativna) može biti fokalna/ograničena (nedvosmislena invazija u jednom polju malog uvećanja, ne duboko u okolno tkivo) ili opsežna (u širokom području ili u više žarišta po obodu tumora)."
     },
     {
      "id": "malignant_heterologous_elements",
@@ -348,7 +358,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Maligni heterologni elementi čine tumor malignim i kada nisu prisutne sve ostale osobine malignosti. Pravilo ne važi ako je jedini heterologni element dobro diferentovani liposarkom (u dojci obično bez amplifikacije MDM2/CDK4, nizak metastatski rizik)."
     },
     {
      "id": "tumor_necrosis",
@@ -413,7 +424,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Finalni status obuhvata i dodatno dostavljene margine. Margina je pozitivna ako je tumor na tušu (0 mm). Kod benignog tumora udaljenosti negativnih margina nisu obavezne (mogu se navesti pod „Drugo“); kod graničnog i malignog poželjno je navesti udaljenosti do 10 mm."
     },
     {
      "id": "margin_involved_by_phyllodes_tumor",
@@ -752,7 +764,7 @@
      "label_en": "pTNM Classification (AJCC 8th Edition)",
      "type": "choice",
      "required": true,
-     "hint": "obavezno samo ako je tumor maligni",
+     "hint": "obavezno samo ako je tumor maligni Stadijum se određuje samo za maligne filoidne tumore; za benigne i granične se pT i pN ne dodeljuju.",
      "options": [
       {
        "id": "not_applicable",
@@ -890,14 +902,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_regional_lymph_node_met",
@@ -911,7 +921,8 @@
        "label_en": "pN1: Regional lymph node metastasis",
        "code": "pN1"
       }
-     ]
+     ],
+     "hint": "Kada limfni čvorovi nisu prisutni, pN se ne dodeljuje (pNX se ne koristi i ne navodi se)."
     },
     {
      "id": "pm_category",
@@ -941,7 +952,8 @@
      ],
      "suggest": "generic_pm"
     }
-   ]
+   ],
+   "note": "I"
   },
   {
    "id": "additional_findings",
@@ -1001,7 +1013,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Ako postoji i invazivni karcinom ili DCIS, popuniti i odgovarajući CAP šablon. Podtipovi LCIS: pleomorfni (jedra >4 puta veća od limfocita ili kao kod DCIS visokog gradusa) i floridni (acinusi prošireni bez intralobularne strome i/ili prečnika oko 40–50 ćelija). Komedonekroza u klasičnom LCIS – opisati pod „Drugo“."
     },
     {
      "id": "additional_lesion_comment",
@@ -1021,7 +1034,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

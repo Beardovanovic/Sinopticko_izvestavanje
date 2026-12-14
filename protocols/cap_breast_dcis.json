@@ -3,13 +3,13 @@
  "title": "Dojka – DCIS (resekcija)",
  "report_title": "Sinoptički izveštaj: dojka – DCIS (resekcija)",
  "source": "CAP Breast.DCIS 4.5.0.1",
- "version": "4.5.0.1-sr1-auto",
+ "version": "4.5.0.1-sr2",
  "staging": "AJCC 8",
  "summary": "tnm",
  "category": "Dojka",
  "kind": "Resekcija",
  "cap_file": "Breast.DCIS_4.5.0.1.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -96,7 +96,8 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "hint": "Lokalizaciju navesti prema radiološkoj oznaci i/ili makroskopskom nalazu (npr. „D1, 3 h, 20 mm od bradavice“ ili „gornji spoljašnji kvadrant“)."
     },
     {
      "id": "histologic_type",
@@ -155,27 +156,25 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Veličina (raspon) DCIS – najveća dimenzija na osnovu makroskopskog i mikroskopskog pregleda – procena je zapremine tkiva dojke koju zauzima DCIS."
     },
     {
      "id": "size_of_dcis_comment_e_g_clarify_aspects",
      "label": "Komentar veličine DCIS (npr. pojasniti aspekte proširenosti / veličine, kao što su veličine in situ papilarnih",
      "label_en": "Size of DCIS Comment (e.g., clarify aspects of extent / size, such as sizes of in situ papillary",
      "type": "header",
-     "required": false
+     "required": false,
+     "show_if": {
+      "any": []
+     }
     },
     {
      "id": "components_if_relevant",
-     "label": "komponente, ako je relevantno)",
-     "label_en": "components if relevant)",
+     "label": "Komentar veličine DCIS (npr. pojasniti aspekte proširenosti / veličine, kao što su veličine in situ papilarnih komponenti, ako je relevantno)",
+     "label_en": "Size of DCIS Comment (e.g., clarify aspects of extent / size, such as sizes of in situ papillary components if relevant)",
      "type": "text",
-     "required": true,
-     "show_if": {
-      "item": "size_of_dcis",
-      "in": [
-       "cannot_be_determined"
-      ]
-     }
+     "required": false
     },
     {
      "id": "architectural_pattern",
@@ -364,7 +363,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Neklasični podtipovi LCIS: pleomorfni (jedra >4 puta veća od limfocita ili kao kod DCIS visokog gradusa) i floridni (acinusi prošireni bez intralobularne strome i/ili prečnika oko 40–50 ćelija). Komedonekroza u klasičnom LCIS može se smatrati varijantom (opisati pod „Drugo“)."
     },
     {
      "id": "extent_of_lcis",
@@ -375,7 +375,9 @@
      "show_if": {
       "item": "additional_lesion",
       "in": [
-       "other"
+       "lobular_carcinoma_in_situ_clas",
+       "lobular_carcinoma_in_situ_pleo",
+       "lobular_carcinoma_in_situ"
       ]
      }
     },
@@ -457,7 +459,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Finalni status margina određuje se prema dodatno dostavljenim finalnim marginama i marginama primarnog resekata koje se smatraju finalnim (zbirni finalni status). Ako finalni status nije jasan (dodatne margine bez jasnog odnosa prema početnim), udaljenosti do svake navesti pod „Drugo“ uz preporuku hirurške korelacije."
     },
     {
      "id": "margin_involved_by_dcis",
@@ -694,8 +697,8 @@
     },
     {
      "id": "item",
-     "label": "Broj limfnih čvorova sa izolovanim tumorskim ćelijama (0,2 mm ili manje ILI 200 ćelija ili manje) (nastavak)",
-     "label_en": "",
+     "label": "Broj čvorova sa ITC",
+     "label_en": "Number of nodes with ITCs",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -704,7 +707,7 @@
        "regional_lymph_nodes_present_t"
       ]
      },
-     "hint": "obavezno samo ako je primenljivo",
+     "hint": "Obavezno samo ako je primenljivo: broj čvorova sa ITC navodi se samo kada u drugim čvorovima nema makro- ni mikrometastaza.",
      "options": [
       {
        "id": "not_applicable",
@@ -738,18 +741,15 @@
      "type": "header",
      "required": false,
      "show_if": {
-      "item": "regional_lymph_node_status",
-      "in": [
-       "regional_lymph_nodes_present_t"
-      ]
+      "any": []
      }
     },
     {
      "id": "category",
-     "label": "Kategorija",
-     "label_en": "Category",
+     "label": "Ukupan broj pozitivnih makroskopskih i mikroskopskih limfnih čvorova koji se računaju za pN kategoriju",
+     "label_en": "Total Number of Positive Macroscopic and Microscopic Lymph Nodes Counted Towards pN Category",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -775,7 +775,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Za ukupan pN sabrati makro- i mikrometastaze. Ako postoje samo mikrometastaze, koristiti „Drugo“ (stadijum pN1mi i kada ih je više). ITC se ne računaju (pN0(i+) i kada ih je više)."
     },
     {
      "id": "size_of_largest_nodal_metastatic_deposit",
@@ -822,7 +823,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Meri se najveća dimenzija grupe ćelija koje se dodiruju (konfluentne ili kontinuirane), bez obzira na to da li je depozit u čvoru, širi se van čvora, potpuno je van čvora u masnom tkivu ili je u limfnom sudu uz čvor."
     },
     {
      "id": "extranodal_extension",
@@ -859,7 +861,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Ekstranodalno širenje može se meriti normalno na kapsulu čvora ili u drugoj dimenziji; po pravilu se koristi veća mera. Navođenje mere nije obavezno (detalji se mogu opisati u komentaru ili pod „Drugo“)."
     },
     {
      "id": "largest_measurement_of_extranodal_extens",
@@ -868,18 +871,15 @@
      "type": "header",
      "required": false,
      "show_if": {
-      "item": "extranodal_extension",
-      "in": [
-       "present"
-      ]
+      "any": []
      }
     },
     {
      "id": "specify_in_millimeters_2",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Najveća mera ekstranodalnog širenja (mm)",
+     "label_en": "Largest Measurement of Extranodal Extension (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "extranodal_extension",
       "in": [
@@ -1097,7 +1097,8 @@
        "label_en": "pTis (Paget): Paget disease of the nipple NOT associated with invasive carcinoma and / or DCIS in the underlying breast parenchyma",
        "code": "pTis(Paget)"
       }
-     ]
+     ],
+     "hint": "Pagetova bolest sa DCIS ispod klasifikuje se kao Tis (DCIS). Inkapsulirani i solidni papilarni karcinom bez konvencionalnog invazivnog karcinoma su pTis (DCIS). Uzeti u obzir nalaz prethodne iglene biopsije; ako je u njoj bilo invazije ili mikroinvazije, koristiti protokol za invazivni karcinom. LCIS je uklonjen iz TNM (AJCC 8)."
     },
     {
      "id": "t_suffix",
@@ -1195,7 +1196,7 @@
       {
        "id": "pn3a_metastases_in_10_or_more",
        "label": "pN3a: metastaze u 10 ili više aksilarnih limfnih čvorova (bar jedan tumorski depozit veći od 2,0 mm); ili metastaze u infraklavikularnim (nivo III aksilarnim) čvorovima",
-       "label_en": "pN3a: Metastases in 10 or more axillary lymph nodes (at least one tumor deposit larger than 2.0 mm)##; or metastases to the infraclavicular (Level III axillary lymph) nodes",
+       "label_en": "pN3a: Metastases in 10 or more axillary lymph nodes (at least one tumor deposit larger than 2.0 mm); or metastases to the infraclavicular (Level III axillary lymph) nodes",
        "code": "pN3a"
       },
       {
@@ -1210,7 +1211,8 @@
        "label_en": "pN3c: Metastases in ipsilateral supraclavicular lymph nodes",
        "code": "pN3c"
       }
-     ]
+     ],
+     "hint": "Izabrati kategoriju ako su limfni čvorovi dostavljeni; IHH i/ili molekularne analize nisu obavezne. ITC: grupice ≤0,2 mm, pojedinačne ćelije ili <200 ćelija u jednom preseku; ne ulaze u broj pozitivnih čvorova, ali ulaze u broj pregledanih. >200 ćelija u jednom preseku jednog čvora – mikrometastaza (pN1mi); ćelije iz različitih preseka ili nivoa se ne sabiraju."
     },
     {
      "id": "n_suffix",
@@ -1218,7 +1220,7 @@
      "label_en": "N Suffix",
      "type": "multi",
      "required": true,
-     "hint": "obavezno samo ako je primenljivo",
+     "hint": "obavezno samo ako je primenljivo (sn) se dodaje kada je urađena biopsija sentinel čvora (boja ili radiofarmak) i uklonjeno je manje od 6 čvorova (sentinel i nesentinel). (f) označava metastazu potvrđenu aspiracijom ili iglenom biopsijom BEZ dalje resekcije čvorova.",
      "options": [
       {
        "id": "not_applicable",
@@ -1243,7 +1245,7 @@
      "label_en": "pM Category",
      "type": "choice",
      "required": true,
-     "hint": "obavezno samo ako je patološki potvrđeno",
+     "hint": "obavezno samo ako je patološki potvrđeno Udaljene metastaze kod DCIS su vrlo neobične; savetuje se dodatno uzorkovanje radi traženja invazivnog karcinoma ili podaci o ranijem ili sinhronom invazivnom karcinomu.",
      "options": [
       {
        "id": "not_applicable_pm_cannot_be_de",
@@ -1272,7 +1274,8 @@
       ]
      }
     }
-   ]
+   ],
+   "note": "L"
   },
   {
    "id": "special_studies",
@@ -1283,14 +1286,16 @@
      "label": "Testiranje biomarkera urađeno na prethodnom slučaju (navesti)",
      "label_en": "Biomarker Testing Performed on Prior Case (specify)",
      "type": "text",
-     "required": false
+     "required": false,
+     "hint": "Ovde se navode raniji rezultati biomarkera za DCIS (obično iz iglene biopsije): broj slučaja, oznaka tumora (ako je relevantno) i rezultati. Za biomarkere rađene na ovom resekatu koristiti CAP šablon za biomarkere dojke; analize u toku navesti u komentaru."
     },
     {
      "id": "specify_tumor_identifier",
      "label": "Navesti identifikator tumora (ako postoji više tumora)",
      "label_en": "Specify Tumor Identifier (if multiple tumors are present)",
      "type": "text",
-     "required": true
+     "required": false,
+     "hint": "Obavezno samo ako je prisutno više tumora."
     },
     {
      "id": "breast_biomarker_testing_performed_on_pr",
@@ -1364,7 +1369,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       }
      ]
     },
@@ -1373,20 +1379,17 @@
      "label": "ILI",
      "label_en": "OR",
      "type": "header",
-     "required": true,
+     "required": false,
      "show_if": {
-      "item": "estrogen_receptor_status",
-      "in": [
-       "positive"
-      ]
+      "any": []
      }
     },
     {
      "id": "select_range_below",
-     "label": "Izabrati raspon u nastavku",
-     "label_en": "Select range below",
+     "label": "Procenat ćelija sa nuklearnom pozitivnošću – raspon",
+     "label_en": "Percentage of Cells with Nuclear Positivity – range",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "estrogen_receptor_status",
       "in": [
@@ -1439,7 +1442,8 @@
        "label": "91–100%",
        "label_en": "91-100%"
       }
-     ]
+     ],
+     "hint": "Umesto tačnog procenta može se izabrati raspon."
     },
     {
      "id": "progesterone_receptor_status",
@@ -1489,7 +1493,8 @@
        "id": "specify_percentage",
        "label": "Navesti procenat",
        "label_en": "Specify percentage",
-       "input": "number"
+       "input": "number",
+       "unit": "%"
       }
      ]
     },
@@ -1498,20 +1503,17 @@
      "label": "ILI",
      "label_en": "OR",
      "type": "header",
-     "required": true,
+     "required": false,
      "show_if": {
-      "item": "progesterone_receptor_status",
-      "in": [
-       "positive"
-      ]
+      "any": []
      }
     },
     {
      "id": "select_range_below_2",
-     "label": "Izabrati raspon u nastavku",
-     "label_en": "Select range below",
+     "label": "Procenat ćelija sa nuklearnom pozitivnošću – raspon",
+     "label_en": "Percentage of Cells with Nuclear Positivity – range",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "progesterone_receptor_status",
       "in": [
@@ -1569,7 +1571,8 @@
        "label": "91–100%",
        "label_en": "91-100%"
       }
-     ]
+     ],
+     "hint": "Umesto tačnog procenta može se izabrati raspon."
     }
    ]
   },
@@ -1582,7 +1585,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

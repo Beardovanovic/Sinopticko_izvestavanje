@@ -3,13 +3,13 @@
  "title": "Grlić materice – ekscizija",
  "report_title": "Sinoptički izveštaj: grlić materice – ekscizija",
  "source": "CAP Cervix.Bx 4.4.2.0",
- "version": "4.4.2.0-sr1-auto",
+ "version": "4.4.2.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Ginekologija",
  "kind": "Biopsija",
  "cap_file": "Cervix.Bx_4.4.2.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -115,7 +115,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Navesti jedan skup mera na osnovu makroskopskog i mikroskopskog nalaza; kod hirurški lečenih slučajeva nalaz patologa ima prednost nad kliničkim i radiološkim Veličina se navodi u milimetrima."
     },
     {
      "id": "additional_dimension_in_centimeters",
@@ -349,7 +350,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Dubina se meri od baze epitela iz koga invazija polazi (površinski ili žlezdani HSIL) do najdubljeg mesta invazije; ako invazija nije u kontinuitetu sa displastičnim epitelom, od baze najbliže displastične kripte ili površinskog epitela. Kod egzofitičnih tumora meriti debljinu tumora; ako se dubina ne može izmeriti (npr. ulceracija), navesti debljinu i razlog."
     },
     {
      "id": "horizontal_extent_of_stromal_invasion",
@@ -385,7 +387,8 @@
        "label": "Ne može se odrediti",
        "label_en": "Cannot be determined"
       }
-     ]
+     ],
+     "hint": "Opcioni podatak (nije deo AJCC/FIGO 2018 stadijuma). Kada je invazija u više blokova, navesti broj blokova i proceniti da li je do 7 mm ili više od 7 mm."
     },
     {
      "id": "number_of_blocks_involved",
@@ -440,7 +443,8 @@
        "label": "Obrazac C",
        "label_en": "Pattern C"
       }
-     ]
+     ],
+     "hint": "Silva sistem se primenjuje samo na invazivne endocervikalne adenokarcinome povezane sa HPV."
     },
     {
      "id": "lymphatic_and_or_vascular_invasion",
@@ -472,7 +476,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "„Nejasno” se koristi kod artefakta retrakcije, artefaktnog prenosa ćelija ili sumnjivih, ali ne sigurnih žarišta; preporučuje se napomena koja objašnjava teškoću i obim moguće invazije."
     },
     {
      "id": "tumor_comment",
@@ -585,7 +590,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status_for_invasive_carcinoma",
       "in": [
@@ -723,7 +728,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "Navođenje HSIL (CIN 2–3) i/ili AIS nije obavezno ako je margina zahvaćena invazivnim karcinomom. Navesti težinu i obim (fokalno ili difuzno) prekursorske lezije na margini."
     },
     {
      "id": "margin_involved_by_hsil",
@@ -887,7 +893,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }

@@ -356,6 +356,60 @@ def mmr_interpretation(a):
 
 # ----------------------------------------------------------------- summaries
 
+# pTNM suffixes by option id (v0.150.0). The hand-made templates use the short ids ("m", "sn", "f"); the CAP-converted
+# ones keep the ids the converter gave them (saved answers use them), so every id variant is listed here. An id mapped
+# to "" stands for "no suffix" ("Not applicable"). tests/test_cap_audit_a.py fails when a template has a T/N suffix
+# option whose id is not in these tables.
+T_SUFFIX = {"na": "", "not_applicable": "", "m": "(m)", "multiple_primary_synchronous_t": "(m)"}
+N_SUFFIX = {"not_applicable": "", "sn": "(sn)", "f": "(f)",
+            "sentinel_node_procedure": "(sn)", "sentinel_node_evaluated_if_6_o": "(sn)",
+            "metastasis_is_identified_only": "(sn)",
+            "fna_or_core_needle_biopsy": "(f)", "fna_or_core_biopsy": "(f)", "nodal_metastasis_confirmed_by": "(f)",
+            "metastasis_is_identified_only_2": "(f)",
+            "item": "(sn)(i-)", "item_2": "(sn)(i+)"}       # cervix: "(sn)(i-)", "(sn)(i+)" as CAP writes them
+_SUFFIX_ORDER = {"(m)": 0, "(sn)": 1, "(sn)(i-)": 1, "(sn)(i+)": 1, "(f)": 2}
+
+
+def suffix_items(protocol, base: str):
+    """The T suffix (base "t_suffix") or N suffix ("n_suffix") items of a template: "t_suffix", "t_suffix_2", …"""
+    return [it for it in protocol.items()
+            if it.id == base or (it.id.startswith(base + "_") and it.id[len(base) + 1:].isdigit())]
+
+
+def _suffix(protocol, a, base: str, table: dict) -> str:
+    """Suffix text of the first visible, answered suffix item (choice or multi). Before v0.150.0 only the ids
+    "m", "sn" and "f" were read, so the converted templates never printed a suffix (and a choice answer whose id held
+    the letter "f" printed "(f)")."""
+    excluded = set(a.get("_excluded") or [])
+    for it in suffix_items(protocol, base):
+        if it.id in excluded or not protocol.is_visible(it, a):
+            continue
+        v = a.get(it.id)
+        chosen = [v] if isinstance(v, str) else list(v or [])
+        out = []
+        for oid in chosen:
+            sfx = table.get(oid, "")
+            if sfx and sfx not in out:
+                out.append(sfx)
+        if out:
+            return "".join(sorted(out, key=lambda x: _SUFFIX_ORDER.get(x, 9)))
+    return ""
+
+
+def _descriptors(protocol, a) -> list[str]:
+    """Answers of the CAP "TNM Descriptors" item (ids m / r / y), when it is visible and not excluded."""
+    if "tnm_descriptors" in set(a.get("_excluded") or []):
+        return []
+    try:
+        it = protocol.item("tnm_descriptors")
+    except (KeyError, AttributeError):
+        return []
+    if it is None or not protocol.is_visible(it, a):
+        return []
+    v = a.get("tnm_descriptors") or []
+    return [v] if isinstance(v, str) else list(v)
+
+
 def tnm_core(protocol, a) -> str | None:
     """Compact pTNM string (e.g. 'ypT1c(m)N1a(sn)M1') from the answered pT/pN/pM items.
 
@@ -386,9 +440,13 @@ def tnm_core(protocol, a) -> str | None:
     for key in ("modifier", "modified_classification"):
         v = a.get(key) or []
         mods += [v] if isinstance(v, str) else list(v)
+    desc = _descriptors(protocol, a)                 # CAP "TNM Descriptors" (m, r, y) in anus, esophagus, vagina, ...
+    mods += desc
     prefix = "".join(m for m in ("r", "y") if m in mods)
-    t_suffix = "(m)" if a.get("t_suffix") == "m" else ""
-    n_suffix = "".join(f"({s})" for s in ("sn", "f") if s in (a.get("n_suffix") or []))
+    t_suffix = _suffix(protocol, a, "t_suffix", T_SUFFIX)
+    if not t_suffix and "m" in desc:
+        t_suffix = "(m)"
+    n_suffix = _suffix(protocol, a, "n_suffix", N_SUFFIX)
     pm = code("M")
     return compact_tnm(prefix, pt + t_suffix if pt else "", pn + n_suffix if pn else "", pm)
 
