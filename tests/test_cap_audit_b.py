@@ -232,7 +232,7 @@ def test_salivary_extent_and_type(P):
              macroscopic_tumor_extent=["no_gross_extraparenchymal_exte"])
     assert _code(p, a, "pt_category") == "pT2"
     a["macroscopic_tumor_extent"] = ["facial_nerve"]
-    assert _sug(p, a, "pt_category") is None          # no size-based pT when the tumour goes beyond the gland
+    assert _code(p, a, "pt_category") == "pT4a"       # extent wins over size (S26: facial nerve = pT4a)
 
 
 def test_oral_tumour_bed_block(P):

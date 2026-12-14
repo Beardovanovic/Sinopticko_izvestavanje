@@ -10236,8 +10236,8 @@
 "name": "HISTOLOGICAL TUMOUR TYPE",
 "level": "core",
 "items": [
-"histologic_type",
-"post_treatment_histologic_type",
+"ancillary_studies_may_be_performed_to_cl",
+"ancillary_studies_may_be_performed_to_cl_2",
 "histologic_type_present_in_involved_node",
 "histologic_type_present_in_distant_metas"
 ]
@@ -10246,7 +10246,7 @@
 "name": "TREATMENT EFFECT",
 "level": "noncore",
 "items": [
-"treatment_effect",
+"to_include_necrosis_fibrosis_and_other_t",
 "percentage_of_treatment_effect"
 ]
 },
@@ -10289,11 +10289,10 @@
 "name": "ANCILLARY STUDIES",
 "level": "core+noncore",
 "items": [
-"ancillary_studies_may_be_performed_to_cl",
-"ancillary_studies_may_be_performed_to_cl_2",
 "beta_catenin_ihc",
 "glypican_3_ihc",
 "pattern_of_glypican_3_ihc_staining",
+"ini_1_ihc",
 "other_ancillary_studies"
 ]
 },
@@ -10357,7 +10356,7 @@
 "name": "HISTOLOGICAL TUMOUR TYPE",
 "level": "core",
 "items": [
-"histologic_type"
+"ancillary_studies_may_be_performed_to_cl"
 ]
 },
 {
@@ -10391,10 +10390,10 @@
 "name": "ANCILLARY STUDIES",
 "level": "core+noncore",
 "items": [
-"ancillary_studies_may_be_performed_to_cl",
 "beta_catenin_ihc",
 "glypican_3_ihc",
 "pattern_of_glypican_3_ihc_staining",
+"ini_1_ihc",
 "other_ancillary_studies"
 ]
 },
@@ -10470,7 +10469,7 @@
 "name": "DEGREE OF DIFFERENTIATION",
 "level": "core",
 "items": [
-"degree_of_differentiation",
+"report_neuroblastic_component_if_not_pre",
 "percentage_of_therapy_induced_maturation"
 ]
 },
@@ -10478,7 +10477,7 @@
 "name": "MITOTIC-KARYORRHECTIC INDEX (MKI)",
 "level": "core",
 "items": [
-"mitotic_karyorrhectic_index"
+"report_neuroblastic_component_if_not_pre_2"
 ]
 },
 {
@@ -10589,14 +10588,14 @@
 "name": "DEGREE OF DIFFERENTIATION",
 "level": "core",
 "items": [
-"degree_of_differentiation"
+"report_neuroblastic_component_if_not_pre"
 ]
 },
 {
 "name": "MITOTIC-KARYORRHECTIC INDEX (MKI)",
 "level": "core",
 "items": [
-"mitotic_karyorrhectic_index"
+"report_neuroblastic_component_if_not_pre_2"
 ]
 },
 {
@@ -10753,7 +10752,9 @@
 "name": "POST-THERAPY HISTOLOGICAL CLASSIFICATION OF WILMS TUMOUR",
 "level": "core",
 "items": [
-"histologic_type"
+"tumor_extent",
+"children_s_oncology_group_classification",
+"international_society_of_pediatric_oncol"
 ]
 },
 {
@@ -10802,6 +10803,14 @@
 "name": "PATHOLOGICAL STAGING",
 "level": "core",
 "items": [
+"staging_system",
+"children_s_oncology_group_staging_system",
+"cog_local_stage_ii_criteria",
+"cog_local_stage_iii_criteria",
+"chemotherapy",
+"siop_stage_ii_criteria",
+"siop_stage_iii_criteria",
+"siop_stage_iv_criteria",
 "right_kidney_stage",
 "left_kidney_stage",
 "each_side_should_be_staged_separately_in",
@@ -11934,9 +11943,7 @@
 "name": "LYMPHOVASCULAR INVASION",
 "level": "noncore",
 "items": [
-"lymphatic_and_or_vascular_invasion",
-"pelvis_segments",
-"pelvis_flags"
+"lymphatic_and_or_vascular_invasion"
 ]
 },
 {
