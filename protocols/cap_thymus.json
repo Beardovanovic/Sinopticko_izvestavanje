@@ -77,16 +77,80 @@
      "label": "Histološki tip",
      "label_en": "Histologic Type",
      "type": "header",
+     "required": false,
+     "note": "A"
+    },
+    {
+     "id": "histologic_type_group",
+     "label": "Grupa histološkog tipa",
+     "label_en": "Histologic Type Group",
+     "type": "multi",
      "required": true,
-     "note": "A",
-     "hint": "Obavezno: izabrati tačno jedan histološki tip, u jednoj od grupa ispod."
+     "options": [
+      {
+       "id": "thymoma",
+       "label": "Timom",
+       "label_en": "Thymoma"
+      },
+      {
+       "id": "squamous_carcinomas",
+       "label": "Skvamozni karcinomi",
+       "label_en": "Squamous Carcinomas"
+      },
+      {
+       "id": "adenocarcinomas",
+       "label": "Adenokarcinomi",
+       "label_en": "Adenocarcinomas"
+      },
+      {
+       "id": "adenosquamous_carcinomas",
+       "label": "Adenoskvamozni karcinomi",
+       "label_en": "Adenosquamous Carcinomas"
+      },
+      {
+       "id": "nut_carcinomas",
+       "label": "NUT karcinomi",
+       "label_en": "NUT Carcinomas"
+      },
+      {
+       "id": "salivary_gland_like_carcinomas",
+       "label": "Karcinomi nalik karcinomima pljuvačnih žlezda",
+       "label_en": "Salivary gland-like Carcinomas"
+      },
+      {
+       "id": "undifferentiated_carcinomas",
+       "label": "Nediferentovani karcinomi",
+       "label_en": "Undifferentiated Carcinomas"
+      },
+      {
+       "id": "thymic_carcinomas",
+       "label": "Karcinomi timusa",
+       "label_en": "Thymic Carcinomas"
+      },
+      {
+       "id": "neuroendocrine_tumors",
+       "label": "Neuroendokrini tumori",
+       "label_en": "Neuroendocrine Tumors"
+      },
+      {
+       "id": "neuroendocrine_carcinomas",
+       "label": "Neuroendokrini karcinomi",
+       "label_en": "Neuroendocrine Carcinomas"
+      },
+      {
+       "id": "other",
+       "label": "Drugo",
+       "label_en": "Other"
+      }
+     ],
+     "hint": "Izabrati grupu histološkog tipa; zatim se prikazuje pitanje te grupe."
     },
     {
      "id": "thymoma",
      "label": "Timom",
      "label_en": "Thymoma",
      "type": "choice",
-     "required": false,
+     "required": true,
      "options": [
       {
        "id": "type_a_thymoma",
@@ -128,7 +192,13 @@
        "label": "Timom sa više od jednog histološkog obrasca",
        "label_en": "Thymoma with more than one histological pattern"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_group",
+      "in": [
+       "thymoma"
+      ]
+     }
     },
     {
      "id": "histological_patterns_present",
@@ -184,7 +254,7 @@
      "label": "Skvamozni karcinomi",
      "label_en": "Squamous Carcinomas",
      "type": "choice",
-     "required": false,
+     "required": true,
      "options": [
       {
        "id": "squamous_cell_carcinoma_nos",
@@ -201,14 +271,20 @@
        "label": "Limfoepitelni karcinom",
        "label_en": "Lymphoepithelial carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_group",
+      "in": [
+       "squamous_carcinomas"
+      ]
+     }
     },
     {
      "id": "adenocarcinomas",
      "label": "Adenokarcinomi",
      "label_en": "Adenocarcinomas",
      "type": "choice",
-     "required": false,
+     "required": true,
      "options": [
       {
        "id": "adenocarcinoma_nos",
@@ -230,42 +306,60 @@
        "label": "Adenokarcinom enteričnog tipa",
        "label_en": "Enteric-type adenocarcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_group",
+      "in": [
+       "adenocarcinomas"
+      ]
+     }
     },
     {
      "id": "adenosquamous_carcinomas",
      "label": "Adenoskvamozni karcinomi",
      "label_en": "Adenosquamous Carcinomas",
      "type": "choice",
-     "required": false,
+     "required": true,
      "options": [
       {
        "id": "adenosquamous_carcinoma",
        "label": "Adenoskvamozni karcinom",
        "label_en": "Adenosquamous carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_group",
+      "in": [
+       "adenosquamous_carcinomas"
+      ]
+     }
     },
     {
      "id": "nut_carcinomas",
      "label": "NUT karcinomi",
      "label_en": "NUT Carcinomas",
      "type": "choice",
-     "required": false,
+     "required": true,
      "options": [
       {
        "id": "nut_carcinoma",
        "label": "NUT karcinom",
        "label_en": "NUT carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_group",
+      "in": [
+       "nut_carcinomas"
+      ]
+     }
     },
     {
      "id": "salivary_gland_like_carcinomas",
      "label": "Karcinomi nalik karcinomima pljuvačnih žlezda",
      "label_en": "Salivary gland-like Carcinomas",
      "type": "choice",
-     "required": false,
+     "required": true,
      "options": [
       {
        "id": "mucoepidermoid_carcinoma",
@@ -282,42 +376,60 @@
        "label": "Sarkomatoidni karcinom",
        "label_en": "Sarcomatoid carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_group",
+      "in": [
+       "salivary_gland_like_carcinomas"
+      ]
+     }
     },
     {
      "id": "undifferentiated_carcinomas",
      "label": "Nediferentovani karcinomi",
      "label_en": "Undifferentiated Carcinomas",
      "type": "choice",
-     "required": false,
+     "required": true,
      "options": [
       {
        "id": "undifferentiated_carcinoma",
        "label": "Nediferentovani karcinom",
        "label_en": "Undifferentiated carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_group",
+      "in": [
+       "undifferentiated_carcinomas"
+      ]
+     }
     },
     {
      "id": "thymic_carcinomas",
      "label": "Karcinomi timusa",
      "label_en": "Thymic Carcinomas",
      "type": "choice",
-     "required": false,
+     "required": true,
      "options": [
       {
        "id": "thymic_carcinoma_nos",
        "label": "Karcinom timusa, NOS",
        "label_en": "Thymic carcinoma, NOS"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_group",
+      "in": [
+       "thymic_carcinomas"
+      ]
+     }
     },
     {
      "id": "neuroendocrine_tumors",
      "label": "Neuroendokrini tumori",
      "label_en": "Neuroendocrine Tumors",
      "type": "choice",
-     "required": false,
+     "required": true,
      "options": [
       {
        "id": "carcinoid_tumor_nos_neuroendoc",
@@ -334,14 +446,20 @@
        "label": "Atipični karcinoid / neuroendokrini tumor, gradus 2",
        "label_en": "Atypical carcinoid / Neuroendocrine tumor, grade 2"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_group",
+      "in": [
+       "neuroendocrine_tumors"
+      ]
+     }
     },
     {
      "id": "neuroendocrine_carcinomas",
      "label": "Neuroendokrini karcinomi",
      "label_en": "Neuroendocrine Carcinomas",
      "type": "choice",
-     "required": false,
+     "required": true,
      "options": [
       {
        "id": "small_cell_carcinoma",
@@ -353,14 +471,20 @@
        "label": "Krupnoćelijski neuroendokrini karcinom",
        "label_en": "Large cell neuroendocrine carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_group",
+      "in": [
+       "neuroendocrine_carcinomas"
+      ]
+     }
     },
     {
      "id": "other",
      "label": "Drugo",
      "label_en": "Other",
      "type": "choice",
-     "required": false,
+     "required": true,
      "options": [
       {
        "id": "other_histologic_type_not_list",
@@ -374,7 +498,13 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_group",
+      "in": [
+       "other"
+      ]
+     }
     },
     {
      "id": "histologic_type_comment",
@@ -1098,8 +1228,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
@@ -1176,14 +1305,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_tumor_involvement_of_re",

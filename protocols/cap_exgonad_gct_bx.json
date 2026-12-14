@@ -170,15 +170,35 @@
      "label": "Histološki tip",
      "label_en": "Histologic Type",
      "type": "header",
-     "required": true,
+     "required": false,
      "note": "D"
+    },
+    {
+     "id": "histologic_type_group",
+     "label": "Grupa histološkog tipa",
+     "label_en": "Histologic Type Group",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "teratoma",
+       "label": "Teratom",
+       "label_en": "Teratoma"
+      },
+      {
+       "id": "malignant_germ_cell",
+       "label": "Maligne germinativne ćelije",
+       "label_en": "Malignant Germ Cell"
+      }
+     ],
+     "hint": "Izabrati grupu histološkog tipa; zatim se prikazuje pitanje te grupe."
     },
     {
      "id": "teratoma",
      "label": "Teratom",
      "label_en": "Teratoma",
      "type": "choice",
-     "required": false,
+     "required": true,
      "options": [
       {
        "id": "mature_teratoma",
@@ -197,7 +217,12 @@
        "input": "text"
       }
      ],
-     "hint": "Histološki tip je jedan odgovor: ili teratom, ili maligni tumor germinativnih ćelija (ispod)."
+     "show_if": {
+      "item": "histologic_type_group",
+      "in": [
+       "teratoma"
+      ]
+     }
     },
     {
      "id": "percentage_of_teratoma_composed_of_immat",
@@ -279,12 +304,11 @@
       }
      ],
      "show_if": {
-      "not": {
-       "item": "teratoma",
-       "answered": true
-      }
-     },
-     "hint": "Prikazuje se kada teratom nije odabran; obavezno ako histološki tip nije teratom."
+      "item": "histologic_type_group",
+      "in": [
+       "malignant_germ_cell"
+      ]
+     }
     },
     {
      "id": "histologic_type_comment",

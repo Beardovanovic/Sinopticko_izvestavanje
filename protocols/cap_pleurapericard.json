@@ -1154,14 +1154,12 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (lokalizovani pleuralni mezoteliom)",
-       "label_en": "pT not assigned (localized pleural mesothelioma)",
-       "code": "pTX"
+       "label_en": "pT not assigned (localized pleural mesothelioma)"
       },
       {
        "id": "pt_not_assigned_2",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
@@ -1226,20 +1224,17 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (lokalizovani pleuralni mezoteliom)",
-       "label_en": "pN not assigned (localized pleural mesothelioma)",
-       "code": "pNX"
+       "label_en": "pN not assigned (localized pleural mesothelioma)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_3",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_tumor_involvement_of_re",
