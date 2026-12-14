@@ -3,13 +3,13 @@
  "title": "Mokraćna bešika – cistektomija",
  "report_title": "Sinoptički izveštaj: mokraćna bešika – cistektomija",
  "source": "CAP Bladder 4.2.0.0",
- "version": "4.2.0.0-sr1-auto",
+ "version": "4.2.0.0-sr2",
  "staging": "AJCC-UICC 8",
  "summary": "tnm",
  "category": "Genitourinarni trakt",
  "kind": "Resekcija",
  "cap_file": "Bladder_4.2.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -54,7 +54,8 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "hint": "Uzorkovati najdublju invaziju, sluznicu dalje od tumora (bočni zidovi, kupola, trigonum), ureteralne i uretralnu marginu; prostatnu uretru sa okolnim parenhimom; sve limfne čvorove (pozitivne – po jedan presek). Posle neoadjuvantne terapije bez vidljive lezije uzorkovati sva mesta bešike."
     }
    ],
    "note": "A"
@@ -121,6 +122,41 @@
      "type": "header",
      "required": true,
      "note": "B"
+    },
+    {
+     "id": "histologic_type_groups",
+     "label": "Histološki tip – grupa",
+     "label_en": "Histologic Type – group",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "urothelial",
+       "label": "Urotelni",
+       "label_en": "Urothelial"
+      },
+      {
+       "id": "squamous",
+       "label": "Skvamozna",
+       "label_en": "Squamous"
+      },
+      {
+       "id": "glandular",
+       "label": "Žlezdana",
+       "label_en": "Glandular"
+      },
+      {
+       "id": "m_llerian",
+       "label": "Milerovski",
+       "label_en": "Müllerian"
+      },
+      {
+       "id": "neuroendocrine",
+       "label": "Neuroendokrino",
+       "label_en": "Neuroendocrine"
+      }
+     ],
+     "hint": "Izabrati grupu koja odgovara tumoru; više grupa samo kod mešanih tumora (svaku komponentu navesti). Čist skvamocelularni karcinom, adenokarcinom ili Milerov tip samo kada nema urotelne komponente (papilarne, invazivne ili CIS); inače je to urotelni karcinom sa divergentnom diferencijacijom. Podtipovi sarkomatoidni, mikropapilarni i plazmacitoidni su agresivniji."
     },
     {
      "id": "urothelial",
@@ -214,7 +250,13 @@
        "label": "Urotelni karcinom sa milerovskom diferencijacijom",
        "label_en": "Urothelial carcinoma with Müllerian differentiation"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "urothelial"
+      ]
+     }
     },
     {
      "id": "squamous",
@@ -238,7 +280,13 @@
        "label": "Skvamocelularni karcinom in situ (invazivni karcinom nije identifikovan)",
        "label_en": "Squamous cell carcinoma in situ (no invasive carcinoma identified)"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "squamous"
+      ]
+     }
     },
     {
      "id": "glandular",
@@ -277,7 +325,13 @@
        "label": "Adenokarcinom in situ (invazivni karcinom nije identifikovan)",
        "label_en": "Adenocarcinoma in situ (no invasive carcinoma identified)"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "glandular"
+      ]
+     }
     },
     {
      "id": "m_llerian",
@@ -296,7 +350,13 @@
        "label": "Endometrioidni karcinom",
        "label_en": "Endometrioid carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "m_llerian"
+      ]
+     }
     },
     {
      "id": "neuroendocrine",
@@ -332,7 +392,13 @@
        "label_en": "Carcinoma, type cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "neuroendocrine"
+      ]
+     }
     },
     {
      "id": "specify_percentages_of_histologic_subtyp",
@@ -341,9 +407,27 @@
      "type": "multi",
      "required": false,
      "show_if": {
-      "item": "neuroendocrine",
-      "in": [
-       "carcinoma_type_cannot_be_deter"
+      "any": [
+       {
+        "item": "urothelial",
+        "answered": true
+       },
+       {
+        "item": "squamous",
+        "answered": true
+       },
+       {
+        "item": "glandular",
+        "answered": true
+       },
+       {
+        "item": "m_llerian",
+        "answered": true
+       },
+       {
+        "item": "neuroendocrine",
+        "answered": true
+       }
       ]
      },
      "options": [
@@ -461,7 +545,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Za mešane podtipove, divergentne diferencijacije i druge karcinome."
     },
     {
      "id": "histologic_type_comment",
@@ -477,6 +562,31 @@
      "type": "header",
      "required": true,
      "note": "C"
+    },
+    {
+     "id": "histologic_grade_system",
+     "label": "Histološki gradus – sistem",
+     "label_en": "Histologic Grade – system",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "for_urothelial_carcinoma_other_variants",
+       "label": "Za urotelni karcinom, druge varijante ili divergentnu diferencijaciju",
+       "label_en": "For urothelial carcinoma, other variants, or divergent differentiation"
+      },
+      {
+       "id": "for_squamous_cell_carcinoma_or_adenocarc",
+       "label": "Za skvamocelularni karcinom ili adenokarcinom",
+       "label_en": "For squamous cell carcinoma or adenocarcinoma"
+      },
+      {
+       "id": "other",
+       "label": "Drugo",
+       "label_en": "Other"
+      }
+     ],
+     "hint": "Jedan odgovor ukupno: urotelni karcinom i njegovi podtipovi – nizak / visok gradus; čist skvamocelularni karcinom ili adenokarcinom – G1–G3; inače „Drugo”. Podtipovi invazivnog urotelnog karcinoma su visokog gradusa. Papilarni karcinom niskog gradusa sa manje od 5% visokog gradusa može se opisno navesti."
     },
     {
      "id": "for_urothelial_carcinoma_other_variants",
@@ -495,7 +605,13 @@
        "label": "Visok gradus",
        "label_en": "High-grade"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_grade_system",
+      "in": [
+       "for_urothelial_carcinoma_other_variants"
+      ]
+     }
     },
     {
      "id": "for_squamous_cell_carcinoma_or_adenocarc",
@@ -525,7 +641,13 @@
        "label_en": "GX, cannot be assessed",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_grade_system",
+      "in": [
+       "for_squamous_cell_carcinoma_or_adenocarc"
+      ]
+     }
     },
     {
      "id": "other",
@@ -552,7 +674,13 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_grade_system",
+      "in": [
+       "other"
+      ]
+     }
     },
     {
      "id": "tumor_size",
@@ -694,7 +822,8 @@
        "label": "Nema dokaza primarnog tumora",
        "label_en": "No evidence of primary tumor"
       }
-     ]
+     ],
+     "hint": "pT2 se deli na pT2a/pT2b, pT3 na pT3a (mikroskopski) / pT3b (makroskopski). U divertikulumu nema pT2 (nema muskularis proprije). Prostatna stroma je pT4a samo kod transmuralne invazije iz bešike; invazija strome preko sluznice prostatne uretre se stadijumira posebno po protokolu za uretru (pT2). Za tumore uretralne sluznice i prostatnih duktusa / acinusa koristiti protokol za uretru."
     },
     {
      "id": "lymphatic_and_or_vascular_invasion",
@@ -720,7 +849,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Po potrebi CD31/CD34; artefakt retrakcije je čest (posebno mikropapilarni)."
     },
     {
      "id": "tumor_configuration",
@@ -845,7 +975,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "Kod duboke margine mekog tkiva navesti da li je zahvaćena peritonealna površina i položaj margine ako se može odrediti; kod parcijalne cistektomije proceniti marginu zida bešike. Distalni ureteri se često šalju kao posebne margine."
     },
     {
      "id": "closest_margin_to_invasive_tumor",
@@ -888,10 +1019,10 @@
     },
     {
      "id": "should_be_denoted_here",
-     "label": "treba ovde navesti.",
-     "label_en": "should be denoted here.",
+     "label": "Druga margina (navesti)",
+     "label_en": "Other Margin(s)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status_for_invasive_tumor",
       "in": [
@@ -905,7 +1036,8 @@
        "label_en": "Other margin(s) (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kod parcijalne cistektomije neorijentisan uzorak, kod kog se margine ne mogu odrediti, navesti ovde."
     },
     {
      "id": "distance_from_invasive_tumor_to_closest",
@@ -925,7 +1057,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status_for_invasive_tumor",
       "in": [
@@ -995,10 +1127,10 @@
     },
     {
      "id": "should_be_denoted_here_2",
-     "label": "treba ovde navesti.",
-     "label_en": "should be denoted here.",
+     "label": "Druga margina (navesti)",
+     "label_en": "Other Margin(s)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "margin_status_for_invasive_tumor",
       "in": [
@@ -1012,19 +1144,23 @@
        "label_en": "Other margin(s) (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kod parcijalne cistektomije neorijentisan uzorak, kod kog se margine ne mogu odrediti, navesti ovde."
     },
     {
      "id": "margin_status_for_carcinoma_in_situ_noni",
      "label": "Status margina za karcinom in situ / neinvazivni papilarni urotelni karcinom",
      "label_en": "Margin Status for Carcinoma in Situ / Noninvasive Papillary Urothelial Carcinoma",
      "type": "header",
-     "required": true
+     "required": true,
+     "show_if": {
+      "any": []
+     }
     },
     {
      "id": "non_invasive_tumors_include_flat_urothel",
-     "label": "Neinvazivni tumori uključuju ravni urotelni karcinom in situ i neinvazivni papilarni urotelni karcinom",
-     "label_en": "Non-invasive tumors include flat urothelial carcinoma in situ and non-invasive papillary urothelial carcinoma",
+     "label": "Status margina za karcinom in situ / neinvazivni papilarni urotelni karcinom",
+     "label_en": "Margin Status for Carcinoma in Situ / Noninvasive Papillary Urothelial Carcinoma",
      "type": "choice",
      "required": true,
      "options": [
@@ -1055,7 +1191,8 @@
        "label": "Nije primenljivo",
        "label_en": "Not applicable"
       }
-     ]
+     ],
+     "hint": "Neinvazivni tumori obuhvataju ravni urotelni karcinom in situ i neinvazivni papilarni urotelni karcinom."
     },
     {
      "id": "margin_involved_by_carcinoma_in_situ_non",
@@ -1209,7 +1346,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -1290,7 +1427,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -1605,7 +1742,8 @@
        "label_en": "pT4 (subcategory cannot be determined)",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "Cistoprostatektomija može sadržati tri odvojena primarna tumora (bešika, prostata, uretra) – svaki po svom protokolu."
     },
     {
      "id": "t_suffix",
@@ -1613,7 +1751,7 @@
      "label_en": "T Suffix",
      "type": "choice",
      "required": true,
-     "hint": "obavezno samo ako je primenljivo",
+     "hint": "obavezno samo ako je primenljivo Uz bilo koji T može se dodati „is” za pridruženi karcinom in situ (u komentaru).",
      "options": [
       {
        "id": "not_applicable",
@@ -1814,7 +1952,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
