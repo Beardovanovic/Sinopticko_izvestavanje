@@ -3,13 +3,13 @@
  "title": "Prostata – radikalna prostatektomija",
  "report_title": "Sinoptički izveštaj: prostata – radikalna prostatektomija",
  "source": "CAP Prostate 4.3.0.0",
- "version": "4.3.0.0-sr1-auto",
+ "version": "4.3.0.0-sr2",
  "staging": "AJCC-UICC 8",
  "summary": "tnm",
  "category": "Genitourinarni trakt",
  "kind": "Resekcija",
  "cap_file": "Prostate_4.3.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -40,7 +40,8 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "hint": "Celu spoljašnju površinu obojiti sa najmanje dve boje (levo / desno). Apeks, vrat bešike i spoj semenih kesica sa prostatom ukalupiti u celosti."
     },
     {
      "id": "prostate_size",
@@ -97,6 +98,31 @@
      "note": "B"
     },
     {
+     "id": "histologic_type_groups",
+     "label": "Histološki tip – grupa",
+     "label_en": "Histologic Type – group",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "glandular",
+       "label": "Žlezdana",
+       "label_en": "Glandular"
+      },
+      {
+       "id": "squamous",
+       "label": "Skvamozna",
+       "label_en": "Squamous"
+      },
+      {
+       "id": "neuroendocrine",
+       "label": "Neuroendokrina / drugi tip / tip se ne može odrediti",
+       "label_en": "Neuroendocrine / other type / type cannot be determined"
+      }
+     ],
+     "hint": "Izabrati jednu ili više grupa; čisti neuroendokrini ili skvamocelularni karcinom može biti udružen sa adenokarcinomom (tada označiti obe grupe). Više tipova unutar iste grupe (npr. acinarni i duktalni adenokarcinom) navesti u komentaru histološkog tipa. Protokol se ne primenjuje na urotelni karcinom."
+    },
+    {
      "id": "glandular",
      "label": "Žlezdana",
      "label_en": "Glandular",
@@ -138,7 +164,13 @@
        "label": "Duktalni adenokarcinom",
        "label_en": "Ductal adenocarcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "glandular"
+      ]
+     }
     },
     {
      "id": "squamous",
@@ -162,7 +194,13 @@
        "label": "Bazalnoćelijski (adenoidni cistični) karcinom",
        "label_en": "Basal cell (adenoid cystic) carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "squamous"
+      ]
+     }
     },
     {
      "id": "neuroendocrine",
@@ -203,7 +241,14 @@
        "label_en": "Carcinoma, type cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "neuroendocrine"
+      ]
+     },
+     "hint": "Ova grupa sadrži i „Drugi histološki tip koji nije naveden” i „Karcinom, tip se ne može odrediti”."
     },
     {
      "id": "histologic_type_comment",
@@ -284,7 +329,8 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Gleason skor = primarni + sekundarni obrazac (po površini); gradirati dominantni čvor (ili najznačajniji tumor), skorove više tumora ne usrednjavati. Obrazac 5 <5% kao tercijarni navodi se posebno; ≥5% ulazi kao sekundarni. Gradusna grupa se navodi uz Gleason skor."
     },
     {
      "id": "minor_tertiary_pattern_5",
@@ -298,7 +344,7 @@
        "grade_group_2"
       ]
      },
-     "hint": "obavezno samo ako je primenljivo",
+     "hint": "obavezno samo ako je primenljivo Obrazac 5 manji od 5% kao treći po učestalosti.",
      "options": [
       {
        "id": "not_applicable_not_identified",
@@ -355,7 +401,8 @@
        "label": "Više od 40%",
        "label_en": "Greater than 40%"
       }
-     ]
+     ],
+     "hint": "Kod radikalne prostatektomije preporučeno, nije obavezno."
     },
     {
      "id": "minor_tertiary_pattern_5_2",
@@ -369,7 +416,7 @@
        "grade_group_3"
       ]
      },
-     "hint": "obavezno samo ako je primenljivo",
+     "hint": "obavezno samo ako je primenljivo Obrazac 5 manji od 5% kao treći po učestalosti.",
      "options": [
       {
        "id": "not_applicable_not_identified",
@@ -421,21 +468,44 @@
        "label": "Više od 90%",
        "label_en": "Greater than 90%"
       }
-     ]
+     ],
+     "hint": "Kod radikalne prostatektomije preporučeno, nije obavezno."
     },
     {
      "id": "if_gleason_score_is_greater_than_7_speci",
      "label": "Ako je Gleason skor veći od 7, navesti procenat obrasca 4",
      "label_en": "If Gleason Score is Greater Than 7 Specify Percentage of Pattern 4",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "grade",
+      "in": [
+       "grade_group_4",
+       "grade_group_4_2",
+       "grade_group_4_3",
+       "grade_group_5",
+       "grade_group_5_2",
+       "grade_group_5_3"
+      ]
+     }
     },
     {
      "id": "if_gleason_score_is_greater_than_7_speci_2",
      "label": "Ako je Gleason skor veći od 7, navesti procenat obrasca 5",
      "label_en": "If Gleason Score is Greater Than 7 Specify Percentage of Pattern 5",
      "type": "text",
-     "required": false
+     "required": false,
+     "show_if": {
+      "item": "grade",
+      "in": [
+       "grade_group_4",
+       "grade_group_4_2",
+       "grade_group_4_3",
+       "grade_group_5",
+       "grade_group_5_2",
+       "grade_group_5_3"
+      ]
+     }
     },
     {
      "id": "intraductal_carcinoma",
@@ -460,7 +530,8 @@
        "label": "Ne može se odrediti",
        "label_en": "Cannot be determined"
       }
-     ]
+     ],
+     "hint": "Čist IDC se ne gradira. ISUP preporučuje uključivanje IDC u gradus invazivnog karcinoma, GUPS ne – navesti koji pristup je primenjen. Razlikovati od PIN visokog gradusa i atipične intraduktalne proliferacije (AIP)."
     },
     {
      "id": "idc_incorporated_into_grade",
@@ -515,7 +586,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "ISUP: konfluentna ploča malignih epitelnih ćelija sa više lumena vidljivih na malom uvećanju (x10), bez strome ili mucina između."
     },
     {
      "id": "treatment_effect",
@@ -558,7 +630,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Posle terapije gradus se ne određuje za karcinom sa efektom terapije, ali se može odrediti za karcinom bez tog efekta (de novo)."
     }
    ]
   },
@@ -583,7 +656,8 @@
        "label": "Preko dimenzije",
        "label_en": "Via dimension"
       }
-     ]
+     ],
+     "hint": "Procenat se procenjuje vizuelno; dominantni čvor meriti u najmanje dve dimenzije."
     },
     {
      "id": "estimated_percentage_of_prostate_involve",
@@ -729,7 +803,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Tumor pomešan sa masnim tkivom ili u rastresitom vezivu u ravni masnog tkiva (i bez dodira sa adipocitima), ili u neurovaskularnom snopu; apeks, prednja strana i vrat bešike – izvan granica normalne žlezdane prostate. Tumor među skeletnim mišićem apeksa ili u prednjoj fibromišićnoj stromi nije EPE. Fokalna: nekoliko žlezda ili <1 polje velikog uvećanja u 1–2 preseka; nefokalna: opsežnija."
     },
     {
      "id": "location_of_extraprostatic_extension",
@@ -740,7 +815,8 @@
      "show_if": {
       "item": "extraprostatic_extension",
       "in": [
-       "cannot_be_determined"
+       "present_focal",
+       "present_nonfocal"
       ]
      },
      "options": [
@@ -842,7 +918,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Neoplastične žlezde u debelim isprepletanim glatkomišićnim snopovima vrata bešike bez benignih žlezda prostate; mikroskopska invazija = pT3a."
     },
     {
      "id": "seminal_vesicle_invasion",
@@ -882,7 +959,8 @@
        "label": "Semena kesica nije prisutna (napomena H)",
        "label_en": "No seminal vesicle present (Note H)"
       }
-     ]
+     ],
+     "hint": "Invazija mišićnog zida ekstraprostatičnog dela semene kesice (pT3b); intraprostatična semena kesica i ejakulatorni kanal nisu pT3b."
     },
     {
      "id": "lymphatic_and_or_vascular_invasion",
@@ -961,7 +1039,8 @@
        "label": "Invazivni karcinom prisutan na margini",
        "label_en": "Invasive carcinoma present at margin"
       }
-     ]
+     ],
+     "hint": "Pozitivna samo kada tumor dodiruje tuš; pozitivna margina nije EPE (incizija u prostatu = „pT2+”). Navesti da li je margina incizijska ili u području EPE."
     },
     {
      "id": "linear_length_of_margin_involved_by_carc",
@@ -999,7 +1078,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Ukupna dužina 3 mm je prognostička granica."
     },
     {
      "id": "focality_of_margin_involvement",
@@ -1180,7 +1260,8 @@
        "label": "Obrazac 5",
        "label_en": "Pattern 5"
       }
-     ]
+     ],
+     "hint": "Obrazac 4 ili 5 na margini udvostručava rizik PSA recidiva; preporučuje se navesti."
     },
     {
      "id": "margin_comment",
@@ -1230,7 +1311,8 @@
        "label_en": "Regional lymph nodes present – cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Regionalni čvorovi prave karlice (ispod bifurkacije zajedničkih ilijačnih arterija): karlični NOS, hipogastrični, obturatorni, ilijačni, sakralni; lateralnost ne menja N. Zajednički ilijačni, ingvinalni, paraaortni i drugi = udaljeni (M1a)."
     },
     {
      "id": "number_of_lymph_nodes_with_tumor",
@@ -1680,7 +1762,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -1761,7 +1843,7 @@
      "label": "Navesti u milimetrima (mm)",
      "label_en": "Specify in Millimeters (mm)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -2015,7 +2097,8 @@
        "label_en": "pT4: Tumor is fixed or invades adjacent structures other than seminal vesicles such as external sphincter, rectum, bladder, levator muscles, and / or pelvic wall",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "Nema patološke T1 kategorije; tumor ograničen na prostatu = pT2 bez obzira na količinu i raspored."
     },
     {
      "id": "t_suffix",
@@ -2074,7 +2157,7 @@
      "label_en": "pM Category",
      "type": "choice",
      "required": true,
-     "hint": "obavezno samo ako je patološki potvrđeno",
+     "hint": "obavezno samo ako je patološki potvrđeno Kod više mesta metastaza koristi se najviša kategorija (M1c je najviša).",
      "options": [
       {
        "id": "not_applicable_pm_cannot_be_de",
@@ -2211,7 +2294,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
