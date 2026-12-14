@@ -404,3 +404,19 @@ def test_s26_salivary_pt_from_extent(P, ext, code):
     a = {"tumor_size": "greatest_dimension_in_centimet", "tumor_size:greatest_dimension_in_centimet": "15",
          "macroscopic_tumor_extent": ext}
     assert _sug(P["hn_salivary_res"], a, "pt_category") == code
+
+
+# ------------------------------------------------------------------ myxoid liposarcoma cutoff (Bojan's card 14 Dec)
+def test_myxoid_lps_5_percent_cutoff_names_who(P):
+    p = P["soft_tissue"]
+    a = {"histologic_type": "adipocytic_tumors_myxoid_lipos"}
+    item = p.item("percentage_of_hypercellular_areas")
+    if item.type == "number":
+        hi, lo = {"percentage_of_hypercellular_areas": "5"}, {"percentage_of_hypercellular_areas": "4"}
+    else:
+        o = item.options[0].id
+        hi = {"percentage_of_hypercellular_areas": o, f"percentage_of_hypercellular_areas:{o}": "5"}
+        lo = {"percentage_of_hypercellular_areas": o, f"percentage_of_hypercellular_areas:{o}": "4"}
+    r = autocalc.st_differentiation({**a, **hi}, p)
+    assert r[0] == "3" and "SZO" in r[1]
+    assert autocalc.st_differentiation({**a, **lo}, p)[0] == "2"
