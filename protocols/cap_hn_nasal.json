@@ -369,19 +369,9 @@
       }
      ],
      "show_if": {
-      "any": [
-       {
-        "item": "histologic_type",
-        "in": [
-         "carcinomas"
-        ]
-       },
-       {
-        "not": {
-         "item": "histologic_type",
-         "answered": true
-        }
-       }
+      "item": "histologic_type",
+      "in": [
+       "carcinomas"
       ]
      },
      "hint": "CAP za podtipove skvamocelularnog karcinoma dozvoljava više odgovora; ostale navesti u komentaru histološkog tipa."
@@ -425,19 +415,9 @@
       }
      ],
      "show_if": {
-      "any": [
-       {
-        "item": "histologic_type",
-        "in": [
-         "neuroendocrine"
-        ]
-       },
-       {
-        "not": {
-         "item": "histologic_type",
-         "answered": true
-        }
-       }
+      "item": "histologic_type",
+      "in": [
+       "neuroendocrine"
       ]
      }
     },
@@ -506,19 +486,9 @@
       }
      ],
      "show_if": {
-      "any": [
-       {
-        "item": "histologic_type",
-        "in": [
-         "other"
-        ]
-       },
-       {
-        "not": {
-         "item": "histologic_type",
-         "answered": true
-        }
-       }
+      "item": "histologic_type",
+      "in": [
+       "other"
       ]
      }
     },
