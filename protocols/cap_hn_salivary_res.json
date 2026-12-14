@@ -3,13 +3,13 @@
  "title": "Pljuvačne žlezde",
  "report_title": "Sinoptički izveštaj: pljuvačne žlezde",
  "source": "CAP HN.Salivary.Res 1.0.0.0",
- "version": "1.0.0.0-sr1-auto",
+ "version": "1.0.0.0-sr2",
  "staging": "AJCC 9",
  "summary": "tnm",
  "category": "Glava i vrat",
  "kind": "Resekcija",
  "cap_file": "HN.Salivary.Res_1.0.0.0.REL_CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -20,8 +20,26 @@
      "id": "procedure",
      "label": "Procedura",
      "label_en": "Procedure",
-     "type": "header",
-     "required": true
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "major_salivary_glands",
+       "label": "Velike pljuvačne žlezde",
+       "label_en": "Major Salivary Glands"
+      },
+      {
+       "id": "minor_salivary_glands",
+       "label": "Male pljuvačne žlezde",
+       "label_en": "Minor Salivary Glands"
+      },
+      {
+       "id": "other",
+       "label": "Drugo",
+       "label_en": "Other"
+      }
+     ],
+     "hint": "Izabrati sve grupe koje se odnose na preparat; u svakoj grupi izabrati proceduru (dodatne procedure iz iste grupe navesti pod Drugo)."
     },
     {
      "id": "major_salivary_glands",
@@ -60,7 +78,13 @@
        "label": "Sublingvalna žlezda, resekcija",
        "label_en": "Sublingual gland, resection"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "procedure",
+      "in": [
+       "major_salivary_glands"
+      ]
+     }
     },
     {
      "id": "minor_salivary_glands",
@@ -135,7 +159,13 @@
        "label": "Laringofaringektomija",
        "label_en": "Laryngopharyngectomy"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "procedure",
+      "in": [
+       "minor_salivary_glands"
+      ]
+     }
     },
     {
      "id": "other",
@@ -173,7 +203,13 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "procedure",
+      "in": [
+       "other"
+      ]
+     }
     }
    ],
    "note": "A"
@@ -188,7 +224,7 @@
      "label_en": "Multiple Primary Sites (e.g., lower gingiva and floor of mouth)",
      "type": "choice",
      "required": true,
-     "hint": "obavezno samo ako je primenljivo",
+     "hint": "Obavezno samo ako je primenljivo. Za svako primarno mesto popuniti poseban šablon.",
      "options": [
       {
        "id": "not_applicable_present",
@@ -233,9 +269,22 @@
      "id": "tumor_site",
      "label": "Lokalizacija tumora",
      "label_en": "Tumor Site",
-     "type": "header",
+     "type": "choice",
      "required": true,
-     "note": "A"
+     "note": "A",
+     "options": [
+      {
+       "id": "major_salivary_gland",
+       "label": "Velika pljuvačna žlezda",
+       "label_en": "Major Salivary Gland"
+      },
+      {
+       "id": "minor_salivary_gland",
+       "label": "Mala pljuvačna žlezda",
+       "label_en": "Minor Salivary Gland"
+      }
+     ],
+     "hint": "Velike: parotidna, submandibularna, sublingvalna žlezda; male: sluznične (seromucinozne) žlezde gornjeg aerodigestivnog trakta do traheje i cervikalnog jednjaka. Spoljašnje uvo i ušni kanal: šablon za kožni karcinom."
     },
     {
      "id": "major_salivary_gland",
@@ -279,7 +328,13 @@
        "label_en": "Sublingual gland",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "tumor_site",
+      "in": [
+       "major_salivary_gland"
+      ]
+     }
     },
     {
      "id": "minor_salivary_gland",
@@ -354,7 +409,13 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "tumor_site",
+      "in": [
+       "minor_salivary_gland"
+      ]
+     }
     },
     {
      "id": "tumor_subsite",
@@ -957,8 +1018,21 @@
        "id": "sialoblastoma",
        "label": "Sijaloblastom",
        "label_en": "Sialoblastoma"
+      },
+      {
+       "id": "other_histologic_type_not_list",
+       "label": "Drugi histološki tip koji nije naveden (navesti)",
+       "label_en": "Other histologic type not listed (specify)",
+       "input": "text"
+      },
+      {
+       "id": "carcinoma_type_cannot_be_deter",
+       "label": "Karcinom, tip se ne može odrediti",
+       "label_en": "Carcinoma, type cannot be determined",
+       "input": "text"
       }
-     ]
+     ],
+     "hint": "SZO klasifikacija. Karcinom ex pleomorfni adenom se prema AJCC verziji 9 beleži posebno, uz arhitektonski tip i tip maligne komponente. Adenoidno-cistični karcinom: izabrati preovlađujući obrazac, osim ako je solidna komponenta >30% (tada solidni). Merkelov i skvamocelularni karcinom parotide su najčešće metastaze. Neuroendokrine neoplazme: mukozni ili kožni (Merkel) šablon."
     },
     {
      "id": "architectural_type",
@@ -975,8 +1049,8 @@
     },
     {
      "id": "required_in_addition_to_carcinoma_type",
-     "label": "Obavezno uz tip karcinoma",
-     "label_en": "Required in addition to carcinoma type",
+     "label": "Arhitektonski tip",
+     "label_en": "Architectural Type",
      "type": "choice",
      "required": true,
      "show_if": {
@@ -1006,7 +1080,8 @@
        "label": "Proširenost se ne može odrediti",
        "label_en": "Extent cannot be determined"
       }
-     ]
+     ],
+     "hint": "Obavezno uz tip karcinoma. Intrakapsularni i minimalno invazivni samo kod jednonodularnih tumora sa jasnom granicom čija je cela ivica pregledana mikroskopski; granica minimalne invazije nije utvrđena (obično 4–6 mm)."
     },
     {
      "id": "malignant_component_histologic_type",
@@ -1151,7 +1226,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Papilarna komponenta >10% je nepovoljan prognostički znak."
     },
     {
      "id": "percentage_of_cribriform_component_for_p",
@@ -1184,28 +1260,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
-    },
-    {
-     "id": "other_2",
-     "label": "Drugo",
-     "label_en": "Other",
-     "type": "choice",
-     "required": true,
-     "options": [
-      {
-       "id": "other_histologic_type_not_list",
-       "label": "Drugi histološki tip koji nije naveden (navesti)",
-       "label_en": "Other histologic type not listed (specify)",
-       "input": "text"
-      },
-      {
-       "id": "carcinoma_type_cannot_be_deter",
-       "label": "Karcinom, tip se ne može odrediti",
-       "label_en": "Carcinoma, type cannot be determined",
-       "input": "text"
-      }
-     ]
+     ],
+     "hint": "Kribriformna komponenta >30% je nepovoljan prognostički znak."
     },
     {
      "id": "histologic_type_comment",
@@ -1221,7 +1277,7 @@
      "type": "choice",
      "required": true,
      "note": "B",
-     "hint": "obavezno samo ako je primenljivo",
+     "hint": "Obavezno samo ako je primenljivo. CAP tabela 1: nisko agresivni – mukoepidermoidni niskog (i srednjeg*) gradusa, konvencionalni acinusni, sekretorni, mikrosekretorni, polimorfni (konvencionalni i kribriformni), hijalinizujući svetloćelijski, bazalnoćelijski, epitelno-mioepitelni, mioepitelni i sebacealni niskog gradusa, tubularni/kribriformni adenoidno-cistični, intraduktalni, mucinozni IPMN tip, sklerozirajući mikrocistični, sijaloblastom; visoko agresivni – visok gradus / visokogradusna transformacija bilo kog tipa, solidni adenoidno-cistični, karcinosarkom, karcinom pljuvačnih kanala, mucinozni NOS / koloidni, limfoepitelni. Ex pleomorfni adenom prema tipu i proširenosti; NOS prema gradusu.",
      "options": [
       {
        "id": "not_applicable",
@@ -1262,78 +1318,42 @@
        "id": "no_gross_extraparenchymal_exte",
        "label": "Bez makroskopskog ekstraparenhimskog širenja (za velike pljuvačne žlezde)",
        "label_en": "No gross extraparenchymal extension (for major salivary glands)"
-      }
-     ]
-    },
-    {
-     "id": "pt3",
-     "label": "pT3",
-     "label_en": "pT3",
-     "type": "choice",
-     "required": true,
-     "options": [
+      },
       {
        "id": "extraparenchymal_soft_tissue",
-       "label": "Ekstraparenhimsko meko tkivo",
-       "label_en": "Extraparenchymal soft tissue"
-      }
-     ]
-    },
-    {
-     "id": "pt4a",
-     "label": "pT4a",
-     "label_en": "pT4a",
-     "type": "choice",
-     "required": true,
-     "options": [
+       "label": "Ekstraparenhimsko meko tkivo (pT3)",
+       "label_en": "Extraparenchymal soft tissue (pT3)"
+      },
       {
        "id": "facial_nerve",
-       "label": "Facijalni nerv",
-       "label_en": "Facial nerve"
+       "label": "Facijalni nerv (pT4a)",
+       "label_en": "Facial nerve (pT4a)"
       },
       {
        "id": "skin",
-       "label": "Koža",
-       "label_en": "Skin"
+       "label": "Koža (pT4a)",
+       "label_en": "Skin (pT4a)"
       },
       {
        "id": "ear_canal",
-       "label": "Slušni kanal",
-       "label_en": "Ear canal"
-      }
-     ]
-    },
-    {
-     "id": "pt4b",
-     "label": "pT4b",
-     "label_en": "pT4b",
-     "type": "choice",
-     "required": true,
-     "options": [
+       "label": "Slušni kanal (pT4a)",
+       "label_en": "Ear canal (pT4a)"
+      },
       {
        "id": "skull_base",
-       "label": "Baza lobanje",
-       "label_en": "Skull base"
+       "label": "Baza lobanje (pT4b)",
+       "label_en": "Skull base (pT4b)"
       },
       {
        "id": "pterygoid_plates",
-       "label": "Pterigoidne ploče",
-       "label_en": "Pterygoid plates"
+       "label": "Pterigoidne ploče (pT4b)",
+       "label_en": "Pterygoid plates (pT4b)"
       },
       {
        "id": "carotid_artery_encasement",
-       "label": "Obuhvatanje karotidne arterije",
-       "label_en": "Carotid artery encasement"
-      }
-     ]
-    },
-    {
-     "id": "other_3",
-     "label": "Drugo",
-     "label_en": "Other",
-     "type": "choice",
-     "required": true,
-     "options": [
+       "label": "Obuhvatanje karotidne arterije (pT4b)",
+       "label_en": "Carotid artery encasement (pT4b)"
+      },
       {
        "id": "other",
        "label": "Drugo (navesti)",
@@ -1346,7 +1366,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Ekstraparenhimsko širenje (pT3) je kliničko ili makroskopsko širenje u meko tkivo ili nerv kod velikih žlezda; samo mikroskopski nalaz se ne računa. Male žlezde: pT1–pT3 samo prema veličini."
     },
     {
      "id": "lymphatic_and_or_vascular_invasion",
@@ -1399,7 +1420,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Posebno invazija facijalnog nerva; prečnik zahvaćenog nerva može biti važan kod adenoidno-cističnog karcinoma."
     },
     {
      "id": "extent_type_of_perineural_invasion",
@@ -1429,7 +1451,8 @@
        "label": "Intraneuralno",
        "label_en": "Intraneural"
       }
-     ]
+     ],
+     "hint": "Izabrati najagresivniji tip."
     },
     {
      "id": "specify_diameter_of_involved_nerve_in_mi",
@@ -1504,10 +1527,10 @@
     },
     {
      "id": "specify_in_millimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost invazivnog tumora od najbliže margine preparata",
+     "label_en": "Distance from Invasive Tumor to Closest Specimen Margin",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "specimen_margin_status",
       "in": [
@@ -1704,10 +1727,10 @@
     },
     {
      "id": "specify_in_millimeters_2",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost invazivnog tumora od prave površine margine (za orijentisane preparate sečene upravno)",
+     "label_en": "Distance from Invasive Tumor to True Margin Surface (pertinent to oriented specimens which are sectioned perpendicularly)",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "tumor_bed_margin_status_for_invasive_tum",
       "in": [
@@ -1823,7 +1846,8 @@
        "label_en": "Regional lymph nodes present – cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Čvor zahvaćen direktnim širenjem tumora računa se kao pozitivan (navesti broj takvih čvorova). Izolovane tumorske ćelije (≤0,2 mm) = pN0. Čvorovi u srednjoj liniji smatraju se ipsilateralnim. Nivo VII (gornji medijastinalni) je regionalan, ostali medijastinalni čvorovi su udaljene metastaze. Intraparotidni čvor zahvaćen direktnim širenjem tumora NE računa se kao pozitivan (navesti broj takvih čvorova); intraparotidni čvor zahvaćen limfogeno računa se. Tumor nastao u pljuvačnom tkivu unutar čvora nije metastaza."
     },
     {
      "id": "number_of_lymph_nodes_with_tumor",
@@ -1987,10 +2011,10 @@
     },
     {
      "id": "specify_in_centimeters",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Veličina najvećeg metastatskog depozita u limfnom čvoru",
+     "label_en": "Size of Largest Nodal Metastatic Deposit",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "regional_lymph_node_status",
       "in": [
@@ -2038,7 +2062,8 @@
        "label_en": "Cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Meri se najveći poprečni prečnik metastatskog depozita (ne samog limfnog čvora). Veličina više nije deo N klasifikacije (AJCC v9), korisna je za kliničku korelaciju."
     },
     {
      "id": "extranodal_extension",
@@ -2070,7 +2095,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Kao pozitivno beležiti samo definitivno ENE (kriterijumi HNCIG / HN-CLEAR). 'Matirani' čvorovi (tumor prelazi iz čvora u čvor) i depoziti u mekom tkivu = ENE pozitivno; srasli čvorovi bez prelaska tumora preko kapsule, ekstranodalna limfovaskularna i perineuralna invazija = ENE negativno."
     },
     {
      "id": "distance_of_ene_from_lymph_node_capsule",
@@ -2087,10 +2113,10 @@
     },
     {
      "id": "specify_in_millimeters_3",
-     "label": "Navesti u milimetrima (mm)",
-     "label_en": "Specify in Millimeters (mm)",
+     "label": "Udaljenost ENE od kapsule limfnog čvora",
+     "label_en": "Distance of ENE from Lymph Node Capsule",
      "type": "choice",
-     "required": true,
+     "required": false,
      "show_if": {
       "item": "extranodal_extension",
       "in": [
@@ -2174,7 +2200,8 @@
        "label_en": "Cannot be determined (explain)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Prema AJCC verziji 9, za pN0 je potrebno najmanje 6 pregledanih limfnih čvorova."
     },
     {
      "id": "regional_lymph_node_comment",
@@ -2281,8 +2308,7 @@
       {
        "id": "pt_not_assigned",
        "label": "pT nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pT not assigned (cannot be determined based on available pathological information)",
-       "code": "pTX"
+       "label_en": "pT not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pt0_no_evidence_of_primary_tum",
@@ -2332,7 +2358,8 @@
        "label_en": "pT4 (subcategory cannot be determined)",
        "code": "pT4"
       }
-     ]
+     ],
+     "hint": "Kost nije \"invazija kosti\" za pT kod: razaranja sopstvene kosti sinusa kod sinonazalnih tumora, erozije kortikalne kosti i primarnih intraosealnih tumora. pTis koristiti retko (intrakapsularni ex pleomorfni adenom duktalnog fenotipa, intraduktalni karcinom). Male žlezde, traheja, cervikalni jednjak i intraosealni tumori: pT1–pT3 samo prema veličini."
     },
     {
      "id": "t_suffix",
@@ -2364,14 +2391,12 @@
       {
        "id": "pn_not_assigned",
        "label": "pN nije dodeljen (limfni čvorovi nisu dostavljeni ili nađeni)",
-       "label_en": "pN not assigned (no nodes submitted or found)",
-       "code": "pNX"
+       "label_en": "pN not assigned (no nodes submitted or found)"
       },
       {
        "id": "pn_not_assigned_2",
        "label": "pN nije dodeljen (ne može se odrediti na osnovu dostupnih patoloških podataka)",
-       "label_en": "pN not assigned (cannot be determined based on available pathological information)",
-       "code": "pNX"
+       "label_en": "pN not assigned (cannot be determined based on available pathological information)"
       },
       {
        "id": "pn0_no_tumor_involvement_of_re",
@@ -2391,7 +2416,8 @@
        "label_en": "pN2: Tumor involvement of greater than 3 lymph nodes OR Tumor involvement of any lymph node(s) with definitive pathological extranodal extension",
        "code": "pN2"
       }
-     ]
+     ],
+     "hint": "AJCC verzija 9: 1–3 čvora bez definitivnog ENE = pN1; >3 čvora ili bilo koji ENE = pN2; veličina i lateralnost nisu deo N. Za pN0 najmanje 6 pregledanih čvorova."
     },
     {
      "id": "pm_category",
@@ -2426,7 +2452,8 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false,
+     "hint": "Biomarkere izvestiti CAP šablonom za biomarkere glave i vrata; analize u toku navesti ovde."
     }
    ]
   }
