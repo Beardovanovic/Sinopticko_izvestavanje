@@ -1215,7 +1215,7 @@
      "label_en": "Children's Oncology Group Staging System for Pediatric Renal Tumors other than Renal Cell Carcinoma",
      "type": "choice",
      "required": true,
-     "hint": "Lokalni stadijum određuje patolog, uz ogradu da možda ne zna kliničke ili radiološke podatke važne za klinički ili ukupni stadijum (npr. metastatsku bolest). Lokalni stadijum I zahteva sve: bez prodora tumora kroz kapsulu bubrega; bez zahvatanja ekstrarenalnih limfovaskularnih prostora ni limfovaskularnih prostora renalnog sinusa; bez metastaza u limfnim čvorovima. Stadijum IV zahteva hematogene metastaze na bilo kom mestu ili metastaze u limfnim čvorovima van abdominopelvične regije (van drenažnog sistema bubrega, npr. pluća, jetra).",
+     "hint": "Lokalni stadijum određuje patolog, uz ogradu da možda ne zna kliničke ili radiološke podatke važne za klinički ili ukupni stadijum (npr. metastatsku bolest). Lokalni stadijum I zahteva sve: bez prodora tumora kroz kapsulu bubrega; bez zahvatanja ekstrarenalnih limfovaskularnih prostora ni limfovaskularnih prostora renalnog sinusa; bez metastaza u limfnim čvorovima. Stadijum IV zahteva hematogene metastaze na bilo kom mestu ili metastaze u limfnim čvorovima van abdominopelvične regije (van drenažnog sistema bubrega, npr. pluća, jetra). Opcije „Lokalni stadijum II/III: … – kriterijum” su stari oblik unosa (zbog sačuvanih nalaza); za nov nalaz izabrati sam stadijum, pa kriterijume ispod.",
      "options": [
       {
        "id": "not_applicable",
@@ -1497,7 +1497,7 @@
      "label_en": "International Society of Pediatric Oncology Staging for Wilms Tumor Treated with Preoperative Chemotherapy",
      "type": "choice",
      "required": true,
-     "hint": "Lokalni stadijum I zahteva sve: bez prodora tumora kroz kapsulu bubrega; bez zahvatanja ekstrarenalnih limfovaskularnih prostora ni limfovaskularnih prostora renalnog sinusa; bez metastaza u limfnim čvorovima. U SIOP stadijumu vijabilni tumor u perirenalnom masnom tkivu dozvoljen je u stadijumu I ako je okružen fibroznom pseudokapsulom i ne dopire do spoljne površine.",
+     "hint": "Lokalni stadijum I zahteva sve: bez prodora tumora kroz kapsulu bubrega; bez zahvatanja ekstrarenalnih limfovaskularnih prostora ni limfovaskularnih prostora renalnog sinusa; bez metastaza u limfnim čvorovima. U SIOP stadijumu vijabilni tumor u perirenalnom masnom tkivu dozvoljen je u stadijumu I ako je okružen fibroznom pseudokapsulom i ne dopire do spoljne površine. Opcije „Stadijum II/III/IV: … – kriterijum” su stari oblik unosa (zbog sačuvanih nalaza); za nov nalaz izabrati sam stadijum, pa kriterijume ispod.",
      "options": [
       {
        "id": "stage_i_tumor_is_limited_to_th",

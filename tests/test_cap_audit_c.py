@@ -2492,3 +2492,25 @@ def test_c_retyped_items_keep_old_drafts_printable(P):
     t = m.render_text({"site_of_tumor_involvement_in_sample": "bone_marrow",
                        "specify_percent_blasts_blast_equivalents": "oko 30 %"})   # old free text in a number item
     assert "oko 30" in t
+
+
+@pytest.mark.parametrize("pid,iid", [("kidney_wilms", "children_s_oncology_group_staging_system"),
+                                     ("kidney_wilms", "chemotherapy"),
+                                     ("centralnervoussystem_bx_res", "history_of_prior_therapy_for_this_neopla"),
+                                     ("paragang_pheochrom", "functional_status")])
+def test_c_kept_old_combined_options_are_explained(P, pid, iid):
+    """Old combined "answer – sub-answer" options stay (saved drafts use them) next to the new plain answer + list;
+    the form says which way is the old one."""
+    assert "stari oblik unosa" in P[pid].item(iid).hint
+
+
+def test_c_heme_labels_follow_who_names(P):
+    """Serbian labels name the WHO entities; label_en keeps CAP's own (mis)print (card to Bojan, 14 Dec 2026)."""
+    m = P["heme_myeloid_mixed_amb_bx_res"]
+    cap = {"Myelodysplastic neoplasm with neutrophilia", "Myelodysplastic neoplasm with SF3B1 mutation and thrombocytosis",
+           "Myelodysplastic neoplasm, NOS"}
+    labels = [o.label for it in m.items() if "mijeloproliferativne" in it.label for o in it.options if o.label_en in cap]
+    assert len(labels) == 3
+    assert labels and all(x.startswith("Mijelodisplastična / mijeloproliferativna neoplazma") for x in labels)
+    o = next(it.option("klkf2_mutation") for it in P["heme_lymphoid_bx_res"].items() if it.option("klkf2_mutation"))
+    assert o.label == "Mutacija KLF2 (navesti)" and o.label_en == "KLKF2 mutation (specify)"

@@ -1586,7 +1586,7 @@
       },
       {
        "id": "klkf2_mutation",
-       "label": "Mutacija KLKF2 (navesti)",
+       "label": "Mutacija KLF2 (navesti)",
        "label_en": "KLKF2 mutation (specify)",
        "input": "text"
       },

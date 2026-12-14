@@ -505,17 +505,17 @@
       },
       {
        "id": "myelodysplastic_neoplasm_with",
-       "label": "Mijelodisplastična neoplazma sa neutrofilijom",
+       "label": "Mijelodisplastična / mijeloproliferativna neoplazma sa neutrofilijom",
        "label_en": "Myelodysplastic neoplasm with neutrophilia"
       },
       {
        "id": "myelodysplastic_neoplasm_with_2",
-       "label": "Mijelodisplastična neoplazma sa mutacijom SF3B1 i trombocitozom",
+       "label": "Mijelodisplastična / mijeloproliferativna neoplazma sa mutacijom SF3B1 i trombocitozom",
        "label_en": "Myelodysplastic neoplasm with SF3B1 mutation and thrombocytosis"
       },
       {
        "id": "myelodysplastic_neoplasm_nos",
-       "label": "Mijelodisplastična neoplazma, NOS",
+       "label": "Mijelodisplastična / mijeloproliferativna neoplazma, NOS",
        "label_en": "Myelodysplastic neoplasm, NOS"
       },
       {

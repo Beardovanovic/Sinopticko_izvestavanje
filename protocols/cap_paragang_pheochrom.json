@@ -91,7 +91,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Opcije „Biohemijski funkcionalan – …” su stari oblik unosa (zbog sačuvanih nalaza); za nov nalaz izabrati „Biohemijski funkcionalan”, pa lučene produkte ispod."
     },
     {
      "id": "biochemically_functioning_profile",

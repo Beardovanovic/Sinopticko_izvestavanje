@@ -71,7 +71,8 @@
        "label_en": "Administered – other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Opcije „Primenjena – …” su stari oblik unosa (zbog sačuvanih nalaza); za nov nalaz izabrati „Primenjena”, pa vrstu terapije ispod."
     },
     {
      "id": "administered_therapy_type",
