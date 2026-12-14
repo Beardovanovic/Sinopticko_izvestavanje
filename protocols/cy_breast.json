@@ -1,8 +1,8 @@
 {
  "id": "cy_breast",
- "title": "Dojka – citologija (Jokohama sistem 2020)",
- "report_title": "Citološki nalaz: dojka (Jokohama sistem 2020)",
- "source": "The International Academy of Cytology Yokohama System for Reporting Breast Fine Needle Aspiration Biopsy Cytopathology (2020)",
+ "title": "Dojka – citologija (SZO 2026)",
+ "report_title": "Citološki nalaz: dojka (SZO 2026)",
+ "source": "WHO Reporting System for Breast Cytopathology, 1. izdanje (2026)",
  "version": "1.0.0",
  "staging": "",
  "summary": null,
@@ -10,12 +10,12 @@
  "kind": "Citologija",
  "notes": {
   "A": {
-   "title": "Adekvatnost i trostruki test",
-   "text": "- Nalaz se tumači zajedno sa kliničkim nalazom i imidžingom (trostruki test).\n- Uzorak sa atipičnim ili sumnjivim ćelijama se ne proglašava nedijagnostičkim."
+   "title": "Adekvatnost i trostruki test (SZO 2026)",
+   "text": "- Nalaz se tumači zajedno sa kliničkim nalazom i imidžingom (trostruki test).\n- Solidna promena koja se ne isprazni aspiracijom: orijentaciono bar 7 grupa sa po najmanje 20 epitelnih ćelija.\n- Minimalna celularnost nije potrebna za cistu, apsces ili mastitis, intramamarni limfni čvor, a uz saglasan trostruki test ni za lipom, masnu nekrozu, lezije vretenastih ćelija i hijalinizovan fibroadenom.\n- Svaka atipija (jedarna ili arhitekturna, nekroza bez masne nekroze, acelularan mucin, raspršene sitne vakuolizovane ćelije) svrstava nalaz u Atipično; oskudne ili loše očuvane sumnjive ćelije u Suspektno, nikada u Nedijagnostički.\n- Adekvatan benigni uzorak koji se ne slaže sa kliničkim nalazom ili imidžingom ostaje Benigno, uz komentar o korelaciji.\n- Razlog nedijagnostičkog nalaza se uvek navodi."
   },
   "B": {
-   "title": "Kategorije, rizik maligniteta i preporuke (Jokohama sistem)",
-   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| Nedijagnostički | 10–28 % | korelacija; ponovna punkcija ili iglena (core) biopsija |\n| Benigno | 1–3 % | kod benignog trostrukog testa redovno praćenje |\n| Atipično | približno 17–23 % | iglena (core) biopsija, ponovna punkcija ili kratkoročno praćenje |\n| Suspektno na malignitet | približno 79–92 % | obavezna histološka potvrda (core biopsija) |\n| Maligno | 99–100 % | core biopsija za potvrdu i biomarkere pre lečenja |\n\nRasponi su iz meta-analiza posle objavljivanja sistema."
+   "title": "Kategorije, rizik maligniteta i preporuke (SZO 2026)",
+   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| Nedijagnostički | 0–60,9 % | korelacija; ponovna punkcija ili iglena (core) biopsija; pri niskoj kliničkoj sumnji kontrola za 3–6 meseci |\n| Benigno | 0–11,7 % | korelacija; ako se ne slaže, ponovna punkcija i/ili iglena biopsija; ako se slaže, praćenje |\n| Atipično | 13,0–40,0 % | korelacija; ponovna punkcija i/ili iglena biopsija; pri niskoj kliničkoj sumnji kontrola za 3–6 meseci |\n| Suspektno na malignitet | 45,8–100 % | korelacija; iglena ili hirurška (eksciziona) biopsija; bez iglene biopsije ponovna punkcija ili ekscizija |\n| Maligno | 91,1–100 % | korelacija; ako se klinički nalaz ili imidžing ne slažu, iglena biopsija; ako se slažu, lečenje prema kliničkom stadijumu |\n\nTabela 1.01 knjige SZO 2026 (18 studija sa Jokohama sistemom, čiji je SZO sistem naslednik)."
   }
  },
  "code_rules": [],
@@ -54,6 +54,22 @@
       {
        "id": "fna_palp",
        "label": "Aspiracija tankom iglom, palpatorno"
+      },
+      {
+       "id": "cnb_touch",
+       "label": "Otisak iglene (core) biopsije"
+      },
+      {
+       "id": "nipple_discharge",
+       "label": "Iscedak iz bradavice"
+      },
+      {
+       "id": "nipple_scrape",
+       "label": "Struganje bradavice"
+      },
+      {
+       "id": "implant_effusion",
+       "label": "Izliv oko implantata"
       },
       {
        "id": "other",
@@ -196,7 +212,7 @@
   },
   {
    "id": "diagnosis",
-   "title": "Dijagnostička kategorija (Jokohama sistem)",
+   "title": "Dijagnostička kategorija (SZO 2026)",
    "items": [
     {
      "id": "category",
@@ -265,6 +281,35 @@
        "label": "Reaktivni limfni čvor"
       },
       {
+       "id": "papilloma",
+       "label": "Intraduktalni papilom"
+      },
+      {
+       "id": "granulomatous",
+       "label": "Granulomatozni mastitis"
+      },
+      {
+       "id": "hyperplasia",
+       "label": "Obična epitelna hiperplazija"
+      },
+      {
+       "id": "lactational",
+       "label": "Laktacione promene / laktacioni adenom"
+      },
+      {
+       "id": "gynaecomastia",
+       "label": "Ginekomastija"
+      },
+      {
+       "id": "lipoma",
+       "label": "Lipom"
+      },
+      {
+       "id": "spindle",
+       "label": "Benigna lezija vretenastih ćelija (navesti)",
+       "input": "text"
+      },
+      {
        "id": "other",
        "label": "Drugo (navesti)",
        "input": "text"
@@ -285,7 +330,7 @@
      "options": [
       {
        "id": "proliferative",
-       "label": "Proliferativna epitelna lezija sa atipijom"
+       "label": "Epitelna hiperplazija sa atipijom"
       },
       {
        "id": "papillary",
@@ -293,7 +338,31 @@
       },
       {
        "id": "fibroepithelial",
-       "label": "Fibroepitelna lezija (fibroadenom ili filodes)"
+       "label": "Celularna fibroepitelna lezija (fibroadenom ili benigni filodes tumor)"
+      },
+      {
+       "id": "mucinous",
+       "label": "Mucinozna lezija (ne može se isključiti mucinozni karcinom)"
+      },
+      {
+       "id": "apocrine",
+       "label": "Atipične apokrine ćelije"
+      },
+      {
+       "id": "lobular_type",
+       "label": "Pojedinačne sitne ćelije lobularnog tipa"
+      },
+      {
+       "id": "spindle",
+       "label": "Lezija vretenastih ćelija"
+      },
+      {
+       "id": "necrosis",
+       "label": "Nekroza bez epitelnih ćelija"
+      },
+      {
+       "id": "limited",
+       "label": "Atipija u oskudnom ili artefaktom izmenjenom uzorku"
       },
       {
        "id": "other",
@@ -309,6 +378,45 @@
      }
     },
     {
+     "id": "sub_suspicious",
+     "label": "Suspektno na",
+     "type": "choice",
+     "required": false,
+     "options": [
+      {
+       "id": "carcinoma",
+       "label": "Karcinom"
+      },
+      {
+       "id": "lobular",
+       "label": "Lobularni karcinom"
+      },
+      {
+       "id": "low_grade",
+       "label": "Karcinom niskog gradusa / DCIS"
+      },
+      {
+       "id": "papillary",
+       "label": "Papilarni karcinom"
+      },
+      {
+       "id": "phyllodes",
+       "label": "Filodes tumor (granični ili maligni)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "suspicious"
+      ]
+     }
+    },
+    {
      "id": "sub_malignant",
      "label": "Vrsta malignog tumora",
      "type": "choice",
@@ -316,7 +424,7 @@
      "options": [
       {
        "id": "nst",
-       "label": "Invazivni karcinom, nespecijalni tip",
+       "label": "Karcinom, nespecijalni tip (NST)",
        "icd10": "C50.9"
       },
       {
@@ -327,6 +435,37 @@
       {
        "id": "mucinous",
        "label": "Mucinozni karcinom",
+       "icd10": "C50.9"
+      },
+      {
+       "id": "carcinoma_nos",
+       "label": "Karcinom (tip nije određen)",
+       "icd10": "C50.9"
+      },
+      {
+       "id": "papillary",
+       "label": "Papilarni karcinom",
+       "icd10": "C50.9"
+      },
+      {
+       "id": "metaplastic",
+       "label": "Metaplastični karcinom",
+       "icd10": "C50.9"
+      },
+      {
+       "id": "paget",
+       "label": "Pedžetova bolest bradavice",
+       "icd10": "C50.0"
+      },
+      {
+       "id": "phyllodes_malignant",
+       "label": "Maligni filodes tumor",
+       "icd10": "C50.9"
+      },
+      {
+       "id": "sarcoma",
+       "label": "Sarkom, npr. angiosarkom (navesti)",
+       "input": "text",
        "icd10": "C50.9"
       },
       {
@@ -352,6 +491,70 @@
        "malignant"
       ]
      }
+    },
+    {
+     "id": "nd_reason",
+     "label": "Razlog nedijagnostičkog nalaza",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "scant",
+       "label": "Oskudna celularnost ili acelularan uzorak iz solidne promene"
+      },
+      {
+       "id": "blood",
+       "label": "Krv ili ultrazvučni gel zaklanja ćelije"
+      },
+      {
+       "id": "artefact",
+       "label": "Artefakt (sušenje, gnječenje, debeo razmaz, pare formalina)"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "insufficient"
+      ]
+     },
+     "hint": "SZO: razlog nedijagnostičkog nalaza uvek se navodi u izveštaju"
+    },
+    {
+     "id": "benign_caveat",
+     "label": "Napomena uz benigni nalaz",
+     "type": "multi",
+     "required": false,
+     "options": [
+      {
+       "id": "not_representative",
+       "label": "Materijal možda ne predstavlja leziju viđenu na imidžingu; preporučuje se korelacija sa kliničkim nalazom i imidžingom i dalja dijagnostika"
+      }
+     ],
+     "show_if": {
+      "item": "category",
+      "in": [
+       "benign"
+      ]
+     },
+     "hint": "SZO: kada benigni nalaz ne objašnjava promenu, ostaje Benigno uz ovu napomenu (ne Nedijagnostički)"
+    },
+    {
+     "id": "differential",
+     "label": "Opis atipičnog / suspektnog nalaza i diferencijalna dijagnoza",
+     "type": "text",
+     "show_if": {
+      "item": "category",
+      "in": [
+       "atypical",
+       "suspicious"
+      ]
+     },
+     "hint": "SZO: uvek navesti šta je atipično ili suspektno, diferencijalnu dijagnozu i najverovatniju leziju"
     },
     {
      "id": "micro_description",
@@ -381,10 +584,31 @@
        "input": "text"
       },
       {
+       "id": "microbiology",
+       "label": "Mikrobiologija (kultura, Gram, ZN, PCR) (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "flow",
+       "label": "Protočna citometrija (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "ish",
+       "label": "ISH / FISH (navesti)",
+       "input": "text"
+      },
+      {
+       "id": "molecular",
+       "label": "Molekularno / NGS (navesti)",
+       "input": "text"
+      },
+      {
        "id": "not_done",
        "label": "Nisu rađene"
       }
-     ]
+     ],
+     "hint": "HER2 samo na ćelijskom bloku fiksiranom u formalinu (SZO 2026)"
     }
    ]
   },

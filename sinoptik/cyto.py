@@ -80,12 +80,13 @@ ROM: dict[str, tuple[str, dict[str, tuple[str | None, str]]]] = {
         "v": ("83 %", "operacija"),
         "vi": ("više od 98 %", "operacija"),
     }),
-    "cy_breast": ("Jokohama sistem, meta-analize", {
-        "insufficient": ("10–28 %", "korelacija; ponovna punkcija ili iglena (core) biopsija"),
-        "benign": ("1–3 %", "kod benignog trostrukog testa redovno praćenje"),
-        "atypical": ("približno 17–23 %", "iglena (core) biopsija, ponovna punkcija ili kratkoročno praćenje"),
-        "suspicious": ("približno 79–92 %", "obavezna histološka potvrda (iglena biopsija)"),
-        "malignant": ("99–100 %", "iglena (core) biopsija za potvrdu i biomarkere pre lečenja"),
+    # WHO Reporting System for Breast Cytopathology 2026, Table 1.01 (successor of the IAC Yokohama System 2020)
+    "cy_breast": ("SZO 2026", {
+        "insufficient": ("0–60,9 %", "korelacija; ponovna punkcija ili iglena (core) biopsija; pri niskoj kliničkoj sumnji ponovni klinički i radiološki pregled za 3–6 meseci"),
+        "benign": ("0–11,7 %", "korelacija; ako se nalaz ne slaže, ponovna punkcija i/ili iglena (core) biopsija; ako se slaže, praćenje u odgovarajućem razmaku"),
+        "atypical": ("13,0–40,0 %", "korelacija; ponovna punkcija i/ili iglena (core) biopsija; pri niskoj kliničkoj sumnji ponovni klinički i radiološki pregled za 3–6 meseci"),
+        "suspicious": ("45,8–100 %", "korelacija; iglena (core) ili hirurška (eksciziona) biopsija; kada iglena biopsija nije dostupna, ponovna punkcija ili ekscizija"),
+        "malignant": ("91,1–100 %", "korelacija; ako se klinički nalaz ili imidžing ne slažu, iglena (core) biopsija; ako se slažu, lečenje prema kliničkom stadijumu (biomarkeri na ćelijskom bloku ili iglenoj biopsiji)"),
     }),
     "cy_lymph_node": ("SZO 2024, limfni čvor", LN_ADVICE := {
         "nd": ("34 % (17–67 %)", "korelacija; ponovna punkcija, po mogućstvu uz ROSE i dodatne analize, i razmotriti iglenu (core) biopsiju"),

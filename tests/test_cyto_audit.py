@@ -22,7 +22,7 @@ from sinoptik import cyto  # noqa: E402
 from sinoptik.engine import load_all  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-WHO = ("cy_lung", "cy_pancreatobiliary", "cy_lymph_node", "cy_soft_tissue")
+WHO = ("cy_lung", "cy_pancreatobiliary", "cy_lymph_node", "cy_soft_tissue", "cy_breast")
 
 
 @pytest.fixture(scope="module")
@@ -230,3 +230,31 @@ def test_suggestion_uses_the_case_answers(protocols, rom_on):
     s = suggestion(protocols, "cy_pancreatobiliary", category="atypical", procedure="bile_brush")
     assert "25–77 %" in s
     assert "46–55 %" in suggestion(protocols, "cy_lung", category="atypical", procedure="ttna")
+
+
+# ------------------------------------------------------------------ breast: WHO 2026 (successor of Yokohama 2020)
+@pytest.mark.parametrize("category, figure", [
+    ("insufficient", "0–60,9 %"), ("benign", "0–11,7 %"), ("atypical", "13,0–40,0 %"), ("suspicious", "45,8–100 %"),
+    ("malignant", "91,1–100 %")])
+def test_breast_table_1_01(category, figure):
+    text = rom("cy_breast", category)
+    assert f": {figure}." in text and "(SZO 2026)" in text
+
+
+def test_breast_template_follows_who_2026(protocols, rom_on):
+    p = protocols["cy_breast"]
+    assert "SZO 2026" in p.title and p.source.startswith("WHO Reporting System for Breast Cytopathology")
+    assert [o.id for o in p.item("category").options] == ["insufficient", "benign", "atypical", "suspicious", "malignant"]
+    assert "lečenje prema kliničkom stadijumu" in rom("cy_breast", "malignant")      # not "core biopsy before treatment"
+    assert "ekscizi" in rom("cy_breast", "suspicious")
+    b = p.notes["B"]["text"]
+    for figure in ("0–60,9 %", "0–11,7 %", "13,0–40,0 %", "45,8–100 %", "91,1–100 %"):
+        assert figure in b
+    assert "7 grupa sa po najmanje 20 epitelnih ćelija" in p.notes["A"]["text"]
+    sus = p.item("sub_suspicious")
+    assert p.is_visible(sus, {"category": "suspicious"}) and not p.is_visible(sus, {"category": "malignant"})
+    assert p.is_visible(p.item("nd_reason"), {"category": "insufficient"})
+    labels = {o.id: o.label for o in p.item("sub_malignant").options}
+    assert labels["nst"] == "Karcinom, nespecijalni tip (NST)" and "carcinoma_nos" in labels   # FNAB cannot prove invasion
+    old = {"fibroadenoma", "fibrocystic", "cyst", "fat_necrosis", "mastitis", "lymph_node", "other"}
+    assert old <= {o.id for o in p.item("sub_benign").options}                                # saved answers keep ids
