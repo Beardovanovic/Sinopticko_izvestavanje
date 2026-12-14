@@ -3,13 +3,13 @@
  "title": "Uretra – biopsija",
  "report_title": "Sinoptički izveštaj: uretra – biopsija",
  "source": "CAP Urethra.Bx 4.3.0.0",
- "version": "4.3.0.0-sr1-auto",
+ "version": "4.3.0.0-sr2",
  "staging": "",
  "summary": null,
  "category": "Genitourinarni trakt",
  "kind": "Biopsija",
  "cap_file": "Urethra.Bx_4.3.0.0.REL.CAPCP.docx",
- "auto_converted": true,
+ "auto_converted": false,
  "notes": {},
  "sections": [
   {
@@ -21,14 +21,17 @@
      "label": "Ovaj sinoptički obrazac se preporučuje za izveštavanje o biopsijama, ali nije obavezan za potrebe akreditacije.",
      "label_en": "This case summary is recommended for reporting biopsy specimens but is not required for accreditation purposes.",
      "type": "choice",
-     "required": true,
+     "required": false,
      "options": [
       {
        "id": "urethra",
        "label": "Uretra",
        "label_en": "Urethra"
       }
-     ]
+     ],
+     "show_if": {
+      "any": []
+     }
     }
    ]
   },
@@ -59,7 +62,8 @@
        "label": "Nije navedeno",
        "label_en": "Not specified"
       }
-     ]
+     ],
+     "hint": "Navesti anamnezu: kamen, nedavne procedure na urinarnom traktu, infekcije, opstrukcija, prethodna terapija (intravezikalna ili sistemska hemoterapija, zračenje) – reaktivne promene mogu da liče na malignitet; prethodne neoplazme (tip, mesto, gradus)."
     }
    ],
    "note": "A"
@@ -74,6 +78,31 @@
      "label_en": "Tumor Site",
      "type": "header",
      "required": true
+    },
+    {
+     "id": "tumor_site_groups",
+     "label": "Lokalizacija tumora – grupa",
+     "label_en": "Tumor Site – group",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "male",
+       "label": "Muški",
+       "label_en": "Male"
+      },
+      {
+       "id": "female",
+       "label": "Ženski",
+       "label_en": "Female"
+      },
+      {
+       "id": "other",
+       "label": "Drugo",
+       "label_en": "Other"
+      }
+     ],
+     "hint": "CAP: označiti sve što odgovara. Ako je zahvaćeno više delova uretre unutar iste grupe, ostale navesti u komentaru tumora."
     },
     {
      "id": "male",
@@ -97,7 +126,13 @@
        "label": "Prostatična uretra",
        "label_en": "Prostatic urethra"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "tumor_site_groups",
+      "in": [
+       "male"
+      ]
+     }
     },
     {
      "id": "female",
@@ -116,7 +151,13 @@
        "label": "Zadnja uretra",
        "label_en": "Posterior urethra"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "tumor_site_groups",
+      "in": [
+       "female"
+      ]
+     }
     },
     {
      "id": "other",
@@ -131,7 +172,13 @@
        "label_en": "Urethra, NOS",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "tumor_site_groups",
+      "in": [
+       "other"
+      ]
+     }
     },
     {
      "id": "histologic_type",
@@ -140,6 +187,46 @@
      "type": "header",
      "required": true,
      "note": "B"
+    },
+    {
+     "id": "histologic_type_groups",
+     "label": "Histološki tip – grupa",
+     "label_en": "Histologic Type – group",
+     "type": "multi",
+     "required": true,
+     "options": [
+      {
+       "id": "urothelial",
+       "label": "Urotelni",
+       "label_en": "Urothelial"
+      },
+      {
+       "id": "squamous",
+       "label": "Skvamozna",
+       "label_en": "Squamous"
+      },
+      {
+       "id": "glandular",
+       "label": "Žlezdana",
+       "label_en": "Glandular"
+      },
+      {
+       "id": "m_llerian",
+       "label": "Milerovski",
+       "label_en": "Müllerian"
+      },
+      {
+       "id": "neuroendocrine",
+       "label": "Neuroendokrino",
+       "label_en": "Neuroendocrine"
+      },
+      {
+       "id": "other_2",
+       "label": "Drugo",
+       "label_en": "Other"
+      }
+     ],
+     "hint": "Izabrati grupu koja odgovara tumoru; više grupa samo kod mešanih tumora (svaku komponentu navesti). Čist skvamocelularni karcinom, adenokarcinom ili Milerov tip samo kada nema urotelne komponente (papilarne, invazivne ili CIS); inače je to urotelni karcinom sa divergentnom diferencijacijom. Kod mešanih podtipova i divergentnih diferencijacija navesti svaku komponentu (procenti ispod). Žene: najčešći skvamocelularni karcinom (distalna trećina), zatim urotelni i adenokarcinom (svetloćelijski češći kod žena); muškarci: najčešće bulbomembranozna uretra, većinom skvamocelularni karcinom. Adenokarcinom retko iz Skene / Littre žlezda."
     },
     {
      "id": "urothelial",
@@ -238,7 +325,13 @@
        "label": "Urotelni karcinom sa milerovskom diferencijacijom",
        "label_en": "Urothelial carcinoma with Müllerian differentiation"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "urothelial"
+      ]
+     }
     },
     {
      "id": "squamous",
@@ -267,7 +360,13 @@
        "label": "Skvamocelularni karcinom povezan sa HPV",
        "label_en": "HPV-associated squamous cell carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "squamous"
+      ]
+     }
     },
     {
      "id": "glandular",
@@ -306,7 +405,13 @@
        "label": "Adenokarcinom in situ (invazivni karcinom nije identifikovan)",
        "label_en": "Adenocarcinoma in situ (no invasive carcinoma identified)"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "glandular"
+      ]
+     }
     },
     {
      "id": "m_llerian",
@@ -325,7 +430,13 @@
        "label": "Endometrioidni karcinom",
        "label_en": "Endometrioid carcinoma"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "m_llerian"
+      ]
+     }
     },
     {
      "id": "neuroendocrine",
@@ -349,7 +460,13 @@
        "label": "Dobro diferentovan neuroendokrini tumor",
        "label_en": "Well-differentiated neuroendocrine tumor"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "neuroendocrine"
+      ]
+     }
     },
     {
      "id": "other_2",
@@ -385,7 +502,13 @@
        "label_en": "Carcinoma, type cannot be determined",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_type_groups",
+      "in": [
+       "other_2"
+      ]
+     }
     },
     {
      "id": "specify_percentages_of_histologic_subtyp",
@@ -394,9 +517,31 @@
      "type": "multi",
      "required": false,
      "show_if": {
-      "item": "other_2",
-      "in": [
-       "carcinoma_type_cannot_be_deter"
+      "any": [
+       {
+        "item": "urothelial",
+        "answered": true
+       },
+       {
+        "item": "squamous",
+        "answered": true
+       },
+       {
+        "item": "glandular",
+        "answered": true
+       },
+       {
+        "item": "m_llerian",
+        "answered": true
+       },
+       {
+        "item": "neuroendocrine",
+        "answered": true
+       },
+       {
+        "item": "other_2",
+        "answered": true
+       }
       ]
      },
      "options": [
@@ -514,7 +659,8 @@
        "label_en": "Other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "Za mešane podtipove, divergentne diferencijacije i druge karcinome (ukupno 100%)."
     },
     {
      "id": "histologic_type_comment",
@@ -530,6 +676,31 @@
      "type": "header",
      "required": true,
      "note": "C"
+    },
+    {
+     "id": "histologic_grade_system",
+     "label": "Histološki gradus – sistem",
+     "label_en": "Histologic Grade – system",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "for_urothelial_carcinoma_other_subtypes",
+       "label": "Za urotelni karcinom, druge podtipove ili divergentnu diferencijaciju",
+       "label_en": "For urothelial carcinoma, other subtypes, or divergent differentiation"
+      },
+      {
+       "id": "for_squamous_cell_carcinoma_or_adenocarc",
+       "label": "Za skvamocelularni karcinom ili adenokarcinom",
+       "label_en": "For squamous cell carcinoma or adenocarcinoma"
+      },
+      {
+       "id": "other_3",
+       "label": "Drugo / ne može se proceniti / nije primenljivo",
+       "label_en": "Other / cannot be assessed / not applicable"
+      }
+     ],
+     "hint": "Jedan odgovor ukupno: urotelni karcinom i njegovi podtipovi – nizak / visok gradus; čist skvamocelularni karcinom ili adenokarcinom – G1–G3; inače „Drugo”. Ravne intraepitelne i papilarne / invazivne urotelne lezije gradiraju se odvojeno; WHO/ISUP 2004/2022 sistem se može navesti uz stariji WHO 1973."
     },
     {
      "id": "for_urothelial_carcinoma_other_subtypes",
@@ -548,7 +719,13 @@
        "label": "Visok gradus",
        "label_en": "High-grade"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_grade_system",
+      "in": [
+       "for_urothelial_carcinoma_other_subtypes"
+      ]
+     }
     },
     {
      "id": "for_squamous_cell_carcinoma_or_adenocarc",
@@ -578,7 +755,13 @@
        "label_en": "GX, cannot be assessed",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_grade_system",
+      "in": [
+       "for_squamous_cell_carcinoma_or_adenocarc"
+      ]
+     }
     },
     {
      "id": "other_3",
@@ -605,7 +788,13 @@
        "label_en": "Not applicable",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "histologic_grade_system",
+      "in": [
+       "other_3"
+      ]
+     }
     },
     {
      "id": "tumor_extent",
@@ -614,6 +803,31 @@
      "type": "header",
      "required": true,
      "note": "D"
+    },
+    {
+     "id": "tumor_extent_groups",
+     "label": "Proširenost tumora – grupa",
+     "label_en": "Tumor Extent – group",
+     "type": "choice",
+     "required": true,
+     "options": [
+      {
+       "id": "male_2",
+       "label": "Muški",
+       "label_en": "Male"
+      },
+      {
+       "id": "female_2",
+       "label": "Ženski",
+       "label_en": "Female"
+      },
+      {
+       "id": "other_4",
+       "label": "Drugo",
+       "label_en": "Other"
+      }
+     ],
+     "hint": "Prostatna uretra: T1 samo za površnu invaziju iz sluznice uretre; invazija strome prostate iz prostatnih kanala (CIS u kanalima) = T2. Urotelni karcinom uretre može postojati uz karcinom mokraćne bešike – zahvatanje prostate u resekciji uretre ne smatrati automatski transmuralnim širenjem karcinoma bešike."
     },
     {
      "id": "male_2",
@@ -719,7 +933,13 @@
        "label_en": "Carcinoma of prostatic urethra – invades adjacent structure(s) – other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "tumor_extent_groups",
+      "in": [
+       "male_2"
+      ]
+     }
     },
     {
      "id": "female_2",
@@ -769,7 +989,13 @@
        "label_en": "Invades adjacent structure(s) – other (specify)",
        "input": "text"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "tumor_extent_groups",
+      "in": [
+       "female_2"
+      ]
+     }
     },
     {
      "id": "other_4",
@@ -789,7 +1015,13 @@
        "label": "Nema dokaza primarnog tumora",
        "label_en": "No evidence of primary tumor"
       }
-     ]
+     ],
+     "show_if": {
+      "item": "tumor_extent_groups",
+      "in": [
+       "other_4"
+      ]
+     }
     },
     {
      "id": "lymphatic_and_or_vascular_invasion",
@@ -983,7 +1215,7 @@
      "label": "Komentar(i)",
      "label_en": "Comment(s)",
      "type": "text",
-     "required": true
+     "required": false
     }
    ]
   }
