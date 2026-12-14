@@ -2128,7 +2128,7 @@
        "label_en": "Normal (wild-type)"
       },
       {
-       "id": "abnormal_mutated",
+       "id": "abnormal",
        "label": "Abnormalno (mutirano)",
        "label_en": "Abnormal (mutated)"
       },

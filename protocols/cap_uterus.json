@@ -664,6 +664,11 @@
        "label_en": "Normal (wild-type) expression"
       },
       {
+       "id": "abnormal",
+       "label": "Abnormalna (mutirana) ekspresija",
+       "label_en": "Abnormal (mutated) expression"
+      },
+      {
        "id": "abnormal_expression_overexpres",
        "label": "Abnormalna (mutirana) ekspresija – prekomerna ekspresija (jaka, difuzna nuklearna ekspresija)",
        "label_en": "Abnormal (mutated) expression – overexpression (strong, diffuse nuclear expression)"
@@ -677,6 +682,11 @@
        "id": "abnormal_expression_cytoplasmi",
        "label": "Abnormalna (mutirana) ekspresija – citoplazmatsko bojenje (sa ili bez nuklearne ekspresije)",
        "label_en": "Abnormal (mutated) expression – cytoplasmic staining (with or without nuclear expression)"
+      },
+      {
+       "id": "subclonal_abnormal",
+       "label": "Subklonska abnormalna (mutirana) ekspresija",
+       "label_en": "Subclonal abnormal (mutated) expression"
       },
       {
        "id": "subclonal_abnormal_expression",
