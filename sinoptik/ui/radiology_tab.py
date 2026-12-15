@@ -17,7 +17,9 @@ protocol are filled in and the order is linked at the first save (MainWindow.ope
 O-RADS (v0.137.0, Bojan 10 Dec 2026): the signed O-RADS ultrasound reports of the same patient ID (radiologists and
 gynaecologists) are listed with the BI-RADS ones, newest first; for them the text is shown (no breast diagram).
 v0.143.0: their orders to pathology (GIN-… / IMG-…, orads_orders) are listed too, with the same „Poveži sa ovim
-slučajem ▾”, „Novi slučaj po uputnici ▾” and „Hitno ▾” as the BI-RADS orders (source "orads" of order_links)."""
+slučajem ▾”, „Novi slučaj po uputnici ▾” and „Hitno ▾” as the BI-RADS orders (source "orads" of order_links).
+v0.151.0: an O-RADS report whose lesions were placed on the uterus diagram of the Ginekologija window shows that
+diagram here too, read only, with its legend („1 – desni jajnik”; gyn_map_store, ui/uterus_map.py)."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
@@ -25,6 +27,7 @@ from PySide6.QtGui import QFont, QGuiApplication
 from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QLabel, QMenu, QMessageBox, QPlainTextEdit, QPushButton,
                                QToolButton, QVBoxLayout, QWidget)
 
+from .. import gyn_map_store as GM
 from .. import hitno as H
 from .. import imaging as I
 from .. import imaging_orders as O
@@ -239,6 +242,16 @@ class RadiologyPanel(QWidget):
         shapes.setWordWrap(True)
         bv.addWidget(shapes)
         v.addWidget(self.breast_box, 3)
+        self.gyn_box = QWidget()                   # v0.151.0: the uterus diagram of an O-RADS report (read only)
+        gv = QVBoxLayout(self.gyn_box)
+        gv.setContentsMargins(0, 0, 0, 0)
+        self.gyn_map = None                        # made at the first report with markers (ui/uterus_map.py)
+        self.gyn_legend = QLabel()
+        self.gyn_legend.setObjectName("hint")
+        self.gyn_legend.setWordWrap(True)
+        gv.addWidget(self.gyn_legend)
+        v.addWidget(self.gyn_box, 3)
+        self.gyn_box.hide()
         brow = QHBoxLayout()
         self.copy_btn = QPushButton("Kopiraj nalaz radiologa")
         self.copy_btn.setToolTip("Tekst potpisanog BI-RADS, O-RADS ili LI-RADS izveštaja u clipboard (npr. za klinički podatak)")
@@ -322,9 +335,11 @@ class RadiologyPanel(QWidget):
             self._hitno_menu()
             self._link_menu()
             self.map.set_points([], None)
+            self._show_gyn(None)
             return
         extra = self._extra(r)
         self.breast_box.setVisible(not is_orads(r) and extra is None)
+        self._show_gyn(r if is_orads(r) else None)
         if extra is not None:                      # a LI-RADS report: its text (and its orders, extra["orders"])
             self.text.setPlainText(extra["text"](r, self.names))
             self._source = extra.get("source") or L.IMG
@@ -373,6 +388,29 @@ class RadiologyPanel(QWidget):
         self._links = links
         self._hitno_menu()
         self._link_menu()
+
+    def _show_gyn(self, r: dict | None) -> None:
+        """The uterus diagram of an O-RADS report with markers, read only; hidden for any other report."""
+        markers = []
+        if r is not None:
+            try:
+                markers = GM.markers_of(r, RO.results_of_report(self.db.conn, r["id"]))
+            except storage.Errors:
+                markers = GM.markers_of(r)
+        if not markers:
+            self.gyn_box.hide()
+            if self.gyn_map is not None:
+                self.gyn_map.set_markers([])
+            return
+        if self.gyn_map is None:
+            from .uterus_map import UterusMap
+            self.gyn_map = UterusMap()
+            self.gyn_map.set_read_only(True)
+            self.gyn_map.setMinimumSize(280, 210)
+            self.gyn_box.layout().insertWidget(0, self.gyn_map, 1)
+        self.gyn_map.set_markers(markers)
+        self.gyn_legend.setText(" · ".join(GM.legend_lines(markers)))
+        self.gyn_box.show()
 
     def _link_menu(self) -> None:
         """„Poveži sa ovim slučajem ▾”: the orders not linked yet, for whoever edits cases, once the case has a number."""
