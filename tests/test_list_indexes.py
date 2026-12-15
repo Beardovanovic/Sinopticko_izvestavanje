@@ -188,6 +188,18 @@ def test_typing_waits_for_a_pause_and_set_text_refreshes_at_once(window, env, pr
     assert calls == [""] and not w._search_timer.isActive() and len(_listed(w)) == 12
 
 
+def _wait_until(ok, timeout_ms: int = 10_000) -> bool:
+    """Runs the event loop until ok() is true or the time is up (PySide6's QTest has no qWaitFor)."""
+    from PySide6.QtCore import QDeadlineTimer
+    from PySide6.QtTest import QTest
+    deadline = QDeadlineTimer(timeout_ms)
+    while not ok():
+        if deadline.hasExpired():
+            return False
+        QTest.qWait(20)
+    return True
+
+
 def test_real_typing_goes_through_the_timer(window, env, protocols):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
@@ -198,11 +210,13 @@ def test_real_typing_goes_through_the_timer(window, env, protocols):
     w.search.setFocus()
     QTest.keyClicks(w.search, "105")
     assert w._search_timer.isActive() and len(_listed(w)) == 12   # not yet: the list waits for the pause
-    QTest.qWait(w._search_timer.interval() + 400)
-    assert len(_listed(w)) == 1
+    # the pause, then the list: waited for up to 10 s, not a fixed 0.7 s – on a busy Windows runner the event loop can
+    # be held longer than that (the v0.151.0 main build saw 12 == 1 after 0.7 s while the PR run passed)
+    assert _wait_until(lambda: len(_listed(w)) == 1), _listed(w)
     QTest.keyClick(w.search, Qt.Key_Backspace)
-    QTest.qWait(w._search_timer.interval() + 400)
-    assert len(_listed(w)) == len(db.quick_search("10", user=u["admin"])) == 11     # 100-109/26 and 110/26
+    want = len(db.quick_search("10", user=u["admin"]))
+    assert want == 11                                                               # 100-109/26 and 110/26
+    assert _wait_until(lambda: len(_listed(w)) == want), _listed(w)
 
 
 def test_heartbeat_reads_the_list_only_when_a_lock_ran_out(window, env, protocols, monkeypatch):
