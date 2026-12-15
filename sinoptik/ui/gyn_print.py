@@ -1,7 +1,7 @@
 """The printed O-RADS ultrasound report of the Ginekologija window with the uterus diagram (v0.151.0).
 
 report_html(report, names) is the page of orads.report_html with, when the report has markers, the diagram with its
-numbered markers and a short legend („1 – desni jajnik”) under the text. A report without markers prints exactly as
+numbered markers and a short legend („1 – Desni jajnik”) under the text. A report without markers prints exactly as
 before. The diagram is painted by uterus_map.render(…, printing=True): light-scheme colours on white, whatever the
 look of the screen, like every printed page of the program. It goes into the page as a PNG data URI, so the same
 html serves the printer and the PDF (lab_orders._document / html_to_pdf) without any extra resource.
@@ -20,7 +20,7 @@ from PySide6.QtGui import QImage, QPainter
 from .. import gyn_map_store as M
 from .. import orads as O
 
-IMAGE_W, IMAGE_H = 880, 660       # pixels of the painted diagram (4:3, as the drawing)
+IMAGE_W, IMAGE_H = 880, 760       # pixels of the painted diagram (440 x 380, the proportions of the drawing)
 PRINT_W = 360                     # its width on the page (the document's pixels)
 HEADING = "Šema – mesto promena"
 

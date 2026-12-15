@@ -172,7 +172,7 @@ def side_warnings(report: dict | None) -> list[str]:
 
 
 def legend_lines(markers: list[dict]) -> list[str]:
-    """„1 – desni jajnik”, by the lesion number; markers without a lesion are left out."""
+    """„1 – Desni jajnik”, by the lesion number; markers without a lesion are left out."""
     rows = sorted((m for m in markers or [] if isinstance(m.get("lesion_no"), int) and m.get("site") in SITES),
                   key=lambda m: m["lesion_no"])
     return [f"{m['lesion_no']} – {site_label(m['site'])}" for m in rows]

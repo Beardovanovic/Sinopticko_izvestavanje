@@ -19,9 +19,9 @@ from sinoptik import orads as O  # noqa: E402
 from sinoptik.db import CaseDB  # noqa: E402
 
 PW = "lozinka12345"
-LABELS = {"uterus_fundus": "fundus materice", "uterus_corpus": "telo materice", "cervix": "grlić materice",
-          "tube_r": "desni jajovod", "tube_l": "levi jajovod", "ovary_r": "desni jajnik", "ovary_l": "levi jajnik",
-          "adnexa_r": "desni adneksi", "adnexa_l": "levi adneksi", "cul_de_sac": "Duglasov prostor"}
+LABELS = {"uterus_fundus": "Dno materice", "uterus_corpus": "Telo materice", "cervix": "Grlić materice",
+          "tube_r": "Desni jajovod", "tube_l": "Levi jajovod", "ovary_r": "Desni jajnik", "ovary_l": "Levi jajnik",
+          "adnexa_r": "Desne adnekse", "adnexa_l": "Leve adnekse", "cul_de_sac": "Duglasov prostor"}
 
 
 def _stand_in():
@@ -186,7 +186,7 @@ def test_side_mismatch_is_a_warning_only_and_changes_no_category(um):
 def test_legend_lines_by_lesion_number(um):
     lines = M.legend_lines([mk("ovary_l", n=2), mk("ovary_r", n=1), mk("cervix", n=None)])
     assert lines == [f"1 – {um.site_label('ovary_r')}", f"2 – {um.site_label('ovary_l')}"]
-    assert lines[0] == "1 – desni jajnik"
+    assert lines[0] == "1 – Desni jajnik"
 
 
 def test_store_saves_loads_and_never_changes_a_signed_report(db, um):
@@ -235,7 +235,7 @@ def test_pathology_sees_the_diagram_read_only(db, um):
         assert panel.set_patient("104242") == 1
         assert not panel.gyn_box.isHidden() and panel.gyn_map is not None
         assert read_only == [True]
-        assert "1 – desni jajnik" in panel.gyn_legend.text()
+        assert f"1 – {um.site_label('ovary_r')}" in panel.gyn_legend.text()
         assert panel.set_patient(plain["patient_id"]) == 1          # a report without markers: no diagram
         assert panel.gyn_box.isHidden()
         panel.set_patient("")

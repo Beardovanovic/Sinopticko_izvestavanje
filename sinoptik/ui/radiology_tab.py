@@ -19,7 +19,7 @@ gynaecologists) are listed with the BI-RADS ones, newest first; for them the tex
 v0.143.0: their orders to pathology (GIN-… / IMG-…, orads_orders) are listed too, with the same „Poveži sa ovim
 slučajem ▾”, „Novi slučaj po uputnici ▾” and „Hitno ▾” as the BI-RADS orders (source "orads" of order_links).
 v0.151.0: an O-RADS report whose lesions were placed on the uterus diagram of the Ginekologija window shows that
-diagram here too, read only, with its legend („1 – desni jajnik”; gyn_map_store, ui/uterus_map.py)."""
+diagram here too, read only, with its legend („1 – Desni jajnik”; gyn_map_store, ui/uterus_map.py)."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal

@@ -46,7 +46,7 @@ def test_report_with_markers_has_the_diagram_and_the_legend(um, monkeypatch):
     base = O.report_html(r, {})
     assert html.startswith(base[:-len("</body></html>")]) and html.endswith("</body></html>")
     assert "data:image/png;base64," in html and G.HEADING in html
-    assert "1 – desni jajnik" in html and f"2 – {um.site_label('ovary_l')}" in html
+    assert f"1 – {um.site_label('ovary_r')}" in html and f"2 – {um.site_label('ovary_l')}" in html
     assert calls == [True]                                   # painted for paper, whatever the look of the screen
     assert "%" not in html.split(G.HEADING)[1] and "MKB" not in html
 
@@ -88,7 +88,7 @@ def test_a_signed_report_prints_its_markers(um, tmp_path):
         r = M.save_markers(db.conn, r["id"], [mk("ovary_r", 0.2, 0.5, 1)], gin)
         signed = s.finalize(r, gin)
         html = G.report_html(s.get(signed["id"]), {"gin": "dr Gina Ginić"})
-        assert "Elektronski potpisao" in html and "1 – desni jajnik" in html and "data:image/png" in html
+        assert "Elektronski potpisao" in html and f"1 – {um.site_label('ovary_r')}" in html and "data:image/png" in html
     finally:
         db.conn.close()
 
