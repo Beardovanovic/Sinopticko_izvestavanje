@@ -8,6 +8,12 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.151.1 — Pouzdaniji test pretrage spiska slučajeva (2026-12-15)
+
+Samo test, program se ne menja. Test „kucanje ide kroz pauzu” (tests/test_list_indexes.py) čekao je tačno 0,7 s da se
+spisak osveži; na zauzetom Windows računaru za proveru to nekad nije dovoljno (glavna provera v0.151.0). Sada čeka
+dok se spisak ne osveži, najviše 10 s; i dalje proverava da spisak čeka pauzu posle kucanja.
+
 ## v0.151.0 — Radno mesto „Ginekologija” sa O-RADS ultrazvukom i šemom materice, jajovoda i jajnika (2026-12-15)
 
 Na zahtev: „Generate me gynaecology environment with orads and uterus diagram”. Bez promene šeme baze, bez procenata
