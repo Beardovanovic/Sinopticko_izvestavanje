@@ -358,3 +358,64 @@ def test_residents_have_no_access(db, made, parts):
     w = made(u["rez"])
     assert w.uterus_map is None
     assert not O.may_edit(u["rez"], w.report)
+
+
+# ---------------------------------------------------------------- with third B's real diagram
+def _click_site(qapp, um, site):
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+    from sinoptik.ui import uterus_map as UM
+    um.resize(440, 380)
+    fx, fy = UM.site_home(site)
+    p = um.to_widget(fx * UM.W, fy * UM.H)
+    QTest.mouseClick(um, Qt.LeftButton, Qt.NoModifier, QPoint(round(p.x()), round(p.y())))
+    qapp.processEvents()
+
+
+def test_the_real_uterus_diagram_in_the_window(db, made, qapp, monkeypatch):
+    from sinoptik.ui import gyn_window as G
+    from sinoptik.ui import uterus_map as UM
+    monkeypatch.setattr(G, "map_store", lambda: None)                         # third C's part stands aside here
+    u = _users(db)
+    w = made(u["gin"])
+    assert isinstance(w.uterus_map, UM.UterusMap) and G.uterus_map_class() is UM.UterusMap
+    assert G.map_function(w.uterus_map, "site_side")("ovary_l") == "L"
+    _fill(w)
+    _click_site(qapp, w.uterus_map, "ovary_l")                               # nothing selected: a new lesion
+    assert len(w.form.cards) == 1 and w.form.cards[0].rows["side"].value() == "L"
+    m = w.markers()
+    assert len(m) == 1 and m[0]["site"] == "ovary_l" and m[0]["lesion_no"] == 1
+    assert w.uterus_map.selected() == m[0]["id"]
+    _click_site(qapp, w.uterus_map, "ovary_r")                               # lesion 1 selected: its place moves
+    m = w.markers()
+    assert len(m) == 1 and m[0]["site"] == "ovary_r" and w.form.cards[0].rows["side"].value() == "R"
+    w.select_lesion(None, show_map=False)
+    _click_site(qapp, w.uterus_map, "cul_de_sac")
+    assert len(w.form.cards) == 2 and w.form.cards[1].rows["side"].value() == "mid"
+    moved = dict(w.markers()[1], site="adnexa_l", x=0.86, y=0.58)
+    w.uterus_map.markerMoved.emit(moved)
+    assert w.form.cards[1].rows["side"].value() == "L"
+    assert next(x for x in w.markers() if x["lesion_no"] == 2)["site"] == "adnexa_l"
+    w.uterus_map.set_selected(moved["id"])
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    QTest.keyClick(w.uterus_map, Qt.Key_Delete)
+    assert [x["lesion_no"] for x in w.markers()] == [1] and len(w.form.cards) == 2   # the lesion stays
+    w.select_lesion(1, show_map=False)
+    assert w.uterus_map.selected() == w.markers()[0]["id"]
+    w.report["status"] = "final"
+    w._placing()
+    assert w.uterus_map.read_only()
+
+
+def test_old_o_rads_places_show_on_the_real_diagram(db, made, qapp, monkeypatch):
+    from sinoptik.ui import gyn_window as G
+    from sinoptik.ui import orads_map as OM
+    monkeypatch.setattr(G, "map_store", lambda: None)
+    u = _users(db)
+    w = made(u["gin"])
+    r = O.blank("104242", "2026-12-15", "gin")
+    r["lesions"] = [{"n": 1, "values": {"side": "R"}, "pos": [60, 170]}]
+    marks = w._stored_markers(r)
+    assert len(marks) == 1 and marks[0]["lesion_no"] == 1 and marks[0]["site"].endswith("_r")
+    assert OM.side_at(60, 170) == "R"
