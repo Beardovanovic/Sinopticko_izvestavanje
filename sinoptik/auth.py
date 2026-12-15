@@ -156,6 +156,9 @@ PERMISSIONS = {
     # v0.143.0: the order to pathology from an O-RADS report (biopsy or fluid) – who writes the report
     "orads_order": {"admin", "radiologist", "gynecologist"},
     "orads_pathology_view": {"admin", "radiologist", "gynecologist"},   # the signed report of their own orders
+    # v0.151.0 (Bojan 15 Dec 2026): the workplace window „Ginekologija” (ui/gyn_window.py) with the diagram of the
+    # uterus, tubes and ovaries (ui/uterus_map.py, gyn_map_store.py) – the gynaecologist and the Administrator
+    "gyn_map": {"admin", "gynecologist"},
     # v0.145.0: the liver biopsy order from a LI-RADS observation and the signed pathology report of own orders
     "lirads_order": {"admin", "radiologist"},
     "lirads_pathology_view": {"admin", "radiologist"},
@@ -260,6 +263,8 @@ UI_OPTIONS = {
     "orads_print": ("orads_print",),          # its „Štampa ▾”
     "orads_order": ("orads_order",),          # „Uputnica za patologiju…” on a lesion card and for the ascites
     "orads_pathology": ("orads_pathology_view",),   # „Patologija” tab of the O-RADS window (signed report, read only)
+    "gyn_uterus_map": ("gyn_map",),           # v0.151.0: the diagram „Šema” of the Ginekologija window (uterus_map.py)
+    "gynecology_admin": ("orads_reopen",),    # v0.151.0: „Ginekologija…” in the reporting window (the Administrator)
     "lirads_order": ("lirads_order",),        # „Uputnica za biopsiju…” on a LI-RADS observation (lirads_orders.py)
     "lirads_pathology": ("lirads_pathology_view",),   # „Patologija” tab of the LI-RADS window (signed, read only)
     "teaching": ("teaching",),                # „Nastavna zbirka ▾” → „Nastavna zbirka…” (teaching.py)

@@ -186,7 +186,7 @@ def test_who_opens_what(db, made, qapp):
     u = _users(db)
     assert W.opens_gynecology(u["gin"]) and not W.opens_gynecology(u["rad"]) and not W.opens_gynecology(u["rez"])
     main = (ROOT / "main.py").read_text(encoding="utf-8")
-    assert "workplace.opens_gynecology(user)" in main and "OradsWindow(db, user, standalone=True" in main
+    assert "workplace.opens_gynecology(user)" in main and "GynWindow(db, user, standalone=True" in main
     try:
         W.set_current(W.IMAGING)
         from sinoptik.ui.imaging_window import ImagingWindow
