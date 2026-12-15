@@ -46,6 +46,18 @@ def uterus_map_class():
     return UterusMap
 
 
+def map_function(widget, name: str):
+    """A helper of the diagram: a method of the widget, else the function of its module (uterus_map.site_side,
+    uterus_map.from_orads_position); None when there is none."""
+    if widget is None:
+        return None
+    f = getattr(widget, name, None)
+    if f is None:
+        import sys
+        f = getattr(sys.modules.get(type(widget).__module__), name, None)
+    return f
+
+
 def map_store():
     """sinoptik/gyn_map_store.py (save_markers, load_markers, link_marker), or None while it is not in the program."""
     try:
@@ -99,6 +111,10 @@ class GynWindow(OradsWindow):
             self.uterus_map = cls()
             self.uterus_map.markerPlaced.connect(self._marker_placed)
             self.uterus_map.markerSelected.connect(self._marker_selected)
+            for name, slot in (("markerMoved", self._marker_moved), ("markerRemoved", self._marker_removed)):
+                sig = getattr(self.uterus_map, name, None)
+                if sig is not None:
+                    sig.connect(slot)
             sv.addWidget(self.uterus_map, 1)
         else:
             note = QLabel(NO_MAP if ui_visible(self.user, MAP_OPTION) else NO_ACCESS)
@@ -132,7 +148,7 @@ class GynWindow(OradsWindow):
         return [dict(m) for m in self._markers]
 
     def _side_of(self, site) -> str | None:
-        f = getattr(self.uterus_map, "site_side", None)
+        f = map_function(self.uterus_map, "site_side")
         side = f(site) if f is not None else None
         return side if side in SIDES else None
 
@@ -143,7 +159,7 @@ class GynWindow(OradsWindow):
         if link is not None:
             return link(self.collect(), dict(marker), self.selected)
         m = dict(marker)
-        if m.get("lesion_no") is None:
+        if self.selected is not None:                 # the selected lesion takes the place
             m["lesion_no"] = self.selected
         return m, self._side_of(m.get("site"))
 
@@ -162,10 +178,40 @@ class GynWindow(OradsWindow):
             card.rows["side"].set_value(side)
             card.collect()
         mid = linked.get("id")
-        others = [m for m in self.markers() if mid is None or m.get("id") != mid]
+        n = linked["lesion_no"]                       # one place per lesion: a new click moves the lesion's marker
+        others = [m for m in self.markers() if (mid is None or m.get("id") != mid) and m.get("lesion_no") != n]
         self._set_markers(others + [linked])
-        self.select_lesion(card.lesion["n"], show_map=False)
+        self.select_lesion(n, show_map=False)
         self._changed()
+
+    def _marker_moved(self, marker: dict):
+        """A marker dragged to another place: its site, and the side its lesion is proposed, follow."""
+        if not self._editable():
+            self._set_markers(self._markers)
+            return
+        moved = dict(marker)
+        card = self.form.card(moved.get("lesion_no"))
+        side = self._side_of(moved.get("site"))
+        if card is not None and side in SIDES and (card.lesion.get("values") or {}).get("side") != side:
+            card.rows["side"].set_value(side)
+            card.collect()
+        self._set_markers([moved if m.get("id") == moved.get("id") else m for m in self.markers()])
+        self._changed()
+
+    def _marker_removed(self, _marker_id):
+        """Delete on the diagram removes the place only; the lesion stays in the form."""
+        if not self._editable():
+            self._set_markers(self._markers)
+            return
+        self._markers = self.markers()
+        self._changed()
+
+    def select_lesion(self, n: int | None, show_map: bool = True):
+        super().select_lesion(n, show_map=show_map)
+        pick = getattr(self.uterus_map, "set_selected", None)
+        if pick is not None:
+            m = next((m for m in self.markers() if n is not None and m.get("lesion_no") == n), None)
+            pick(m.get("id") if m else None)
 
     def _marker_selected(self, marker_id):
         m = next((m for m in self.markers() if m.get("id") == marker_id), None)
@@ -213,7 +259,7 @@ class GynWindow(OradsWindow):
         diagram (lesion["pos"], before v0.151.0) the place carried over by UterusMap.from_orads_position."""
         store = map_store()
         markers = list(store.markers_of(report) or []) if store is not None else []
-        conv = getattr(self.uterus_map, "from_orads_position", None)
+        conv = map_function(self.uterus_map, "from_orads_position")
         if conv is None:
             return markers
         placed = {m.get("lesion_no") for m in markers}
@@ -226,6 +272,8 @@ class GynWindow(OradsWindow):
             except (TypeError, ValueError, IndexError):
                 continue
             m = conv(px, py)
+            if isinstance(m, (tuple, list)) and len(m) == 3:          # (site, fx, fy)
+                m = {"site": m[0], "x": m[1], "y": m[2]}
             if m:
                 m = dict(m)
                 m.setdefault("id", f"orads-{x.get('n')}")
