@@ -8,6 +8,26 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.151.0 — Radno mesto „Ginekologija” sa O-RADS ultrazvukom i šemom materice, jajovoda i jajnika (2026-12-15)
+
+Na zahtev: „Generate me gynaecology environment with orads and uterus diagram”. Bez promene šeme baze, bez procenata
+rizika, bez MKB-10. Pravila O-RADS ultrazvuka se ne menjaju; potpisani nalazi se ne menjaju.
+
+- **Prozor „Ginekologija”.** Ginekolog (nivo „Ginekolog”, samo specijalisti – specijalizanti nemaju pristup) se
+  prijavljuje u svoj prozor „Ginekologija”: spisak O-RADS ultrazvučnih pregleda, isti O-RADS obrazac i pravila,
+  potpisivanje, štampa, uputnice za patologiju (GIN-nnnn/yy) i kartica „Patologija” sa potpisanim nalazom (samo
+  čitanje). Administrator ga otvara iz prozora za izveštavanje dugmetom „Ginekologija…”. Radiolozi i dalje pišu O-RADS
+  u prozoru Centra za imidžing dijagnostiku, kao do sada.
+- **Šema materice, jajovoda i jajnika.** U kartici „Šema” prozora Ginekologija: pogled spreda (desna strana pacijentkinje
+  je levo), dno, telo i grlić materice, oba jajovoda, oba jajnika, adneksi i Daglasov prostor. Klik postavlja numerisanu
+  oznaku izabrane promene (bez izabrane – nova promena) i predlaže njenu stranu (desno / levo / središnje); oznaka se
+  prevlači, Delete je briše (promena ostaje u obrascu). Boja oznake prati kategoriju promene, „P” znači potpisan nalaz
+  patologije. Ako se strana u obrascu ne slaže sa mestom na šemi, iznad šeme stoji upozorenje (nikad ne blokira).
+- **Čuvanje i štampa.** Mesto oznake čuva se uz samu promenu u O-RADS nalazu (nema nove tabele); radiolog u prozoru
+  imidžinga vidi istu promenu na svojoj šemi. Odštampan nalaz i PDF iz prozora Ginekologija imaju šemu sa oznakama i
+  legendom („1 – Desni jajnik”); nalaz bez oznaka štampa se kao ranije. Patolog vidi šemu (samo čitanje) i u kartici
+  „Radiologija” prozora za izveštavanje. Stariji nalazi sa mestom na šemi imidžinga prikazuju se i na novoj šemi.
+
 ## v0.150.0 — CAP šabloni provereni stavku po stavku i citologija usklađena sa knjigama SZO (2026-12-14)
 
 Svih 107 CAP šablona (dojka, ginekologija, urologija, digestivni trakt, glava i vrat, pluća, štitasta žlezda,

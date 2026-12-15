@@ -419,3 +419,52 @@ def test_old_o_rads_places_show_on_the_real_diagram(db, made, qapp, monkeypatch)
     marks = w._stored_markers(r)
     assert len(marks) == 1 and marks[0]["lesion_no"] == 1 and marks[0]["site"].endswith("_r")
     assert OM.side_at(60, 170) == "R"
+
+
+# ---------------------------------------------------------------- all three thirds together
+def test_window_with_the_real_diagram_and_store(db, made, qapp, monkeypatch):
+    """Third B's diagram and third C's store in the window: a click goes into the report, is saved with it, comes
+    back, keeps the old diagram's place in step (pos) and prints with the diagram."""
+    from sinoptik import gyn_map_store as S
+    from sinoptik.ui import gyn_window as G
+    from sinoptik.ui import orads_window as OW
+    assert G.map_store() is S
+    u = _users(db)
+    w = made(u["gin"])
+    _fill(w)
+    _click_site(qapp, w.uterus_map, "ovary_l")
+    card = w.form.cards[0]
+    _complete(card)
+    w._changed()
+    r = w.collect()
+    assert r["lesions"][0]["site"] == "ovary_l" and r["lesions"][0]["map"]["id"] == w.markers()[0]["id"]
+    assert r["lesions"][0]["pos"]                                            # the imaging window's diagram follows
+    assert w.save()
+    stored = O.OradsStore(db.conn).get(w.report["id"])
+    assert stored["lesions"][0]["site"] == "ovary_l"
+    assert [m["site"] for m in S.load_markers(db.conn, stored["id"])] == ["ovary_l"]
+    w2 = made(u["gin"])
+    w2.open_report(stored["id"])
+    assert [(m["site"], m["lesion_no"]) for m in w2.markers()] == [("ovary_l", 1)]
+    card = w.form.cards[0]                                                    # the form was loaded again
+    card.rows["side"].set_value("R")                                          # differs from the marker: a warning
+    card.collect()
+    w._changed()
+    assert "proverite stranu" in w.map_pick_label.text()
+    card.rows["side"].set_value("L")
+    card.collect()
+    w._changed()
+    html = w._html()
+    assert "Levi jajnik" in html and "<img" in html
+    w.uterus_map.set_selected(w.markers()[0]["id"])
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    QTest.keyClick(w.uterus_map, Qt.Key_Delete)                               # removed: the lesion loses its place
+    r = w.collect()
+    assert not any(k in r["lesions"][0] for k in ("site", "map", "pos"))
+    _click_site(qapp, w.uterus_map, "ovary_l")
+    monkeypatch.setattr(OW, "confirm_password", lambda *a, **k: True)
+    w.finalize()
+    assert w.report["status"] == "final" and w.uterus_map.read_only()
+    assert O.OradsStore(db.conn).get(w.report["id"])["lesions"][0]["site"] == "ovary_l"
+    w.collect()                                                               # signed: no apply, no error

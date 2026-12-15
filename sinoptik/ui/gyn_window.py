@@ -289,7 +289,15 @@ class GynWindow(OradsWindow):
         store = map_store()
         if store is not None and self.uterus_map is not None and r.get("status") != "final" \
                 and not self._loading_markers:            # a report being loaded keeps its own markers
-            store.apply_markers(r, self.markers())
+            done = store.apply_markers(r, self.markers())          # a copy: its marker keys go back into r
+            for lesion, new in zip(r.get("lesions") or [], (done or {}).get("lesions") or []):
+                if lesion is new:
+                    continue
+                for k in ("site", "map", "pos"):
+                    if k in new:
+                        lesion[k] = new[k]
+                    else:
+                        lesion.pop(k, None)
         return r
 
     def load(self, report: dict):
