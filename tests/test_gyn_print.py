@@ -48,7 +48,9 @@ def test_report_with_markers_has_the_diagram_and_the_legend(um, monkeypatch):
     assert "data:image/png;base64," in html and G.HEADING in html
     assert f"1 – {um.site_label('ovary_r')}" in html and f"2 – {um.site_label('ovary_l')}" in html
     assert calls == [True]                                   # painted for paper, whatever the look of the screen
-    assert "%" not in html.split(G.HEADING)[1] and "MKB" not in html
+    import re
+    words = re.sub(r"data:image/png;base64,[A-Za-z0-9+/=]+", "", html)     # the picture's bytes are no text
+    assert "%" not in words.split(G.HEADING)[1] and "MKB" not in words
 
 
 def test_the_picture_reaches_the_page_and_the_pdf(um):
