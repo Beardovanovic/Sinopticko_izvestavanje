@@ -306,6 +306,8 @@ class MainWindow(QMainWindow):
         self.a_imaging.setToolTip("Centar za imidžing dijagnostiku: BI-RADS izveštaji radiologa")
         self.a_nuclear = act("Nuklearna medicina…", self.show_nuclear)     # NM-2: the administrator
         self.a_nuclear.setToolTip("Nuklearna medicina: ultrazvuk štitaste žlezde (EU-TIRADS, ACR TI-RADS)")
+        self.a_gyn = act("Ginekologija…", self.show_gynecology)       # v0.151.0: the administrator
+        self.a_gyn.setToolTip("Ginekologija: O-RADS ultrazvuk jajnika i adneksa, šema materice, jajovoda i jajnika")
         self.sep_settings = tb.addSeparator()
         smenu = self.settings_menu = QMenu(self)
         smenu.addAction("Folder sa CAP protokolima (.docx)…", self.choose_cap_folder)
@@ -384,6 +386,7 @@ class MainWindow(QMainWindow):
             "scanner_board": [self.a_scanner_board],                                         # v0.62
             "imaging": [self.a_imaging], "imaging_board": [self.a_imaging_board],
             "nuclear_admin": [self.a_nuclear],                                              # NM-2
+            "gynecology_admin": [self.a_gyn],                                               # v0.151.0
             "rfzo_sheet": [self.a_rfzo], "rfzo_admin": [self.a_rfzo_admin],                 # RFZO 4a
         }
         nc_ui.install_main(self)                       # L5: Neusaglašenosti (Laboratorija ▾, grossing window)
@@ -2487,10 +2490,11 @@ class MainWindow(QMainWindow):
         self._gross_shown(c["case_number"])            # v0.63: the case at the grossing table
 
     def closeEvent(self, e):
-        imaging = getattr(self, "_imaging_win", None)        # an unsaved BI-RADS report of the administrator
-        if imaging is not None and imaging.isVisible() and not imaging.close():
-            e.ignore()
-            return
+        for name in ("_imaging_win", "_gyn_win"):            # an unsaved BI-RADS / O-RADS report of the administrator
+            other = getattr(self, name, None)
+            if other is not None and other.isVisible() and not other.close():
+                e.ignore()
+                return
         if not self._locked and not self._leave_ok("zatvorite prozor"):
             e.ignore()                           # v0.63: photos to give to cases first
             return
@@ -2681,6 +2685,19 @@ class MainWindow(QMainWindow):
         win = getattr(self, "_nuclear_win", None)
         if win is None:
             win = self._nuclear_win = ThyroidWindow(self.db, self.user, standalone=False, parent=self)
+        win.refresh_list()
+        win.show()
+        win.raise_()
+        win.activateWindow()
+
+    def show_gynecology(self):
+        """The administrator opens the Ginekologija window without leaving the reports (v0.151.0)."""
+        if self.user is not None and not self.user.can("orads_reopen"):
+            return
+        from .gyn_window import GynWindow
+        win = getattr(self, "_gyn_win", None)
+        if win is None:
+            win = self._gyn_win = GynWindow(self.db, self.user, standalone=False, parent=self)
         win.refresh_list()
         win.show()
         win.raise_()

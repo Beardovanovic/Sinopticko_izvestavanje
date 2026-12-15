@@ -63,8 +63,9 @@ ROLE_HINTS = {
              "prijavljuje samo radiolog.",
     NUCLEAR: "Računar nuklearne medicine: ultrazvuk štitaste žlezde sa EU-TIRADS i ACR TI-RADS, šema štitaste žlezde "
              "i vrata. Rade specijalista (piše i potpisuje) i specijalizant (piše nacrt, ne štampa).",
-    GYNECOLOGY: "Računar ginekologa: ultrazvuk jajnika i adneksa sa O-RADS kategorijom. Radi ginekolog "
-                "(specijalista); specijalizanti nemaju pristup.",
+    GYNECOLOGY: "Računar ginekologa: prozor „Ginekologija” – ultrazvuk jajnika i adneksa sa O-RADS kategorijom, "
+                "šema materice, jajovoda i jajnika, uputnice za patologiju i potpisan nalaz patologije. Radi "
+                "ginekolog (specijalista); specijalizanti nemaju pristup.",
 }
 NO_ROLE_LABEL = "— bez uloge (sve kao do sada) —"
 
@@ -115,6 +116,8 @@ ROLE_OPTIONS[IMAGING] = ROLE_OPTIONS[IMAGING] | {"orads", "orads_print"}
 # v0.143.0: the order to pathology from an O-RADS report and the signed report back, where O-RADS is written
 for _role in (IMAGING, GYNECOLOGY):
     ROLE_OPTIONS[_role] = ROLE_OPTIONS[_role] | {"orads_order", "orads_pathology"}
+# v0.151.0: the Ginekologija window (ui/gyn_window.py) and its diagram of the uterus, tubes and ovaries
+ROLE_OPTIONS[GYNECOLOGY] = ROLE_OPTIONS[GYNECOLOGY] | {"gyn_uterus_map"}
 
 # „Arhiva kalupa i pločica” (archive.py): the laboratory files and issues, the pathologists look things up
 for _role in (PATHOLOGIST, MAKROSKOP, LAB):
@@ -331,8 +334,9 @@ def opens_nuclear(user) -> bool:
 
 
 def opens_gynecology(user) -> bool:
-    """The O-RADS ultrasound window is the whole program of the gynaecologist (level „gynecologist”). Bojan, 10 Dec
-    2026: specialists only, no residents."""
+    """The Ginekologija window (ui/gyn_window.py, v0.151.0: O-RADS ultrasound, orders, „Patologija” and the diagram of
+    the uterus and adnexa) is the whole program of the gynaecologist (level „gynecologist”). Bojan, 10 Dec 2026:
+    specialists only, no residents."""
     return user is not None and not _admin(user) and user.role == "gynecologist"
 
 
