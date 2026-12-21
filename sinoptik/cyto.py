@@ -32,53 +32,58 @@ ROM: dict[str, tuple[str, dict[str, tuple[str | None, str]]]] = {
         "v": ("74 % (67–83 %)", "molekularno testiranje, lobektomija ili skoro totalna tireoidektomija"),
         "vi": ("97 % (97–100 %)", "lobektomija ili skoro totalna tireoidektomija"),
     }),
-    "cy_serous": ("Međunarodni sistem 2020", {
+    # ROM: means of the pre-TIS meta-analysis (Farahani & Baloch 2019) that the International System quotes
+    "cy_serous": ("Međunarodni sistem 2020, metaanaliza iz 2019; novija metaanaliza (2024): AUS 45 %, SFM 87 %", {
         "nd": ("17 %", "ponoviti uzorkovanje ako je klinički indikovano"),
         "nfm": ("21 %", "kliničko praćenje"),
-        "aus": ("66 %", "praćenje ili ponovno uzorkovanje, uz dodatne analize"),
+        "aus": ("66 %", "kliničko-radiološka korelacija; ponovno uzorkovanje ako se tečnost ponovo nakuplja ili postoji poznat malignitet; dodatne analize ako ima materijala"),
         "sfm": ("82 %", "postupak kao kod malignog nalaza, uz potvrdu dodatnim analizama"),
         "mal": ("99 %", "nalaz je dovoljan za početak lečenja"),
     }),
-    "cy_cervix": ("Betezda, uz smernice ASCCP 2019", {
-        "unsat": (None, "ponoviti test za 2–4 meseca"),
-        "nilm": (None, "redovan skrining prema nacionalnom programu"),
-        "asc_us": (None, "HPV test; dalji postupak prema riziku"),
-        "asc_h": (None, "kolposkopija"),
-        "lsil": (None, "kolposkopija ili postupak prema riziku uz HPV test"),
-        "hsil": (None, "kolposkopija; razmotriti eksciziju (LEEP)"),
+    # Bethesda 2014 + ASCCP 2019 risk-based guidelines and their updates to 2025 (Perkins 2020/2024, Egemen 2020)
+    "cy_cervix": ("Betezda, uz smernice ASCCP 2019 i dopune do 2025", CERVIX := {
+        "unsat": (None, "ponoviti test što pre, a najkasnije za 4 meseca; HPV 16 ili 18 pozitivne – kolposkopija; posle dva uzastopna nezadovoljavajuća nalaza – kolposkopija"),
+        "nilm": (None, "redovan skrining; ako je HPV pozitivan, ponoviti za 1 godinu; HPV 16 ili 18 pozitivan – kolposkopija"),
+        "other_endo": (None, "procena endometrijuma samo kod žena u postmenopauzi; kod asimptomatskih žena u premenopauzi dalja obrada nije potrebna"),
+        "asc_us": (None, "HPV test; HPV pozitivan – kolposkopija, HPV negativan – ponoviti za 3 godine; mlađe od 25 godina – citologija za 1 i 2 godine"),
+        "asc_h": (None, "kolposkopija bez obzira na HPV"),
+        "lsil": (None, "kolposkopija (HPV pozitivan ili HPV nije rađen); HPV negativan – ponoviti za 1 godinu; mlađe od 25 godina – citologija za 1 i 2 godine"),
+        "hsil": (None, "kolposkopija sa biopsijom ili ekscizija bez prethodne biopsije (LEEP); ekscizija je poželjna kod žena od 25 godina ili starijih koje nisu trudne, sa HPV 16 pozitivnim HSIL ili kod retko ili nikad skriningovanih; ne kod mlađih od 25 i u trudnoći"),
         "scc": (None, "kolposkopija i biopsija bez odlaganja"),
-        "agc_nos": (None, "kolposkopija sa endocervikalnim uzorkovanjem; kod žena od 35 godina ili rizika i biopsija endometrijuma"),
-        "agc_fn": (None, "kolposkopija sa endocervikalnim uzorkovanjem i dijagnostička ekscizija"),
-        "ais": (None, "kolposkopija i dijagnostička ekscizija"),
+        "agc_nos": (None, "kolposkopija sa endocervikalnim uzorkovanjem; kod žena od 35 godina ili starijih, ili mlađih sa rizikom (abnormalno krvarenje, hronična anovulacija, gojaznost), i biopsija endometrijuma; HPV trijaža i ponavljanje citologije nisu prihvatljivi"),
+        "agc_fn": (None, "kolposkopija sa endocervikalnim uzorkovanjem; od 35 godina ili uz rizik i biopsija endometrijuma; dijagnostička ekscizija (intaktan uzorak, procenjive margine) i kada biopsija ne potvrdi leziju"),
+        "ais": (None, "kolposkopija sa endocervikalnim uzorkovanjem; od 35 godina ili uz rizik i biopsija endometrijuma; dijagnostička ekscizija (intaktan uzorak, procenjive margine) i kada biopsija ne potvrdi leziju"),
         "adenoca": (None, "kolposkopija i biopsija; obrada prema poreklu"),
         "other_malignant": (None, "histološka potvrda i dalja obrada"),
     }),
-    "cy_anal": ("Betezda, uz smernice IANS 2024", {
+    # Anal cytology: Bethesda 2014 terms; management IANS 2024 (Stier et al.), without HPV result
+    "cy_anal": ("Betezda, uz smernice IANS 2024", ANAL := {
         "unsat": (None, "ponoviti uzorak"),
-        "nilm": (None, "skrining prema riziku"),
-        "asc_us": (None, "anoskopija visoke rezolucije (HRA) ili postupak prema HPV testu"),
-        "asc_h": (None, "anoskopija visoke rezolucije (HRA)"),
-        "lsil": (None, "anoskopija visoke rezolucije (HRA)"),
-        "hsil": (None, "anoskopija visoke rezolucije (HRA) sa biopsijom"),
+        "nilm": (None, "ponoviti skrining za 12 meseci"),
+        "asc_us": (None, "anoskopija visoke rezolucije (HRA); uz HPV trijažu: hrHPV negativan – ponoviti za 12 meseci, hrHPV pozitivan – HRA"),
+        "asc_h": (None, "anoskopija visoke rezolucije (HRA) bez obzira na HPV"),
+        "lsil": (None, "anoskopija visoke rezolucije (HRA); ako je hrHPV negativan, HRA ili ponoviti za 12 meseci; uz ASC-H uvek HRA"),
+        "hsil": (None, "anoskopija visoke rezolucije (HRA) sa biopsijom bez obzira na HPV; kod odlika suspektnih na invaziju bez odlaganja"),
         "scc": (None, "biopsija i upućivanje bez odlaganja"),
         "other_malignant": (None, "histološka potvrda i dalja obrada"),
     }),
-    "cy_urine": ("Pariski sistem 2022", {
-        "nd": (None, "ponoviti uzorak"),
-        "nhguc": (None, "kliničko praćenje"),
-        "auc": (None, "ponovna citologija, cistoskopija i imidžing prema kliničkom nalazu"),
-        "shguc": (None, "cistoskopija sa biopsijom; kod negativne cistoskopije ispitati gornji urinarni trakt"),
-        "hguc": (None, "cistoskopija sa biopsijom; ispitati i gornji urinarni trakt"),
+    # Paris System 2nd ed. 2022: risk of high-grade urothelial carcinoma (ROHM), ranges from Wojcik et al. 2026 Table 3
+    "cy_urine": ("Pariski sistem 2022, rizik urotelnog karcinoma visokog gradusa", {
+        "nd": ("0–16 %", "ponoviti uzorak; kod jake kliničke sumnje cistoskopija"),
+        "nhguc": ("8–24 %", "kliničko praćenje"),
+        "auc": ("24–53 %", "ponovna citologija, cistoskopija i imidžing prema kliničkom nalazu; po potrebi dodatni test (npr. UroVysion FISH)"),
+        "shguc": ("59–94 %", "cistoskopija sa biopsijom; kod negativne cistoskopije ispitati gornji urinarni trakt"),
+        "hguc": ("76–100 %", "cistoskopija sa biopsijom; ispitati i gornji urinarni trakt"),
         "other_malignant": (None, "histološka potvrda i dalja obrada"),
     }),
     "cy_salivary": ("Milanski sistem 2023", {
         "i": ("15 %", "klinička i radiološka korelacija, ponovna punkcija pod kontrolom ultrazvuka"),
         "ii": ("11 %", "kliničko praćenje i imidžing"),
         "iii": ("30 %", "ponovna punkcija ili operacija"),
-        "iva": ("manje od 3 %", "operacija ili kliničko praćenje"),
-        "ivb": ("35 %", "operacija (konzervativna) ili dalja obrada"),
-        "v": ("83 %", "operacija"),
-        "vi": ("više od 98 %", "operacija"),
+        "iva": ("manje od 3 %", "konzervativna operacija ili kliničko praćenje"),
+        "ivb": ("35 %", "konzervativna operacija; ex tempore može pomoći u određivanju obima"),
+        "v": ("83 %", "operacija; navesti suspektnu vrstu tumora ili diferencijalnu dijagnozu"),
+        "vi": ("više od 98 %", "operacija ili onkološko lečenje prema vrsti tumora (limfom, metastaza); navesti gradus kada je moguće"),
     }),
     # WHO Reporting System for Breast Cytopathology 2026, Table 1.01 (successor of the IAC Yokohama System 2020)
     "cy_breast": ("SZO 2026", {
@@ -190,6 +195,34 @@ VARIANTS: dict[str, list[tuple[str, frozenset, tuple[str, dict[str, tuple[str | 
     "cy_lymph_node": [
         ("specimen_site", frozenset({"spleen", "thymus"}), ("SZO 2024, slezina i timus (rizik maligniteta nije utvrđen)",
                                                           {k: (None, advice) for k, (_rom, advice) in LN_ADVICE.items()})),
+    ],
+    # ASCCP 2019 / Perkins 2024: atypical endometrial cells – endometrial and endocervical sampling first
+    "cy_cervix": [
+        ("agc_nos_type", frozenset({"endometrial"}), ("Betezda, uz smernice ASCCP 2019 i dopune do 2025", {
+            **CERVIX,
+            "agc_nos": (None, "najpre biopsija endometrijuma i endocervikalno uzorkovanje (kolposkopija je prihvatljiva); ako se ne nađe patologija endometrijuma, kolposkopija; HPV trijaža i ponavljanje citologije nisu prihvatljivi"),
+        })),
+    ],
+    # IANS 2024 (Stier et al.) Figure 2: the advice depends on the HPV result given with the cytology
+    "cy_anal": [
+        ("hpv", frozenset({"hpv16"}), ("Betezda, uz smernice IANS 2024, HPV 16 pozitivan", {
+            **ANAL,
+            "nilm": (None, "anoskopija visoke rezolucije (HRA)"),
+            "asc_us": (None, "anoskopija visoke rezolucije (HRA)"),
+            "lsil": (None, "anoskopija visoke rezolucije (HRA)"),
+        })),
+        ("hpv", frozenset({"positive", "hr_non16"}), ("Betezda, uz smernice IANS 2024, hrHPV pozitivan", {
+            **ANAL,
+            "nilm": (None, "anoskopija visoke rezolucije (HRA) ili ponoviti za 12 meseci"),
+            "asc_us": (None, "anoskopija visoke rezolucije (HRA)"),
+            "lsil": (None, "anoskopija visoke rezolucije (HRA)"),
+        })),
+        ("hpv", frozenset({"negative"}), ("Betezda, uz smernice IANS 2024, hrHPV negativan", {
+            **ANAL,
+            "nilm": (None, "ponoviti skrining za 12–24 meseca"),
+            "asc_us": (None, "ponoviti za 12 meseci"),
+            "lsil": (None, "anoskopija visoke rezolucije (HRA) ili ponoviti za 12 meseci"),
+        })),
     ],
 }
 

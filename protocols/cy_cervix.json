@@ -15,7 +15,7 @@
   },
   "B": {
    "title": "Interpretacija i preporuke",
-   "text": "- Navodi se najznačajnija interpretacija; ostale se dodaju u komentar.\n- Dalji postupak se ne određuje samo po kategoriji nego po riziku (ASCCP 2019), uz HPV test i raniji nalaz.\n- LSIL obuhvata HPV promene i blagu displaziju (CIN 1); HSIL umerenu i tešku displaziju (CIN 2, CIN 3, karcinom in situ)."
+   "text": "- Navodi se najznačajnija interpretacija; ostale se dodaju u komentar. ASC-H se može navesti uz LSIL; i mala populacija nesumnjivih HSIL ćelija uz LSIL daje interpretaciju HSIL.\n- Endometrijalne ćelije kod žene od 45 godina ili starije izdaju se u kategoriji „Drugo” (navesti i da li je negativno na SIL); procena endometrijuma preporučuje se samo u postmenopauzi.\n- Dalji postupak se ne određuje samo po kategoriji nego po riziku (ASCCP 2019 i dopune do 2025), uz HPV test, raniji nalaz i uzrast. Postupak se menja kod mlađih od 25 godina, u trudnoći i kod imunosupresije. Za skrining samo citologijom (bez HPV testa) ASCCP upućuje na algoritme iz 2012. godine.\n- LSIL obuhvata HPV promene i blagu displaziju (CIN 1); HSIL umerenu i tešku displaziju (CIN 2, CIN 3, karcinom in situ)."
   }
  },
  "code_rules": [],
@@ -230,6 +230,10 @@
        "label": "Negativno na intraepitelnu leziju ili malignitet (NILM)"
       },
       {
+       "id": "other_endo",
+       "label": "Drugo: endometrijalne ćelije kod žene od 45 godina ili starije"
+      },
+      {
        "id": "asc_us",
        "label": "Atipične skvamozne ćelije neodređenog značaja (ASC-US)",
        "icd10": "R87.6"
@@ -389,15 +393,23 @@
      "options": [
       {
        "id": "present",
-       "label": "Prisutne (negativno na SIL)"
+       "label": "Prisutne"
       }
      ],
      "show_if": {
       "item": "category",
       "in": [
-       "nilm"
+       "nilm",
+       "asc_us",
+       "asc_h",
+       "lsil",
+       "hsil",
+       "agc_nos",
+       "agc_fn",
+       "ais"
       ]
-     }
+     },
+     "hint": "kada su endometrijalne ćelije jedini nalaz, izabrati kategoriju „Drugo: endometrijalne ćelije…” (Betezda)"
     },
     {
      "id": "hsil_invasion",
@@ -534,6 +546,10 @@
       {
        "id": "hpv18",
        "label": "HPV 18 (ili 18/45) pozitivan"
+      },
+      {
+       "id": "hpv45",
+       "label": "HPV 45 pozitivan (genotipizovan odvojeno od HPV 18)"
       },
       {
        "id": "other_hr",

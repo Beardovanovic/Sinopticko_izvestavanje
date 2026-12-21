@@ -11,7 +11,7 @@
  "notes": {
   "B": {
    "title": "Napomena o sistemu",
-   "text": "Za likvor i druge tečnosti ne postoji međunarodni sistem izveštavanja. Šablon koristi pet kategorija po uzoru na Međunarodni sistem za serozne tečnosti; u izveštaju se daje samo preporuka, bez rizika maligniteta."
+   "text": "Za likvor i druge tečnosti još ne postoji objavljen međunarodni sistem izveštavanja; urednici Međunarodnog sistema za serozne tečnosti najavili su da će njegovo 2. izdanje obuhvatiti i likvor. Do tada šablon koristi pet kategorija po uzoru na Međunarodni sistem za serozne tečnosti; u izveštaju se daje samo preporuka, bez rizika maligniteta."
   }
  },
  "code_rules": [
@@ -84,7 +84,8 @@
      "id": "volume",
      "label": "Dostavljeni volumen",
      "type": "number",
-     "unit": "mL"
+     "unit": "mL",
+     "hint": "likvor: preporučeno 3 mL ili više (najmanje 1 mL); mala celularnost sama po sebi nije razlog za nedijagnostički nalaz (predlog urednika Međunarodnog sistema, 2026)"
     },
     {
      "id": "appearance",
@@ -196,25 +197,25 @@
      "options": [
       {
        "id": "nd",
-       "label": "Nedijagnostički"
+       "label": "Nedijagnostički (ND)"
       },
       {
        "id": "negative",
-       "label": "Negativno na malignitet"
+       "label": "Negativno na malignitet (NFM)"
       },
       {
        "id": "atypical",
-       "label": "Atipično",
+       "label": "Atipija neodređenog značaja (AUS)",
        "icd10": "R89.6"
       },
       {
        "id": "suspicious",
-       "label": "Suspektno na malignitet",
+       "label": "Suspektno na malignitet (SFM)",
        "icd10": "R89.6"
       },
       {
        "id": "malignant",
-       "label": "Maligno"
+       "label": "Maligno (MAL)"
       }
      ],
      "note": "B"

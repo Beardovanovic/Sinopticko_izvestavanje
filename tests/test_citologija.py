@@ -178,8 +178,9 @@ def test_codes_follow_site_in_other_templates(protocols):
 
 def test_rom_only_where_verified():
     # no verified figure for these systems: management advice only (WHO lung 2022 and soft tissue books, read whole
-    # 14 Dec 2026, give figures: lung per specimen type, none until one is chosen; soft tissue Table 1.01)
-    for pid in ("cy_urine", "cy_cervix", "cy_anal", "cy_other_fluid"):
+    # 14 Dec 2026, give figures: lung per specimen type, none until one is chosen; soft tissue Table 1.01).
+    # Urine has the Paris 2nd edition ROHM ranges since the literature check of 21 Dec 2026 (Wojcik 2026 Table 3).
+    for pid in ("cy_cervix", "cy_anal", "cy_other_fluid"):
         if pid in cyto.ROM:
             assert all(rom is None for rom, _ in cyto.ROM[pid][1].values()), pid
             assert cyto.rom_text(pid, next(iter(cyto.ROM[pid][1]))).startswith("Preporuka (")
