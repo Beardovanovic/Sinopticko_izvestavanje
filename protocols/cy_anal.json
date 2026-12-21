@@ -11,11 +11,11 @@
  "notes": {
   "A": {
    "title": "Adekvatnost analnog uzorka",
-   "text": "- Orijentaciono 2.000–3.000 jedarnih skvamoznih ćelija (tečna citologija: približno 1–2 ćelije po vidnom polju velikog uveličanja).\n- Navesti prisustvo komponente analne transformacione zone.\n- Glandularne kategorije cerviksa se ne koriste."
+   "text": "- Najmanje 2.000–3.000 jedarnih skvamoznih ćelija; u tečnoj citologiji to je približno 1–2 ćelije (ThinPrep), odnosno 3–6 ćelija (SurePath) po vidnom polju velikog uveličanja. Bezjedarne skvame se ne računaju.\n- Nezadovoljavajući je uzorak sa premalo jedarnih skvamoznih ćelija, sa pretežno bezjedarnim skvamama ili samo sa fekalnim sadržajem, osim ako su prisutne abnormalne ćelije.\n- Navesti prisustvo komponente analne transformacione zone (rektalne cilindrične i skvamozne metaplastične ćelije); to je pokazatelj kvaliteta uzorka.\n- Glandularne kategorije cerviksa se ne koriste."
   },
   "B": {
    "title": "Preporuke",
-   "text": "Abnormalan nalaz (ASC-US i više) se upućuje na anoskopiju visoke rezolucije (HRA) prema smernicama za skrining analnog karcinoma (IANS 2024)."
+   "text": "Abnormalan nalaz (ASC-US i više) se upućuje na anoskopiju visoke rezolucije (HRA) prema smernicama za skrining analnog karcinoma (IANS 2024). Uz HPV trijažu: ASC-US sa negativnim hrHPV ponoviti za 12 meseci; LSIL sa negativnim hrHPV HRA ili ponoviti za 12 meseci; ASC-H i HSIL HRA bez obzira na HPV; HPV 16 pozitivan HRA bez obzira na citologiju. Pri ograničenoj dostupnosti HRA (čekanje duže od 6 meseci) odmah se upućuju samo ASC-H i HSIL, a ASC-US i LSIL se ponavljaju za 12 meseci. Kada HRA nije dostupna, skrining se ograničava na digitalni analno-rektalni pregled (DARE)."
   }
  },
  "code_rules": [],
@@ -41,18 +41,39 @@
       },
       {
        "id": "transplant",
-       "label": "Imunosupresija / transplantacija"
+       "label": "Transplantacija solidnog organa / imunosupresija"
       },
       {
        "id": "prior_hsil",
        "label": "Ranija HSIL (cerviks, vulva, anus)"
       },
       {
+       "id": "other_immuno",
+       "label": "Druga imunosupresija (npr. autoimuna bolest, imunosupresivna terapija)"
+      },
+      {
+       "id": "vulvar_hsil",
+       "label": "Vulvarna HSIL ili karcinom"
+      },
+      {
+       "id": "cervical_hsil",
+       "label": "Cervikalna ili vaginalna HSIL ili karcinom"
+      },
+      {
+       "id": "anal_hsil",
+       "label": "Ranije lečena analna HSIL"
+      },
+      {
+       "id": "warts",
+       "label": "Perianalni kondilomi"
+      },
+      {
        "id": "other",
        "label": "Drugo (navesti)",
        "input": "text"
       }
-     ]
+     ],
+     "hint": "grupe rizika prema IANS 2024"
     }
    ]
   },
@@ -103,8 +124,13 @@
        "label": "Zadovoljavajući za procenu"
       },
       {
+       "id": "unsat_rejected",
+       "label": "Nezadovoljavajući – uzorak odbijen / nije obrađen (navesti razlog)",
+       "input": "text"
+      },
+      {
        "id": "unsat",
-       "label": "Nezadovoljavajući (navesti razlog)",
+       "label": "Nezadovoljavajući – obrađen i pregledan, ali nedovoljan (navesti razlog)",
        "input": "text"
       }
      ],
@@ -131,6 +157,45 @@
        "satisfactory"
       ]
      }
+    },
+    {
+     "id": "quality",
+     "type": "multi",
+     "label": "Ograničavajući faktori",
+     "required": false,
+     "show_if": {
+      "item": "adequacy",
+      "in": [
+       "satisfactory"
+      ]
+     },
+     "options": [
+      {
+       "id": "feces",
+       "label": "Delimično zaklonjeno fekalnim sadržajem"
+      },
+      {
+       "id": "blood",
+       "label": "Delimično zaklonjeno krvlju"
+      },
+      {
+       "id": "inflammation",
+       "label": "Delimično zaklonjeno inflamacijom"
+      },
+      {
+       "id": "lubricant",
+       "label": "Lubrikant"
+      },
+      {
+       "id": "drying",
+       "label": "Artefakt sušenja"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
     }
    ]
   },
@@ -201,6 +266,18 @@
        "icd10": "A60.1"
       },
       {
+       "id": "pinworm",
+       "label": "Jaja Enterobius vermicularis"
+      },
+      {
+       "id": "amoeba",
+       "label": "Amebe (npr. Entamoeba spp.)"
+      },
+      {
+       "id": "cmv",
+       "label": "Ćelijske promene u skladu sa citomegalovirusom"
+      },
+      {
        "id": "other_org",
        "label": "Drugo (navesti)",
        "input": "text"
@@ -212,6 +289,47 @@
        "nilm"
       ]
      }
+    },
+    {
+     "id": "lsil_asch",
+     "type": "choice",
+     "label": "Uz LSIL i ćelije ASC-H (ne može se isključiti HSIL)",
+     "required": false,
+     "show_if": {
+      "item": "category",
+      "in": [
+       "lsil"
+      ]
+     },
+     "hint": "pri mešavini LSIL i nesumnjivih HSIL ćelija interpretacija je HSIL",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Prisutne"
+      }
+     ]
+    },
+    {
+     "id": "hsil_invasion",
+     "type": "choice",
+     "label": "Odlike suspektne na invaziju",
+     "required": false,
+     "show_if": {
+      "item": "category",
+      "in": [
+       "hsil"
+      ]
+     },
+     "options": [
+      {
+       "id": "yes",
+       "label": "Prisutne"
+      },
+      {
+       "id": "no",
+       "label": "Nisu prisutne"
+      }
+     ]
     },
     {
      "id": "micro_description",
@@ -236,17 +354,33 @@
       },
       {
        "id": "positive",
-       "label": "hrHPV pozitivan"
+       "label": "hrHPV pozitivan, bez genotipizacije"
       },
       {
        "id": "hpv16",
        "label": "HPV 16 pozitivan"
       },
       {
+       "id": "hr_non16",
+       "label": "hrHPV pozitivan, ne-16 (genotipizovan)"
+      },
+      {
        "id": "not_done",
        "label": "Nije rađen"
       }
      ]
+    },
+    {
+     "id": "hpv_method",
+     "type": "text",
+     "label": "Metoda HPV testa",
+     "show_if": {
+      "item": "hpv",
+      "not_in": [
+       "not_done"
+      ]
+     },
+     "hint": "testovi nisu odobreni za analne uzorke; potrebna je validacija u laboratoriji"
     }
    ]
   },

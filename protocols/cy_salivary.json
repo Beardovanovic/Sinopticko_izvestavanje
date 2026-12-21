@@ -11,11 +11,11 @@
  "notes": {
   "A": {
    "title": "Adekvatnost (Milanski sistem)",
-   "text": "- Ne postoji minimalni broj ćelija; uzorak je adekvatan kada objašnjava kliničku i ultrazvučnu promenu.\n- Uzorak sa atipijom ili neoplazmom se ne proglašava nedijagnostičkim."
+   "text": "- Ne postoji minimalni broj ćelija; uzorak je adekvatan kada objašnjava kliničku i ultrazvučnu promenu.\n- Uzorak sa atipijom ili neoplazmom se ne proglašava nedijagnostičkim.\n- Nedijagnostički (I): samo nemucinozni cistični sadržaj, samo nekrotični detritus, ili samo normalni elementi pljuvačne žlezde uz jasnu tumefakciju.\n- Mucinozni cistični sadržaj (i acelularan) nije nedijagnostički nego AUS (III); sam matriks (npr. hondromiksoidni) nije nedijagnostički."
   },
   "B": {
    "title": "Kategorije, rizik maligniteta i preporuke (Milanski sistem 2023)",
-   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| I Nedijagnostički | 15 % | klinička i radiološka korelacija, ponovna punkcija pod ultrazvukom |\n| II Nenoplastično | 11 % | kliničko praćenje i imidžing |\n| III AUS | 30 % | ponovna punkcija ili operacija |\n| IVA Neoplazma: benigna | manje od 3 % | operacija ili kliničko praćenje |\n| IVB SUMP | 35 % | operacija (konzervativna) ili dalja obrada |\n| V Suspektno na malignitet | 83 % | operacija |\n| VI Maligno | više od 98 % | operacija; navesti gradus kada je moguće |\n"
+   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| I Nedijagnostički | 15 % | klinička i radiološka korelacija, ponovna punkcija pod ultrazvukom |\n| II Nenoplastično | 11 % | kliničko praćenje i imidžing |\n| III AUS | 30 % | ponovna punkcija ili operacija |\n| IVA Neoplazma: benigna | manje od 3 % | konzervativna operacija ili kliničko praćenje |\n| IVB SUMP | 35 % | konzervativna operacija; ex tempore može pomoći u određivanju obima |\n| V Suspektno na malignitet | 83 % | operacija; navesti suspektnu vrstu tumora ili diferencijalnu dijagnozu |\n| VI Maligno | više od 98 % | operacija, a kod limfoma i metastaze onkološko lečenje; navesti vrstu i gradus kada je moguće |\n"
   }
  },
  "code_rules": [
@@ -226,7 +226,7 @@
        "input": "text"
       }
      ],
-     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Nedijagnostički”",
+     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Nedijagnostički”; stepen „Adekvatan, ograničen” je naš dodatak, Milanski sistem ga nema",
      "note": "A"
     }
    ]
@@ -303,6 +303,16 @@
        "icd10": "K11.8"
       },
       {
+       "id": "granulomatous",
+       "label": "Granulomatozni sijaloadenitis",
+       "icd10": "K11.2"
+      },
+      {
+       "id": "lymphoepithelial",
+       "label": "Benigna limfoepitelna lezija / limfoepitelni sijaloadenitis",
+       "icd10": "K11.8"
+      },
+      {
        "id": "other",
        "label": "Drugo (navesti)",
        "input": "text"
@@ -313,7 +323,8 @@
       "in": [
        "ii"
       ]
-     }
+     },
+     "hint": "nenoplastična cista samo kada je priroda ciste jasna; samo nemucinozni cistični sadržaj je kategorija I, mucinozni sadržaj kategorija III"
     },
     {
      "id": "sub_iva",
@@ -365,6 +376,10 @@
        "label": "Ćelijska neoplazma svetlih ćelija"
       },
       {
+       "id": "mixed",
+       "label": "Ćelijska neoplazma mešovitih osobina"
+      },
+      {
        "id": "other",
        "label": "Drugo (navesti)",
        "input": "text"
@@ -376,6 +391,51 @@
        "ivb"
       ]
      }
+    },
+    {
+     "id": "sub_v",
+     "type": "choice",
+     "label": "Suspektno na",
+     "required": false,
+     "show_if": {
+      "item": "category",
+      "in": [
+       "v"
+      ]
+     },
+     "options": [
+      {
+       "id": "primary",
+       "label": "Primarni karcinom pljuvačne žlezde"
+      },
+      {
+       "id": "metastasis",
+       "label": "Metastazu"
+      },
+      {
+       "id": "lymphoma",
+       "label": "Limfom"
+      },
+      {
+       "id": "other",
+       "label": "Drugo (navesti)",
+       "input": "text"
+      }
+     ]
+    },
+    {
+     "id": "differential",
+     "type": "text",
+     "label": "Diferencijalna dijagnoza",
+     "show_if": {
+      "item": "category",
+      "in": [
+       "iii",
+       "ivb",
+       "v"
+      ]
+     },
+     "hint": "kod SUMP navesti diferencijalnu dijagnozu uz očekivani gradus"
     },
     {
      "id": "vi_grade",
@@ -413,7 +473,7 @@
        "vi"
       ]
      },
-     "hint": "npr. mukoepidermoidni karcinom, adenoidno-cistični karcinom, karcinom acinusnih ćelija"
+     "hint": "npr. mukoepidermoidni karcinom, adenoidno-cistični karcinom, karcinom acinusnih ćelija; kategorija VI obuhvata i limfom, metastazu i sarkom"
     },
     {
      "id": "micro_description",
@@ -439,7 +499,7 @@
       },
       {
        "id": "fish",
-       "label": "FISH (PLAG1, HMGA2, MYB, NR4A3, MAML2 …) (navesti)",
+       "label": "FISH (PLAG1, HMGA2, MYB, NR4A3, MAML2, ETV6, EWSR1 …) (navesti)",
        "input": "text"
       },
       {

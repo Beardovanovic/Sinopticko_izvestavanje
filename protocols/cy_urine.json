@@ -11,11 +11,11 @@
  "notes": {
   "A": {
    "title": "Adekvatnost (Pariski sistem 2022)",
-   "text": "- Spontani urin: najbolje više od 30 mL (preporuke zavise od metode pripreme).\n- Instrumentalni uzorak: orijentaciono 20 dobro očuvanih urotelnih ćelija na 10 vidnih polja velikog uveličanja; 10–20 ćelija: adekvatan, ograničen.\n- Uzorak sa atipijom (AUC i više) je uvek adekvatan."
+   "text": "- Spontani urin: najmanje 25–30 mL (ThinPrep 25 mL, SurePath 30 mL).\n- Instrumentalni uzorak: orijentaciono 20 dobro očuvanih urotelnih ćelija na 10 vidnih polja velikog uveličanja.\n- Uzorci gornjeg urinarnog trakta: za HGUC je potrebno više atipičnih ćelija (orijentaciono 10 ili više), jer instrumentacija daje reaktivne atipične ćelije.\n- Uzorak sa atipijom (AUC i više) je uvek adekvatan.\n- Pokazatelj kvaliteta laboratorije: kategorija AUC orijentaciono u 5–15 % uzoraka."
   },
   "B": {
-   "title": "Kategorije i preporuke (Pariski sistem 2022)",
-   "text": "- Rizik se u 2. izdanju izražava kao rizik **urotelnog karcinoma visokog gradusa** (ROHM); objavljeni rasponi su široki, pa se u izveštaju daje samo preporuka.\n- AUC: odnos jedro/citoplazma 0,5–0,7 i jedna od odlika (hiperhromazija, nepravilna membrana, grub hromatin). SHGUC: odnos najmanje 0,7 i dve odlike, malo ćelija. HGUC: isto, mnogo ćelija."
+   "title": "Kategorije, rizik maligniteta i preporuke (Pariski sistem 2022)",
+   "text": "| Kategorija | Rizik maligniteta (rizik urotelnog karcinoma visokog gradusa) | Uobičajen postupak |\n|---|---|---|\n| ND Nedijagnostički | 0–16 % | ponoviti uzorak; kod jake kliničke sumnje cistoskopija |\n| NHGUC | 8–24 % | kliničko praćenje |\n| AUC | 24–53 % | ponovna citologija, cistoskopija i imidžing prema kliničkom nalazu; po potrebi dodatni test (npr. UroVysion FISH) |\n| SHGUC | 59–94 % | cistoskopija sa biopsijom; kod negativne cistoskopije ispitati gornji urinarni trakt |\n| HGUC | 76–100 % | cistoskopija sa biopsijom; ispitati i gornji urinarni trakt |\n| Druge maligne neoplazme | – | histološka potvrda i dalja obrada |\n\n- AUC: odnos jedro/citoplazma najmanje 0,5 i jedna od odlika (hiperhromazija, nepravilna membrana, grub hromatin). SHGUC i HGUC: odnos 0,7 ili više i najmanje dve odlike; SHGUC malo ćelija (orijentaciono do 5–10), HGUC mnogo ćelija (orijentaciono više od 10). Drugo izdanje izbegava stroge brojeve.\n- Degenerisane ćelije se ne svrstavaju u SHGUC ni HGUC, najviše u AUC.\n- Urotelni karcinom visokog gradusa sa skvamoznom diferencijacijom izdaje se kao HGUC, uz komentar.\n- Atipične skvamozne ćelije nisu AUC; navode se posebno, uz moguće poreklo."
   },
   "C": {
    "title": "Neoplazma niskog gradusa",
@@ -245,7 +245,7 @@
        "input": "text"
       }
      ],
-     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Nedijagnostički”",
+     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Nedijagnostički”; stepen „Adekvatan, ograničen” je naš dodatak, Pariski sistem ga nema",
      "note": "A"
     }
    ]
@@ -329,6 +329,22 @@
        "label": "Benigne glandularne ćelije"
       },
       {
+       "id": "fragments",
+       "label": "Benigni fragmenti urotelnog tkiva"
+      },
+      {
+       "id": "instrumentation",
+       "label": "Promene posle instrumentacije"
+      },
+      {
+       "id": "granuloma",
+       "label": "Granulomatozna upala (npr. posle BCG terapije)"
+      },
+      {
+       "id": "conduit_changes",
+       "label": "Promene u urinu iz ilealnog konduita / neobešike"
+      },
+      {
        "id": "other",
        "label": "Drugo (navesti)",
        "input": "text"
@@ -360,8 +376,20 @@
       },
       {
        "id": "small_cell",
-       "label": "Sitnoćelijski karcinom",
+       "label": "Neuroendokrini karcinom (sitnoćelijski / krupnoćelijski)",
        "icd10": "C67.9"
+      },
+      {
+       "id": "lymphoma",
+       "label": "Limfom / hematolimfoidna neoplazma"
+      },
+      {
+       "id": "melanoma",
+       "label": "Melanom"
+      },
+      {
+       "id": "sarcoma",
+       "label": "Sarkom"
       },
       {
        "id": "metastatic",
@@ -380,7 +408,28 @@
       "in": [
        "other_malignant"
       ]
-     }
+     },
+     "hint": "primarne i sekundarne ne-urotelne maligne neoplazme"
+    },
+    {
+     "id": "atypical_squamous",
+     "type": "choice",
+     "label": "Atipične skvamozne ćelije",
+     "required": false,
+     "show_if": {
+      "item": "category",
+      "not_in": [
+       "nd"
+      ]
+     },
+     "hint": "nisu AUC; navesti moguće poreklo (npr. genitalna kontaminacija)",
+     "options": [
+      {
+       "id": "present",
+       "label": "Prisutne (navesti moguće poreklo)",
+       "input": "text"
+      }
+     ]
     },
     {
      "id": "micro_description",

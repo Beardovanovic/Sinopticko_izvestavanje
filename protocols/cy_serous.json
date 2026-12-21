@@ -11,11 +11,11 @@
  "notes": {
   "A": {
    "title": "Adekvatnost (Međunarodni sistem)",
-   "text": "- Preporučeni volumen je 75–100 mL; manji volumen se ne odbija ako je ćelijski sastav dovoljan, ali manje od 50 mL može biti nedovoljno da se isključi malignitet.\n- Mezotelne ćelije **nisu** uslov adekvatnosti.\n- Kod nedijagnostičkog nalaza navesti razlog."
+   "text": "- Preporučeni volumen je 75–100 mL; manji volumen se ne odbija ako je ćelijski sastav dovoljan, ali manje od 50 mL može biti nedovoljno da se isključi malignitet.\n- Mezotelne ćelije **nisu** uslov adekvatnosti.\n- Nedijagnostički je kategorija krajnje nužde, posle obrade adekvatnog volumena: samo kada uzorak ne daje dijagnostičku informaciju (acelularan ili manje od 10 benignih ćelija, potpuno degenerisan, samo krv kod traumatske punkcije); očekivana učestalost je manja od 1 %. Navesti razlog.\n- Upalni izliv sa procenjivim ćelijama je NFM, ne ND."
   },
   "B": {
    "title": "Kategorije, rizik maligniteta i preporuke (Međunarodni sistem, 2020)",
-   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| ND Nedijagnostički | 17 % | ponoviti uzorkovanje ako je klinički indikovano |\n| NFM Negativno na malignitet | 21 % | kliničko praćenje |\n| AUS Atipija neodređenog značaja | 66 % | praćenje ili ponovno uzorkovanje, uz dodatne analize |\n| SFM Suspektno na malignitet | 82 % | postupak kao kod malignog nalaza, potvrda dodatnim analizama |\n| MAL Maligno | 99 % | nalaz je dovoljan za početak lečenja |\n\nAUS i SFM mogu se izdati kao preliminarni nalaz dok se čekaju dodatne analize. Imunopanel treba da ima najmanje dva epitelna i dva mezotelna markera; kod sumnje na mezoteliom dodati BAP1 i MTAP."
+   "text": "| Kategorija | Rizik maligniteta | Uobičajen postupak |\n|---|---|---|\n| ND Nedijagnostički | 17 % | ponoviti uzorkovanje ako je klinički indikovano |\n| NFM Negativno na malignitet | 21 % | kliničko praćenje |\n| AUS Atipija neodređenog značaja | 66 % | kliničko-radiološka korelacija; ponovno uzorkovanje ako se tečnost ponovo nakuplja ili postoji poznat malignitet; dodatne analize ako ima materijala |\n| SFM Suspektno na malignitet | 82 % | postupak kao kod malignog nalaza, potvrda dodatnim analizama |\n| MAL Maligno | 99 % | nalaz je dovoljan za početak lečenja |\n\nAUS i SFM mogu se izdati kao preliminarni nalaz dok se čekaju dodatne analize. Imunopanel treba da ima najmanje dva epitelna i dva mezotelna markera; kod sumnje na mezoteliom najpre dokazati mezotelno poreklo, zatim primeniti najmanje dva od: BAP1 i MTAP (imunocitohemija), CDKN2A FISH; uredan nalaz ne isključuje mezoteliom. U perikardnoj tečnosti malignitet uvek potvrditi biomarkerima. Reaktivni mezotel se ne označava kao „atipičan”."
   },
   "C": {
    "title": "Serozne neoplazme niskog gradusa",
@@ -227,7 +227,7 @@
        "input": "text"
       }
      ],
-     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Nedijagnostički”",
+     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Nedijagnostički”; stepen „Adekvatan, ograničen” je naš dodatak, Međunarodni sistem ga nema",
      "note": "A"
     }
    ]
@@ -283,7 +283,7 @@
       },
       {
        "id": "obscured",
-       "label": "Zaklonjeno krvlju ili inflamacijom"
+       "label": "Zaklonjeno krvlju (traumatska punkcija)"
       },
       {
        "id": "other",
@@ -327,6 +327,14 @@
       {
        "id": "hemorrhagic",
        "label": "Hemoragični izliv"
+      },
+      {
+       "id": "endosalpingiosis",
+       "label": "Endosalpingioza / cilijarne ćelije (ispirak)"
+      },
+      {
+       "id": "psammoma",
+       "label": "Psamomska tela bez atipičnih ćelija (ispirak)"
       },
       {
        "id": "other",
@@ -394,6 +402,10 @@
       {
        "id": "lymphoma",
        "label": "Limfom"
+      },
+      {
+       "id": "sarcoma",
+       "label": "Sarkom / mezenhimni tumor"
       },
       {
        "id": "other",
