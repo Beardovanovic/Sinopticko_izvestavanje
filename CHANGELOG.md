@@ -8,6 +8,29 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.152.0 — Citološki šabloni grlića, anusa, pljuvačnih žlezda, urina i tečnosti provereni prema literaturi (2026-12-21)
+
+Knjige ovih sistema (Betezda za grlić, Milanski, Pariski i Međunarodni sistem za serozne tečnosti) nisu dostupne, a SZO
+nema tom za njih, pa su šabloni provereni prema preglednim radovima samih autora i urednika sistema (oko 45 radova
+pročitanih u celini; spisak u smernice/citologija). Nijedan postojeći izbor nije uklonjen; potpisani nalazi se ne
+menjaju. Rizik maligniteta i MKB-10 i dalje samo iza podešavanja koja su isključena.
+
+- **Grlić (Betezda).** Endometrijalne ćelije kod žene od 45 godina ili starije sada imaju svoju kategoriju „Drugo”
+  (ranije unutar NILM). Dodat HPV 45. Preporuke prema ASCCP 2019 i dopunama do 2025: nezadovoljavajući uzorak što pre, a
+  najkasnije za 4 meseca (ranije „2–4 meseca”); AGC sa endometrijalnim ćelijama, AGC-FN i AIS; uslovi za NILM, ASC-US,
+  LSIL i HSIL.
+- **Anus (Betezda, IANS 2024).** Ćelijski prag: ThinPrep 1–2, SurePath 3–6 ćelija po vidnom polju (ranije 1–2 za sve).
+  Razlozi nezadovoljavajućeg uzorka, ograničavajući faktori, HSIL sa odlikama suspektnim na invaziju, LSIL uz ASC-H,
+  novi organizmi, grupe rizika i preporuka koja zavisi od rezultata HPV testa.
+- **Pljuvačne žlezde (Milano 2023).** SUMP mešovitih osobina, „Suspektno na” i diferencijalna dijagnoza, pravila za
+  nedijagnostički uzorak, preporuke prema 2. izdanju.
+- **Urin (Pariski sistem 2022).** Rizik karcinoma visokog gradusa po kategoriji iz 2. izdanja (samo uz uključen rizik
+  maligniteta); uklonjen nepotkrepljen raspon „10–20 ćelija”; dopunjeni kriterijumi i podkategorije; atipične skvamozne
+  ćelije posebno.
+- **Serozne i druge tečnosti.** Nedijagnostički nalaz kao kategorija krajnje nužde, sarkom, ispirci, biomarkeri
+  mezotelioma, preporuka za AUS; kategorije opšteg šablona nose nazive Međunarodnog sistema, napomena o likvoru.
+- Stepen „Adekvatan, ograničen” ostaje, uz napomenu da je naš dodatak (sistemi ga nemaju).
+
 ## v0.151.1 — Pouzdaniji test pretrage spiska slučajeva (2026-12-15)
 
 Samo test, program se ne menja. Test „kucanje ide kroz pauzu” (tests/test_list_indexes.py) čekao je tačno 0,7 s da se
