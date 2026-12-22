@@ -7,12 +7,32 @@ The format follows OpenSlide (src/openslide-vendor-mirax.c).
 from __future__ import annotations
 
 import configparser
+import functools
 import struct
 from pathlib import Path
 
 
 class SlideFormatError(Exception):
     pass
+
+
+# C53 (code review of v0.152.1): a Slidedat.ini cut short or with a word where a number belongs made int() raise
+# ValueError, which no caller expected, and stopped the whole indexing pass. Every public reader turns such
+# errors into SlideFormatError (OSError still means the share is away).
+_BROKEN = (ValueError, KeyError, IndexError, TypeError, OverflowError, struct.error, MemoryError)
+
+
+def _checked(fn):
+    @functools.wraps(fn)
+    def call(*args, **kwargs):
+        try:
+            return fn(*args, **kwargs)
+        except SlideFormatError:
+            raise
+        except _BROKEN as e:
+            raise SlideFormatError(f"Preparat je oštećen ili još nije potpuno upisan ({type(e).__name__}: {e})") \
+                from e
+    return call
 
 
 # associated images in Slidedat.ini ([HIERARCHICAL] NONHIER_x_NAME = "Scan data layer")
@@ -88,6 +108,7 @@ def _i32(f) -> int:
     return struct.unpack("<i", b)[0]
 
 
+@_checked
 def read_associated(mrxs: str | Path, which: str = LABEL, locate_only: bool = False):
     """JPEG bytes of the label, macro or preview image of a .mrxs slide; None if the slide has no such image.
     Raises OSError (share not reachable) or SlideFormatError (incomplete scan, unknown format)."""
@@ -158,6 +179,7 @@ def _section_of(cp, value: str) -> str | None:
     return None
 
 
+@_checked
 def slide_info(mrxs: str | Path) -> dict:
     """What the scanner wrote about the slide (only Slidedat.ini is read). Missing values are left out.
     Keys: created, finished, scanner, software, objective, mpp, area_mm, scan_seconds, fields, slide_type,
@@ -224,6 +246,7 @@ def _pages(f, page: int) -> list[tuple[int, ...]]:
     return items
 
 
+@_checked
 def scan_levels(mrxs: str | Path) -> list[dict]:
     """Zoom levels of the stitched scan: [{level, downsample, width, height, tile_w, tile_h, mpp}], level 0 =
     full resolution. Sizes are those of the image grid (overlaps between camera fields are ignored, which at
@@ -250,6 +273,7 @@ def scan_levels(mrxs: str | Path) -> list[dict]:
     return out
 
 
+@_checked
 def scan_tiles(mrxs: str | Path, max_side: int = 6000) -> tuple[int, int, list[tuple[int, int, bytes]], dict] | None:
     """The stitched, processed scan at the most detailed zoom level whose longer side is at most `max_side`
     pixels: (width, height, [(x, y, jpeg), …], level info). Reads only the tiles of that level (a few MB).

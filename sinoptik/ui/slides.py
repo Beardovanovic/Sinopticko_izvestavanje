@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QFo
                                QListView, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton,
                                QSplitter, QStyle, QTabWidget, QVBoxLayout, QWidget)
 
-from .. import background, casenum, ocr, opening
+from .. import background, casenum, errorhook, ocr, opening
 from .. import slides as S
 from . import theme
 from .photos import also_numbers, et_label
@@ -135,7 +135,11 @@ class _ThumbJob(QRunnable):
         for i, sl in enumerate(self.slides):
             if sl.path is None:
                 continue
-            img = slide_thumbnail(sl.path, self.cache, S.shown_turned(sl), self.size)
+            try:                                  # C61: a damaged slide has no thumbnail; the others still come
+                img = slide_thumbnail(sl.path, self.cache, S.shown_turned(sl), self.size)
+            except Exception as e:                # noqa: BLE001 - logged, never into the error box of the pool
+                errorhook.log_exception(e, "sličica preparata")
+                continue
             if not img.isNull():
                 self.sig.thumb.emit(self.token, i, img)
 
@@ -820,12 +824,26 @@ class IndexJob(QRunnable):
         return sources.gkey(self.src, rel) if self.src is not None else rel
 
     def run(self):
+        """C61 (code review of v0.152.1): whatever happens, `done` is sent (else label reading stopped on this PC
+        until a restart), and an unexpected error is logged and reported through `done`, never raised in the
+        pool's thread."""
+        n, error = 0, ""
         try:
-            listing, complete = S.list_slides(self.root)
-            todo, touch, missing = S.plan(self.known, listing, self.root)
+            n = self._run()
         except OSError as e:
-            self.sig.done.emit(0, str(e))
-            return
+            error = str(e)
+        except Exception as e:                    # noqa: BLE001
+            errorhook.log_exception(e, "čitanje nalepnica preparata")
+            error = f"{type(e).__name__}: {e}"
+        finally:
+            try:
+                self.sig.done.emit(n, error)
+            except RuntimeError:                  # the window is gone
+                pass
+
+    def _run(self) -> int:
+        listing, complete = S.list_slides(self.root)
+        todo, touch, missing = S.plan(self.known, listing, self.root)
         if touch or (missing and complete):
             self.sig.found.emit(self._key(""), S.SlideRead(touch=touch, missing=missing if complete else []))
         n = 0
@@ -835,14 +853,16 @@ class IndexJob(QRunnable):
         with background.thread_background():          # PR B: the file sharing of the slides goes first
             for p, mtime in todo[:self.limit]:
                 t0 = time.perf_counter()
-                read = S.read_slide(p, engine, second)
+                read = S.read_slide(p, engine, second)    # never raises (C53)
                 times.append(time.perf_counter() - t0)
+                if read.damaged and S.recently_changed(p):
+                    continue                          # still being written by the scanner: the next pass
                 read.mtime = mtime
                 self.sig.found.emit(self._key(S.slide_key(self.root, p)), read)
                 n += 1
         if times:                                     # how long a slide takes, in sinoptik.log on this computer
             opening.log(background.slide_times_line("program", len(times), sum(times), max(times)))
-        self.sig.done.emit(n, "")
+        return n
 
 
 # ---------------------------------------------------------------- preview window
@@ -921,18 +941,22 @@ class _PreviewJob(QRunnable):
         self.token, self.slide_dir, self.sig = token, slide_dir, sig
 
     def run(self):
-        self.sig.details.emit(self.token, S.slide_details(self.slide_dir))
+        self.sig.details.emit(self.token, S.slide_details(self.slide_dir))   # never raises
         mrxs_slide = S.is_mrxs(self.slide_dir)
         for kind, _ in PREVIEW_IMAGES:
             img = QImage()
-            if kind == "SCAN":
-                img, _info = scan_image(self.slide_dir)
-            elif kind != "OVERVIEW" or mrxs_slide:          # DICOM: the overview already is the whole glass
-                try:
-                    data = S.read_image(self.slide_dir, kind)
-                except (OSError, S.SlideFormatError):
-                    data = None
-                img = QImage.fromData(data, "JPG") if data else QImage()
+            try:                                      # C61: one picture that fails leaves its tab empty, no more
+                if kind == "SCAN":
+                    img, _info = scan_image(self.slide_dir)
+                elif kind != "OVERVIEW" or mrxs_slide:      # DICOM: the overview already is the whole glass
+                    try:
+                        data = S.read_image(self.slide_dir, kind)
+                    except (OSError, S.SlideFormatError):
+                        data = None
+                    img = QImage.fromData(data, "JPG") if data else QImage()
+            except Exception as e:                    # noqa: BLE001 - logged, never into the pool's error box
+                errorhook.log_exception(e, "pregled preparata")
+                img = QImage()
             self.sig.image.emit(self.token, kind, img)
 
 

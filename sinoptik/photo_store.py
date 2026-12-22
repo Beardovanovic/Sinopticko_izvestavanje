@@ -62,10 +62,9 @@ PENDING_COLUMNS = ("rel", "taken", "status", "source", "filed", "suggest", "reas
 
 
 def create(conn) -> None:
+    from . import storage
     conn.executescript(SCHEMA)
-    cols = {r[1] for r in conn.execute("PRAGMA table_info(gross_activity)")}
-    if "num" not in cols:                   # a department database from before range PR 4
-        conn.execute("ALTER TABLE gross_activity ADD COLUMN num TEXT")
+    if storage.add_column(conn, "gross_activity", "num", "TEXT"):   # a database from before range PR 4 (C3)
         conn.commit()
 
 

@@ -27,6 +27,7 @@ import re
 import sqlite3
 from datetime import date, datetime, timedelta
 
+from . import storage
 from . import hitno as H
 from . import imaging as I
 
@@ -613,7 +614,7 @@ class OrderStore:
                         oid = cur.lastrowid
                         self._log(oid, user, "created")
                     break
-                except sqlite3.IntegrityError:
+                except storage.IntegrityErrors:
                     continue
             else:
                 raise OrderError("Broj uputnice nije dodeljen – pokušajte ponovo.")

@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QButtonGroup, QDateEdit, QDial
                                QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton,
                                QRadioButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
 
+from ..auth import AuthError
 from .. import et_agreement as A
 from .. import storage
 
@@ -104,7 +105,7 @@ def after_signed(win) -> None:
         return
     try:
         A.record(win.db.conn, win.case_id, *answer, user=win.user)
-    except (ValueError, *storage.Errors) as e:
+    except (ValueError, AuthError, *storage.Errors) as e:
         QMessageBox.warning(win, A.TITLE, f"Ocena saglasnosti nije upisana: {e}")
     refresh(win)
 

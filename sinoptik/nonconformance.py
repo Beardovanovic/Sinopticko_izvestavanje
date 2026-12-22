@@ -100,10 +100,10 @@ def _now() -> str:
 def create(conn) -> None:
     """The tables (CaseDB.upgrade, at every start, before live.create); the kinds are seeded once."""
     conn.executescript(SCHEMA)
-    if conn.execute("SELECT COUNT(*) FROM nc_kinds").fetchone()[0] == 0:
-        conn.executemany("INSERT INTO nc_kinds (name, reason_required, position) VALUES (?,?,?)",
-                         [(n, int(r), i) for i, (n, r) in enumerate(SEED_KINDS)])
-    conn.commit()
+    if conn.execute("SELECT COUNT(*) FROM nc_kinds").fetchone()[0] == 0:          # C3: once, under the write lock
+        storage.seed_once(conn, "SELECT 1 FROM nc_kinds LIMIT 1", lambda c: c.executemany(
+            "INSERT OR IGNORE INTO nc_kinds (name, reason_required, position) VALUES (?,?,?)",
+            [(n, int(r), i) for i, (n, r) in enumerate(SEED_KINDS)]))
 
 
 # ---------------------------------------------------------------- who

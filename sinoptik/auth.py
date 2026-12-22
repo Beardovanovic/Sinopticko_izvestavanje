@@ -33,13 +33,14 @@ Sinoptik password, but finalizing (signing) a report always asks for the Sinopti
 from __future__ import annotations
 
 import base64
-import getpass
 import hashlib
 import hmac
 import os
 import sqlite3
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+
+from . import storage
 
 MIN_PASSWORD = 10
 MAX_ATTEMPTS = 5
@@ -342,6 +343,16 @@ class AuthError(Exception):
     pass
 
 
+def require(user: User | None, *actions: str, what: str = "ova radnja") -> None:
+    """The check of the store itself (C24, code review of v0.152.1): raises AuthError unless the user has one of the
+    permissions. The windows hide what a level cannot use and test it too; the store refuses as well, so a window
+    that forgets the test (or acts under the name of a user who left) cannot sign, delete or amend. user None (tests,
+    single-user use without sign-in): allowed, as every other action."""
+    if user is None or any(user.can(a) for a in actions):
+        return
+    raise AuthError(f"Nalog {user.display or user.username} ({user.role_label}) nema pravo: {what}.")
+
+
 # ---------------------------------------------------------------- rules that depend on the case
 def sees_case(user: User | None, case) -> bool:
     """Whether the user may see (list, open) the case. No users at all (tests, single-user use without
@@ -455,11 +466,62 @@ def check_password_rules(password: str) -> None:
         raise AuthError(f"Lozinka mora imati najmanje {MIN_PASSWORD} znakova.")
 
 
-def windows_account() -> str:
+def windows_accounts() -> list[str]:
+    """The names of the account this program runs under, as the operating system itself knows them (C23, code
+    review of v0.152.1): on Windows the „DOMAIN\\user” name (GetUserNameExW) and the plain user name (GetUserNameW),
+    both read from the process token; elsewhere the name of the process's user id. Never from the environment:
+    USERNAME, USER, LOGNAME and LNAME can be set by anybody before the program starts (a shortcut, a command
+    window), and getpass.getuser() reads them first. Empty when the system does not say."""
+    names: list[str] = []
     try:
-        return getpass.getuser()
-    except Exception:  # noqa: BLE001
-        return ""
+        if os.name == "nt":
+            names = _windows_token_names()
+        else:
+            import pwd
+            names = [pwd.getpwuid(os.geteuid()).pw_name]
+    except Exception:  # noqa: BLE001 - no name: no Windows sign-in, the sign-in dialog opens
+        names = []
+    out: list[str] = []
+    for n in names:
+        n = (n or "").strip()
+        if n and n.casefold() not in {o.casefold() for o in out}:
+            out.append(n)
+    return out
+
+
+def _windows_token_names() -> list[str]:
+    import ctypes
+    from ctypes import wintypes
+    names = []
+    try:                                     # NameSamCompatible = 2: „DOMAIN\\user” of the logged-on account
+        secur32 = ctypes.WinDLL("secur32")
+        size = wintypes.ULONG(0)
+        secur32.GetUserNameExW(2, None, ctypes.byref(size))
+        buf = ctypes.create_unicode_buffer(max(size.value, 1) + 1)
+        size = wintypes.ULONG(len(buf))
+        if secur32.GetUserNameExW(2, buf, ctypes.byref(size)):
+            names.append(buf.value)
+    except (OSError, AttributeError):
+        pass
+    try:                                     # the plain name, from the token of the thread (not from USERNAME)
+        advapi32 = ctypes.WinDLL("advapi32")
+        buf = ctypes.create_unicode_buffer(257)
+        size = wintypes.DWORD(len(buf))
+        if advapi32.GetUserNameW(buf, ctypes.byref(size)):
+            names.append(buf.value)
+    except (OSError, AttributeError):
+        pass
+    if names and "\\" in names[0]:             # the plain name also when GetUserNameW said nothing
+        names.append(names[0].rsplit("\\", 1)[1])
+    return names
+
+
+def windows_account() -> str:
+    """The plain name of the account this program runs under (what „Windows nalog:” offers), from the system
+    itself, never from an environment variable (windows_accounts)."""
+    names = windows_accounts()
+    plain = [n for n in names if "\\" not in n]
+    return (plain or names or [""])[0]
 
 
 def _now() -> datetime:
@@ -475,7 +537,7 @@ class Users:
             try:
                 conn.execute("ALTER TABLE users ADD COLUMN lab TEXT")
                 conn.commit()
-            except sqlite3.Error:           # another PC added it at the same moment
+            except storage.Errors:           # another PC added it at the same moment
                 if "lab" not in {r[1] for r in conn.execute("PRAGMA table_info(users)")}:
                     raise
 
@@ -510,11 +572,17 @@ class Users:
     def by_id(self, uid: int) -> User | None:
         return self._row(self.conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone())
 
-    def by_windows(self, account: str) -> User | None:
-        if not account:
-            return None
-        return self._row(self.conn.execute(
-            "SELECT * FROM users WHERE windows_account=? AND active=1", (account,)).fetchone())
+    def by_windows(self, account: str | list[str] | tuple[str, ...]) -> User | None:
+        """The active user linked to the Windows account; a list: the names of one account (windows_accounts:
+        „DOMAIN\\user” and „user”), tried in that order, so a link written with the domain matches only that."""
+        for name in ([account] if isinstance(account, str) else list(account or ())):
+            name = (name or "").strip()
+            if not name:
+                continue
+            r = self.conn.execute("SELECT * FROM users WHERE windows_account=? AND active=1", (name,)).fetchone()
+            if r is not None:
+                return self._row(r)
+        return None
 
     def create(self, username: str, full_name: str, role: str, password: str, title: str = "",
                windows_account: str = "", must_change: bool = True, lab: str | None = None) -> User:
@@ -583,7 +651,9 @@ class Users:
         return self._row(r)
 
     def windows_signin(self, account: str | None = None) -> User | None:
-        u = self.by_windows(account if account is not None else windows_account())
+        """Sign-in without the BRPIS password for the user linked to the Windows account this program runs under,
+        as Windows itself names it (windows_accounts, C23). account: given by the caller (tests)."""
+        u = self.by_windows(account if account is not None else windows_accounts())
         if u and not u.must_change:
             with self.conn:
                 self.conn.execute("UPDATE users SET last_signin=? WHERE id=?", (_now().isoformat(), u.id))

@@ -22,13 +22,13 @@ from __future__ import annotations
 
 import json
 import re
-import sqlite3
 import threading
 import time
 import unicodedata
 from dataclasses import dataclass
 from datetime import date, datetime
 
+from . import storage
 from . import tissue
 
 # ---------------------------------------------------------------- Administrator settings (department database)
@@ -71,7 +71,7 @@ def ensure(conn) -> None:
 def _setting(conn, key: str, default: str | None = None) -> str | None:
     try:
         row = conn.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
-    except sqlite3.Error:
+    except storage.Errors:
         return default
     return row[0] if row and row[0] is not None else default
 
@@ -162,7 +162,7 @@ def results(conn, slides: list[str]) -> dict[str, dict]:
                 except ValueError:
                     got = None
                 out[slide] = {"areas": got, "error": err}
-    except sqlite3.Error:
+    except storage.Errors:
         pass
     return out
 
@@ -171,7 +171,7 @@ def counts(conn) -> dict:
     """How many slides were counted, and how many could not be."""
     try:
         r = conn.execute("SELECT COUNT(*), SUM(areas IS NULL) FROM slide_fragments").fetchone()
-    except sqlite3.Error:
+    except storage.Errors:
         return {"counted": 0, "failed": 0}
     return {"counted": (r[0] or 0) - (r[1] or 0), "failed": r[1] or 0}
 
@@ -422,7 +422,7 @@ def _today() -> str:
 def _counted(shared) -> set[str]:
     try:
         return {r[0] for r in shared.execute("SELECT slide FROM slide_fragments WHERE version = ?", (tissue.VERSION,))}
-    except sqlite3.Error:                            # no table yet: nothing counted
+    except storage.Errors:                           # no table yet: nothing counted
         return set()
 
 
@@ -484,7 +484,7 @@ def step(shared, targets, by: str | None = None, connect_local=None, stop=None) 
             continue
         try:
             waiting = todo(shared, local, src, st, limit=1)
-        except sqlite3.Error:
+        except storage.Errors:
             waiting = []
         finally:
             local.close()
@@ -536,13 +536,24 @@ class Counter:
                     conn = self._connect()
                 n = step(conn, list(self.targets), self.who, stop=self._stop.is_set)
                 self.done += n
+                if self.last_error:
+                    try:
+                        self.log("Broj fragmenata: brojanje ponovo radi.")
+                    except Exception:
+                        pass
                 self.last_error = ""
                 if not n:                            # nothing to count: the database is not held while idle
                     conn.close()
                     conn = None
             except Exception as e:
                 n = 0
-                self.last_error = f"{type(e).__name__}: {e}"
+                error = f"{type(e).__name__}: {e}"
+                if error != self.last_error:         # C58: into the log once, not every minute
+                    try:
+                        self.log(f"Broj fragmenata: brojanje ne radi – {error}")
+                    except Exception:
+                        pass
+                self.last_error = error
                 try:
                     if conn is not None:
                         conn.close()

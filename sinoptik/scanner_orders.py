@@ -25,10 +25,10 @@ at the next refresh. No patient data, only the case number once it is known (v0.
 from __future__ import annotations
 
 import json
-import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from . import storage
 from . import hitno as H
 
 GRACE_MINUTES = 30                     # without a third reader: how long a slide waits before its order
@@ -86,7 +86,7 @@ def ensure(conn) -> None:
     try:                                              # the live counter of the area (live.AREAS has it from now on)
         with conn:
             conn.execute("INSERT OR IGNORE INTO changes (area, n) VALUES (?, 0)", (LIVE_AREA,))
-    except sqlite3.Error:
+    except storage.Errors:
         pass                                          # a database without live refresh (tests)
 
 
@@ -94,14 +94,14 @@ def _bump(conn) -> None:
     try:
         with conn:
             conn.execute("UPDATE changes SET n = n + 1, at = datetime('now') WHERE area = ?", (LIVE_AREA,))
-    except sqlite3.Error:
+    except storage.Errors:
         pass
 
 
 def _setting(conn, key: str) -> str | None:
     try:
         r = conn.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
-    except sqlite3.Error:
+    except storage.Errors:
         return None
     return r[0] if r else None
 
@@ -116,7 +116,7 @@ def switched_on(conn, now: datetime | None = None) -> str | None:
     try:
         if workplace.scanner_pc(conn) is None:
             return None
-    except sqlite3.Error:
+    except storage.Errors:
         return None
     since = _utc(now)
     with conn:
@@ -214,7 +214,7 @@ def sync(shared, local, root=None, now: datetime | None = None, src: int | None 
             out["created"] = len(new)
         if out["created"] or out["cancelled"]:
             _bump(shared)
-    except sqlite3.Error:
+    except storage.Errors:
         pass                               # the database is away: next pass
     return out
 
@@ -228,7 +228,7 @@ def _assigned_elsewhere(shared, folders: list[str]) -> set[str]:
             out |= {r[0] for r in shared.execute(
                 "SELECT folder FROM slide_index WHERE source = 'manual' AND case_number IS NOT NULL "
                 f"AND folder IN ({','.join('?' * len(part))})", part)}
-        except sqlite3.Error:
+        except storage.Errors:
             pass
     return out
 
@@ -263,7 +263,7 @@ def cancel(shared, folder: str) -> bool:
             return False
         with shared:
             n = shared.execute("DELETE FROM scanner_orders WHERE folder = ? AND state = 'open'", (folder,)).rowcount
-    except sqlite3.Error:
+    except storage.Errors:
         return False
     if n:
         _bump(shared)
@@ -272,15 +272,15 @@ def cancel(shared, folder: str) -> bool:
 
 # ---------------------------------------------------------------- the board
 def _rows(conn, where: str, args=(), order: str = "created_at") -> list[dict]:
-    ensure(conn)
-    conn.row_factory, old = sqlite3.Row, conn.row_factory
-    try:
-        rows = conn.execute(f"SELECT * FROM scanner_orders WHERE {where} ORDER BY {order}", args).fetchall()
-    finally:
-        conn.row_factory = old
+    if not conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'scanner_orders'").fetchone():
+        ensure(conn)                                  # a database from before v0.153.0 that db.upgrade() missed
+    # C50 (v0.153.0): rows as dicts from the cursor's own column names. Setting sqlite3.Row as the row factory
+    # broke the whole board on the encrypted database (SQLCipher's cursor is not an sqlite3.Cursor).
+    cur = conn.execute(f"SELECT * FROM scanner_orders WHERE {where} ORDER BY {order}", args)
+    names = [c[0] for c in cur.description]
     out = []
-    for r in rows:
-        d = dict(r)
+    for r in cur.fetchall():
+        d = dict(zip(names, r))
         try:
             d["readings"] = json.loads(d.get("readings") or "{}")
         except ValueError:

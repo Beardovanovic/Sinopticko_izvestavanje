@@ -205,13 +205,19 @@ class NewerSchemaError(storage.StorageError):
 
 class CaseDB:
     def __init__(self, path: str | Path, protocols: dict | None = None, data_dir: str | Path | None = None,
-                 key: bytes | None = None):
-        """key: SQLCipher key (32 bytes) for an encrypted database, None for a plain one."""
+                 key: bytes | None = None, create: bool = True):
+        """key: SQLCipher key (32 bytes) for an encrypted database, None for a plain one.
+        create=False (C20, v0.153.0; the program's own start with a configured path): a missing or empty file
+        raises storage.MissingDatabase instead of silently becoming a new empty database."""
         self.path = Path(path)
         self.key = key
         self.host = storage.hostname()
+        if not create and storage.database_missing(self.path):
+            raise storage.MissingDatabase(self.path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         existed = self.path.exists() and self.path.stat().st_size > 0
+        if existed:
+            storage.sweep_leftovers(self.path.parent)   # C6: readable temporary copies a failed move left
         self.conn = storage.connect(self.path, key)
         self.conn.execute("PRAGMA foreign_keys = ON")
         found = self.conn.execute("PRAGMA user_version").fetchone()[0]
@@ -300,8 +306,7 @@ class CaseDB:
                 for cid, number in self.conn.execute("SELECT id, case_number FROM cases").fetchall():
                     self._set_numbers(cid, number)
         for table, col, typ in _V11_COLUMNS:        # v0.48: ex tempore stage and link
-            if col not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
-                self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+            storage.add_column(self.conn, table, col, typ)   # C3: every start, outside the lock
         self.conn.executescript(SCHEMA_V11)
         self.conn.executescript(SCHEMA_LIST_INDEX)  # after the v3, v6 and v11 columns it covers
         if version < 11:                # old automatic nnnn+1 pairs -> linked pairs where that is unambiguous
@@ -353,8 +358,7 @@ class CaseDB:
         hitno.add_columns(self.conn)
         from .lab import V22_COLUMNS                 # schema 22: the number of a range case on its lab orders
         for table, col, typ in V22_COLUMNS:
-            if col not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
-                self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+            storage.add_column(self.conn, table, col, typ)   # C3: every start, outside the lock
         from . import communications                 # „Saopšteno”: who was told a result (no schema bump)
         communications.create(self.conn)
         from . import et_agreement                   # 1b: ex tempore versus the final diagnosis (no schema bump)
@@ -414,6 +418,9 @@ class CaseDB:
         from . import track                          # „Praćenje uzoraka”: scans per station (no schema bump)
         track.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
+        from . import fragments, scanner_orders      # C58/C50 (v0.153.0): made here, not on first use, so that
+        fragments.ensure(self.conn)                  # the counter and the Skener board find them (after live:
+        scanner_orders.ensure(self.conn)             # they use its change counters)
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             self.conn.commit()
@@ -548,11 +555,13 @@ class CaseDB:
         pathologist the case is assigned to – together with whoever entered it, he sees the case.
         expected_rev: revision the editor loaded – if someone else saved the case in the meantime, or holds
         its lock, nothing is written and ConflictError is raised (shared database)."""
-        from .auth import UNASSIGNED, AuthError, gross_change_error
+        from .auth import UNASSIGNED, AuthError, gross_change_error, require
         why = gross_change_error(user, protocol, self.get(case_id) if case_id is not None else None, meta, answers,
                                  status)
         if why:                                # v0.43: the laboratory technician writes only the Makroskopski opis
             raise AuthError(why)
+        if status == "final":                  # C24: only who may sign signs, whatever the window did
+            require(user, "finalize", what="potpisivanje izveštaja")
         from . import order_links               # B1: a case answering an order of a centre has a fixed set of protocols
         why = order_links.protocol_error(self.conn, case_id, meta.get("case_number"), protocol.id)
         if why:
@@ -632,7 +641,20 @@ class CaseDB:
         r = self.conn.execute("SELECT rev FROM cases WHERE id=?", (case_id,)).fetchone()
         return r[0] if r else None
 
+    def _may_change_signed(self, case_id: int, user) -> None:
+        """C24: „Izmeni izveštaj” of a signed report – the Administrator always, the pathologist who signed it for
+        auth.REOPEN_DAYS days (auth.may_reopen) – checked by the store, not only by the window. A case that was
+        never signed has nothing signed to protect."""
+        if user is None:
+            return
+        from .auth import AuthError, REOPEN_DAYS, may_reopen
+        r = self.conn.execute("SELECT finalized_by, finalized_at FROM cases WHERE id=?", (case_id,)).fetchone()
+        if r is not None and r["finalized_at"] and not may_reopen(user, r["finalized_by"], r["finalized_at"]):
+            raise AuthError(f"Potpisan izveštaj menja patolog koji ga je potpisao, najkasnije {REOPEN_DAYS} dana "
+                            "posle potpisa, ili administrator.")
+
     def reopen(self, case_id: int, user=None, reason: str = "") -> None:
+        self._may_change_signed(case_id, user)
         from . import order_links               # B2: the released report stays visible to the centres
         order_links.ensure(self.conn)
         with self.conn:
@@ -804,6 +826,8 @@ class CaseDB:
         text = text.strip()
         if not text:
             raise ValueError("Dodatak je prazan.")
+        from .auth import require
+        require(user, "finalize", what="potpisivanje dodatka")       # C24: the store checks it too
         with self.conn:
             row = self.conn.execute("SELECT status FROM cases WHERE id=?", (case_id,)).fetchone()
             if row is None or row[0] != "final":
@@ -839,6 +863,7 @@ class CaseDB:
         reason = reason.strip()
         if not reason:
             raise ValueError("Razlog izmene je obavezan.")
+        self._may_change_signed(case_id, user)                       # C24: the store checks it too
         uname = user.username if user else None
         with self.conn:
             c = self.conn.execute("SELECT * FROM cases WHERE id=?", (case_id,)).fetchone()
@@ -897,6 +922,9 @@ class CaseDB:
         (username, display, host, since). force=True takes it over (administrator)."""
         now = self._utc()
         uname = user.username if user else ""
+        if force:                              # C24: taking over a colleague's case is the Administrator's
+            from .auth import require
+            require(user, "manage", what="preuzimanje uređivanja slučaja")
         with self.conn:
             self.conn.execute(
                 "INSERT INTO case_locks (case_id, username, display, host, since, heartbeat) VALUES (?,?,?,?,?,?)"
@@ -949,9 +977,26 @@ class CaseDB:
         d["answers"] = json.loads(d["answers"])
         return d
 
+    def _may_delete(self, case_id: int, user) -> None:
+        """C24: who may delete, checked by the store – a case that was never signed: the Administrator, or a
+        pathologist who sees it (his own); a signed or amended one: the Administrator only."""
+        if user is None:
+            return
+        from .auth import AuthError, require, sees_case
+        r = self.conn.execute("SELECT * FROM cases WHERE id=?", (case_id,)).fetchone()
+        if r is None:
+            return
+        if r["status"] == "final" or (r["version"] or 1) > 1:      # as MainWindow.can("delete")
+            require(user, "delete_final", what="brisanje potpisanog slučaja")
+        else:
+            require(user, "delete", what="brisanje slučaja")
+        if not sees_case(user, r):
+            raise AuthError("Slučaj drugog korisnika briše administrator.")
+
     def delete(self, case_id: int, user=None) -> None:
         if self.lock_holder(case_id, user):
             raise ConflictError(self._conflict_reason(case_id, user))
+        self._may_delete(case_id, user)
         from . import order_links
         order_links.ensure(self.conn)
         with self.conn:

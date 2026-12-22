@@ -31,11 +31,11 @@ from __future__ import annotations
 
 import json
 import re
-import sqlite3
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from html import escape
 
+from . import storage
 from . import thyroid_lab as TL
 from .imaging import PATIENT_ID_RULE, ImagingError, date_label, number, valid_patient_id  # noqa: F401
 from .imaging import patient_id as _patient_id
@@ -1716,5 +1716,5 @@ def show_risk(db) -> bool:
     """The Administrator's switch (shared database): risk bands on screen only. Default off."""
     try:
         return (db.setting(RISK_KEY, "0") or "0") == "1"
-    except (AttributeError, sqlite3.Error):     # no settings (tests, an old DB): off
+    except (AttributeError, *storage.Errors):     # no settings (tests, an old DB): off
         return False

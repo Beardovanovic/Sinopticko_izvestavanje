@@ -182,9 +182,9 @@ def _set(conn, key: str, value: str | None) -> None:
 
 
 def create(conn) -> None:
+    from . import storage
     conn.executescript(SCHEMA)
-    if "dept_round_id" not in {r[1] for r in conn.execute("PRAGMA table_info(dictation_clips)")}:
-        conn.execute("ALTER TABLE dictation_clips ADD COLUMN dept_round_id INTEGER")   # v0.59 (schema 17)
+    storage.add_column(conn, "dictation_clips", "dept_round_id", "INTEGER")   # v0.59 (schema 17); C3
 
 
 # ---------------------------------------------------------------- settings

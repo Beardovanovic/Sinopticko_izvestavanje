@@ -23,7 +23,8 @@ from .. import imaging as I
 from ..auth import AUTO_LOCK_MINUTES, User, ui_visible
 from . import appfilter
 from . import theme
-from .auth_dialogs import ChangePasswordDialog, LoginDialog, confirm_password
+from . import lockguard
+from .auth_dialogs import LOCK_CLOSE_REFUSED, ChangePasswordDialog, LoginDialog, confirm_password
 from .breast_map import LEGEND, SHAPES, BreastMap
 
 TITLE = "Centar za imidžing dijagnostiku"
@@ -1152,7 +1153,8 @@ class ImagingWindow(QMainWindow):
         try:
             stored = self.store.save(r, self.user)
         except I.ConflictError as e:
-            self._conflict(str(e))
+            if not (quiet and lockguard.quiet_mode(self)):    # no box to whoever is at a locked PC (LOCK1)
+                self._conflict(str(e))
             return False
         except I.ImagingError as e:
             if not quiet:
@@ -1407,40 +1409,49 @@ class ImagingWindow(QMainWindow):
         if self._locked or self.user is None or not self.standalone:
             return
         self._locked = True
-        d = LoginDialog(self.db.users, self, "Zaključano", locked_user=self.user)
-        ok = d.exec()
-        self._locked = False
-        self.last_activity = datetime.now()
-        if not ok:
-            if self.dirty:
-                self.save(quiet=True)       # do not lose work when the program is closed from the lock screen
-            self.dirty = False
-            self._locked = True
+        note = ""
+        while True:
+            d = LoginDialog(self.db.users, self, "Zaključano", locked_user=self.user, note=note)
+            ok = d.exec()
+            self.last_activity = datetime.now()
+            if ok:
+                self._locked = False
+                return
+            # „Zatvori program”: this window and its LI-RADS and O-RADS windows close without questions, every
+            # draft saved; a draft that cannot be saved keeps its window – and the lock comes back (LOCK1)
             self.close()
+            if not self.isVisible():
+                return
+            note = LOCK_CLOSE_REFUSED
+
+    def _save_for_close(self) -> bool:
+        """The draft goes to the database without a question (lock, forced update); True when nothing is lost."""
+        was, self._locked = self._locked, False          # save() refuses while locked – this is the program's own
+        try:
+            return self.save(quiet=True)
+        finally:
+            self._locked = was
 
     def closeEvent(self, e):
         watcher = getattr(self, "_update_watcher", None)
+        mode = lockguard.quiet_mode(self)                    # locked, restarting, or closed by a locked parent
         lw = getattr(self, "_lirads_window", None)            # the LI-RADS window closes with this one
-        try:
-            if lw is not None and lw.isVisible():
-                if (watcher is not None and watcher.restarting) or self._locked:
-                    if lw.dirty:
-                        lw.save(quiet=True)
-                    lw.dirty = False
-                if not lw.close():
-                    e.ignore()
-                    return
-        except RuntimeError:                                  # already deleted
-            pass
+        if not lockguard.close_child(lw, mode):
+            e.ignore()
+            return
         orads = getattr(self, "_orads_win", None)          # an unsaved O-RADS report: asked (or saved) first
-        if orads is not None and orads.isVisible():
+        if orads is not None and lockguard._alive(orads):
             orads._update_watcher = watcher
-            if not orads.close():
-                e.ignore()
-                return
+        if not lockguard.close_child(orads, mode):
+            e.ignore()
+            return
         if self.dirty and self.report.get("status") != "final":
-            if watcher is not None and watcher.restarting or self._locked:
-                self.save(quiet=True)       # the forced update: no questions, the draft goes to the database
+            if mode:                        # the forced update or the lock: no questions, the draft is saved
+                if not self._save_for_close():
+                    if mode == lockguard.QUIET_LOCK:      # nothing is thrown away: the window stays, locked
+                        e.ignore()
+                        return
+                    self.dirty = False
             elif not self._confirm_discard():
                 e.ignore()
                 return

@@ -30,6 +30,9 @@ import shutil
 import socket
 import sqlite3
 import sys
+import tempfile
+import time
+import urllib.parse
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -44,6 +47,9 @@ INI = "sinoptik.ini"
 KEY_FILE = "kljuc.bin"
 _HEADER = b"SQLite format 3\x00"
 
+# C33 (v0.153.0): THE definition of "a database error" for the whole program. The encrypted database is opened with
+# the SQLCipher driver, whose exceptions are NOT subclasses of sqlite3's: `except sqlite3.Error` catches nothing on
+# the server set-up. Outside this file every handler names these tuples (tests/test_storage_paths.py checks it).
 Errors: tuple = (sqlite3.Error,) + ((_cipher.Error,) if _cipher else ())
 OperationalErrors: tuple = (sqlite3.OperationalError,) + ((_cipher.OperationalError,) if _cipher else ())
 IntegrityErrors: tuple = (sqlite3.IntegrityError,) + ((_cipher.IntegrityError,) if _cipher else ())
@@ -51,6 +57,17 @@ IntegrityErrors: tuple = (sqlite3.IntegrityError,) + ((_cipher.IntegrityError,) 
 
 class StorageError(Exception):
     pass
+
+
+class MissingDatabase(StorageError):
+    """C20: the configured database file is not there (moved, renamed, wrong path in sinoptik.ini). A new, empty
+    database is made only by the explicit set-up (first start, "Premesti bazu…"), never by a wrong path."""
+
+    def __init__(self, path):
+        self.path = Path(path)
+        super().__init__(f"Baza slučajeva nije pronađena: {self.path}\n\nDatoteka ne postoji ili je prazna – "
+                         "možda je premeštena ili preimenovana, ili je putanja u sinoptik.ini pogrešna. Nova prazna "
+                         "baza se NE pravi; proverite putanju (administrator) i pokrenite program ponovo.")
 
 
 def cipher_available() -> bool:
@@ -264,6 +281,68 @@ def read_key(path: Path) -> bytes | None:
 
 
 # ---------------------------------------------------------------- connection
+_ON_WINDOWS = os.name == "nt"
+
+
+def sqlite_uri(path: str | Path, mode: str = "ro") -> str:
+    """C1 (v0.153.0): the SQLite URI of a file, for every read-only opening in the program. Plain "file:" + path
+    breaks on a network path: \\\\SERVER\\Folder\\x.db became file://SERVER/Folder/x.db and SQLite took SERVER for the
+    URI authority ("invalid uri authority"); a #, ? or % in a folder name opened another file. Here the path is
+    percent-encoded and a network path gets four slashes (file:////SERVER/Folder/x.db: empty authority, path
+    //SERVER/Folder/x.db, which SQLite on Windows opens as \\\\SERVER\\Folder\\x.db). A mapped drive letter
+    (S:\\Folder\\x.db -> file:S:/Folder/x.db) and a local path work as before."""
+    p = str(path)
+    if _ON_WINDOWS or p.startswith("\\\\"):
+        p = p.replace("\\", "/")
+    if p.startswith("//"):
+        p = "//" + p                                   # network path: empty authority, the path keeps //SERVER
+    return f"file:{urllib.parse.quote(p, safe='/:')}?mode={mode}"
+
+
+def add_column(conn, table: str, column: str, definition: str) -> bool:
+    """C3 (v0.153.0): ALTER TABLE … ADD COLUMN that another PC may do at the same second (all PCs restart together
+    after a forced update): \"duplicate column name\" then means the column is there, not an error. True when this
+    call added the column."""
+    def have() -> bool:
+        return column in {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+    if have():
+        return False
+    try:
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+    except Errors as e:
+        if "duplicate column" in str(e).lower() or have():
+            return False
+        raise
+    return True
+
+
+def seed_once(conn, exists_sql: str, seed) -> bool:
+    """C3 (v0.153.0): a starter list is written once. The "is it empty?" check is repeated under the write lock
+    (BEGIN IMMEDIATE), so two PCs starting at the same second cannot both seed. seed(conn) writes the rows; True
+    when this call seeded."""
+    if conn.in_transaction:
+        conn.commit()
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        if conn.execute(exists_sql).fetchone():
+            conn.rollback()
+            return False
+        seed(conn)
+        conn.commit()
+        return True
+    except BaseException:
+        conn.rollback()
+        raise
+
+
+def database_missing(path: str | Path) -> bool:
+    """C20: no database at path (no file, or an empty one SQLite would silently turn into a new database)."""
+    try:
+        return Path(path).stat().st_size == 0
+    except OSError:
+        return True
+
+
 def is_plain_sqlite(path: Path) -> bool:
     try:
         with open(path, "rb") as fh:
@@ -278,7 +357,7 @@ def connect(path: str | Path, key: bytes | None = None, readonly: bool = False):
     if key is not None and _cipher is None:
         raise StorageError("Šifrovana baza zahteva paket sqlcipher3 (sqlcipher3-wheels).")
     drv = _cipher if key is not None else sqlite3
-    target = f"file:{path.as_posix()}?mode=ro" if readonly else str(path)
+    target = sqlite_uri(path) if readonly else str(path)
     try:
         conn = drv.connect(target, timeout=BUSY_MS / 1000, uri=readonly)
     except Errors as e:
@@ -339,39 +418,106 @@ def backup_into(src_conn, out, pages: int | None = None, restarts: int = STEP_RE
 def copy_database(src_conn, dst: Path, key: bytes | None = None, pages: int | None = None) -> None:
     """Consistent copy of an open database to dst, encrypted with key (or plain when key is None).
     Works across plain/encrypted (sqlcipher_export) – the online backup API needs the same page format.
-    pages: copy in steps of that many pages (backup_into)."""
+    pages: copy in steps of that many pages (backup_into).
+    C6 (v0.153.0): a plain snapshot made on the way to an encrypted copy lives in this PC's temporary folder, never
+    beside dst (the share), and is deleted on every path; a dst left half-written by a failure is deleted too."""
     dst = Path(dst)
     if dst.exists():
         dst.unlink()
+    try:
+        _copy_database(src_conn, dst, key, pages)
+    except BaseException:
+        _unlink_quietly(dst)
+        raise
+
+
+def _copy_database(src_conn, dst: Path, key: bytes | None, pages: int | None) -> None:
     plain_src = isinstance(src_conn, sqlite3.Connection)
     if (key is None) == plain_src:                     # same format: online backup API
         out = connect(dst, key)
-        with out:
-            backup_into(src_conn, out, pages)
-        out.close()
+        try:
+            with out:
+                backup_into(src_conn, out, pages)
+        finally:
+            out.close()
         return
     if _cipher is None:
         raise StorageError("Šifrovanje zahteva paket sqlcipher3 (sqlcipher3-wheels).")
-    if plain_src:                                      # plain -> encrypted: plain snapshot, then export
-        tmp = dst.with_name(dst.name + ".plain.tmp")
-        snap = sqlite3.connect(str(tmp))
-        with snap:
-            backup_into(src_conn, snap, pages)
-        snap.close()
-        c = _cipher.connect(str(tmp))
-        ver = c.execute("PRAGMA user_version").fetchone()[0]
-        c.execute(f"ATTACH DATABASE ? AS enc KEY \"x'{key.hex()}'\"", (str(dst),))
-        c.execute("SELECT sqlcipher_export('enc')")
-        c.execute(f"PRAGMA enc.user_version = {ver}")
-        c.execute("DETACH DATABASE enc")
-        c.close()
-        tmp.unlink()
+    if plain_src:                                      # plain -> encrypted: plain snapshot (local), then export
+        work = Path(tempfile.mkdtemp(prefix=TMP_PREFIX))
+        try:
+            tmp = work / "snimak.db"
+            snap = sqlite3.connect(str(tmp))
+            try:
+                with snap:
+                    backup_into(src_conn, snap, pages)
+            finally:
+                snap.close()
+            c = _cipher.connect(str(tmp))
+            try:
+                ver = c.execute("PRAGMA user_version").fetchone()[0]
+                c.execute(f"ATTACH DATABASE ? AS enc KEY \"x'{key.hex()}'\"", (str(dst),))
+                c.execute("SELECT sqlcipher_export('enc')")
+                c.execute(f"PRAGMA enc.user_version = {ver}")
+                c.execute("DETACH DATABASE enc")
+            finally:
+                c.close()
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
     else:                                              # encrypted -> plain
         ver = src_conn.execute("PRAGMA user_version").fetchone()[0]
         src_conn.execute("ATTACH DATABASE ? AS plaintext KEY ''", (str(dst),))
-        src_conn.execute("SELECT sqlcipher_export('plaintext')")
-        src_conn.execute(f"PRAGMA plaintext.user_version = {ver}")
+        try:
+            src_conn.execute("SELECT sqlcipher_export('plaintext')")
+            src_conn.execute(f"PRAGMA plaintext.user_version = {ver}")
+        except BaseException:
+            try:
+                src_conn.execute("DETACH DATABASE plaintext")
+            except Errors:
+                pass
+            raise
         src_conn.execute("DETACH DATABASE plaintext")
+
+
+def _unlink_quietly(path: Path) -> None:
+    try:
+        Path(path).unlink()
+    except OSError:
+        pass
+
+
+TMP_PREFIX = "brpis_kopija_"           # C6: this PC's temporary folders of a database copy
+LEFTOVER_HOURS = 24                    # C6: a copy's temporary file older than this is a leftover of a failure
+_LEFTOVER_SUFFIXES = (".db.tmp", ".db.plain.tmp")
+
+
+def sweep_leftovers(folder: str | Path | None = None, now: float | None = None) -> list[Path]:
+    """C6 (v0.153.0): deletes temporary database copies older than LEFTOVER_HOURS that a failed move or encryption
+    (or a power cut) left behind – in `folder` (the database's folder: <name>.db.tmp, <name>.db.plain.tmp of
+    older versions) and this PC's temporary folders of copy_database. Such a file can hold every case in
+    readable form. A fresh one may belong to a copy that is running right now and stays. Returns what was deleted."""
+    now = time.time() if now is None else now
+    limit = now - LEFTOVER_HOURS * 3600
+    gone: list[Path] = []
+    if folder is not None:
+        try:
+            for e in os.scandir(folder):
+                if e.is_file() and e.name.lower().endswith(_LEFTOVER_SUFFIXES) and e.stat().st_mtime < limit:
+                    try:
+                        os.unlink(e.path)
+                        gone.append(Path(e.path))
+                    except OSError:
+                        pass
+        except OSError:
+            pass
+    try:
+        for e in os.scandir(tempfile.gettempdir()):
+            if e.name.startswith(TMP_PREFIX) and e.is_dir() and e.stat().st_mtime < limit:
+                shutil.rmtree(e.path, ignore_errors=True)
+                gone.append(Path(e.path))
+    except OSError:
+        pass
+    return gone
 
 
 def verify(path: Path, key: bytes | None) -> int:
@@ -390,21 +536,26 @@ def verify(path: Path, key: bytes | None) -> int:
 
 def move_database(src: Path, src_key: bytes | None, dst: Path, dst_key: bytes | None) -> int:
     """Copies the database to its new place (e.g. the shared folder), encrypting it if dst_key is given,
-    verifies the copy and renames the original to *_premestena_<date>.db. Returns the number of cases."""
+    verifies the copy and renames the original to *_premestena_<date>.db. Returns the number of cases.
+    C6 (v0.153.0): when anything fails before the copy is in place, its temporary file (<dst>.tmp) is deleted."""
     dst = Path(dst)
     if dst.exists():
         raise StorageError(f"Na odredištu već postoji baza: {dst}")
     dst.parent.mkdir(parents=True, exist_ok=True)
-    s = connect(src, src_key)
+    tmp = dst.with_name(dst.name + ".tmp")
     try:
-        tmp = dst.with_name(dst.name + ".tmp")
-        copy_database(s, tmp, dst_key)
-        n = verify(tmp, dst_key)
-        if n != s.execute("SELECT count(*) FROM cases").fetchone()[0]:
-            raise StorageError("Broj slučajeva u kopiji ne odgovara originalu.")
-    finally:
-        s.close()
-    os.replace(tmp, dst)
+        s = connect(src, src_key)
+        try:
+            copy_database(s, tmp, dst_key)
+            n = verify(tmp, dst_key)
+            if n != s.execute("SELECT count(*) FROM cases").fetchone()[0]:
+                raise StorageError("Broj slučajeva u kopiji ne odgovara originalu.")
+        finally:
+            s.close()
+        os.replace(tmp, dst)
+    except BaseException:
+        _unlink_quietly(tmp)
+        raise
     old = Path(src)
     old.rename(moved_name(old))
     return n

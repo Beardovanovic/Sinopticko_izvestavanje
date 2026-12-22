@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QDoubleSpi
                                QPlainTextEdit, QPushButton, QSplitter, QSpinBox, QTableWidget, QTableWidgetItem,
                                QVBoxLayout, QWidget, QHeaderView)
 
+from ..auth import AuthError
 from .. import fixation as F
 from .. import reminders as R
 from .. import storage
@@ -147,7 +148,7 @@ def answer(win, rule: dict, outcome: str) -> None:
             return
     try:
         R.answer(win.db.conn, win.case_id, rule["id"], outcome, win.user, reason)
-    except (ValueError, *storage.Errors) as e:
+    except (ValueError, AuthError, *storage.Errors) as e:
         QMessageBox.warning(win, TITLE, str(e))
         return
     refresh(win)

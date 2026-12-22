@@ -15,7 +15,7 @@ from PySide6.QtGui import QDesktopServices, QIcon, QImage, QPixmap
 from PySide6.QtWidgets import (QHBoxLayout, QLabel, QListView, QListWidget, QListWidgetItem, QPushButton, QStyle,
                                QVBoxLayout, QWidget)
 
-from .. import casenum, opening
+from .. import casenum, errorhook, opening
 from .. import photos as P
 from . import photo_thumbs, theme
 
@@ -59,6 +59,7 @@ class _Signals(QObject):
     listed = Signal(int, object, object, object)   # token, folder, [(Photo, label)] (label '' for the own
     #                                                number), names of photo folders that are „nedostupan” (v0.66)
     thumb = Signal(int, int, QImage)          # token, index, image
+    failed = Signal(int, str)                 # token, why the case's photos could not be listed (C61)
 
 
 def thumb_key(ph) -> tuple[int, float]:
@@ -75,6 +76,18 @@ class _Job(QRunnable):
         self.known = dict(known or {})    # path -> thumb_key of the thumbnails the panel already shows
 
     def run(self):
+        """C61 (code review of v0.152.1): runs at every case opened; an unexpected error is logged and shown in
+        the panel (`failed`), never raised in the pool's thread (where its error box could close the program)."""
+        try:
+            self._run()
+        except Exception as e:                    # noqa: BLE001
+            errorhook.log_exception(e, "fotografije slučaja")
+            try:
+                self.sig.failed.emit(self.token, f"{type(e).__name__}: {e}")
+            except RuntimeError:                  # the panel is gone
+                pass
+
+    def _run(self):
         from .. import sources
         folder, items, away = None, [], []
         seen, under = set(), {}
@@ -108,7 +121,11 @@ class _Job(QRunnable):
             if ph.video or self.known.get(str(ph.path)) == thumb_key(ph):
                 continue                                  # a video, or its thumbnail is already on screen
             size, mtime = thumb_key(ph)
-            img = photo_thumbs.thumbnail(ph.path, size, mtime, THUMB, self.cache)
+            try:                                          # one damaged photo: no thumbnail, the others come
+                img = photo_thumbs.thumbnail(ph.path, size, mtime, THUMB, self.cache)
+            except Exception as e:                        # noqa: BLE001
+                errorhook.log_exception(e, "sličica fotografije")
+                continue
             if not img.isNull():
                 self.sig.thumb.emit(self.token, i, img)
 
@@ -146,6 +163,7 @@ class PhotoPanel(QWidget):
         self._sig = _Signals(self)
         self._sig.listed.connect(self._on_listed)
         self._sig.thumb.connect(self._on_thumb)
+        self._sig.failed.connect(self._on_failed)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         self.head = QLabel()
@@ -259,6 +277,13 @@ class PhotoPanel(QWidget):
     def _show_state(self, text: str = "", n: int = 0):
         self.head.setText(text)
         self.count_changed.emit(n)
+
+    def _on_failed(self, token, why: str):
+        if token != self._token:
+            return
+        self._refreshing = False
+        self._show_state(f"Fotografije trenutno ne mogu da se pročitaju ({why}). Pokušajte „Osveži”; "
+                         "detalji su u C:\\ProgramData\\Sinoptik\\sinoptik.log.", self.view.count())
 
     def _on_listed(self, token, folder, items, away=()):
         if token != self._token:

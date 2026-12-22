@@ -30,7 +30,8 @@ from .. import orads_orders as R
 from ..auth import AUTO_LOCK_MINUTES, User, ui_visible
 from . import appfilter
 from . import theme
-from .auth_dialogs import ChangePasswordDialog, LoginDialog, confirm_password
+from . import lockguard
+from .auth_dialogs import LOCK_CLOSE_REFUSED, ChangePasswordDialog, LoginDialog, confirm_password
 from .orads_map import OradsMap, lesion_point
 from .. import thyroid_lab as TL
 from .thyroid_lab import LabSection, open_ranges
@@ -1295,7 +1296,8 @@ class OradsWindow(QMainWindow):
         try:
             stored = self.store.save(r, self.user)
         except O.ConflictError as e:
-            self._conflict(str(e))
+            if not (quiet and lockguard.quiet_mode(self)):    # no box to whoever is at a locked PC (LOCK1)
+                self._conflict(str(e))
             return False
         except O.OradsError as e:
             if not quiet:
@@ -1426,25 +1428,42 @@ class OradsWindow(QMainWindow):
             self.close()
 
     def lock(self):
+        """Auto-lock / Ctrl+L. „Zatvori program” on the lock screen closes the window with its draft saved; when the
+        draft cannot be saved the window stays locked and the lock screen comes back (LOCK1): a cancelled lock
+        never leaves the window usable."""
         if self._locked or self.user is None or not self.standalone:
             return
         self._locked = True
-        d = LoginDialog(self.db.users, self, "Zaključano", locked_user=self.user)
-        ok = d.exec()
-        self._locked = False
-        self.last_activity = datetime.now()
-        if not ok:
-            if self.dirty:
-                self.save(quiet=True)
-            self.dirty = False
-            self._locked = True
-            self.close()
+        note = ""
+        while True:
+            d = LoginDialog(self.db.users, self, "Zaključano", locked_user=self.user, note=note)
+            ok = d.exec()
+            self.last_activity = datetime.now()
+            if ok:
+                self._locked = False
+                return
+            self.close()                    # closeEvent: no questions, the draft saved quietly (quiet_mode)
+            if not self.isVisible():
+                return
+            note = LOCK_CLOSE_REFUSED
+
+    def _save_for_close(self) -> bool:
+        """The draft goes to the database without a question (lock, forced update); True when nothing is lost."""
+        was, self._locked = self._locked, False          # save() refuses while locked – this is the program's own
+        try:
+            return self.save(quiet=True)
+        finally:
+            self._locked = was
 
     def closeEvent(self, e):
-        watcher = getattr(self, "_update_watcher", None)
+        mode = lockguard.quiet_mode(self)
         if self.dirty and self.report.get("status") != "final":
-            if watcher is not None and watcher.restarting or self._locked:
-                self.save(quiet=True)
+            if mode:
+                if not self._save_for_close():
+                    if mode == lockguard.QUIET_LOCK:      # nothing is thrown away: the window stays, locked
+                        e.ignore()
+                        return
+                    self.dirty = False
             elif not self._confirm_discard():
                 e.ignore()
                 return

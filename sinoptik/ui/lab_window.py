@@ -39,6 +39,7 @@ from . import hitno as hitno_ui
 from . import appfilter
 from . import theme
 from .wrap_toolbar import WrapToolBar
+from . import lockguard
 from .auth_dialogs import ChangePasswordDialog, LoginDialog
 
 REFRESH_MS = 20_000
@@ -1974,12 +1975,7 @@ class LabWindow(QMainWindow):
             self.user_btn.setText(f"{user.display} · {user.level_label} ▾")
         self.a_gross.setVisible(self.standalone and user is not None and ui_visible(user, "lab_grossing"))
         self.a_external.setVisible(user is not None and ui_visible(user, "external_material"))
-        ext = getattr(self, "_external_win", None)
-        if ext is not None and (user is None or ext.user is None or ext.user.id != user.id):
-            ext.close()                                # it never works under another name either
-        win = getattr(self, "_gross_win", None)
-        if win is not None and (user is None or win.user is None or win.user.id != user.id):
-            win.close()                                # the grossing window never works under another name
+        self._release_opened(user)                     # B5: what the board opened goes on, or closes for another
         self.locked = False
         self.banner_box.hide()
         self.last_activity = datetime.now()
@@ -2458,22 +2454,79 @@ class LabWindow(QMainWindow):
 
     def lock(self, reason: str = ""):
         """The board stays readable and keeps reloading; its buttons wait for a sign-in. A dialog of the board
-        that was left open closes without saving – it would work on under the name of whoever left it."""
+        that was left open closes without saving and without its „Sačuvati izmene?” question – it would work on
+        under the name of whoever left it (B5, code review of v0.152.1). A window the board opened (Makroskopija,
+        Spoljašnji materijal) keeps what was typed but takes no input until the same user signs in; the lists the
+        board opened (Neusaglašenosti, Oglasna tabla, Procedure, RFZO unos…) close."""
         if self.locked or not self.standalone or self.user is None:
             return
         self.locked = True
-        for name in ("_gross_win", "_external_win"):
-            win = getattr(self, name, None)
-            if win is not None and reason:           # the account was switched off or changed
-                win.close()
         self.banner.setText(reason or LOCKED)
         self.banner_box.show()
-        for _ in range(6):                           # e.g. the import preview over „Antitela” over the board
+        for _ in range(12):                          # e.g. the import preview over „Antitela” over the board
             d = QApplication.activeModalWidget()
-            if not isinstance(d, QDialog) or not self._owns(d):
+            if not isinstance(d, QDialog) or not self._opened_here(d):
                 break
-            d.reject()
+            lockguard.force_reject(d)
+        for w in self._opened_windows():
+            if w in (getattr(self, "_gross_win", None), getattr(self, "_external_win", None)):
+                if reason:                               # the account was switched off or changed: nothing goes on
+                    self._close_quietly(w)
+                else:
+                    lockguard.suspend(w)
+            elif isinstance(w, QDialog):
+                lockguard.force_reject(w)
+            else:
+                w.close()
         self.reload(force=True)
+
+    def _opened_here(self, w) -> bool:
+        """A window or dialog this board opened: a child of the board, or one of its two own windows (with their
+        dialogs)."""
+        if self._owns(w):
+            return True
+        for name in ("_gross_win", "_external_win"):
+            own = getattr(self, name, None)
+            if own is not None and lockguard._alive(own):
+                x = w
+                while x is not None:
+                    if x is own:
+                        return True
+                    x = x.parentWidget()
+        return False
+
+    def _opened_windows(self) -> list:
+        out = []
+        for w in QApplication.topLevelWidgets():
+            if w is self or not lockguard._alive(w) or not w.isVisible() or w.isModal():
+                continue
+            if self._opened_here(w) or w in (getattr(self, "_gross_win", None), getattr(self, "_external_win", None)):
+                out.append(w)
+        return out
+
+    @staticmethod
+    def _close_quietly(win) -> None:
+        """Closes a window the board opened, for another user: the grossing window saves its draft quietly first (it
+        is the work of the user who wrote it, under his name), nothing is asked of whoever signs in."""
+        lockguard.resume(win)
+        if hasattr(win, "_close_from_lock"):         # the reporting window in the grossing mode
+            win._locked = True
+            if not win._close_from_lock():           # its draft could not be saved: kept, and still blocked
+                win._locked = False
+                lockguard.suspend(win)
+            return
+        win.close()
+
+    def _release_opened(self, user) -> None:
+        """At a sign-in: the windows the board opened go on for the same user and close for another."""
+        for name in ("_external_win", "_gross_win"):
+            win = getattr(self, name, None)
+            if win is None or not lockguard._alive(win):
+                continue
+            if user is not None and win.user is not None and win.user.id == user.id:
+                lockguard.resume(win)
+            else:
+                self._close_quietly(win)             # it never works under another name
 
     def show_external(self):
         """Spoljašnji materijal: the reception window, from the board (the administrator, or a technician on a PC

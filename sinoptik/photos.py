@@ -291,12 +291,13 @@ def _first_visit(path: str, visited: set[str]) -> bool:
 
 def add_v59_columns(conn) -> None:
     """v0.63: the new columns of photo_file in an index file made by an older version (kept as it is)."""
+    from . import storage
     have = {r[1] for r in conn.execute("PRAGMA table_info(photo_file)")}
     missing = [(n, t) for n, t in V59_COLUMNS if n not in have]
     if missing:
         with conn:
             for name, typ in missing:
-                conn.execute(f"ALTER TABLE photo_file ADD COLUMN {name} {typ}")
+                storage.add_column(conn, "photo_file", name, typ)       # C3: two programs on one PC
 
 
 def _capture(path: str, born: float | None) -> tuple[float, str]:
