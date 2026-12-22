@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import atexit
 import base64
+import http.client
 import json
 import os
 import socket
@@ -81,6 +82,17 @@ _BW_COLS = ("case_c_bw", "code_c_bw", "text_c_bw")    # v0.76: added to a queue 
 
 class ModelError(Exception):
     pass
+
+
+class ModelDown(ModelError):
+    """The model program could not be started on this computer (nothing to do with the label being read)."""
+
+
+class PictureError(ValueError):
+    """C55: the label picture itself cannot be opened or prepared – a fault of that one item, not of the model."""
+
+
+MAX_ITEM_FAILURES = 3     # C55: an item on which the model failed this many times is finished with the error
 
 
 def _utc(dt: datetime | None = None) -> str:
@@ -146,7 +158,7 @@ class LocalServer:
                 return self._url
             exe, model, proj = local_files(self.root)
             if exe is None or model is None or proj is None:
-                raise ModelError(installed(self.root)[1])
+                raise ModelDown(installed(self.root)[1])
             with socket.socket() as s:
                 s.bind(("127.0.0.1", 0))
                 port = s.getsockname()[1]
@@ -170,7 +182,7 @@ class LocalServer:
             end = time.monotonic() + wait
             while time.monotonic() < end:
                 if self._proc.poll() is not None:
-                    raise ModelError("Program modela za nalepnice se zatvorio odmah po pokretanju (proverite "
+                    raise ModelDown("Program modela za nalepnice se zatvorio odmah po pokretanju (proverite "
                                      "antivirus i datoteke u modeli\\ocr).")
                 try:
                     if _get(self._url + "/health", 2).get("status") == "ok":
@@ -178,7 +190,7 @@ class LocalServer:
                 except (OSError, ValueError, ModelError):
                     pass
                 time.sleep(0.5)
-            raise ModelError("Model za nalepnice se nije učitao za tri minuta.")
+            raise ModelDown("Model za nalepnice se nije učitao za tri minuta.")
 
     def stop(self) -> None:
         if self._proc is not None and self._proc.poll() is None:
@@ -210,9 +222,12 @@ def _small_jpeg(jpeg: bytes, upside_down: bool = False) -> bytes:
     """The label turned upright if asked and made at most MAX_SIDE px (fewer image tokens, same reading)."""
     import cv2
     import numpy as np
-    img = cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR)
+    try:
+        img = cv2.imdecode(np.frombuffer(jpeg or b"", np.uint8), cv2.IMREAD_COLOR)
+    except Exception:                       # noqa: BLE001 - cv2.error on an empty or broken buffer
+        img = None
     if img is None:
-        raise ModelError("Slika nalepnice ne može da se otvori.")
+        raise PictureError("Slika nalepnice ne može da se otvori.")
     if upside_down:
         img = cv2.rotate(img, cv2.ROTATE_180)
     h, w = img.shape[:2]
@@ -221,19 +236,28 @@ def _small_jpeg(jpeg: bytes, upside_down: bool = False) -> bytes:
         img = cv2.resize(img, (max(1, int(w * f)), max(1, int(h * f))), interpolation=cv2.INTER_AREA)
     ok, enc = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 95])
     if not ok:
-        raise ModelError("Slika nalepnice ne može da se pripremi.")
+        raise PictureError("Slika nalepnice ne može da se pripremi.")
     return enc.tobytes()
 
 
 _OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))    # 127.0.0.1, never through a proxy
 
 
+# C55: a timeout, a dropped connection or a broken answer of the local model is a ModelError like an unreachable
+# model (it used to end the reading thread without a line in the log)
+_TRANSPORT = (OSError, http.client.HTTPException, ValueError)      # URLError and timeouts are OSError
+
+
+def _why(e: BaseException) -> str:
+    return str(getattr(e, "reason", None) or e) or type(e).__name__
+
+
 def _get(url: str, timeout: float) -> dict:
     try:
         with _OPENER.open(url, timeout=timeout) as r:
             return json.loads(r.read().decode("utf-8") or "{}")
-    except urllib.error.URLError as e:
-        raise ModelError(f"Model za nalepnice nije dostupan ({e.reason}).") from e
+    except _TRANSPORT as e:
+        raise ModelError(f"Model za nalepnice nije dostupan ({_why(e)}).") from e
 
 
 def _post(url: str, body: dict, timeout: float) -> dict:
@@ -242,8 +266,8 @@ def _post(url: str, body: dict, timeout: float) -> dict:
     try:
         with _OPENER.open(req, timeout=timeout) as r:
             return json.loads(r.read().decode("utf-8") or "{}")
-    except urllib.error.URLError as e:
-        raise ModelError(f"Model za nalepnice nije odgovorio ({e.reason}).") from e
+    except _TRANSPORT as e:
+        raise ModelError(f"Model za nalepnice nije odgovorio ({_why(e)}).") from e
 
 
 # ---------------------------------------------------------------- who reads (shared settings)
@@ -534,6 +558,7 @@ class Worker:
         self.log = log
         self.done = 0
         self.last_error: str | None = None
+        self.failures: dict[tuple, int] = {}            # C55: (kind, item) -> times the model failed on it
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
 
@@ -596,7 +621,7 @@ class Worker:
                 continue
             try:
                 jpeg = kind.load(root, local_item)
-            except (OSError, ValueError) as e:
+            except Exception as e:                           # noqa: BLE001 - C55: a broken file of that item
                 finish(conn, item, self.host, dev, None, None, "", f"slika ne može da se pročita ({e})", key)
                 continue
             if not jpeg:
@@ -604,7 +629,10 @@ class Worker:
                 continue
             if got.angle:                                    # upright before reading (orient.py, v0.60)
                 from .orient import turn_jpeg
-                jpeg = turn_jpeg(jpeg, got.angle) or jpeg
+                try:
+                    jpeg = turn_jpeg(jpeg, got.angle) or jpeg
+                except Exception:                            # noqa: BLE001 - read as it is
+                    pass
             try:
                 lines = self.read_lines(jpeg)
                 bw = None
@@ -613,12 +641,32 @@ class Worker:
                         picture = kind.bw(jpeg)
                     except Exception:
                         picture = None
-                    got = self.read_lines(picture) if picture else []
-                    bw = (*kind.parse(got), "\n".join(got)) if got else (None, None, "")
-            except ModelError as e:
+                    try:
+                        got_bw = self.read_lines(picture) if picture else []
+                    except PictureError:                     # only the black-and-white picture is unusable
+                        got_bw = []
+                    bw = (*kind.parse(got_bw), "\n".join(got_bw)) if got_bw else (None, None, "")
+            except PictureError as e:                        # C55: finished with the error, the queue goes on
+                finish(conn, item, self.host, dev, None, None, "", f"slika ne može da se pročita ({e})", key)
+                continue
+            except ModelDown as e:
                 release(conn, item, self.host, key)
                 self.last_error = str(e)
                 raise
+            except ModelError as e:                          # the model failed on this item: counted (C55)
+                tries = self.failures.get((key, item), 0) + 1
+                if tries >= MAX_ITEM_FAILURES:
+                    self.failures.pop((key, item), None)
+                    finish(conn, item, self.host, dev, None, None, "",
+                           f"model nije uspeo da pročita ({tries} puta): {e}", key)
+                    self.log(f"Treće čitanje ({ENGINE_NAME}): {item} preskočen posle {tries} neuspela pokušaja "
+                             f"({e}).")
+                    continue
+                self.failures[(key, item)] = tries
+                release(conn, item, self.host, key)
+                self.last_error = str(e)
+                raise
+            self.failures.pop((key, item), None)
             case, code = kind.parse(lines)
             finish(conn, item, self.host, dev, case, code, "\n".join(lines), None, key, bw)
             n += 1
@@ -644,6 +692,16 @@ class Worker:
             except sqlite3.Error as e:
                 self.last_error = f"baza nije dostupna ({e})"
                 try:
+                    conn.close()
+                except Exception:
+                    pass
+                conn = None
+            except Exception as e:                            # noqa: BLE001 - C55: logged, the reader goes on
+                from . import errorhook
+                if errorhook.log_exception(e, f"treće čitanje ({ENGINE_NAME})"):
+                    self.log(f"Treće čitanje ({ENGINE_NAME}): neočekivana greška {type(e).__name__}: {e}")
+                self.last_error = f"{type(e).__name__}: {e}"
+                try:                                          # a fresh connection next time
                     conn.close()
                 except Exception:
                     pass
