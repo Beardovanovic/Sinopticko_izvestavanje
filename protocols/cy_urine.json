@@ -237,7 +237,8 @@
       {
        "id": "limited",
        "label": "Adekvatan, ograničen (navesti razlog)",
-       "input": "text"
+       "input": "text",
+       "retired": true
       },
       {
        "id": "inadequate",
@@ -245,7 +246,7 @@
        "input": "text"
       }
      ],
-     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Nedijagnostički”; stepen „Adekvatan, ograničen” je naš dodatak, Pariski sistem ga nema",
+     "hint": "neadekvatan uzorak se razvrstava u kategoriju „Nedijagnostički”",
      "note": "A"
     }
    ]

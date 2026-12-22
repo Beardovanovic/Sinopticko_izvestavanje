@@ -173,7 +173,8 @@
       {
        "id": "limited",
        "label": "Adekvatan, ograničen (navesti razlog)",
-       "input": "text"
+       "input": "text",
+       "retired": true
       },
       {
        "id": "inadequate",
