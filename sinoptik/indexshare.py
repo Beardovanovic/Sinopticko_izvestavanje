@@ -927,7 +927,11 @@ class Indexer:
             except Exception as e:                       # a share that went away: try again next time
                 done[kind.slot] = f"{type(e).__name__}: {e}"
                 self._say(kind.slot + "!", f"GREŠKA ({kind.label}): {e}")
-        state = self.third.tick()
+        try:                                             # C53: one failing step never stops the others
+            state = self.third.tick()
+        except Exception as e:                           # noqa: BLE001
+            self._step_error("ocr3!", "Treće čitanje nalepnica", e)
+            state = ""
         if state:
             self._say("ocr3", state.split(", pročitao")[0])
         try:
@@ -935,6 +939,13 @@ class Indexer:
         except Exception as e:                           # never in the way of indexing
             self._say("fragments!", f"Brojanje fragmenata: {e}")
         return done
+
+    def _step_error(self, slot: str, what: str, e: BaseException) -> None:
+        """An error of one step of a pass: the traceback in the log once per kind of error (errorhook), a short
+        line through _say, and the next step goes on."""
+        from . import errorhook
+        errorhook.log_exception(e, f"indeksiranje: {what}")
+        self._say(slot, f"GREŠKA ({what}): {type(e).__name__}: {e}")
 
     def photo_pass(self, root: str, stop=None, kind: Kind | None = None) -> dict:
         from . import sources
@@ -970,14 +981,31 @@ class Indexer:
             self._engines_ready = True
         start = time.time()
         index = self._slide_index(kind)
-        index.sync_manual()
+        slot = (kind or SLIDES).slot
+        # C53 (code review of v0.152.1): each step on its own – an error in one (a broken slide file, the
+        # database busy) is logged and the others, and the publishing after this pass, still happen
+        try:
+            index.sync_manual()
+        except Exception as e:                           # noqa: BLE001
+            self._step_error(slot + "!m", "ručne dodele preparata", e)
         times: list[float] = []
-        n = S.index_new(index, root, self._engine, limit=limit, stop=stop, second=self._second, times=times)
+        n = 0
+        try:
+            n = S.index_new(index, root, self._engine, limit=limit, stop=stop, second=self._second, times=times)
+        except Exception as e:                           # noqa: BLE001
+            self._step_error(slot + "!i", "čitanje nalepnica", e)
         if times:                                        # PR B: how long a slide takes, seen in sinoptik.log
             from .background import slide_times_line
             self.log(slide_times_line(self.who, len(times), sum(times), max(times)))
-        third = index.sync_third()                       # v0.60: GLM-OCR's readings in, new labels out
-        orders = index.sync_orders(root)                 # v0.62: orders for the Skener workplace
+        third, orders = {}, {}
+        try:
+            third = index.sync_third() or {}             # v0.60: GLM-OCR's readings in, new labels out
+        except Exception as e:                           # noqa: BLE001
+            self._step_error(slot + "!t", "treće čitanje u indeks", e)
+        try:
+            orders = index.sync_orders(root) or {}       # v0.62: orders for the Skener workplace
+        except Exception as e:                           # noqa: BLE001
+            self._step_error(slot + "!o", "narudžbenice za Skener", e)
         if n >= limit:
             self.last[(kind or SLIDES).slot] = float("-inf")    # more to read: the next pass follows at once
         c = index.counts()
@@ -1002,7 +1030,11 @@ class Indexer:
                 if _outdated():
                     self.log("Objavljena je novija verzija: indeksiranje se završava i kreće nova verzija.")
                     return 0
-                self.tick()
+                try:
+                    self.tick()
+                except Exception as e:                   # noqa: BLE001 - C7: logged, the loop goes on
+                    from . import errorhook
+                    errorhook.log_exception(e, "indeksiranje bez prozora")
                 time.sleep(interval)
         finally:
             self.third.stop()

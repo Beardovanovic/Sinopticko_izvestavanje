@@ -200,13 +200,19 @@ def _dicom_image(path: Path, kind: str) -> bytes | None:
         ds = pydicom.dcmread(str(path), stop_before_pixels=True)
     except Exception:                       # not DICOM (or truncated): just not this file
         return None
-    if kind not in [str(t).upper() for t in (ds.get("ImageType") or [])]:
-        return None
-    ds = pydicom.dcmread(str(path))
-    syntax = ds.file_meta.get("TransferSyntaxUID")
-    if syntax is None or not syntax.is_compressed:
-        raise SlideFormatError("Slika nije JPEG (nekomprimovan DICOM nije podržan)")
-    frame = next(generate_frames(ds.PixelData, number_of_frames=int(ds.get("NumberOfFrames", 1) or 1)))
+    try:
+        if kind not in [str(t).upper() for t in (ds.get("ImageType") or [])]:
+            return None
+        ds = pydicom.dcmread(str(path))
+        syntax = ds.file_meta.get("TransferSyntaxUID")
+        if syntax is None or not syntax.is_compressed:
+            raise SlideFormatError("Slika nije JPEG (nekomprimovan DICOM nije podržan)")
+        frame = next(generate_frames(ds.PixelData, number_of_frames=int(ds.get("NumberOfFrames", 1) or 1)))
+    except (SlideFormatError, OSError):
+        raise
+    except Exception as e:                  # C53: a file cut short (still being written by the scanner) or broken
+        raise SlideFormatError(f"Slika nalepnice je oštećena ili još nije potpuno upisana "
+                               f"({type(e).__name__}: {e})") from e
     if not frame.startswith(b"\xff\xd8"):
         raise SlideFormatError("Slika u preparatu nije JPEG")
     return bytes(frame)
@@ -318,7 +324,7 @@ def scan_tiles(slide_dir: str | Path, max_side: int = SCAN_MAX_SIDE):
     d = Path(slide_dir)
     try:
         return mrxs.scan_tiles(d, max_side) if is_mrxs(d) else _dicom_scan_tiles(d, max_side)
-    except (OSError, SlideFormatError, ValueError):
+    except Exception:                       # noqa: BLE001 - C53: a damaged slide simply has no scan picture
         return None
 
 
@@ -395,6 +401,8 @@ def slide_details(slide_dir: str | Path) -> list[tuple[str, str]]:
         info = mrxs.slide_info(d) if is_mrxs(d) else _dicom_details(d)
     except (OSError, SlideFormatError) as e:
         return [("Greška", str(e))]
+    except Exception as e:                  # noqa: BLE001 - C53: never raises, whatever the file holds
+        return [("Greška", f"preparat je oštećen ({type(e).__name__}: {e})")]
     rows = [("Format", ".mrxs (3DHISTECH)" if is_mrxs(d) else "DICOM")]
     if info.get("created"):
         rows.append(("Skenirano", info["created"].replace("/", ".")))
@@ -1034,6 +1042,7 @@ class SlideRead:
     reason: str | None = None
     touch: list = field(default_factory=list)
     missing: list = field(default_factory=list)
+    damaged: bool = False          # C53: the slide's files could not be read (cut short, broken, still written)
 
 
 class SlideIndex:
@@ -1280,6 +1289,14 @@ class SlideIndex:
 
     def todo(self, listing: list[tuple[Path, float]], root: str | Path) -> tuple[list, list, list]:
         return plan(self.known(), listing, root)
+
+    def failed_list(self, limit: int = 500) -> list[tuple[str, str]]:
+        """C53: [(slide folder, why its label could not be read)] of every slide whose reading failed, newest scan
+        first (the slides behind the "failed" count of the Fotografije/Sken window). Each is tried again at
+        every pass."""
+        rows = self.conn.execute("SELECT folder, COALESCE(reason, '') FROM slide_index WHERE state = 'failed' "
+                                 "ORDER BY folder DESC LIMIT ?", (limit,)).fetchall()
+        return [(r[0], r[1]) for r in rows]
 
     def status(self) -> dict:
         """How far the index is: read, failed, missing (for the Fotografije/Sken window)."""
@@ -1707,6 +1724,13 @@ class SlideSet:
     def status(self) -> dict:
         return self._sum("status") or {"ok": 0, "failed": 0, "missing": 0}
 
+    def failed_list(self, limit: int = 500) -> list[tuple[str, str]]:
+        """C53: the failed slides of every source folder, keys as known() gives them ('<folder id>:<folder>')."""
+        from .sources import gkey
+        out = [(gkey(fid, f), why) for fid, (_f, idx) in self.parts.items() for f, why in idx.failed_list(limit)]
+        out.sort(key=lambda t: t[0], reverse=True)
+        return out[:limit]
+
     def unsure_counts(self) -> dict:
         return self._sum("unsure_counts") or {"case": 0, "code": 0, "both": 0}
 
@@ -1835,14 +1859,53 @@ def attach_paths(slides: list[Slide], root: str | Path | None) -> list[Slide]:
     return slides
 
 
+SETTLE_SECONDS = 60      # C53: a slide whose files changed this recently may still be being written by the scanner
+
+
+def recently_changed(p: str | Path, seconds: float = SETTLE_SECONDS, now: float | None = None) -> bool:
+    """True when the slide folder or a file in it (or the .mrxs file beside it) changed in the last `seconds`
+    (by this computer's clock, either way: a share whose clock runs ahead does not hold a slide back for ever)."""
+    now = time.time() if now is None else now
+    d = Path(p)
+    paths = [d, d.parent / (d.name + ".mrxs")]
+    try:
+        with os.scandir(d) as it:
+            paths += [Path(e.path) for e in it]
+    except OSError:
+        pass
+    for q in paths:
+        try:
+            if abs(now - q.stat().st_mtime) < seconds:
+                return True
+        except OSError:
+            continue
+    return False
+
+
+def _note_damaged(p: Path, why: str) -> None:
+    """C53: a damaged slide in sinoptik.log once per program run (every pass tries it again)."""
+    try:
+        from . import errorhook
+        errorhook.log_once(("slide", str(p), why), f"Preparat {p}: nalepnica ne može da se pročita ({why}); "
+                                                   "preparat je preskočen i pokušava se ponovo.")
+    except Exception:                       # noqa: BLE001 - the log must never stop a pass
+        pass
+
+
 def read_slide(p: Path, ocr, second=None) -> SlideRead:
-    """Reads one slide's label (what the background pass does for each slide)."""
+    """Reads one slide's label (what the background pass does for each slide). Never raises (C53): a slide whose
+    files cannot be read comes back with `reason` and damaged=True, and the pass goes on with the next one."""
     if ocr is None:
         return SlideRead(reason="čitanje nalepnica nije instalirano")
     try:
         label = read_image(p, "LABEL")
     except (OSError, SlideFormatError) as e:
-        return SlideRead(reason=f"nalepnica ne može da se pročita ({e})")
+        _note_damaged(Path(p), str(e))
+        return SlideRead(reason=f"nalepnica ne može da se pročita ({e})", damaged=True)
+    except Exception as e:                  # noqa: BLE001 - whatever a broken file makes a reader raise
+        why = f"{type(e).__name__}: {e}"
+        _note_damaged(Path(p), why)
+        return SlideRead(reason=f"nalepnica ne može da se pročita ({why})", damaged=True)
     if not label:
         return SlideRead(reason="preparat nema sliku nalepnice")
     try:
@@ -1856,7 +1919,10 @@ def index_new(index: SlideIndex, root: str | Path, ocr, limit: int | None = None
     """One pass over the whole scanner folder: reads the labels of slides that are new, changed or failed last
     time (newest first), notes the rest and marks slides that are gone as missing. `ocr(jpeg_bytes,
     upside_down=False) -> list[str]` returns text lines. Returns how many labels were read; `times` (a list)
-    gets the seconds each slide took (PR B: the log line per pass)."""
+    gets the seconds each slide took (PR B: the log line per pass). C53: a slide that cannot be read is recorded
+    as failed with the reason (tried again in later passes) and the pass goes on; one whose files changed in the
+    last SETTLE_SECONDS and could not be read is left for the next pass without a mark (the scanner is still
+    writing it)."""
     listing, complete = list_slides(root)
     todo, touch, missing = index.todo(listing, root)
     index.record_read("", SlideRead(touch=touch, missing=missing if complete else []))
@@ -1868,6 +1934,8 @@ def index_new(index: SlideIndex, root: str | Path, ocr, limit: int | None = None
         read = read_slide(p, ocr, second)
         if times is not None:
             times.append(time.perf_counter() - t0)
+        if read.damaged and recently_changed(p):
+            continue
         read.mtime = mtime
         index.record_read(slide_key(root, p), read)
         n += 1

@@ -194,7 +194,10 @@ class BackupManager:
                 bm = BackupManager(wdb, folder, active=active)
                 bm.pages = STEP_PAGES
                 result = bm.run(kind)
-                bm.export_reports()
+                try:                            # C15: the readable export is best effort, never a failed backup
+                    bm.export_reports()
+                except Exception as e:          # noqa: BLE001 - noted with the good copy; tried again next time
+                    result = dict(result, message=f"ok; nedeljni izvoz izveštaja nije napravljen ({e})")
             except Exception as e:              # noqa: BLE001 - reported to the window like a failed run()
                 result = e if isinstance(e, BackupError) else BackupError(f"Rezervna kopija nije uspela: {e}")
             finally:
@@ -259,7 +262,12 @@ class BackupManager:
             except (storage.StorageError, *storage.Errors) as e:
                 raise BackupError(f"Kopiranje baze nije uspelo: {e}") from e
             ok, msg, copied = verify_file(raw, live_cases, self.db.key)
-            reports = self._encrypted_reports() if ok else None
+            reports = None
+            if ok:
+                try:                                     # C15: best effort – a failed export never stops the copy
+                    reports = self._encrypted_reports()
+                except Exception as e:                   # noqa: BLE001 - memory, a bad row, …: next night again
+                    msg = f"ok; nedeljni izvoz izveštaja nije napravljen ({type(e).__name__}: {e})"
             if ok:
                 try:                                     # complete under the .part name, then the real one
                     with zipfile.ZipFile(part, "w", zipfile.ZIP_DEFLATED) as z:
@@ -374,18 +382,36 @@ class BackupManager:
         return n
 
     # ------------------------------------------------------------ readable export
-    def _report_files(self) -> list[tuple[str, bytes]]:
-        rows = [dict(r) for r in self.db.conn.execute(
-            "SELECT id, case_number, patient_id, pathologist, protocol_id, protocol_version, finalized_at,"
-            " finalized_by, report_text, answers FROM cases WHERE status='final' ORDER BY id")]
-        out = []
-        for r in rows:
+    def _report_rows(self):
+        """Every finalized case, one at a time (C15: never all reports in memory at once): (file name, report
+        text, row for the JSON file). A row whose answers do not parse keeps them as text."""
+        ids = [r[0] for r in self.db.conn.execute("SELECT id FROM cases WHERE status='final' ORDER BY id")]
+        for cid in ids:
+            got = self.db.conn.execute(
+                "SELECT id, case_number, patient_id, pathologist, protocol_id, protocol_version, finalized_at,"
+                " finalized_by, report_text, answers FROM cases WHERE id=?", (cid,)).fetchone()
+            if got is None:
+                continue
+            r = dict(zip(("id", "case_number", "patient_id", "pathologist", "protocol_id", "protocol_version",
+                          "finalized_at", "finalized_by", "report_text", "answers"), tuple(got)))
             safe = re.sub(r"[^\w.-]+", "-", r["case_number"] or str(r["id"]))
             r["report_text"] = self.db.full_report(r["id"])          # with signed addenda (v0.20)
-            out.append((f"{safe}_{r['id']}.txt", (r["report_text"] or "").encode("utf-8")))
-            r["answers"] = json.loads(r["answers"])
-        out.append(("svi_finalizovani.json", json.dumps(rows, ensure_ascii=False, indent=1).encode("utf-8")))
-        return out
+            try:
+                r["answers"] = json.loads(r["answers"]) if r["answers"] else {}
+            except (TypeError, ValueError):
+                pass                                                 # kept as stored
+            yield f"{safe}_{r['id']}.txt", (r["report_text"] or "").encode("utf-8"), r
+
+    JSON_NAME = "svi_finalizovani.json"
+
+    def _report_files(self):
+        """(name, bytes) of every report file and, last, of the JSON file with all of them (as before C15; the
+        JSON file is put together from the rows as they come)."""
+        parts = []
+        for name, data, row in self._report_rows():
+            yield name, data
+            parts.append(json.dumps(row, ensure_ascii=False, indent=1))
+        yield self.JSON_NAME, ("[\n" + ",\n".join(parts) + "\n]").encode("utf-8")
 
     def _export_due(self) -> bool:
         last = self.db.setting("last_report_export")

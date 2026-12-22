@@ -62,8 +62,13 @@ def scheduled_backup() -> int:
     bm = BackupManager(db)
     try:
         rec = bm.run("scheduled")
-        bm.export_reports()
         _log(f"OK {rec['file']} ({rec['cases']} slučajeva)")
+        if rec.get("message") and rec["message"] != "ok":
+            _log(f"UPOZORENJE: {rec['message']}")
+        try:                                     # C15: the readable export never undoes a good copy
+            bm.export_reports()
+        except Exception as e:                   # noqa: BLE001 - logged; the next night tries again
+            _log(f"UPOZORENJE: nedeljni izvoz izveštaja nije napravljen: {type(e).__name__}: {e}")
         if bm.mirror_problem():                  # server step: the second folder failed – warned, never blocks
             _log(f"UPOZORENJE: kopija nije prebačena u drugi folder {bm.mirror_folder}: "
                  f"{bm.mirror_problem().partition('|')[2]}")
@@ -189,18 +194,26 @@ def open_database(ddir: Path, protocols: dict):
 
 
 def main():
+    # The modes without a window (C7, code review of v0.152.1): any unexpected error ends in sinoptik.log with its
+    # traceback and a non-zero exit code, and an error in one of their threads is logged as well.
+    from sinoptik import errorhook
+
+    def windowless(mode, name: str) -> int:
+        return errorhook.run_windowless(mode, name, log=_log)
     if "--backup" in sys.argv:
-        return scheduled_backup()
+        return windowless(scheduled_backup, "rezervna kopija")
     if "--provera" in sys.argv:
-        return network_check()
+        return windowless(network_check, "provera foldera")
     if "--obuka-diktata" in sys.argv:              # v0.51: per-user dictation models, on the strong PC (no window)
         from sinoptik import dictation_train
-        return dictation_train.main(sys.argv[sys.argv.index("--obuka-diktata") + 1:])
+        return windowless(lambda: dictation_train.main(sys.argv[sys.argv.index("--obuka-diktata") + 1:]),
+                          "obuka diktata")
     if "--obuka-organa" in sys.argv:               # organ check, part 3: scheduled retraining on the strong PC
         from sinoptik import organ_train
-        return organ_train.main(sys.argv[sys.argv.index("--obuka-organa") + 1:])
+        return windowless(lambda: organ_train.main(sys.argv[sys.argv.index("--obuka-organa") + 1:]),
+                          "obuka provere organa")
     if "--indeksiranje" in sys.argv:
-        return headless_indexing()
+        return windowless(headless_indexing, "indeksiranje")
     app = QApplication(sys.argv)
     app.setApplicationName("Sinoptik")
     app.setOrganizationName("IOV")
@@ -210,13 +223,8 @@ def main():
     from sinoptik.ui import sr_buttons
     sr_buttons.install(app)
 
-    def excepthook(etype, value, tb):          # unexpected error: tell the user instead of failing silently
-        import traceback
-        _log("GREŠKA (program): " + "".join(traceback.format_exception(etype, value, tb))[-1500:])
-        QMessageBox.critical(None, "Neočekivana greška",
-                             f"{value}\n\nAko ste menjali slučaj, proverite da li je sačuvan. "
-                             "Detalji su u C:\\ProgramData\\Sinoptik\\sinoptik.log.")
-    sys.excepthook = excepthook
+    from sinoptik import errorhook                   # C61/C8: logged always; a box only from the window's thread,
+    errorhook.install(app, log=_log)                 # one at a time and each kind of error once
 
     ddir = data_dir()
     from sinoptik.ui import update_ui                # v0.54: the starter – a newer published version first
