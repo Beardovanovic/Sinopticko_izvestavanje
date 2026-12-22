@@ -86,9 +86,18 @@ def canonical(protocol) -> dict:
     out["sections"] = [
         {"id": s.id, "title": s.title,
          "items": [{**{k: getattr(it, k, None) for k in _ITEM},
-                    "options": [{k: getattr(o, k, None) for k in _OPTION} for o in it.options]}
+                    "options": [_option(o) for o in it.options]}
                    for it in s.items]}
         for s in protocol.sections]
+    return out
+
+
+def _option(o) -> dict:
+    """An option's fields; „retired” only where it is set, so templates without retired options keep the hash
+    they had before the field existed (22 Dec 2026)."""
+    out = {k: getattr(o, k, None) for k in _OPTION}
+    if getattr(o, "retired", False):
+        out["retired"] = True
     return out
 
 

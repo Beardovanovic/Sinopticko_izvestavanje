@@ -69,6 +69,10 @@ def _option_row(button, text):
     return row
 
 
+def _row_widgets(row) -> list:
+    return [row.itemAt(i).widget() for i in range(row.count()) if row.itemAt(i).widget() is not None]
+
+
 def _input_edit(kind: str, unit: str | None) -> QLineEdit:
     e = QLineEdit()
     if kind == "number":
@@ -103,6 +107,7 @@ class ItemWidget(QFrame):
         self._loading = False
         self._first = box <= 1
         self.inputs: dict[str, QLineEdit] = {}
+        self._retired: dict[str, list] = {}      # retired option id -> its widgets (combo: [row index]), see load()
         self.setObjectName("item")
 
         lay = QVBoxLayout(self)
@@ -205,6 +210,8 @@ class ItemWidget(QFrame):
                 self.combo.addItem(o.label, o.id)
                 if o.define:
                     self.combo.setItemData(self.combo.count() - 1, o.define, Qt.ToolTipRole)
+                if o.retired:
+                    self._retired[o.id] = [self.combo.count() - 1]
             self.combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
             self.combo.setMinimumContentsLength(30)
             self.combo.currentIndexChanged.connect(self._on_change)
@@ -242,6 +249,8 @@ class ItemWidget(QFrame):
                     if o.unit:
                         row.addWidget(QLabel(o.unit))
                 body.addLayout(row)
+                if o.retired:
+                    self._retired[o.id] = _row_widgets(row)
 
     def _build_multi(self, body):
         self.checks = {}
@@ -257,6 +266,8 @@ class ItemWidget(QFrame):
                 self.inputs[o.id] = e
                 row.addWidget(e)
             body.addLayout(row)
+            if o.retired:
+                self._retired[o.id] = _row_widgets(row)
 
     def _build_number(self, body):
         row = QHBoxLayout()
@@ -403,8 +414,22 @@ class ItemWidget(QFrame):
                     self.edit.setPlainText(t)
                 else:
                     self.edit.setText(t)
+            self._show_retired(val)
         finally:
             self._loading = False
+
+    def _show_retired(self, val) -> None:
+        """A retired option (engine.Option.retired) is offered only to a case that already holds it."""
+        if not self._retired:
+            return
+        held = {o.id for o in self.item.offered(val)}
+        combo = getattr(self, "combo", None)
+        for oid, ws in self._retired.items():
+            if combo is not None:
+                combo.view().setRowHidden(ws[0], oid not in held)
+            else:
+                for w in ws:
+                    w.setVisible(oid in held)
 
     def reset(self, answers: dict) -> None:
         """Back to the state of a newly built widget, now bound to `answers` (form reuse, finding 5); load() then

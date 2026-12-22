@@ -40,6 +40,8 @@ class Option:
     define: str | None = None     # what the option stands for (autopsy "Unremarkable" = …), printed in the report
     define_en: str | None = None
     icd10: str | None = None      # MKB-10 code this answer stands for (non-tumour templates, see nt_codes.py)
+    retired: bool = False         # no longer offered for a new answer; an answer that already holds it is kept,
+                                  # shown and printed as before (Item.offered); the id stays in the template for ever
 
 
 @dataclass
@@ -64,6 +66,13 @@ class Item:
 
     def option(self, opt_id: str) -> Option | None:
         return next((o for o in self.options if o.id == opt_id), None)
+
+    def offered(self, value=None) -> list[Option]:
+        """The options to offer for a new answer: all but the retired ones, except a retired option that `value`
+        (the answer the case already holds: an id, or a list of ids for „multi”) already holds. Reading, printing,
+        searching and exporting an existing answer use `options` / `option()`, which keep every option."""
+        held = set(value) if isinstance(value, (list, tuple, set)) else {value}
+        return [o for o in self.options if not o.retired or o.id in held]
 
 
 @dataclass

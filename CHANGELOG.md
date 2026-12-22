@@ -8,6 +8,16 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.152.1 — „Adekvatan, ograničen” se više ne nudi u citologiji tečnosti i pljuvačnih žlezda (2026-12-22)
+
+Odluka (kartica, 22. dec.): stepen adekvatnosti „Adekvatan, ograničen” više se ne nudi u novim nalazima šablona
+pljuvačnih žlezda, urina, seroznih i drugih tečnosti, jer ga nemaju ni Milanski, ni Pariski, ni Međunarodni sistem.
+
+- **Povučene opcije šablona.** Opcija šablona može biti označena kao povučena (`"retired": true`): ne nudi se za nov
+  odgovor, a slučaj koji je već ima zadržava je, vidi je u obrascu i štampa kao ranije. Pretraga, druga lektira i izvoz
+  je i dalje poznaju; njen id se nikad ne briše. Potpisani nalazi se ne menjaju.
+- Ostali šabloni zadržavaju istu verziju (otisak šablona se menja samo kod četiri navedena).
+
 ## v0.152.0 — Citološki šabloni grlića, anusa, pljuvačnih žlezda, urina i tečnosti provereni prema literaturi (2026-12-21)
 
 Knjige ovih sistema (Betezda za grlić, Milanski, Pariski i Međunarodni sistem za serozne tečnosti) nisu dostupne, a SZO

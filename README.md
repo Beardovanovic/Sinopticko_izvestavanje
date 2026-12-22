@@ -617,6 +617,8 @@ Element protokola:
 
 - `type`: `choice` (jedan odgovor), `multi` (više odgovora), `number`, `text`
 - opcija može imati `"input": "text" | "number" | "integer"` i `"unit"` (polje za unos uz opciju)
+- opcija sa `"retired": true` se više ne nudi za nov odgovor (povučena opcija); slučaj koji je već ima zadržava je,
+  vidi je u obrascu i štampa kao ranije, a pretraga i izvoz je i dalje poznaju. `id` povučene opcije se nikad ne briše.
 - `show_if`: `{"item","in"}`, `{"item","not_in"}`, `{"item","answered"}`, `{"all":[...]}`, `{"any":[...]}`, `{"not":...}`
 - `suggest`: ime funkcije iz `calculators.py`; `code` na opciji koristi se u pTNM zbiru
 
