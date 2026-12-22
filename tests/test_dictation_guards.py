@@ -251,23 +251,21 @@ def test_c62_deleted_bar_releases_the_session(qapp):
     qapp.processEvents()
 
 
-def test_c62_leave_case_stops_a_running_dictation(qapp):
-    from sinoptik.ui import dictation_learning as ui
+def test_c62_a_form_going_away_stops_its_dictation(qapp):
+    """Another case opened: a form with a running dictation is not reused but goes away (form.reusable);
+    its bar goes with it and stops the dictation, the microphone is released."""
+    from shiboken6 import delete
+    from PySide6.QtWidgets import QWidget
+    form = QWidget()
     edit, bar = _bar(qapp)
-
-    class Form:
-        def dictation_bars(self):
-            return [bar]
-
-    class Win:
-        db = None
-        form = Form()
-        _dict_pending = []
-
+    bar.setParent(form)
     bar.start()
     s = ManualSession.last
-    ui.leave_case(Win())
-    assert s.cancelled and bar.state == "idle" and not bar.busy()
+    assert bar.busy()
+    delete(form)
+    assert s.cancelled
+    s.on_final("posle zatvaranja")               # no error, nothing written
+    qapp.processEvents()
 
 
 def test_c62_ten_minute_limit(qapp, monkeypatch):

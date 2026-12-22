@@ -203,8 +203,8 @@ def after_save(win) -> None:
 
 def leave_case(win) -> None:
     """Another case is opened: dictations of a case that was never saved went nowhere, so their audio is deleted
-    at once (nothing could ever label them); „Reprodukuj” forgets the last dictation; a dictation still recording or
-    being transcribed in the form is stopped (C62), so the form can go or be reused."""
+    at once (nothing could ever label them); „Reprodukuj” forgets the last dictation. A form with a dictation still
+    running is never reused (form.reusable): it goes away, and its bar stops the dictation then (C62, _release)."""
     db, ids = _db(win), getattr(win, "_dict_pending", [])
     win._dict_pending = []
     if db is not None and ids:
@@ -213,8 +213,6 @@ def leave_case(win) -> None:
         except Exception:                                # noqa: BLE001
             pass
     for bar in (win.form.dictation_bars() if getattr(win, "form", None) is not None else []):
-        if bar.busy():                                   # C62: a dictation still recording is stopped, the
-            bar.abort()                                  # microphone released; a final pass writes nothing more
         bar.last_audio = None
 
 
