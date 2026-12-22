@@ -63,6 +63,8 @@ PASSAGE_MAX_SECONDS = 28.0               # Whisper sees at most 30 s at a time
 FIX_MIN_COUNT = 3                        # a correction is learned after Whisper made it three times…
 FIX_MIN_SHARE = 0.8                      # …and in at least 80% of the times it wrote that word
 TERM_MIN_LEN = 6
+UNUSED_DAYS = 30                         # DA1 (coordinator 22 Dec 2026): a recording not used for training is deleted
+                                         # after 30 days (the test set excepted, as the notice says)
 INTERVALS = {1: "svaki dan", 7: "jednom nedeljno", 14: "na 14 dana", 30: "jednom mesečno"}
 DEFAULT_INTERVAL = 14                    # Bojan, 27 Nov 2026: „training on 14 day basis”
 OVERDUE_GRACE_DAYS = 2
@@ -249,7 +251,8 @@ NOTICE = ("Vaši diktati se čuvaju da bi program naučio vaš glas i vaše stru
           "• Snimak (FLAC) i tekst se čuvaju šifrovano na serveru, bez broja slučaja i imena u nazivu fajla.\n"
           "• Snimci se koriste za VAŠ lični model diktata i, zajedno sa diktatima kolega, za zajednički model "
           "odeljenja, sa kojim novi korisnici počinju.\n"
-          "• Posle obuke snimak se briše; do 20 sati snimaka sa tačnim tekstom ostaje kao vaš stalni test.\n"
+          "• Posle obuke snimak se briše. Snimak koji se ne iskoristi za obuku briše se posle 30 dana. Do 20 sati "
+          "snimaka sa tačnim tekstom ostaje kao vaš stalni test.\n"
           "• Tekst diktata uvek proveravate i ispravljate pre potpisivanja, kao i do sada.\n\n"
           "Snimanje uključuje i isključuje administrator.")
 
@@ -505,6 +508,13 @@ def flush_local(db) -> int:
         return 0
     moved = 0
     keys = audio_keys(db)
+    gone = {r[0] for r in db.conn.execute("SELECT token FROM dictation_clips WHERE audio='deleted'")}
+    for f in src_dir.glob("*/*.snd"):                    # DA1: deleted elsewhere (training, 30 days): gone here too
+        if f.stem in gone:
+            try:
+                f.unlink()
+            except OSError:
+                pass
     for r in db.conn.execute("SELECT id, token FROM dictation_clips WHERE audio='local'").fetchall():
         src = clip_path(src_dir, r[1])
         if not src.is_file():
@@ -564,20 +574,51 @@ def all_deletable(conn) -> list[int]:
     return deletable(conn, ids)
 
 
+def _remove_files(db, token: str) -> bool:
+    """Removes the clip's audio from the server folder and this PC's waiting folder; True when no copy is left
+    that this PC can see (a file that could not be deleted counts as left)."""
+    gone = True
+    for folder in (audio_dir(db), local_dir() / PENDING_DIR):
+        try:
+            clip_path(folder, token).unlink()
+        except FileNotFoundError:
+            pass
+        except OSError:
+            gone = False
+    return gone
+
+
 def delete_audio(db, clip_ids) -> int:
-    """Deletes the audio files (after a successful round); the text pairs stay in the database."""
+    """Deletes the audio files (after a successful round); the text pairs stay in the database. DA1: a clip is
+    marked deleted only when its file is really gone; otherwise it stays as it is and is tried again later."""
     n = 0
     for cid in clip_ids:
         r = db.conn.execute("SELECT token, role FROM dictation_clips WHERE id=?", (cid,)).fetchone()
         if not r or r[1] == "test":                       # the test set is never deleted
             continue
-        for folder in (audio_dir(db), local_dir() / PENDING_DIR):
-            try:
-                clip_path(folder, r[0]).unlink()
-            except FileNotFoundError:
-                pass
-            except OSError:
-                continue
+        if not _remove_files(db, r[0]):
+            continue
+        with db.conn:
+            db.conn.execute("UPDATE dictation_clips SET audio='deleted', deleted_at=? WHERE id=?", (_now(), cid))
+        n += 1
+    return n
+
+
+def expire_unused(db, days: int = UNUSED_DAYS, limit: int = 500, now: datetime | None = None) -> int:
+    """DA1: audio of a clip that was not used for training within `days` days is deleted (a case never signed or
+    deleted, a text that matched no field, training not run): every clip that is not in the test set and still has
+    audio, older than that. A clip waiting on another PC ('local') is left to that PC. Runs at every sign-in
+    (a few hundred clips at most each time) and at the end of a training run."""
+    cutoff = ((now or datetime.now()) - timedelta(days=days)).isoformat(timespec="seconds")
+    rows = db.conn.execute(
+        "SELECT id, token, audio FROM dictation_clips WHERE created_at < ? AND audio IN ('ok','local') AND"
+        " (role IS NULL OR role <> 'test') ORDER BY id LIMIT ?", (cutoff, int(limit))).fetchall()
+    n = 0
+    for cid, token, state in rows:
+        if state == "local" and not clip_path(local_dir() / PENDING_DIR, token).is_file():
+            continue                                     # it waits on another PC; that PC deletes it
+        if not _remove_files(db, token):
+            continue
         with db.conn:
             db.conn.execute("UPDATE dictation_clips SET audio='deleted', deleted_at=? WHERE id=?", (_now(), cid))
         n += 1
@@ -755,7 +796,28 @@ def passage_seconds(c: Clip) -> float:
 def on_signed(conn, case_id: int, answers: dict) -> int:
     """Called by CaseDB.save when a case is signed: every clip of the case gets the signed text of its field
     (a re-signed case: the newest text). A clip of a further number's box of a range case has the item
-    "gross_description#3" and gets that box's text (v0.82). Returns how many clips were labelled."""
+    "gross_description#3" and gets that box's text (v0.82). Returns how many clips were labelled.
+
+    DA2: it runs inside the sign-out transaction, so it works in a savepoint and never raises: an error in the
+    learning is rolled back alone and the signature goes on (the clips simply stay unlabelled)."""
+    try:
+        conn.execute("SAVEPOINT dictation_learn")
+    except Exception:                                    # noqa: BLE001 (never block signing)
+        return 0
+    try:
+        n = _on_signed(conn, case_id, answers)
+        conn.execute("RELEASE SAVEPOINT dictation_learn")
+        return n
+    except Exception:                                    # noqa: BLE001 (never block signing)
+        try:
+            conn.execute("ROLLBACK TO SAVEPOINT dictation_learn")
+            conn.execute("RELEASE SAVEPOINT dictation_learn")
+        except Exception:                                # noqa: BLE001
+            pass
+        return 0
+
+
+def _on_signed(conn, case_id: int, answers: dict) -> int:
     from . import gross
     rows = conn.execute("SELECT id, item FROM dictation_clips WHERE case_id=?", (case_id,)).fetchall()
     now = _now()
@@ -839,6 +901,66 @@ def _pairs(raw_text: str, ref_text: str):
                 yield "", w
 
 
+# C59 (code review 22 Dec 2026, coordinator's design): a learned correction never touches a side or position word,
+# a negation or affirmation, a number, a unit or a grade or stage. Such pairs are never learned, and pairs of that
+# kind learned before this rule are ignored. Forms are matched by stem; words are compared as norm() gives them,
+# with and without the Serbian diacritics (Whisper sometimes writes „cetiri” for „četiri”).
+PROTECTED_SIDE_STEMS = ("lev", "desn", "gornj", "donj", "predn", "zadnj", "proksimal", "distal", "medijal",
+                        "lateral", "bilateral", "obostr", "ipsilateral", "kontralateral", "cirkumferent", "radijal",
+                        "kranijal", "kaudal", "centraln", "periferi", "unutras", "spolj", "sredn", "povrsn",
+                        "dubok", "dublj", "vis", "niz", "anterior", "posterior", "superior", "inferior")
+PROTECTED_WORDS = {
+    # negations and affirmations
+    "ne", "nije", "nisu", "nisam", "nismo", "niste", "nisi", "nema", "nemaju", "nemamo", "bez", "neće", "nece", "ni",
+    "niti", "nikad", "nikada", "da", "jeste", "jesu", "jesam", "jesmo", "je", "ima", "imaju", "sa", "s", "uz",
+    "postoji", "postoje", "nepostoji",
+    # number words
+    "nula", "jedan", "jedna", "jedno", "jednog", "jednom", "jedne", "dva", "dve", "dvije", "dvoje", "tri", "troje",
+    "četiri", "cetiri", "pet", "šest", "sest", "sedam", "osam", "devet", "deset", "jedanaest", "dvanaest",
+    "trinaest", "četrnaest", "cetrnaest", "petnaest", "šesnaest", "sesnaest", "sedamnaest", "osamnaest",
+    "devetnaest", "dvadeset", "trideset", "četrdeset", "cetrdeset", "pedeset", "šezdeset", "sezdeset",
+    "sedamdeset", "osamdeset", "devedeset", "sto", "stotinu", "dvesta", "dvjesta", "trista", "četiristo",
+    "cetiristo", "petsto", "šeststo", "seststo", "sedamsto", "osamsto", "devetsto", "hiljadu", "hiljada", "pola",
+    "polovina", "koma", "zarez", "celih", "cela", "ceo", "puta", "iks", "posto", "procenat", "procenta", "procenata",
+    "promil", "promila",
+    # units
+    "cm", "mm", "m", "g", "gr", "kg", "mg", "ml", "l", "dl", "µm", "um", "cm2", "mm2", "cm3", "mm3", "x",
+    "centimetar", "centimetra", "centimetara", "centimetre", "santimetara", "milimetar", "milimetra",
+    "milimetara", "milimetre", "mikrometar", "mikrometra", "mikrometara", "mikron", "mikrona", "metar", "metra",
+    "gram", "grama", "grami", "kilogram", "kilograma", "miligram", "miligrama", "mililitar", "mililitra",
+    "mililitara", "litar", "litra", "litara", "stepen", "stepena", "stepeni",
+    # grades and stages
+    "g", "gx", "pt", "pn", "pm", "ypt", "ypn", "rpt", "ct", "cn", "cm", "tis", "ptis", "is", "mi", "figo", "isup",
+    "who", "gleason", "nottingham", "fuhrman", "bloom", "richardson", "tnm", "ajcc",
+}
+PROTECTED_STEMS = ("negativ", "pozitiv", "prisut", "odsut", "nijed", "nikak", "nijedn",       # negation / affirmation
+                   "grad", "stadij", "stepen", "skor", "score", "gleason", "figo")              # grade and stage
+_ORDINAL = re.compile(r"(prv|drug|tre[cć]|[cč]etvrt|pet|[sš]est|sedm|osm|devet|deset|stot)(i|a|o|e|og|oga|oj|om|"
+                      r"ome|im|ih|u|ima)$")
+_ROMAN = re.compile(r"(?=[ivxlc])(c{0,3})(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})$")
+_STAGE = re.compile(r"(y|r|a|m)?(p|c|yp|yc)?[tnm](x|is|mi|[0-4].*)?$")
+_FOLD = str.maketrans("čćšžđ", "ccszd")
+
+
+def protected(word: str) -> bool:
+    """True for a word a learned correction must never replace or produce (C59): side and position words,
+    negations and affirmations, numbers (digits, number words, ordinals, Roman numerals), units, grades and
+    stages. `word` as norm() gives it; anything with a digit counts as a number."""
+    w = norm(word) if word else ""
+    if not w:
+        return False
+    for v in {w, w.translate(_FOLD)}:
+        if any(ch.isdigit() for ch in v) or v in PROTECTED_WORDS or v.startswith(PROTECTED_SIDE_STEMS) \
+                or v.startswith(PROTECTED_STEMS) or _ORDINAL.match(v) or _ROMAN.match(v) or _STAGE.match(v):
+            return True
+    return False
+
+
+def learnable(wrong: str, right: str) -> bool:
+    """Whether Whisper's `wrong` may ever be replaced by the signed `right` (neither word is protected)."""
+    return bool(wrong) and bool(right) and wrong != right and not protected(wrong) and not protected(right)
+
+
 def count_words(conn, c: Clip) -> None:
     """Adds the clip's aligned words to the user's statistics (once per clip)."""
     ref, _kind = reference(c)
@@ -854,7 +976,7 @@ def count_words(conn, c: Clip) -> None:
         if hyp and gold:
             conn.execute(up_w, (u, hyp, 1, 0, 0))
             conn.execute(up_w, (u, gold, 0, 1, int(hyp != gold)))
-            if hyp != gold and not hyp.isdigit() and not gold.isdigit():
+            if learnable(hyp, gold):                     # C59: never a side word, negation, number, unit, grade
                 conn.execute(up_s, (u, hyp, gold))
         elif gold:
             conn.execute(up_w, (u, gold, 0, 1, 1))
@@ -870,6 +992,8 @@ def fixes(conn, username: str, include_off: bool = False) -> list[dict]:
         " w.word=s.wrong WHERE s.username=? AND s.n>=? ORDER BY s.n DESC", (username, FIX_MIN_COUNT)).fetchall()
     out, seen = [], set()
     for wrong, right, n, total, off in rows:
+        if not learnable(wrong, right):                  # C59: pairs learned before the rule are ignored
+            continue
         if wrong in seen or not total or n / total < FIX_MIN_SHARE:
             continue
         seen.add(wrong)
@@ -889,21 +1013,36 @@ def set_fix_enabled(conn, username: str, wrong: str, enabled: bool) -> None:
 
 def apply_fixes(text: str, fix_list: list[dict]) -> str:
     """Replaces whole words (any case; the replacement takes the capital letter of the original)."""
-    if not text or not fix_list:
-        return text
-    table = {f["wrong"]: f["right"] for f in fix_list}
-    from .dictation import transliterate
+    return apply_fixes_detailed(text, fix_list)[0]
 
-    def rep(m):
+
+def apply_fixes_detailed(text: str, fix_list: list[dict]) -> tuple[str, list[dict]]:
+    """(text with the corrections, the corrections applied): each applied one as {"start", "end" (in the new text),
+    "original" (as Whisper wrote it), "replacement", "wrong", "right"}, so the user can see and undo it (C59).
+    A pair with a protected word is never applied, whatever the list says."""
+    if not text or not fix_list:
+        return text, []
+    table = {f["wrong"]: f["right"] for f in fix_list if learnable(f.get("wrong", ""), f.get("right", ""))}
+    if not table:
+        return text, []
+    from .dictation import transliterate
+    out, applied, pos = [], [], 0
+    for m in re.finditer(r"[^\W\d_]+", text):
         w = m.group(0)
         key = "".join(_WORD.findall(transliterate(w).lower()))
         new = table.get(key)
         if new is None:
-            return w
+            continue
         if w[:1].isupper():
             new = new[:1].upper() + new[1:]
-        return new
-    return re.sub(r"[^\W\d_]+", rep, text)
+        out.append(text[pos:m.start()])
+        start = sum(len(p) for p in out)
+        out.append(new)
+        applied.append({"start": start, "end": start + len(new), "original": w, "replacement": new,
+                        "wrong": key, "right": table[key]})
+        pos = m.end()
+    out.append(text[pos:])
+    return "".join(out), applied
 
 
 def terms(conn, username: str | None, limit: int = 40) -> list[str]:
