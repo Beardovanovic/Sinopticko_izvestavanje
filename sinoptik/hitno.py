@@ -49,11 +49,11 @@ SET_TEXT, UNSET_TEXT = "Označi kao hitno", "Ukloni oznaku hitno"     # the acti
 def add_columns(conn) -> list[str]:
     """Adds the column to every table of orders that exists and does not have it yet; returns those tables. Runs
     at every start (CaseDB.upgrade): a table made later by its own module already has the column in its SCHEMA."""
+    from . import storage
     added = []
     have = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     for table in tables():
-        if table in have and COLUMN not in {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}:
-            conn.execute(f"ALTER TABLE {table} ADD COLUMN {COLUMN} {COLUMN_DEF}")
+        if table in have and storage.add_column(conn, table, COLUMN, COLUMN_DEF):    # C3: PCs starting together
             added.append(table)
     if added:
         conn.commit()

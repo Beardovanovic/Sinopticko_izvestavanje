@@ -142,6 +142,9 @@ nju do prinudnog restarta (v0.54), pa stara verzija mora da radi i sa novom šem
 
 1. Raspakovati BRPIS i pokrenuti `Sinoptik.exe`.
 2. Prvo pokretanje → **„Zajednička baza odeljenja”** → `\\SERVER\Sinoptik\sinoptik.db`.
+   Od v0.153.0 radi i mapirano slovo diska (npr. `S:\sinoptik.db`); preporuka ostaje pun mrežni naziv.
+   Ako baza na podešenoj putanji ne postoji (premeštena, preimenovana, pogrešna putanja), BRPIS javlja
+   „Baza slučajeva nije pronađena” i **ne** pravi novu praznu bazu.
 3. Upisati **kod za oporavak ključa** (jednom po računaru; ključ se čuva zaštićen samo za taj računar).
 4. Prijava korisničkim imenom i lozinkom (ili Windows nalogom, ako je uključeno).
 

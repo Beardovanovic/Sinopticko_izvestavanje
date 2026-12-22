@@ -41,6 +41,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+from . import storage
+
 GROUPS_FILE = Path(__file__).resolve().parent / "data" / "organ_groups.json"
 OTHER = "ostalo"
 
@@ -326,7 +328,7 @@ def case_groups(conn, groups: Groups) -> dict:
 
 def _photo_rows(index_file: Path) -> list[tuple]:
     """(rel, size, mtime, keys, guess, state, status, source, filed) of an index file, read only."""
-    uri = Path(index_file).resolve().as_uri() + "?mode=ro"
+    uri = storage.sqlite_uri(Path(index_file))                # C1b: works for \\SERVER\Folder too
     conn = sqlite3.connect(uri, uri=True, timeout=30)
     try:
         have = {r[1] for r in conn.execute("PRAGMA table_info(photo_file)")}
@@ -366,7 +368,7 @@ def collect(conn, folders: list[tuple], groups: Groups, decisions: dict | None =
         res.folders += 1
         try:
             rows = _photo_rows(Path(index_file))
-        except sqlite3.Error:
+        except storage.Errors:
             res.missing_index.append(root)
             continue
         for rel, size, mtime, keys, guess, state, status, source, filed in rows:

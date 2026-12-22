@@ -69,10 +69,10 @@ class UsageError(Exception):
 
 def create(conn) -> None:
     """The table of stock moves and the new columns; safe to run at every start."""
+    from . import storage
     conn.executescript(SCHEMA)
     for table, column, kind in COLUMNS:
-        if column not in {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}:
-            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
+        storage.add_column(conn, table, column, kind)        # C3: another PC may add it at the same second
     conn.commit()
 
 

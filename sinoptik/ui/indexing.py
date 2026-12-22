@@ -17,6 +17,12 @@ from . import theme
 PHOTOS, SLIDES, SUGGEST = 0, 1, 2                # SUGGEST: the „Predlozi” tab (v0.63), only with a database
 
 
+def _program_log(line: str) -> None:
+    """A line in this PC's program log (C58: why the fragment counter cannot count)."""
+    from .. import opening
+    opening.log(line)
+
+
 def _when(ts) -> str:
     if not ts:
         return "još nije"
@@ -193,11 +199,12 @@ class IndexingDialog(QDialog):
         if not path:
             return None
         import sqlite3
-        try:
-            con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        from .. import storage
+        try:                                         # C1: a copy on \\SERVER\Folder or with # in its name opens too
+            con = sqlite3.connect(storage.sqlite_uri(path), uri=True)
             tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
             con.close()
-        except sqlite3.Error:
+        except storage.Errors:
             tables = set()
         from .. import sources
         pf, sf = self.chosen.get("photos"), self.chosen.get("slides")
@@ -800,7 +807,7 @@ class IndexSharing(QObject):
         self.third = X.ThirdReader(win.db, "program", log=lambda text: None,
                                    root=lambda: X.local_path(self.root("slides")))
         from .. import fragments                    # I2: pieces of tissue on the slides this computer indexes
-        self.fragments = fragments.Counter(self.third._connect, X.hostname())
+        self.fragments = fragments.Counter(self.third._connect, X.hostname(), log=_program_log)   # C58: errors logged
         self._pool = QThreadPool(self)
         self._pool.setMaxThreadCount(2)
         self._sig = _ShareSignals()

@@ -205,13 +205,19 @@ class NewerSchemaError(storage.StorageError):
 
 class CaseDB:
     def __init__(self, path: str | Path, protocols: dict | None = None, data_dir: str | Path | None = None,
-                 key: bytes | None = None):
-        """key: SQLCipher key (32 bytes) for an encrypted database, None for a plain one."""
+                 key: bytes | None = None, create: bool = True):
+        """key: SQLCipher key (32 bytes) for an encrypted database, None for a plain one.
+        create=False (C20, v0.153.0; the program's own start with a configured path): a missing or empty file
+        raises storage.MissingDatabase instead of silently becoming a new empty database."""
         self.path = Path(path)
         self.key = key
         self.host = storage.hostname()
+        if not create and storage.database_missing(self.path):
+            raise storage.MissingDatabase(self.path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         existed = self.path.exists() and self.path.stat().st_size > 0
+        if existed:
+            storage.sweep_leftovers(self.path.parent)   # C6: readable temporary copies a failed move left
         self.conn = storage.connect(self.path, key)
         self.conn.execute("PRAGMA foreign_keys = ON")
         found = self.conn.execute("PRAGMA user_version").fetchone()[0]
@@ -300,8 +306,7 @@ class CaseDB:
                 for cid, number in self.conn.execute("SELECT id, case_number FROM cases").fetchall():
                     self._set_numbers(cid, number)
         for table, col, typ in _V11_COLUMNS:        # v0.48: ex tempore stage and link
-            if col not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
-                self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+            storage.add_column(self.conn, table, col, typ)   # C3: every start, outside the lock
         self.conn.executescript(SCHEMA_V11)
         self.conn.executescript(SCHEMA_LIST_INDEX)  # after the v3, v6 and v11 columns it covers
         if version < 11:                # old automatic nnnn+1 pairs -> linked pairs where that is unambiguous
@@ -353,8 +358,7 @@ class CaseDB:
         hitno.add_columns(self.conn)
         from .lab import V22_COLUMNS                 # schema 22: the number of a range case on its lab orders
         for table, col, typ in V22_COLUMNS:
-            if col not in {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}:
-                self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+            storage.add_column(self.conn, table, col, typ)   # C3: every start, outside the lock
         from . import communications                 # „Saopšteno”: who was told a result (no schema bump)
         communications.create(self.conn)
         from . import et_agreement                   # 1b: ex tempore versus the final diagnosis (no schema bump)
@@ -414,6 +418,9 @@ class CaseDB:
         from . import track                          # „Praćenje uzoraka”: scans per station (no schema bump)
         track.create(self.conn)
         live.create(self.conn)                       # last: its triggers need every table above
+        from . import fragments, scanner_orders      # C58/C50 (v0.153.0): made here, not on first use, so that
+        fragments.ensure(self.conn)                  # the counter and the Skener board find them (after live:
+        scanner_orders.ensure(self.conn)             # they use its change counters)
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             self.conn.commit()

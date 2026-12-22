@@ -1383,7 +1383,8 @@ def open_db(config: str | None = None):
     key = storage.read_key(storage.default_key_path(cfg)) if cfg.encrypted else None
     if cfg.encrypted and key is None:
         raise storage.StorageError(f"nema ključa baze na ovom računaru ({storage.default_key_path(cfg)})")
-    return CaseDB(cfg.db_path, load_all(_resource_dir() / "protocols"), d, key=key), cfg
+    db = CaseDB(cfg.db_path, load_all(_resource_dir() / "protocols"), d, key=key, create=False)   # C20
+    return db, cfg
 
 
 def parse_args(argv=None):

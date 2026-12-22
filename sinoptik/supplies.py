@@ -106,10 +106,10 @@ class SupplyError(L.LabError):
 # ---------------------------------------------------------------- set-up
 def create(conn, seed: bool = True) -> None:
     """The tables, and the starter list in a database that has no category yet; safe at every start."""
+    from . import storage
     conn.executescript(SCHEMA)
     if seed and not conn.execute("SELECT 1 FROM lab_supply_categories LIMIT 1").fetchone():
-        seed_starter(conn)
-    conn.commit()
+        storage.seed_once(conn, "SELECT 1 FROM lab_supply_categories LIMIT 1", seed_starter)   # C3
 
 
 def starter() -> list[dict]:
