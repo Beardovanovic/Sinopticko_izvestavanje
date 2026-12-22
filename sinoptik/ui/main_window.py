@@ -1965,11 +1965,14 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------ patient's earlier cases
     def refresh_patient_cases(self):
+        """The patient's earlier cases. RT7 (code review 22 Dec 2026): the live refresh calls this at every save on
+        any PC; the list is rebuilt only when its rows changed, the chosen earlier report stays chosen with its text
+        and scroll position, and its text is read again only when that case itself changed. Another case or another
+        patient ID starts the list afresh, as before."""
         pid = self.f_pid.text().strip()
-        self.patient_list.clear()
-        self.patient_view.clear()
         # own cases, and the signed reports of colleagues for the same patient – those are only read (v0.33)
         rows = self.db.patient_cases(pid, self.case_id, user=self.user) if pid else []
+        entries = []
         for r in rows:
             p = self.protocols.get(r["protocol_id"])
             at = r["finalized_at"] or r["created_at"] or ""
@@ -1978,18 +1981,53 @@ class MainWindow(QMainWindow):
             if not r["own"]:
                 signer = self.db.users.get(r["finalized_by"]) if r["finalized_by"] else None
                 who = f"  ·  {signer.display if signer else r['pathologist'] or 'kolega'} – samo čitanje"
-            li = QListWidgetItem(f"{r['case_number']}  ·  {at[8:10]}.{at[5:7]}.{at[:4]}.  ·  "
-                                 f"{STATUS_LABEL.get(r['status'], r['status'])}{extra}{who}\n    "
-                                 f"{p.title if p else r['protocol_id']}")
-            li.setData(Qt.UserRole, r["id"])
-            li.setData(Qt.UserRole + 1, bool(r["own"]))
-            if not r["own"]:
-                li.setToolTip("Potpisan nalaz kolege za istog pacijenta. Tekst nalaza možete da pročitate ispod, "
-                              "a slučaj se ne otvara i ne menja.")
-            self.patient_list.addItem(li)
+            text = (f"{r['case_number']}  ·  {at[8:10]}.{at[5:7]}.{at[:4]}.  ·  "
+                    f"{STATUS_LABEL.get(r['status'], r['status'])}{extra}{who}\n    "
+                    f"{p.title if p else r['protocol_id']}")
+            entries.append((r["id"], text, bool(r["own"]), r.get("report_text")))
+        key = (pid, self.case_id)
+        same_case = getattr(self, "_patient_key", None) == key
+        old = getattr(self, "_patient_rows", None)
+        if not same_case or entries != old:
+            self._fill_patient_list(entries, old if same_case else None)
+        self._patient_key, self._patient_rows = key, entries
         self.right_tabs.setTabText(2, f"Pacijent ({len(rows)})" if rows else "Pacijent")
         prior_ui.refresh(self)                         # P12: the strip of earlier signed cases
         self.refresh_radiology()
+
+    def _fill_patient_list(self, entries: list, old: list | None) -> None:
+        lst, view = self.patient_list, self.patient_view
+        keep = old is not None
+        cur = lst.currentItem() if keep else None
+        chosen = cur.data(Qt.UserRole) if cur is not None else None
+        before = next((e for e in old or [] if e[0] == chosen), None)
+        now = next((e for e in entries if e[0] == chosen), None)
+        list_pos, view_pos = lst.verticalScrollBar().value(), view.verticalScrollBar().value()
+        lst.blockSignals(True)                         # no _patient_pick while the rows are put back
+        try:
+            lst.clear()
+            again = None
+            for rid, text, own, _report in entries:
+                li = QListWidgetItem(text)
+                li.setData(Qt.UserRole, rid)
+                li.setData(Qt.UserRole + 1, own)
+                if not own:
+                    li.setToolTip("Potpisan nalaz kolege za istog pacijenta. Tekst nalaza možete da pročitate "
+                                  "ispod, a slučaj se ne otvara i ne menja.")
+                lst.addItem(li)
+                if chosen is not None and rid == chosen:
+                    again = li
+            if again is not None:
+                lst.setCurrentItem(again)
+        finally:
+            lst.blockSignals(False)
+        if keep:
+            lst.verticalScrollBar().setValue(list_pos)
+        if again is None:
+            view.clear()
+        elif now != before:                            # the chosen case itself changed: its text again, same place
+            view.setPlainText(self.db.full_report(chosen))
+            view.verticalScrollBar().setValue(view_pos)
 
     def refresh_radiology(self):
         """„Radiologija (n)”: the signed BI-RADS reports of the case's patient ID (read only); NM-4: the same for

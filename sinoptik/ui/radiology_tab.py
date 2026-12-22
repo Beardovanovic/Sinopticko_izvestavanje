@@ -269,6 +269,8 @@ class RadiologyPanel(QWidget):
 
     def set_patient(self, pid: str) -> int:
         """The signed reports of the patient, newest first. Returns how many there are."""
+        same = getattr(self, "_shown_pid", None) == (pid or "").strip()
+        keep = self._key(self.current()) if same and hasattr(self, "reports") else None     # RT7, below
         self.pid = (pid or "").strip()
         self.reports = []
         if I.valid_patient_id(self.pid):
@@ -300,15 +302,27 @@ class RadiologyPanel(QWidget):
                               "dijagnostiku ni potpisanih O-RADS i LI-RADS izveštaja.")
         else:
             self.head.setText(f"Radiološki nalazi pacijenta <b>{self.pid}</b> · samo čitanje")
+        # RT7 (code review 22 Dec 2026): a save on another PC refreshes this tab; the chosen report stays chosen (by
+        # its kind and id: a BI-RADS and an O-RADS report can share an id) and its text keeps its scroll position
+        old_text, pos = self.text.toPlainText(), self.text.verticalScrollBar().value()
         self.pick.blockSignals(True)
         self.pick.clear()
         for r in self.reports:
             self.pick.addItem(self._title(r), r["id"])
+        i = next((k for k, r in enumerate(self.reports) if self._key(r) == keep), -1) if keep else -1
+        self.pick.setCurrentIndex(i if i >= 0 else (0 if self.reports else -1))
         self.pick.blockSignals(False)
         self.pick.setEnabled(bool(self.reports))
+        self._shown_pid = self.pid
         self._show()
+        if i >= 0 and self.text.toPlainText() == old_text:
+            self.text.verticalScrollBar().setValue(pos)
         self.counted.emit(len(self.reports))
         return len(self.reports)
+
+    @staticmethod
+    def _key(r: dict | None):
+        return (r.get("_kind") or "imaging", r.get("id")) if r else None
 
     @staticmethod
     def _extra(r: dict | None) -> dict | None:
