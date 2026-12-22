@@ -151,10 +151,9 @@ def test_a_unique_number_clash_on_the_encrypted_database_is_caught(tmp_path):
         db.conn.execute("INSERT INTO t VALUES (1)")
 
 
-# Local index files (photo/slide indexes on this PC, always plain sqlite3) may name sqlite3's errors.
+# storage.py defines the tuples; localindex.py works only on this PC's own index files with the plain sqlite3
+# driver (never the encrypted database), so sqlite3's own errors are the right ones there.
 LOCAL_FILES = {"storage.py", "localindex.py"}
-# Files of the other two thirds of fix group 1: converted when the group is integrated (v0.153.0).
-LATER = {"slides.py", "ocr3.py", "indexshare.py", "auth.py"}
 
 
 def test_no_handler_outside_storage_names_sqlite3_errors():
@@ -162,7 +161,7 @@ def test_no_handler_outside_storage_names_sqlite3_errors():
     SQLCipher driver's errors on the encrypted database."""
     bad = []
     for path in sorted((ROOT / "sinoptik").rglob("*.py")):
-        if path.name in LOCAL_FILES or path.name in LATER:
+        if path.name in LOCAL_FILES:
             continue
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
@@ -425,3 +424,26 @@ def test_sweep_never_touches_the_database_or_other_files(tmp_path):
         os.utime(folder / n, (old, old))
     assert storage.sweep_leftovers(folder, now=time.time()) == []
     assert _leftovers(folder) == sorted(names)
+
+
+# ---------------------------------------------------------------- C53 (integration): the failed slides are listed
+def test_indexing_window_lists_the_slides_whose_label_failed(tmp_path):
+    from PySide6.QtWidgets import QApplication, QPlainTextEdit
+    QApplication.instance() or QApplication([])
+    from sinoptik import slides as S
+    from sinoptik.ui.indexing import FAILED_LINK, IndexingDialog
+    db = CaseDB(tmp_path / "server" / "sinoptik.db")
+    idx = S.SlideIndex(sqlite3.connect(str(tmp_path / "preparati.db")), shared=db.conn)
+    with idx.conn:
+        idx.conn.execute("INSERT INTO slide_index (folder, state, reason, source, updated_at) "
+                         "VALUES (?, 'failed', ?, 'none', '2026-12-22T10:00:00')",
+                         ("slide-2026-12-02T10-00-00-R1-S2", "nalepnica ne može da se pročita: fajl je oštećen"))
+    dlg = IndexingDialog(None, None, idx, lambda: None, db=db, tab=1)
+    dlg._slides_done({"keys": {"slide-2026-12-02T10-00-00-R1-S2"}, "seconds": 0.1, "todo": 0, "complete": True,
+                      "missing": 0})
+    assert f"href='{FAILED_LINK}'" in dlg.s_info.text()
+    shown = dlg.show_failed_slides()
+    text = shown.findChild(QPlainTextEdit).toPlainText()
+    assert "slide-2026-12-02T10-00-00-R1-S2\tnalepnica ne može da se pročita: fajl je oštećen" in text
+    shown.close()
+    dlg.done(0)

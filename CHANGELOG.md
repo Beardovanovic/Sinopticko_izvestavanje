@@ -8,6 +8,53 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.153.0 — Ispravke iz pregleda celog koda, grupa 1: zajednička šifrovana baza, pozadinski poslovi, prijava i zaključavanje (2026-12-22)
+
+Prva grupa ispravki iz pregleda celog koda verzije 0.152.1 (`pregled-koda/pregled.md`): ono što mora biti ispravljeno
+pre probnog rada sa zajedničkom šifrovanom bazom na serveru. Potpisani nalazi se ne menjaju; nema nove šeme baze.
+
+**Zajednička šifrovana baza na serveru**
+- Baza radi i preko mrežne putanje oblika `\\SERVER\Folder` i preko mapiranog slova diska: premeštanje baze u deljeni
+  folder, povezivanje novog računara kodom za oporavak i „Uvezi lokalnu bazu” više ne padaju na proveri. Isto važi za
+  folder čije ime ima #, % ili slova š, đ, č, ć, ž, i za indeks fotografija objavljen na mreži (provera organa) (C1, C1b).
+- Tabla „Skener” radi na šifrovanoj bazi (C50).
+- Brojanje fragmenata počinje i na šifrovanoj bazi; tabela se pravi pri pokretanju, a razlog zastoja upisuje se jednom
+  u dnevnik programa (C58).
+- Jedna zajednička definicija „greške baze” za oba drajvera: dodela broja uputnice kada dva računara rade u istom
+  trenutku i pozadinski poslovi koji čekaju bazu sada rade i sa šifrovanom bazom (C33).
+- Kolone i početni spiskovi koji se dodaju pri svakom pokretanju više ne smetaju kada se svi računari pokrenu u istoj
+  sekundi posle prinudnog ažuriranja (C3).
+- Pogrešna ili promenjena putanja baze više ne pravi novu praznu bazu: program javlja „Baza slučajeva nije pronađena”;
+  noćna kopija i indeksiranje bez prozora tada beleže grešku (C20).
+- Neuspelo premeštanje ili šifrovanje baze više ne ostavlja čitljivu kopiju pored baze; privremeni fajlovi stariji od
+  jednog dana brišu se pri pokretanju (C6).
+
+**Pozadinski poslovi**
+- Greška u pozadinskom poslu (čitanje nalepnica, sličice preparata, fotografije slučaja) više ne može da zatvori
+  program: beleži se u sinoptik.log, a poruka se pokazuje iz prozora, jedna po jedna, i ista greška samo jednom (C61, C8).
+- Jedan oštećen ili još nedovršen preparat više ne zaustavlja indeksiranje preparata ni objavljivanje indeksa:
+  preskače se, beleži i navodi; u prozoru Fotografije/Sken „Prikaži” daje spisak takvih preparata sa razlogom (C53).
+- Nečitljiva slika nalepnice više ne blokira red trećeg čitanja (GLM-OCR); prekinuta veza ili neispravan odgovor
+  modela se beleže, a čitanje ide dalje (C55).
+- Noćna rezervna kopija, indeksiranje bez prozora i obuke beleže svaku neočekivanu grešku u sinoptik.log (C7).
+- Nedeljni izvoz izveštaja više ne može da zaustavi rezervnu kopiju šifrovane baze (C15).
+
+**Prijava i zaključavanje**
+- **Prijava Windows nalogom** uzima nalog od samog Windows-a, nikad iz promenljive okruženja (USERNAME); nalog upisan
+  kao „DOMEN\korisnik” prijavljuje samo u tom domenu (C23).
+- **Zaključavanje.** „Zatvori program” na ekranu zaključavanja zatvara i prozore O-RADS, LI-RADS, BI-RADS i
+  Ginekologija bez pitanja, uz čuvanje nacrta; ako se nacrt ne može sačuvati, prozor ostaje, a zaključavanje se vraća
+  dok se ne upiše lozinka. Prozor se posle toga ponovo zaključava kao i ranije (LOCK1).
+- **„Pomoć ▾” i prijava greške** ne rade dok je prozor ili tabla zaključana (HB1).
+- **Tabla laboratorije posle zaključavanja**: otvoreni dijalozi se zatvaraju bez čuvanja i bez pitanja, Makroskopija i
+  Spoljašnji materijal čekaju istog korisnika (za drugog se zatvaraju), Oglasna tabla, Procedure i Neusaglašenost ne
+  otvaraju se; dokument procedure koji je otvorio jedan korisnik ne važi za sledećeg (B5).
+- **Lozinka administratora ponovo** pri vraćanju rezervne kopije, novom korisniku, resetovanju lozinke, promeni nivoa
+  ili Windows naloga, uključivanju prijave Windows nalogom, objavljivanju verzije i vraćanju prethodne, i povezivanju sa
+  drugom bazom. Kod za oporavak ključa ne ostaje u clipboard-u (SD1).
+- **Provera i u bazi**: potpis, dodatak, izmena potpisanog, brisanje, preuzimanje uređivanja, „Saopšteno”, podsetnici,
+  „Raniji nalazi” i saglasnost ex tempore proveravaju nivo naloga i u bazi, ne samo u prozoru (C24).
+
 ## v0.152.1 — „Adekvatan, ograničen” se više ne nudi u citologiji tečnosti i pljuvačnih žlezda (2026-12-22)
 
 Odluka (kartica, 22. dec.): stepen adekvatnosti „Adekvatan, ograničen” više se ne nudi u novim nalazima šablona

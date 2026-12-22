@@ -17,6 +17,9 @@ from . import theme
 PHOTOS, SLIDES, SUGGEST = 0, 1, 2                # SUGGEST: the „Predlozi” tab (v0.63), only with a database
 
 
+FAILED_LINK = "neuspeli"                  # C53: the link of the failed slides in the slide tab
+
+
 def _program_log(line: str) -> None:
     """A line in this PC's program log (C58: why the fragment counter cannot count)."""
     from .. import opening
@@ -340,6 +343,7 @@ class IndexingDialog(QDialog):
             lay.addLayout(row)
         self.s_info = QLabel()
         self.s_info.setWordWrap(True)
+        self.s_info.linkActivated.connect(self._slide_link)        # C53: „Prikaži” the slides that failed
         lay.addWidget(self.s_info)
         lay.addWidget(self._share_box("slides"))
         lay.addWidget(self._third_box())
@@ -475,7 +479,8 @@ class IndexingDialog(QDialog):
                f"Preparata u folderu: <b>{len(found)}</b> (pronađeno za {res['seconds']:.1f} s)<br>") +
             f"Indeksirano: <b>{done}</b> ({_pct(done, len(found))}), preostalo: <b>{waiting}</b>"
             f"{' (čita se u pozadini, najnoviji prvi)' if waiting else ' – ništa nije preskočeno'}<br>"
-            + (f"Nalepnica nije mogla da se pročita (pokušava se ponovo): {st['failed']}<br>" if st["failed"] else "")
+            + (f"Nalepnica nije mogla da se pročita (pokušava se ponovo): {st['failed']} "
+               f"<a href='{FAILED_LINK}'>Prikaži</a><br>" if st["failed"] else "")
             + ("<i>Neki podfolderi nisu mogli da se pročitaju.</i><br>" if not res.get("complete", True) else "")
             + f"Broj slučaja pročitan sa nalepnice: {c['ocr']} ({_pct(c['ocr'], c['indexed'])})<br>"
             f"Dodeljeno ručno: {c['manual']}<br>"
@@ -485,6 +490,32 @@ class IndexingDialog(QDialog):
             + (f"<br>U spisku, a nema ih više u folderu: {gone}" if gone else ""))
         self.refresh_third()
 
+
+    def _slide_link(self, link: str) -> None:
+        if link == FAILED_LINK:
+            self.show_failed_slides()
+
+    def show_failed_slides(self) -> QDialog | None:
+        """C53 (v0.153.0): the slides whose label could not be read, each with its reason (damaged or unfinished
+        file, unreadable label), newest first. They are tried again at every pass."""
+        rows = self.index.failed_list() if hasattr(self.index, "failed_list") else []
+        d = QDialog(self)
+        d.setWindowTitle("Preparati čija nalepnica nije pročitana")
+        lay = QVBoxLayout(d)
+        lay.addWidget(QLabel(f"Preparata: <b>{len(rows)}</b>{' (prikazano prvih 500)' if len(rows) >= 500 else ''}"
+                             " – svaki se pokušava ponovo pri svakom prolazu. Oštećen ili nedovršen fajl ne "
+                             "zaustavlja ostale preparate."))
+        text = QPlainTextEdit(readOnly=True)
+        text.setPlainText("\n".join(f"{key}\t{why or 'razlog nije zabeležen'}" for key, why in rows)
+                          or "Nema takvih preparata.")
+        lay.addWidget(text)
+        bb = QDialogButtonBox(QDialogButtonBox.Close)
+        bb.rejected.connect(d.reject)
+        lay.addWidget(bb)
+        d.resize(720, 420)
+        d.setModal(False)
+        d.show()
+        return d
 
     def _slides_now(self):
         if self._mode("slides") == "follow" and self.sharing.ask_pass("slides", self._slot("slides")):

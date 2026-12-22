@@ -27,6 +27,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+from . import storage
 from . import mrxs
 from .mrxs import SlideFormatError
 from .casenum import tidy
@@ -1088,16 +1089,11 @@ class SlideIndex:
         conn.executescript(SCHEMA)
         cols = {r[1] for r in conn.execute("PRAGMA table_info(slide_index)")}
         with conn:                                    # a table made by an early test build of v0.31
-            if "code" not in cols:
-                conn.execute("ALTER TABLE slide_index ADD COLUMN code TEXT")
-            if "rotated" not in cols:
-                conn.execute("ALTER TABLE slide_index ADD COLUMN rotated INTEGER NOT NULL DEFAULT 0")
-            for col, kind in _SECOND_COLS:                # v0.32.2: the two engines' readings
-                if col not in cols:
-                    conn.execute(f"ALTER TABLE slide_index ADD COLUMN {col} {kind}")
-            for col, kind in _THIRD_COLS + _SIX_COLS:     # v0.60: the third reading; v0.76: six readings
-                if col not in cols:
-                    conn.execute(f"ALTER TABLE slide_index ADD COLUMN {col} {kind}")
+            # C3 (v0.153.0): storage.add_column – another program on this PC may add a column at the same second
+            storage.add_column(conn, "slide_index", "code", "TEXT")
+            storage.add_column(conn, "slide_index", "rotated", "INTEGER NOT NULL DEFAULT 0")
+            for col, kind in _SECOND_COLS + _THIRD_COLS + _SIX_COLS:   # v0.32.2 two engines; v0.60 third; v0.76 six
+                storage.add_column(conn, "slide_index", col, kind)
             if "ocr3_state" not in cols:                  # every label read before v0.60 is read a third time
                 conn.execute("UPDATE slide_index SET ocr3_state = 'waiting' WHERE source != 'manual' "
                              "AND ocr_text IS NOT NULL")
@@ -1116,7 +1112,7 @@ class SlideIndex:
             if not self.shared.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'slide_index'"
                                        ).fetchone():
                 self.shared.executescript(SCHEMA)
-        except sqlite3.Error:
+        except storage.Errors:
             pass
 
     # ------------------------------------------------------------ the shared table (v0.41)
@@ -1126,7 +1122,7 @@ class SlideIndex:
             return
         try:
             theirs = {r[1] for r in self.shared.execute("PRAGMA table_info(slide_index)")}
-        except sqlite3.Error:
+        except storage.Errors:
             return
         cols = [c for c in ("folder", "scanned", "case_number", "code", "rotated", "source", "ocr_text",
                             "updated_at", "updated_by", "case_a", "code_a", "case_b", "code_b", "ocr_text_b",
@@ -1152,7 +1148,7 @@ class SlideIndex:
                 "SELECT folder, scanned, case_number, code, updated_at, updated_by FROM slide_index "
                 f"WHERE source = 'manual' AND updated_at > ? AND {where} ORDER BY updated_at",
                 (self._synced, pat)).fetchall()
-        except sqlite3.Error:
+        except storage.Errors:
             return 0
         n = 0
         with self.conn:
@@ -1187,7 +1183,7 @@ class SlideIndex:
                 with self.shared:
                     for r in todo:
                         self._shared_upsert(*r)
-        except sqlite3.Error:
+        except storage.Errors:
             pass
 
     def _shared_upsert(self, folder, scanned, case, code, at, by) -> None:
@@ -1373,7 +1369,7 @@ class SlideIndex:
             try:
                 with self.shared:
                     self._shared_upsert(folder, st.isoformat() if st else None, case, code, now, user)
-            except sqlite3.Error:
+            except storage.Errors:
                 pass                                  # sent with the next sync_manual()
             if case:                                  # v0.62: its open order for the scanner goes, silently
                 from . import scanner_orders
@@ -1542,7 +1538,7 @@ class SlideIndex:
                     self.conn.executemany("UPDATE slide_index SET ocr3_queued = ? WHERE folder = ?",
                                           [(stamp, t[0]) for t in todo])
                 out["queued"] = len(todo)
-        except sqlite3.Error:
+        except storage.Errors:
             pass                                      # the database is away: next time
         return out
 
@@ -1561,7 +1557,7 @@ class SlideIndex:
                 "SELECT SUM(ocr3_state = 'waiting' AND source != 'manual' AND state != 'missing'), "
                 "SUM(ocr3_state = 'done'), SUM(za_proveru = 1 AND source != 'manual' AND state != 'missing'), "
                 "SUM(unoriented = 1 AND source != 'manual' AND state != 'missing') FROM slide_index").fetchone()
-        except sqlite3.Error:
+        except storage.Errors:
             return {"waiting": 0, "done": 0, "check": 0, "unoriented": 0}
         return {"waiting": r[0] or 0, "done": r[1] or 0, "check": r[2] or 0, "unoriented": r[3] or 0}
 
@@ -1594,7 +1590,7 @@ class SlideSet:
         conn = self._connect(name) if self._connect else localindex.connect(name)
         try:
             return SlideIndex(conn, shared=self.shared, src=f.id)
-        except sqlite3.Error:
+        except storage.Errors:
             conn.close()
             raise
 

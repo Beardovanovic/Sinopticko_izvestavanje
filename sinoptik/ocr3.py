@@ -30,7 +30,6 @@ import http.client
 import json
 import os
 import socket
-import sqlite3
 import subprocess
 import threading
 import time
@@ -39,6 +38,8 @@ import urllib.request
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+from . import storage
 
 LOCAL_DIR = "ocr"                         # modeli\\ocr\\ next to modeli\\predlog\\ (wording) and the Whisper models
 SERVER_EXE = "llama-server.exe" if os.name == "nt" else "llama-server"
@@ -275,7 +276,7 @@ def _post(url: str, body: dict, timeout: float) -> dict:
 def _setting(conn, key: str) -> str | None:
     try:
         row = conn.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
-    except sqlite3.Error:
+    except storage.Errors:
         return None
     return row[0] if row else None
 
@@ -333,7 +334,7 @@ def workers(conn, now: datetime | None = None) -> list[dict]:
     out = []
     try:
         rows = conn.execute("SELECT key, value FROM settings WHERE key LIKE 'ocr3_worker_%'").fetchall()
-    except sqlite3.Error:
+    except storage.Errors:
         return []
     for _, value in rows:
         try:
@@ -432,7 +433,7 @@ def ensure_queue(conn) -> None:
     if missing:
         with conn:
             for c in missing:
-                conn.execute(f"ALTER TABLE ocr3_queue ADD COLUMN {c} TEXT")
+                storage.add_column(conn, "ocr3_queue", c, "TEXT")      # C3: PCs starting together
 
 
 def enqueue(conn, items: list[tuple], now: str | None = None, kind: str = SLIDE) -> int:
@@ -458,7 +459,7 @@ def queued(conn, kind: str = SLIDE) -> dict[str, tuple]:
     try:
         return {r[0]: (r[1], r[2]) for r in conn.execute(
             "SELECT item, queued_at, read_at FROM ocr3_queue WHERE kind = ?", (kind,))}
-    except sqlite3.Error:
+    except storage.Errors:
         return {}
 
 
@@ -519,7 +520,7 @@ def readings_since(conn, since: str = "", kind: str = SLIDE, bw: bool = False) -
         return conn.execute("SELECT item, queued_at, read_at, read_by, device, case_c, code_c, text_c, error"
                             f"{extra} FROM ocr3_queue WHERE kind = ? AND read_at IS NOT NULL AND read_at >= ? "
                             "ORDER BY read_at", (kind, since)).fetchall()
-    except sqlite3.Error:
+    except storage.Errors:
         return []
 
 
@@ -536,7 +537,7 @@ def counts(conn, kind: str | None = None) -> dict:
     try:
         r = conn.execute("SELECT SUM(read_at IS NULL), SUM(read_at IS NULL AND claimed_by IS NOT NULL) "
                          "FROM ocr3_queue" + (" WHERE kind = ?" if kind else ""), (kind,) if kind else ()).fetchone()
-    except sqlite3.Error:
+    except storage.Errors:
         return {"waiting": 0, "reading": 0}
     return {"waiting": r[0] or 0, "reading": r[1] or 0}
 
@@ -689,7 +690,7 @@ class Worker:
                 self.log(f"Treće čitanje ({ENGINE_NAME}): {e}")
                 self._stop.wait(300)                          # the model would not start: try again in 5 minutes
                 continue
-            except sqlite3.Error as e:
+            except storage.Errors as e:
                 self.last_error = f"baza nije dostupna ({e})"
                 try:
                     conn.close()

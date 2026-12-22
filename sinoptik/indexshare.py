@@ -50,6 +50,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from . import storage
 from . import localindex
 
 PUBLISH_FOLDER = "indeksi"            # under the folder of the database file (the server's shared folder)
@@ -349,7 +350,7 @@ def content_hash(conn: sqlite3.Connection, kind: Kind) -> tuple[str, int]:
         h.update(f"\x1e{table}".encode())
         try:
             cur = conn.execute(_CONTENT[table])
-        except sqlite3.Error:
+        except storage.Errors:
             continue
         for row in cur:
             rows += table != "photo_folder"

@@ -55,7 +55,7 @@ def scheduled_backup() -> int:
         return 3
     try:
         key = storage.read_key(storage.default_key_path(cfg)) if cfg.encrypted else None
-        db = CaseDB(cfg.db_path, load_all(resource_dir() / "protocols"), d, key=key)
+        db = CaseDB(cfg.db_path, load_all(resource_dir() / "protocols"), d, key=key, create=False)   # C20
     except storage.StorageError as e:
         _log(f"GREŠKA: {e}")
         return 2
@@ -132,7 +132,8 @@ def headless_indexing() -> int:
         return rc
     try:
         key = storage.read_key(storage.default_key_path(cfg)) if cfg.encrypted else None
-        db = CaseDB(cfg.db_path, load_all(resource_dir() / "protocols"), data_dir(), key=key)
+        db = CaseDB(cfg.db_path, load_all(resource_dir() / "protocols"), data_dir(), key=key,
+                    create=False)                # C20: never a new empty database without a window
     except storage.StorageError as e:
         _log(f"GREŠKA (indeksiranje): {e}")
         return 2
@@ -167,7 +168,9 @@ def open_database(ddir: Path, protocols: dict):
                     key = obtain_key(cfg, None, message)
                     if key is None:
                         return None
-            db = CaseDB(cfg.db_path, protocols, ddir, key=key)
+            # C20 (v0.153.0): a configured database (sinoptik.ini) is never made anew when its file is missing –
+            # only the first start without an ini (FirstRunDialog, local database) creates one
+            db = CaseDB(cfg.db_path, protocols, ddir, key=key, create=cfg.source is None)
             db.config = cfg
             return db
         except NewerSchemaError as e:                 # v0.54: upgraded by a newer program – update, do not fail

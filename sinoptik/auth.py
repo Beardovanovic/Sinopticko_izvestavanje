@@ -40,6 +40,8 @@ import sqlite3
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
+from . import storage
+
 MIN_PASSWORD = 10
 MAX_ATTEMPTS = 5
 LOCK_MINUTES = 5
@@ -535,7 +537,7 @@ class Users:
             try:
                 conn.execute("ALTER TABLE users ADD COLUMN lab TEXT")
                 conn.commit()
-            except sqlite3.Error:           # another PC added it at the same moment
+            except storage.Errors:           # another PC added it at the same moment
                 if "lab" not in {r[1] for r in conn.execute("PRAGMA table_info(users)")}:
                     raise
 
