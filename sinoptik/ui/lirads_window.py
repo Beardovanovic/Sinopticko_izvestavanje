@@ -1570,7 +1570,9 @@ class LiradsWindow(QMainWindow):
         try:
             stored = self.store.save(self.collect(), self.user)
         except LR.ConflictError as e:
-            self._conflict(str(e))
+            from . import lockguard
+            if not (quiet and lockguard.quiet_mode(self)):    # no box to whoever is at a locked PC (LOCK1)
+                self._conflict(str(e))
             return False
         except LR.LiradsError as e:
             if not quiet:
@@ -1674,9 +1676,18 @@ class LiradsWindow(QMainWindow):
         self.statusBar().showMessage("Izveštaj je kopiran u clipboard.", 4000)
 
     def closeEvent(self, e):
-        if self.dirty and self.report.get("status") != "final" and not self._confirm_discard():
-            e.ignore()
-            return
+        from . import lockguard
+        mode = lockguard.quiet_mode(self)          # its imaging window locks or restarts: no questions (LOCK1)
+        if self.dirty and self.report.get("status") != "final":
+            if mode:
+                if not self.save(quiet=True):
+                    if mode == lockguard.QUIET_LOCK:   # the draft could not be saved: it stays, so does the lock
+                        e.ignore()
+                        return
+                    self.dirty = False
+            elif not self._confirm_discard():
+                e.ignore()
+                return
         self._list_timer.stop()
         e.accept()
 

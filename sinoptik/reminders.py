@@ -343,6 +343,8 @@ def remember(conn, case_id: int | None, sts: list[dict], written: set | None = N
 
 def answer(conn, case_id: int, rule_id: str, outcome: str, user=None, reason: str = "") -> None:
     """„Već urađeno” or „Nije potrebno” (with its reason), written by whoever pressed it."""
+    from .auth import require
+    require(user, "edit", what="odgovor na podsetnik")              # C24: the store checks it too
     if outcome not in OUTCOMES:
         raise ValueError("Nepoznat odgovor na podsetnik.")
     reason = " ".join(str(reason or "").split())[:MAX_REASON]

@@ -156,6 +156,8 @@ def check(category: str, reason: str = "") -> str:
 
 def record(conn, linked_case: int, category: str, reason: str = "", user=None, host: str | None = None) -> int:
     """The answer of the sign-out of the linked regular case; replaces a closing „bez daljeg materijala”."""
+    from .auth import require
+    require(user, "edit", what="upis saglasnosti ex tempore")       # C24: the store checks it too
     reason = check(category, reason)
     with conn:
         et = et_of(conn, linked_case)

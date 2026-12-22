@@ -900,7 +900,11 @@ def test_v19_locks_and_conflicts(tmp_path):
     b_db.conn.execute("UPDATE case_locks SET heartbeat='2000-01-01T00:00:00'"); b_db.conn.commit()
     assert a_db.lock_holder(cid, ana) is None and a_db.acquire_lock(cid, ana) is None
     assert not b_db.heartbeat(cid, boris)                   # B learns it lost the lock
-    assert b_db.acquire_lock(cid, boris, force=True) is None
+    from sinoptik.auth import AuthError
+    with pytest.raises(AuthError):                          # C24: forcing a fresh lock is the administrator's
+        b_db.acquire_lock(cid, boris, force=True)
+    admin = _user(b_db, "admin", "admin")
+    assert b_db.acquire_lock(cid, admin, force=True) is None
     assert a_db.lock_holder(cid, ana)["host"] == "PC-B"
     assert [r["id"] for r in a_db.same_case_number("5/26")] == [cid] and not a_db.same_case_number("5/26", cid)
     # dictionary is not rewritten by every PC that starts

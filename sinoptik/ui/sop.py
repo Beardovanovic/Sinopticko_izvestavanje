@@ -328,7 +328,8 @@ class SopWindow(QDialog):
         self.resize(1040, 660)
         self.rows: list[dict] = []
         self.archive: list[dict] = []
-        self.opened: set[int] = set()          # versions whose document was opened in this window
+        self.opened: set[int] = set()          # versions whose document the present user opened in this window
+        self._opened_by = None                 # B5: whose opening that was – a new user at the PC opens it himself
         lay = QVBoxLayout(self)
         top = QHBoxLayout()
         self.search = QLineEdit()
@@ -503,7 +504,7 @@ class SopWindow(QDialog):
         signed = S.signed_at(self.db.conn, v["id"], self.user.username) if (v and self.user) else None
         must = bool(is_current and p.get("outstanding") and not signed)
         self.sign_btn.setVisible(must)
-        self.sign_btn.setEnabled(must and v["id"] in self.opened)
+        self.sign_btn.setEnabled(must and self._was_opened(v["id"]))
         tone, state = None, ""
         if v is None:
             state, tone = "Procedura još nema dokument – administrator dodaje prvu verziju.", "inactive"
@@ -512,7 +513,7 @@ class SopWindow(QDialog):
         elif signed:
             state, tone = f"Potpisali ste {S.when_text(signed)}.", "ok"
         elif must:
-            state = ("Otvorite dokument, pročitajte ga, pa potvrdite potpisom." if v["id"] not in self.opened
+            state = ("Otvorite dokument, pročitajte ga, pa potvrdite potpisom." if not self._was_opened(v["id"])
                      else "Kad ste pročitali dokument, potvrdite potpisom (traži vašu BRPIS lozinku).")
             tone = "warn"
         elif self.user is not None and not S.in_audience(v, self.user):
@@ -538,9 +539,19 @@ class SopWindow(QDialog):
             return None
         if not open_path(path):
             QMessageBox.information(self, S.TITLE, f"Dokument nije otvoren automatski. Nalazi se ovde:\n{path}")
+        self._was_opened(v["id"])                # the set belongs to this user from now on
         self.opened.add(v["id"])
         self.show_selected()
         return path
+
+    def _was_opened(self, version_id: int) -> bool:
+        """Whether the user at the PC now opened that document in this window (B5, code review of v0.152.1): when
+        another user signs in at the board, what the one who left opened does not count for him."""
+        who = getattr(self.user, "username", None)
+        if who != self._opened_by:
+            self.opened = set()
+            self._opened_by = who
+        return version_id in self.opened
 
     def ask_password(self) -> str | None:
         user = self.user
@@ -553,7 +564,7 @@ class SopWindow(QDialog):
         p, v = self.current(), self.selected_version()
         if p is None or v is None or self.user is None:
             return False
-        if v["id"] not in self.opened:
+        if not self._was_opened(v["id"]):
             self._error("Prvo otvorite dokument.")
             return False
         while True:
@@ -667,7 +678,10 @@ class SopButton(QToolButton):
         self.count = 0
         self.refresh()
 
-    def open_window(self, *_args) -> SopWindow:
+    def open_window(self, *_args) -> SopWindow | None:
+        from . import lockguard
+        if lockguard.blocked(self.win):            # B5: not from a locked window, nor under the name of who left
+            return None
         w = self.window_
         try:
             if w is not None:

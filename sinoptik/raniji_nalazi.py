@@ -369,6 +369,8 @@ def clean_note(note) -> str:
 
 def mark(conn, case_id: int, d: dict, note: str = "", user=None, host: str | None = None) -> int:
     """„Provereno” for one listed disagreement (written once; a second mark of the same line keeps the first)."""
+    from .auth import require
+    require(user, "edit", what="oznaka „Provereno” ranijeg nalaza")    # C24: the store checks it too
     if case_id is None:
         raise ValueError("Slučaj još nije sačuvan.")
     with conn:

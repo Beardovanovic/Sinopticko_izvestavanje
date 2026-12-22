@@ -113,7 +113,10 @@ def _audit(conn, case_id: int, action: str, text: str, user) -> None:
 # ---------------------------------------------------------------- records
 def add(conn, case_id: int, *, kind: str, told_to: str, channel: str, user=None, told_at: str | None = None,
         read_back: bool = False, reached: bool = True, note: str = "", host: str | None = None) -> int:
-    """Writes one record and its audit row; returns its id. Raises ValueError for what the window must ask again."""
+    """Writes one record and its audit row; returns its id. Raises ValueError for what the window must ask again,
+    auth.AuthError for a user who does not write reports (C24: the store checks it as the window does)."""
+    from .auth import require
+    require(user, "edit", what="upis saopštenja nalaza")
     if kind not in KINDS:
         raise ValueError("Izaberite vrstu nalaza.")
     if channel not in CHANNELS:
