@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDateEdi
                                QListWidget, QListWidgetItem, QMessageBox, QPlainTextEdit, QPushButton, QTableWidget,
                                QTableWidgetItem, QVBoxLayout, QWidget)
 
+from ..auth import AuthError
 from .. import communications as C
 from .. import storage
 
@@ -108,7 +109,7 @@ class CommDialog(QDialog):
     def accept(self) -> None:
         try:
             self.record_id = C.add(self.conn, self.case_id, user=self.user, **self.values())
-        except ValueError as e:
+        except (ValueError, AuthError) as e:
             QMessageBox.warning(self, TITLE, str(e))
             return
         except storage.Errors as e:

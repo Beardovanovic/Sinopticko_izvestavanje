@@ -126,9 +126,10 @@ def restore_on_fresh_pc(parent, data_dir: Path):
     return cfg, key
 
 
-def restore_from_file(parent, backups) -> int | None:
+def restore_from_file(parent, backups, user=None) -> int | None:
     """Administrator, an open database: any backup zip (also from a USB stick) replaces it; the current database is
-    copied first. The recovery code is asked when the copy does not open with this PC's key. Cases, or None."""
+    copied first. The recovery code is asked when the copy does not open with this PC's key. Cases, or None.
+    user: who restores – the BRPIS password is asked again before the database is replaced (SD1)."""
     from ..backup import BackupError
     zpath = _pick_zip(parent, str(backups.folder or ""))
     if zpath is None:
@@ -141,6 +142,9 @@ def restore_from_file(parent, backups) -> int | None:
                            f"Zameniti trenutnu bazu kopijom {info.at or zpath.name} ({info.cases} slučajeva)?\n"
                            "Trenutna baza se prvo čuva kao posebna kopija.",
                            QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+        return None
+    from .auth_dialogs import confirm_admin
+    if not confirm_admin(parent, backups.db.users, user, "Vraćanje rezervne kopije menja celu bazu."):
         return None
     try:
         n = backups.restore(zpath, key)
@@ -408,7 +412,8 @@ class ServerSetupDialog(QDialog):
         backups = getattr(self.win, "backups", None)
         if backups is None:
             return
-        if restore_from_file(self, backups) is not None and hasattr(self.win, "refresh_case_list"):
+        if restore_from_file(self, backups, getattr(self.win, "user", None)) is not None and \
+                hasattr(self.win, "refresh_case_list"):
             self.win.refresh_case_list()
         self.refresh()
 

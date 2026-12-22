@@ -61,14 +61,23 @@ class FirstAdminDialog(QDialog):
         self.accept()
 
 
+LOCK_CLOSE_REFUSED = ("Program nije zatvoren: otvoren nalaz ima izmene koje nisu mogle da se sačuvaju. "
+                      "Izmene su sačuvane na ekranu; program se otključava lozinkom korisnika.")
+
+
 class LoginDialog(QDialog):
-    def __init__(self, users: Users, parent=None, title="Prijava", locked_user: User | None = None):
+    def __init__(self, users: Users, parent=None, title="Prijava", locked_user: User | None = None, note: str = ""):
         super().__init__(parent)
         self.users, self.user = users, None
         self.setWindowTitle(f"BRPIS – {title}")
         lay = QVBoxLayout(self)
         if locked_user:
             lay.addWidget(QLabel(f"Program je zaključan posle neaktivnosti.\nKorisnik: <b>{locked_user.display}</b>"))
+        if note:                                    # LOCK1: why the lock screen came back after „Zatvori program”
+            n = QLabel(note)
+            n.setWordWrap(True)
+            theme.set_tone(n, "warn")
+            lay.addWidget(n)
         f = QFormLayout()
         self.username = QLineEdit(locked_user.username if locked_user else "")
         self.username.setReadOnly(locked_user is not None)
@@ -149,6 +158,32 @@ def confirm_password(parent, users: Users, user: User, purpose: str) -> bool:
             QMessageBox.warning(parent, "Elektronski potpis", str(e))
 
 
+ADMIN_CONFIRM_TITLE = "Potvrda lozinke"
+
+
+def confirm_admin(parent, users: Users, user: User | None, purpose: str) -> bool:
+    """A sensitive action of the Administrator asks the BRPIS password again (code review of v0.152.1, SD1, C23;
+    coordinator's design): restoring a backup, user management (a new user, a password reset, a change of level
+    or of the linked Windows account), publishing a program version to all PCs and connecting to another
+    database. Whoever sits at a PC signed in by Windows, or left open by the Administrator, cannot do these
+    without the password. user None (tests, single-user use without sign-in): allowed, as every other action."""
+    if user is None:
+        return True
+    while True:
+        pw, ok = QInputDialog.getText(parent, ADMIN_CONFIRM_TITLE,
+                                      f"{purpose}\n\nKorisnik: {user.display}\nUnesite svoju BRPIS lozinku:",
+                                      QLineEdit.Password)
+        if not ok:
+            return False
+        try:
+            users.authenticate(user.username, pw)
+            return True
+        except AuthError as e:
+            QMessageBox.warning(parent, ADMIN_CONFIRM_TITLE, str(e))
+            if "zaključan" in str(e):
+                return False
+
+
 def sign_in(users: Users, db, parent=None, windows: bool = True) -> User | None:
     """Start-up: first administrator, then Windows sign-in (if allowed), else the sign-in dialog;
     a password that must be changed is changed before the program opens. windows=False: the sign-in dialog
@@ -173,9 +208,10 @@ def sign_in(users: Users, db, parent=None, windows: bool = True) -> User | None:
 
 
 class UserEditDialog(QDialog):
-    def __init__(self, users: Users, user: User | None = None, parent=None):
+    def __init__(self, users: Users, user: User | None = None, parent=None, actor: User | None = None):
         super().__init__(parent)
         self.users, self.user = users, user
+        self.actor = actor                    # the Administrator who edits: his password for a sensitive change
         self.setWindowTitle("Novi korisnik" if user is None else f"Korisnik: {user.username}")
         lay = QVBoxLayout(self)
         f = QFormLayout()
@@ -233,8 +269,23 @@ class UserEditDialog(QDialog):
             self.title.setText("" if tech else "dr")
         self.adjustSize()
 
+    def _sensitive(self) -> str | None:
+        """What of this change asks the Administrator's password again (SD1): a new account, a change of level or
+        laboratory, or of the Windows account that signs in without a password."""
+        if self.user is None:
+            return "Novi korisnički nalog."
+        lab = self.lab.currentData() if self.role.currentData() == LAB_ROLE else ""
+        if self.role.currentData() != self.user.role or (lab or "") != (self.user.lab or ""):
+            return f"Promena nivoa naloga korisnika {self.user.display}."
+        if (self.win.text().strip() or "").casefold() != (self.user.windows_account or "").casefold():
+            return f"Promena Windows naloga korisnika {self.user.display} (prijava bez lozinke)."
+        return None
+
     def _ok(self):
         lab = self.lab.currentData() if self.role.currentData() == LAB_ROLE else None
+        why = self._sensitive()
+        if why and not confirm_admin(self, self.users, self.actor, why):
+            return
         try:
             if self.user is None:
                 self.users.create(self.username.text(), self.full.text(), self.role.currentData(), self.p1.text(),
@@ -249,9 +300,10 @@ class UserEditDialog(QDialog):
 
 
 class UsersDialog(QDialog):
-    def __init__(self, users: Users, db, parent=None):
+    def __init__(self, users: Users, db, parent=None, actor: User | None = None):
         super().__init__(parent)
         self.users, self.db = users, db
+        self.actor = actor                    # the Administrator: his password for new users, resets, levels
         self.setWindowTitle("Korisnici")
         self.resize(820, 420)
         lay = QVBoxLayout(self)
@@ -265,7 +317,7 @@ class UsersDialog(QDialog):
         lay.addWidget(self.table)
         self.win_signin = QCheckBox("Dozvoli prijavu Windows nalogom (lozinka se i dalje traži za potpis)")
         self.win_signin.setChecked(db.setting("windows_signin", "1") == "1")
-        self.win_signin.toggled.connect(lambda v: db.set_setting("windows_signin", "1" if v else "0"))
+        self.win_signin.toggled.connect(self._win_signin)
         lay.addWidget(self.win_signin)
         row = QHBoxLayout()
         for text, slot in (("Novi korisnik", self.add), ("Izmeni", self.edit), ("Resetuj lozinku", self.reset)):
@@ -278,6 +330,15 @@ class UsersDialog(QDialog):
         row.addWidget(close)
         lay.addLayout(row)
         self.refresh()
+
+    def _win_signin(self, on: bool):
+        """Turning on the sign-in without a password asks the Administrator's password (SD1); off never does."""
+        if on and not confirm_admin(self, self.users, self.actor, "Uključivanje prijave Windows nalogom (bez lozinke)."):
+            self.win_signin.blockSignals(True)
+            self.win_signin.setChecked(False)
+            self.win_signin.blockSignals(False)
+            return
+        self.db.set_setting("windows_signin", "1" if on else "0")
 
     def refresh(self):
         self._rows = self.users.all()
@@ -292,12 +353,12 @@ class UsersDialog(QDialog):
         return self._rows[r] if 0 <= r < len(self._rows) else None
 
     def add(self):
-        if UserEditDialog(self.users, None, self).exec():
+        if UserEditDialog(self.users, None, self, actor=self.actor).exec():
             self.refresh()
 
     def edit(self, *_):
         u = self._selected()
-        if u and UserEditDialog(self.users, u, self).exec():
+        if u and UserEditDialog(self.users, u, self, actor=self.actor).exec():
             self.refresh()
 
     def reset(self):
@@ -308,6 +369,8 @@ class UsersDialog(QDialog):
                                       f"Nova privremena lozinka za {u.display} (min. {MIN_PASSWORD} znakova).\n"
                                       "Korisnik će morati da je promeni pri sledećoj prijavi:", QLineEdit.Password)
         if not ok:
+            return
+        if not confirm_admin(self, self.users, self.actor, f"Resetovanje lozinke korisnika {u.display}."):
             return
         try:
             self.users.set_password(u.id, pw, must_change=True)
@@ -418,7 +481,7 @@ class BackupDialog(QDialog):
 
     def restore_file(self):
         from .server_setup import restore_from_file
-        if restore_from_file(self, self.bm) is not None:
+        if restore_from_file(self, self.bm, self.user) is not None:
             self.restored = True
         self.refresh()
 
@@ -458,6 +521,8 @@ class BackupDialog(QDialog):
                                f"Zameniti trenutnu bazu kopijom od {b['at']:%d.%m.%Y. %H:%M}?\n"
                                "Trenutna baza se prvo čuva kao posebna kopija.",
                                QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+            return
+        if not confirm_admin(self, self.bm.db.users, self.user, "Vraćanje rezervne kopije menja celu bazu."):
             return
         try:
             n = self.bm.restore(b["file"])

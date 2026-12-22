@@ -746,8 +746,10 @@ def install_main(win) -> None:
 
 def install_external(win, toolbar) -> QAction:
     """„Neusaglašenost…” in the reception of outside material, prefilled with the number being received."""
-    a = toolbar.addAction(N.ONE + "…", lambda: open_entry(win, win.db, win.user, place="external",
-                                                          case_number=win.number.text(), source="external"))
+    from . import lockguard                        # B5: not on the locked reception window
+    a = toolbar.addAction(N.ONE + "…", lockguard.guarded(lambda: open_entry(win, win.db, win.user, place="external",
+                                                                            case_number=win.number.text(),
+                                                                            source="external"), win))
     a.setToolTip(ENTRY_TIP)
     win.a_nc = a
     return a

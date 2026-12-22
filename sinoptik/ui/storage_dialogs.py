@@ -62,8 +62,14 @@ class RecoveryCodeDialog(QDialog):
         if self.confirm is not None and self.confirm.text().strip().upper() != self.code.split("-")[-1]:
             QMessageBox.warning(self, "Kod za oporavak", "Poslednja grupa ne odgovara – proverite zapisani kod.")
             return
-        QGuiApplication.clipboard().clear()
         self.accept()
+
+    def done(self, result):                         # noqa: D401 - Qt's name
+        """SD1: the key never stays on the clipboard after the dialog, however it closes (OK, Cancel, ×)."""
+        cb = QGuiApplication.clipboard()
+        if cb.text() == self.code:
+            cb.clear()
+        super().done(result)
 
 
 class KeyEntryDialog(QDialog):
@@ -315,6 +321,8 @@ class DatabaseDialog(QDialog):
             RecoveryCodeDialog(storage.recovery_code(self.db.key), self, confirm=False).exec()
 
     def connect_other(self):
+        if not self._password("Povezivanje ovog računara sa drugom bazom."):     # SD1: the password again
+            return
         f, _ = QFileDialog.getOpenFileName(self, "Baza", str(self.cfg.db_path.parent), "BRPIS baza (*.db)")
         if not f:
             return

@@ -455,7 +455,10 @@ class BoardButton(QToolButton):
         self.counts = (0, 0)
         self.refresh()
 
-    def open_board(self) -> BoardWindow:
+    def open_board(self) -> BoardWindow | None:
+        from . import lockguard
+        if lockguard.blocked(self.win):            # B5: not from a locked window, nor under the name of who left
+            return None
         w = self.window_
         try:
             if w is not None:

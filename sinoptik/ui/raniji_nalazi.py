@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDateEdit, QDialog,
                                QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMessageBox, QPushButton,
                                QScrollArea, QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget)
 
+from ..auth import AuthError
 from .. import raniji_nalazi as R
 from .. import storage
 
@@ -143,7 +144,7 @@ def _write(win, marks) -> None:
     for d, note in marks:
         try:
             R.mark(win.db.conn, win.case_id, d, note, win.user)
-        except (ValueError, *storage.Errors) as e:
+        except (ValueError, AuthError, *storage.Errors) as e:
             QMessageBox.warning(win, R.TITLE, f"„{R.CHECKED}” nije upisano: {e}")
             return
 

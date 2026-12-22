@@ -778,6 +778,13 @@ class PublishDialog(QDialog):
     def _who(self) -> str:
         return self.user.display if self.user is not None else ""
 
+    def _confirm(self, purpose: str) -> bool:
+        """SD1: publishing a version to every PC asks the Administrator's BRPIS password again."""
+        if self.db is None:
+            return True
+        from .auth_dialogs import confirm_admin
+        return confirm_admin(self, self.db.users, self.user, purpose)
+
     def do_publish(self):
         local = Path(self.ddir_for_pack())
 
@@ -810,6 +817,8 @@ class PublishDialog(QDialog):
                                         f"{info.version}?") != QMessageBox.Yes:
                     return
                 self._older_ok = True
+        if not self._confirm("Objavljivanje verzije programa za sve računare."):
+            return
         try:
             m = run_with_progress(self, "Objavljivanje verzije…", work)
         except (update.UpdateError, OSError) as e:
@@ -832,6 +841,8 @@ class PublishDialog(QDialog):
         if QMessageBox.question(self, "Vrati prethodnu verziju",
                                 f"Svi računari se vraćaju na verziju {m.previous.version} (prinudno, posle 60 s). "
                                 "Nastaviti?") != QMessageBox.Yes:
+            return
+        if not self._confirm("Vraćanje svih računara na prethodnu verziju programa."):
             return
         try:
             nm = update.go_back(self.folder, by=self._who(), host=storage.hostname(), db_schema=self.schema)

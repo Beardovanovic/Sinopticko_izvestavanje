@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComb
 from .. import bugreport as B
 from .. import live, storage
 from . import appfilter
+from . import lockguard
 from . import theme
 
 SHOT_MAX_SIDE = 1600          # px: the picture is scaled down to this before it is stored
@@ -169,7 +170,7 @@ class BugReportDialog(QDialog):
 
 def report(parent=None, conn=None, user=None, widget=None) -> int | None:
     """Takes the picture of the active window, opens the report dialog; the id of the saved report or None."""
-    if _state.get("open"):
+    if _state.get("open") or lockguard.blocked(parent):   # HB1: never under the name of whoever left a locked PC
         return None
     st = _state
     conn = conn if conn is not None else (st["db"].conn if st.get("db") is not None else None)
@@ -485,8 +486,7 @@ class HelpButton(QToolButton):
         self.setPopupMode(QToolButton.InstantPopup)
         self.menu_ = QMenu(self)
         self.setMenu(self.menu_)
-        self.a_report = self.menu_.addAction(f"{B.MENU_TEXT}\t{B.SHORTCUT}", lambda: report(self.win, self.db.conn,
-                                                                                           self.user_fn()))
+        self.a_report = self.menu_.addAction(f"{B.MENU_TEXT}\t{B.SHORTCUT}", self.show_report)
         self.a_report.setToolTip("Opišite grešku; uz prijavu se čuva slika ovog prozora")
         self.a_mine = self.menu_.addAction(B.MINE_TEXT, self.show_mine)
         self.a_admin = self.menu_.addAction(B.ADMIN_TEXT, self.show_admin)
@@ -505,8 +505,15 @@ class HelpButton(QToolButton):
             self.status_badge.hide()
         self.refresh()
 
+    def locked(self) -> bool:
+        """HB1 (code review of v0.152.1): „Pomoć ▾” and every entry in it obey the lock – of its own window (the
+        reporting window's `_locked`, the laboratory board's `locked`) and of any window of the program."""
+        return lockguard.blocked(self.win)
+
     def add_action(self, text: str, slot, before_reports: bool = False):
-        """An entry of another feature (e.g. the department message board); returns the QAction."""
+        """An entry of another feature (e.g. the department message board); returns the QAction. It does nothing
+        while the window is locked (HB1)."""
+        slot = lockguard.guarded(slot, self.win)
         if before_reports:
             a = QMenu.addAction(self.menu_, text, slot)
             self.menu_.insertAction(self.a_report, a)
@@ -514,12 +521,15 @@ class HelpButton(QToolButton):
         return self.menu_.addAction(text, slot)
 
     def admin(self) -> bool:
-        return B.is_admin(self.user_fn())
+        return not self.locked() and B.is_admin(self.user_fn())
 
     def refresh(self) -> None:
         admin = self.admin()
         self.a_admin.setVisible(admin)
         self.a_mine.setVisible(self.user_fn() is not None)
+        locked = self.locked()
+        for a in self.menu_.actions():               # HB1: the menu waits for a sign-in, as the board does
+            a.setEnabled(not locked)
         n = 0
         if admin:
             try:
@@ -535,7 +545,14 @@ class HelpButton(QToolButton):
             theme.set_tone(self.status_badge, "alarm" if n else None)
             self.status_badge.setVisible(bool(n))
 
+    def show_report(self) -> None:
+        if self.locked():
+            return
+        report(self.win, self.db.conn, self.user_fn())
+
     def show_mine(self) -> None:
+        if self.locked() or self.user_fn() is None:
+            return
         MyReportsDialog(self.db.conn, self.user_fn(), self.win).exec()
 
     def show_admin(self) -> None:
@@ -606,7 +623,7 @@ class _Filter(QObject):
         if et == QEvent.KeyPress and _shortcut(event) and not event.isAutoRepeat():
             if _state.get("db") is not None and not _state.get("open"):
                 win = QApplication.activeWindow()
-                locked = any(getattr(t, "_locked", False) for t in QApplication.topLevelWidgets())   # the lock
+                locked = lockguard.blocked(win)      # the lock: `_locked` and the board's `locked` (HB1)
                 if win is not None and not locked:
                     report(win)
                     return True

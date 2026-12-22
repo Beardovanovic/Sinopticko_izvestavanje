@@ -35,7 +35,9 @@ from .. import slides as slide_files
 from .. import frozen as frozen_pairs
 from .. import lab as lab_register
 from .. import case_sections, casenum
-from .auth_dialogs import BackupDialog, ChangePasswordDialog, LoginDialog, UsersDialog, confirm_password
+from . import lockguard
+from .auth_dialogs import (LOCK_CLOSE_REFUSED, BackupDialog, ChangePasswordDialog, LoginDialog, UsersDialog,
+                           confirm_password)
 from .lab_orders import LabOrderPanel
 from .wrap_toolbar import WrapToolBar
 from .lab_results import IhcSection, ihc_ready
@@ -1870,7 +1872,7 @@ class MainWindow(QMainWindow):
         self.has_lock = True
         try:
             version = self.db.amend(self.case_id, self.user, " ".join(reason.split()))
-        except (ConflictError, ValueError) as e:
+        except (ConflictError, ValueError, AuthError) as e:
             QMessageBox.warning(self, "Izmeni izveštaj", str(e))
             return
         self.case_row.update(version=version, amend_reason=" ".join(reason.split()), rev=self.db.rev(self.case_id),
@@ -1904,7 +1906,7 @@ class MainWindow(QMainWindow):
                                      protocol_id=d.protocol_id, answers={**d.answers, **extra})
             else:
                 self.db.add_addendum(self.case_id, d.text(), self.user, sig, answers=extra or None)
-        except (ConflictError, ValueError) as e:
+        except (ConflictError, ValueError, AuthError) as e:
             QMessageBox.warning(self, "Dodatak", str(e))
             return False
         self.case_row["rev"] = self.db.rev(self.case_id)
@@ -2333,7 +2335,7 @@ class MainWindow(QMainWindow):
             return
         try:
             self.db.delete(self.case_id, self.user)
-        except ConflictError as e:
+        except (ConflictError, AuthError) as e:
             QMessageBox.warning(self, "Brisanje", str(e))
             return
         self.has_lock = False
@@ -2490,10 +2492,10 @@ class MainWindow(QMainWindow):
         self._gross_shown(c["case_number"])            # v0.63: the case at the grossing table
 
     def closeEvent(self, e):
+        mode = lockguard.quiet_mode(self)                    # locked or restarting: the children ask nothing (LOCK1)
         for name in ("_imaging_win", "_gyn_win"):            # an unsaved BI-RADS / O-RADS report of the administrator
-            other = getattr(self, name, None)
-            if other is not None and other.isVisible() and not other.close():
-                e.ignore()
+            if not lockguard.close_child(getattr(self, name, None), mode):
+                e.ignore()                                   # its draft could not be saved: it stays (and the lock)
                 return
         if not self._locked and not self._leave_ok("zatvorite prozor"):
             e.ignore()                           # v0.63: photos to give to cases first
@@ -2793,7 +2795,11 @@ class MainWindow(QMainWindow):
                                 f" (računar {h.get('host')})?\nNjegove nesačuvane izmene neće moći da se sačuvaju."
                                 ) != QMessageBox.Yes:
             return
-        self.db.acquire_lock(self.case_id, self.user, force=True)
+        try:
+            self.db.acquire_lock(self.case_id, self.user, force=True)
+        except AuthError as e:                       # C24: the store refuses too
+            QMessageBox.warning(self, "Preuzmi uređivanje", str(e))
+            return
         self.open_case(self.case_id)
 
     def _save_conflict(self, reason: str, text: str):
@@ -2843,7 +2849,7 @@ class MainWindow(QMainWindow):
 
     def show_users(self):
         if self.user is not None and self.user.can("manage"):
-            UsersDialog(self.db.users, self.db, self).exec()
+            UsersDialog(self.db.users, self.db, self, actor=self.user).exec()
 
     def _check_idle(self):
         if not self._locked and (datetime.now() - self.last_activity).total_seconds() > AUTO_LOCK_MINUTES * 60:
@@ -2854,15 +2860,33 @@ class MainWindow(QMainWindow):
         if self._locked or self.user is None:
             return
         self._locked = True
-        d = LoginDialog(self.db.users, self, "Zaključano", locked_user=self.user)
-        ok = d.exec()
-        self._locked = False
-        self.last_activity = datetime.now()
-        if not ok:
-            if self.dirty and self.status != "final" and self.f_case.text().strip() and self.can("edit"):
-                self.save("draft")          # do not lose work when the program is closed from the lock screen
-            self._locked = True
-            self.close()
+        note = ""
+        while True:
+            d = LoginDialog(self.db.users, self, "Zaključano", locked_user=self.user, note=note)
+            ok = d.exec()
+            self.last_activity = datetime.now()
+            if ok:
+                self._locked = False
+                return
+            if self._close_from_lock():
+                return
+            # LOCK1: a draft here or in the BI-RADS / Ginekologija window could not be saved – the work stays on
+            # the screen and the lock stays up over it: a cancelled lock never leaves the window usable
+            note = LOCK_CLOSE_REFUSED
+
+    def _close_from_lock(self) -> bool:
+        """„Zatvori program” on the lock screen: the open case is saved as a draft (do not lose work), then the
+        window closes without questions. False when something could not be saved and the window stays."""
+        if self.dirty and self.status != "final" and self.f_case.text().strip() and self.can("edit"):
+            self._locked = False
+            try:
+                saved = self.save("draft")
+            finally:
+                self._locked = True
+            if not saved and self.dirty:
+                return False
+        self.close()
+        return not self.isVisible()
 
     def show_database(self):
         if self.user is None or not self.user.can("manage"):
