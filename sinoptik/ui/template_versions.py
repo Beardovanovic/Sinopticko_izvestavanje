@@ -62,11 +62,11 @@ def refresh(win) -> None:
 
 
 def signed_text(win) -> str | None:
-    """main_window.report_text: the stored signed text when the template changed since signing, else None."""
+    """main_window.report_text: the stored signed text of a signed case (always, code review C38), else None."""
     if win.case_id is None or win.status != "final":
         return None
     try:
-        return T.signed_text_needed(win.db.conn, win.case_id, win.protocol)
+        return T.stored_signed_text(win.db.conn, win.case_id)
     except storage.Errors:
         return None
 

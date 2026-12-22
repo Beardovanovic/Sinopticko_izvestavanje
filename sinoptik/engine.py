@@ -335,7 +335,7 @@ class Protocol:
             lines.append(f"{row['label']}{row.get('sep', ': ')}{value}")
         text = case_sections.frozen_text(answers)
         lines += ["", case_sections.FROZEN_TITLE.upper(), *(text.split("\n") if text else [])]
-        sign = [meta[k] for k in ("second_look", "prepared", "signature") if meta.get(k)]   # second_look.py
+        sign = _sign_lines(meta)
         if sign:
             lines += [""] + sign
         return "\n".join(lines).strip() + "\n"
@@ -426,13 +426,21 @@ class Protocol:
                 lines += ["", s]
         if meta.get("fixation"):                     # P6: cold ischaemia and fixation of a breast specimen
             lines += ["", meta["fixation"]]
-        sign = [meta[k] for k in ("second_look", "prepared", "signature") if meta.get(k)]   # second_look.py
+        sign = _sign_lines(meta)
         if sign:
             lines += [""] + sign
         return "\n".join(lines).strip() + "\n"
 
 
 # ---------------------------------------------------------------- helpers
+
+def _sign_lines(meta: dict) -> list[str]:
+    """The lines under the report: the second reading (second_look.py), who prepared it, and the electronic
+    signature, which is printed only for a signed (final) case (code review C60: a refused „Finalizuj” or a draft
+    copied before the signature never reads as signed)."""
+    keys = ("second_look", "prepared") + (("signature",) if meta.get("status") == "final" else ())
+    return [meta[k] for k in keys if meta.get(k)]
+
 
 EXCLUDED_KEY = "_excluded"   # answers[EXCLUDED_KEY] = list of item ids left out of the report
 

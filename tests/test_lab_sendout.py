@@ -1033,7 +1033,7 @@ def test_section_of_a_case_is_read_from_its_answers():
 def test_section_stands_after_the_protocol_before_the_summary_and_the_signature(protocols, monkeypatch):
     monkeypatch.setitem(calculators.SUMMARIES, "tnm", lambda p, a: "ZBIRNI RED PROTOKOLA")
     meta = {"case_number": "1234/26", "prepared": "Pripremio: dr Rade Rezident",
-            "signature": "Elektronski potpisao: dr Petar Petrović"}
+            "signature": "Elektronski potpisao: dr Petar Petrović", "status": "final"}
     text = "EGFR – Institut X (kalup A3), rezultat od 25.11.2026.:\n    bez mutacije"
     section = "\n\nREZULTATI SPOLJNIH LABORATORIJA\n" + text + "\n"
     checked = {"summary": 0, "plain": 0}

@@ -171,11 +171,25 @@ def sign_check(win) -> bool:
     return go
 
 
+def signing_record(win):
+    """SO1: the marks of a case not saved before its signature, written by CaseDB.save in the transaction of the
+    signature, or None."""
+    marks, user = list(getattr(win, "_prior_marks", None) or []), win.user
+    if not marks:
+        return None
+
+    def record(conn, case_id: int) -> None:
+        for d, note in marks:
+            R.mark(conn, case_id, d, note, user)
+    return record
+
+
 def after_signed(win) -> None:
-    marks = getattr(win, "_prior_marks", None) or []
     win._prior_marks = []
-    if marks and win.case_id is not None:
-        _write(win, marks)
+
+
+def signing_cancelled(win) -> None:
+    win._prior_marks = []
 
 
 # ---------------------------------------------------------------- the Administrator

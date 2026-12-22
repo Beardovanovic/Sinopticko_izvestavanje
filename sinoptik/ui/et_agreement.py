@@ -88,8 +88,10 @@ def sign_check(win) -> bool:
         if not A.needs_answer(win.db.conn, win.case_id):
             return True
         et = A.et_of(win.db.conn, win.case_id)
-    except storage.Errors:
-        return True
+    except storage.Errors as e:             # SC1: a required choice is never skipped because the database was away
+        QMessageBox.warning(win, A.TITLE, f"Saglasnost ex tempore se trenutno ne može proveriti ({e}). Izveštaj "
+                            "nije potpisan – pokušajte ponovo.")
+        return False
     d = AgreementDialog(et["case_number"], A.et_finding(et), win.f_case.text().strip(), win)
     if not d.exec() or d.result_value is None:
         return False
@@ -97,17 +99,22 @@ def sign_check(win) -> bool:
     return True
 
 
+def signing_record(win):
+    """SO1: the answer of sign_check, written by CaseDB.save in the transaction of the signature (or None)."""
+    answer, user = getattr(win, "_et_answer", None), win.user
+    if answer is None:
+        return None
+    return lambda conn, case_id: A.record(conn, case_id, *answer, user=user)
+
+
 def after_signed(win) -> None:
-    """The case is signed: the answer of sign_check is written."""
-    answer = getattr(win, "_et_answer", None)
+    """The case is signed (its answer went in with the signature): the line under the number is drawn again."""
     win._et_answer = None
-    if answer is None or win.case_id is None:
-        return
-    try:
-        A.record(win.db.conn, win.case_id, *answer, user=win.user)
-    except (ValueError, AuthError, *storage.Errors) as e:
-        QMessageBox.warning(win, A.TITLE, f"Ocena saglasnosti nije upisana: {e}")
     refresh(win)
+
+
+def signing_cancelled(win) -> None:
+    win._et_answer = None
 
 
 def build(win, row, meta) -> None:

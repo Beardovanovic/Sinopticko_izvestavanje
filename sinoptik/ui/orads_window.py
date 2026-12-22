@@ -69,6 +69,12 @@ def _clear(layout) -> None:
             old.deleteLater()
 
 
+
+def signed_note(now: str) -> str:
+    """OW5: the note on the card of a signed report whose category would be calculated differently today."""
+    return (f"Po današnjim pravilima bi bilo izračunato: {now}. Potpisan nalaz se ne menja – važi kategorija iz "
+            "potpisanog teksta.")
+
 class RecLines(QWidget):
     """Advice lines to tick (all ticked when first offered); the ticked texts are what prints."""
     changed = Signal()
@@ -250,6 +256,14 @@ class LesionCard(QGroupBox):
         child = O.is_child(report)
         calc, why = O.category(v, report)
         final = O.final_category(x, report)
+        if report.get("status") == "final" and "calc" in x and not child:
+            # OW5 (decision 7): a signed report shows the category it was signed with (calculated at its last
+            # save); today's calculation is only a note when it differs – nothing is changed
+            now, calc = calc, x.get("calc")
+            f = x.get("final")
+            final = f if isinstance(f, int) and 0 <= f <= 5 else calc
+            if now != calc:
+                why = signed_note(O.cat_text(now, risk, report) if now is not None else "–")
         set_badge(self.badge, final, report)
         prior = "" if self.kind == O.MR else O.growth_text(report, x)
         self.prior_line.setText(prior)
@@ -266,7 +280,7 @@ class LesionCard(QGroupBox):
         self.pick.setEnabled(not child and self._editable)
         self.reason.setVisible(isinstance(x.get("final"), int) and x.get("final") != calc)
         offered = O.offered(report, x)
-        if x.get("rec_auto", True):
+        if x.get("rec_auto", True) and report.get("status") != "final":     # a signed report keeps its advice
             x["rec"] = O.default_rec(offered)
         self.recs.fill(offered, list(x.get("rec") or []))
         self.recs.set_read_only(not self._editable)
@@ -1203,8 +1217,9 @@ class OradsWindow(QMainWindow):
         self.form.refresh(r, self.risk)
         self.form.collect(r)                          # the advice lines ticked just now
         self._refresh_map(r)
-        set_badge(self.total, O.report_category(r), r)
-        self.total.setToolTip(O.cat_text(O.report_category(r), self.risk, r))
+        total = r.get("category") if r.get("status") == "final" and "category" in r else O.report_category(r)
+        set_badge(self.total, total, r)                  # OW5: a signed report – the category it was signed with
+        self.total.setToolTip(O.cat_text(total, self.risk, r))
         names = self._names()
         shown = r.get("report_text") if r.get("status") == "final" and r.get("report_text") else O.report_text(r, names)
         if self.text.toPlainText() != shown:

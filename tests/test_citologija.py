@@ -98,18 +98,36 @@ def test_administrator_settings_turn_them_back_on(protocols):
     assert not t.is_visible(t.sections[-1], {})
 
 
-def test_settings_dialog_writes_the_shared_settings(protocols):
+def test_settings_dialog_writes_the_shared_settings(protocols, tmp_path):
+    """CY1: a tick writes nothing; „Sačuvaj” writes the changed switch with the user and an audit line; „Otkaži”
+    leaves both as they were."""
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PySide6.QtWidgets import QApplication
-    from sinoptik.ui.cyto_settings import CytologySettingsDialog
+    from sinoptik import audit_store
+    from sinoptik.db import CaseDB
+    from sinoptik.ui.cyto_settings import AUDIT_ACTION, CytologySettingsDialog
     QApplication.instance() or QApplication([])
-    db = _Settings()
-    d = CytologySettingsDialog(db, protocols)
+    db = CaseDB(tmp_path / "c.db", protocols)
+
+    class Admin:
+        username = "admin"
+    d = CytologySettingsDialog(db, protocols, user=Admin())
     try:
         assert not any(b.isChecked() for b in d.boxes.values())
         d.boxes[cyto.ICD10_KEY].setChecked(True)
-        assert db.values == {cyto.ICD10_KEY: "1"}
+        assert db.setting(cyto.ICD10_KEY) is None and not cyto.ENABLED[cyto.ICD10_KEY]    # nothing until Save
+        d.save()
+        assert db.setting(cyto.ICD10_KEY) == "1" and db.setting(cyto.ROM_KEY) is None
         assert cyto.ENABLED[cyto.ICD10_KEY] and not cyto.ENABLED[cyto.ROM_KEY]
+        rows = db.conn.execute("SELECT user, snapshot, reason FROM audit WHERE action=?", (AUDIT_ACTION,)).fetchall()
+        assert len(rows) == 1 and rows[0][0] == "admin" and "MKB-10" in rows[0][2] and "uključeno" in rows[0][2]
+        assert "MKB-10" in audit_store.unpack(rows[0][1])
+        d2 = CytologySettingsDialog(db, protocols, user=Admin())
+        assert d2.boxes[cyto.ICD10_KEY].isChecked()
+        d2.boxes[cyto.ICD10_KEY].setChecked(False)
+        d2.reject()                                     # Otkaži
+        assert db.setting(cyto.ICD10_KEY) == "1"
+        d2.deleteLater()
     finally:
         cyto.load_settings(_Settings(), protocols)
         d.deleteLater()

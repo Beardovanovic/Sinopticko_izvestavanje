@@ -42,8 +42,11 @@ def _shown(answers):
 
 
 def _full_text(protocol, answers: dict, meta: dict) -> str:
+    """The report with its addenda. meta['signed_text']: the text a signed report was signed with (code review C38,
+    decision 1 of fix group 2): exported as it is, never rendered again."""
     from .db import compose_report
-    return compose_report(protocol.render_text(answers, meta), meta.get("addenda") or [])
+    body = meta.get("signed_text") or protocol.render_text(answers, meta)
+    return compose_report(body, meta.get("addenda") or [])
 
 
 def _esc(s: str) -> str:

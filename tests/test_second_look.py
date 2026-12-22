@@ -254,7 +254,8 @@ def test_report_line_only_when_set_and_fixed_at_the_signature(env, protocols):
     # the engine puts it above the signature lines
     text = protocols[BX].render_text(bx(), {"case_number": "108/26", "second_look": "Slučaj je pregledao i drugi "
                                                                                        "patolog: dr X.",
-                                            "signature": "Elektronski potpisao: dr Y"})
+                                            "signature": "Elektronski potpisao: dr Y",
+                                            "status": "final"})
     assert text.index("drugi patolog: dr X.") < text.index("Elektronski potpisao")
 
 

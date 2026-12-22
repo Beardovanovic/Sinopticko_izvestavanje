@@ -70,6 +70,49 @@ def _hint(text: str = "") -> QLabel:
 
 
 # ------------------------------------------------------------------------------------------------ one field
+
+def signed_note(now: str | None) -> str:
+    """OW5: the note on the card of a signed report whose category would be calculated differently today."""
+    return (f"Po današnjim pravilima bi bilo izračunato: {now or 'bez kategorije'}. Potpisan izveštaj se ne menja – "
+            "važi kategorija iz potpisanog teksta (i njegova preporuka).")
+
+
+def as_signed(report: dict, ev: dict) -> dict:
+    """OW5 (decision 7): the cards of a signed report show the category it was signed with – the one calculated at
+    its last save, kept in the report (cat_calc, no_cat) – and the doctor's own choice; when today's rules give
+    another category, a note says so and nothing is changed. Drafts and reports saved before cat_calc existed
+    show today's calculation, as before."""
+    if report.get("status") != "final":
+        return ev
+    if LR.kind_of(report) == LR.KIND_US:
+        s = report.get("summary") or {}
+        if "cat_calc" not in s:
+            return ev
+        calc, na = s.get("cat_calc"), s.get("no_cat")
+        if (calc, na) == (ev.get("cat"), ev.get("na")):
+            return ev
+        fin = s.get("cat_final")
+        final = None if na else (fin if fin in LR.US_CATS else calc)
+        same = final == ev.get("final")
+        return dict(ev, cat=calc, na=na, final=final, changed=bool(fin in LR.US_CATS and fin != calc),
+                    why=[], advice=ev.get("advice") if same else "",
+                    notes=list(ev.get("notes") or []) + [signed_note(ev.get("cat"))])
+    out = dict(ev)
+    for o in report.get("observations") or []:
+        n = o.get("n")
+        if "cat_calc" not in o or n not in ev:
+            continue
+        e = ev.get(n) or {}
+        calc, nc = o.get("cat_calc"), o.get("no_cat")
+        if (calc, nc) == (e.get("cat"), e.get("no_cat")):
+            continue
+        fin = o.get("cat_final")
+        final = None if nc else (fin or calc)
+        out[n] = dict(e, cat=calc, no_cat=nc, final=final, why=[],
+                      advice=e.get("advice") if final == e.get("final") else "",
+                      notes=list(e.get("notes") or []) + [signed_note(e.get("cat") if not e.get("no_cat") else None)])
+    return out
+
 class Choices(QWidget):
     """Radio buttons (a second click clears) or check boxes over lirads.Opt; the value is the option id (a list of
     ids for a check field)."""
@@ -807,7 +850,7 @@ class ReportForm(QWidget):
         return out
 
     def refresh(self, report: dict, show_risk: bool):
-        ev = LR.evaluate(report)
+        ev = as_signed(report, LR.evaluate(report))
         na = ev.get("na")
         self.na.setText(f"LI-RADS kategorije se ne primenjuju: {na}." if na else "")
         self.na.setVisible(bool(na))

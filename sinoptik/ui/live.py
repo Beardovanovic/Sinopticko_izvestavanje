@@ -16,8 +16,9 @@ from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QObject, Qt, QTimer, Signal
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QComboBox, QHBoxLayout, QLabel, QLineEdit,
-                               QPlainTextEdit, QPushButton, QTextEdit, QWidget)
+                               QMessageBox, QPlainTextEdit, QPushButton, QTextEdit, QWidget)
 
 from .. import __version__, live, storage, workplace
 from .. import db as _db
@@ -232,6 +233,8 @@ def shared(db) -> LiveRefresh:
     """The program's one LiveRefresh for this database."""
     r = _shared.get("refresh")
     if r is None or r.db is not db:
+        if r is not None:                  # L5: the one it replaces (another database) checks no more
+            r.stop()
         app = QApplication.instance()
         r = _shared["refresh"] = LiveRefresh(db, app)
     return r
@@ -293,8 +296,49 @@ def attach(win) -> LiveRefresh:
     return r
 
 
+REPLAY_MS = 1000          # a change that waited for a dialog is looked at again this often
+
+
+def _must_wait(win) -> str | None:
+    """Why the changes of other PCs wait now (None: they are shown at once). C63 (decision 4): never under the
+    sign-out questions or the password dialog, nor under any other modal dialog that goes on with what it read;
+    L3: while the window is locked or hidden they wait too, and are shown after the unlock."""
+    if getattr(win, "_locked", False):
+        return "locked"
+    if not win.isVisible():
+        return "hidden"
+    if getattr(win, "_signing", False) or QApplication.activeModalWidget() is not None:
+        return "dialog"
+    return None
+
+
+def replay(win) -> None:
+    """The changes that waited (L3, C63): shown now, or later again if the window still has to wait."""
+    if getattr(win, "_live_pending", None):
+        on_changed(win, set())
+
+
+def _wait(win, areas: set[str], why: str) -> None:
+    win._live_pending = set(getattr(win, "_live_pending", None) or ()) | set(areas)
+    if why != "dialog":                    # the unlock (or finalize) calls replay itself; a hidden window waits
+        return
+    t = getattr(win, "_live_replay", None)
+    if t is None:
+        t = win._live_replay = QTimer(win, singleShot=True, interval=REPLAY_MS)
+        t.timeout.connect(lambda: replay(win))
+    if not t.isActive():
+        t.start()
+
+
 def on_changed(win, areas: set[str]) -> None:
-    if getattr(win, "_locked", False) or not win.isVisible():
+    why = _must_wait(win)
+    if why is not None:
+        if areas or getattr(win, "_live_pending", None):
+            _wait(win, areas, why)
+        return
+    areas = set(areas) | set(getattr(win, "_live_pending", None) or ())
+    win._live_pending = set()
+    if not areas:
         return
     try:
         if areas & {live.CASES, live.LOCKS}:
@@ -312,6 +356,9 @@ def on_changed(win, areas: set[str]) -> None:
                 ch_ui.refresh(win)
                 from . import worklists as wl_ui       # „Na čekanju” set or released on another PC
                 wl_ui.refresh_case(win)
+        if areas & {live.CASES, live.LAB} and win.case_id is not None:
+            from . import fixation as fix_ui           # C65: times written at the grossing PC meanwhile
+            fix_ui.reload(win)
         if areas & {live.LAB, live.IHC} and getattr(win, "lab_panel", None) is not None:
             win.lab_panel.reload()                 # reads again only when the register changed
             win.refresh_ihc()
@@ -339,8 +386,9 @@ def _open_case(win, areas: set[str]) -> None:
         return
     st = live.case_stamp(win.db.conn, win.case_id)
     if st is None:
-        win.statusBar().showMessage("Otvoreni slučaj je u međuvremenu obrisan na drugom računaru.", 30_000)
+        deleted_elsewhere(win)
         return
+    _stage(win)
     if live.LOCKS in areas:
         win._heartbeat()                       # taken over / colleague finished: as the minute heartbeat does
         if win.case_id is None:
@@ -440,16 +488,60 @@ def _restore_place(win, place: dict | None) -> None:
         QTimer.singleShot(0, bar, lambda: bar.setValue(scroll))     # once the new form has its height
 
 
+def deleted_elsewhere(win) -> None:
+    """L5: the open case was deleted on another PC – the window keeps it on the screen, read only, with a clear
+    message, so nothing more can be typed into a case that no longer exists (its text can still be copied)."""
+    if getattr(win, "_deleted_elsewhere", False):
+        return
+    win._deleted_elsewhere = True
+    win.dirty = False
+    win._apply_status()
+    win.statusBar().showMessage(DELETED, 60_000)
+
+
+DELETED = ("Otvoreni slučaj je u međuvremenu obrisan na drugom računaru. Prikaz je samo za čitanje; tekst izveštaja "
+           "možete kopirati („Kopiraj izveštaj”).")
+
+
+def _stage(win) -> None:
+    """L4: the ex tempore stage moved on another PC (it is no change of the content and raises no revision): the
+    window takes it without reloading the case."""
+    try:
+        r = win.db.conn.execute("SELECT et_stage FROM cases WHERE id=?", (win.case_id,)).fetchone()
+    except storage.Errors:
+        return
+    if r is not None and r[0] != win.case_row.get("et_stage"):
+        win.case_row["et_stage"] = r[0]
+        win.update_preview()
+
+
+RELOAD_QUESTION = ("Učitati verziju koja je sada sačuvana?\n\nVaše nesačuvane izmene biće odbačene. Vaš tekst "
+                   "izveštaja biće kopiran u clipboard, da ga možete ponovo upotrebiti.")
+
+
 def reload_case(win) -> None:
+    """„Učitaj sačuvanu verziju” (L5): asks once before unsaved text is discarded, and keeps that text on the
+    clipboard."""
+    if win.case_id is None:
+        win.live_notice.hide()
+        return
+    if win.dirty:
+        if QMessageBox.question(win, "Učitaj sačuvanu verziju", RELOAD_QUESTION) != QMessageBox.Yes:
+            return
+        try:
+            QGuiApplication.clipboard().setText(win.report_text(draft_mark=True))
+        except Exception:  # noqa: BLE001 - nothing to copy (the case cannot be read now): the load still goes
+            pass
     win.live_notice.hide()
-    if win.case_id is not None:
-        win.dirty = False
-        win.open_case(win.case_id)
+    win.dirty = False
+    win.open_case(win.case_id)
 
 
 def case_opened(win) -> None:
     """open_case / new case: no notice of an older version stays on screen."""
     win._live_noticed = None
+    if getattr(win, "_deleted_elsewhere", False):
+        win._deleted_elsewhere = False
     notice = getattr(win, "live_notice", None)
     if notice is not None:
         notice.hide()

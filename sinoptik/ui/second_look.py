@@ -582,12 +582,6 @@ class PassDialog(TextDialog):
 def sign_check(win) -> bool:
     """In the sign-out chain: True = go on signing. Marks which answered requests go into the signed text."""
     win._sl_pass = None
-    if getattr(win, "case_id", None) is not None:
-        try:
-            line = report_line(win)
-            SL.mark_signed(win.db.conn, win.case_id, bool(line))
-        except storage.Errors:
-            pass
     try:
         found = SL.sign_need(win.db.conn, getattr(win, "case_id", None), win.protocol, win.answers)
         block = SL.mode(win.db) == SL.BLOCK
@@ -614,13 +608,30 @@ def sign_check(win) -> bool:
     return True
 
 
+def signing_record(win):
+    """SO1: written by CaseDB.save in the transaction of the signature – which answered requests the signed text
+    names (SL.mark_signed; before, these marks were written before the password and stayed when signing was
+    cancelled) and the reason of a signature without the required second reading."""
+    passed, user, protocols = getattr(win, "_sl_pass", None), _user(win), getattr(win, "protocols", None)
+    try:
+        printed = bool(report_line(win))
+    except storage.Errors:
+        printed = False
+
+    def record(conn, case_id: int) -> None:
+        SL.mark_signed(conn, case_id, printed)
+        if passed:
+            SL.record_pass(conn, case_id, passed[0], passed[1], protocols, user)
+    return record
+
+
 def after_signed(win) -> None:
-    passed = getattr(win, "_sl_pass", None)
     win._sl_pass = None
-    if passed and getattr(win, "case_id", None) is not None:
-        guarded(win, "Obavezno drugo čitanje", SL.record_pass, win.db.conn, win.case_id, passed[0], passed[1],
-                win.protocols, _user(win))
     refresh(win)
+
+
+def signing_cancelled(win) -> None:
+    win._sl_pass = None
 
 
 # ---------------------------------------------------------------- the Administrator
