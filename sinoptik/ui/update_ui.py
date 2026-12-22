@@ -10,7 +10,9 @@ back, or a database already upgraded by another PC) restarts the program after a
   * a modal window that may hold typed input (anything other than a message, a file choice or the lock screen)
     stops the restart with a notice "close it to continue" – it is never closed by force;
   * the open case of every reporting window, including the technician's "Makroskopija…", is kept as a draft
-    (fields and answers) in the user's data folder and opened again, unsaved, after the restart.
+    (fields and answers) in the user's data folder and opened again, unsaved, after the restart;
+  * the imaging, O-RADS, Ginekologija, LI-RADS and thyroid windows save their draft quietly; one that cannot be
+    saved (no patient ID yet, database busy) goes into the same drafts file and comes back at the next start (U2).
 """
 from __future__ import annotations
 
@@ -248,10 +250,12 @@ def window_draft(win) -> dict | None:
 
 def keep_drafts(ddir: Path, windows: list | None = None) -> int:
     """Writes the drafts of all open reporting windows; returns how many. The windows are then 'clean', so closing
-    them asks nothing."""
+    them asks nothing. A user's older reporting-window draft is replaced; drafts of the imaging, O-RADS, LI-RADS,
+    Ginekologija and thyroid windows (U2) are kept."""
     windows = _reporting_windows() if windows is None else windows
     drafts = [d for d in (window_draft(w) for w in windows) if d]
-    old = [d for d in load_drafts(ddir) if d.get("user") not in {x["user"] for x in drafts}]
+    users = {x["user"] for x in drafts}
+    old = [d for d in load_drafts(ddir) if d.get("kind") in RESCUE_KINDS or d.get("user") not in users]
     if drafts or old:
         p = Path(ddir) / DRAFT_FILE
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -291,6 +295,82 @@ def _store_drafts(ddir: Path, drafts: list[dict]) -> None:
             p.unlink(missing_ok=True)
     except OSError:
         pass
+
+
+# ---------------------------------------------------------------- U2: drafts of the imaging and thyroid windows
+# Code review of 22 Dec 2026 (U2), coordinator's design: every window that holds a draft keeps it across a forced
+# update, a close from the lock screen and an account change. The window first saves it quietly to the database as
+# before; when that cannot be done (no patient ID yet, the database busy or away, a conflict) the collected report is
+# written here, in the same drafts file as the reporting window's, and offered back at the next start of that user.
+RESCUE_KINDS = ("imaging", "orads", "gyn", "lirads", "thyroid")
+RESCUE_TITLES = {"imaging": "BI-RADS", "orads": "O-RADS", "gyn": "Ginekologija", "lirads": "LI-RADS",
+                 "thyroid": "nalaz štitaste žlezde"}
+_DRAFT_DIR: Path | None = None
+
+
+def set_draft_dir(ddir: Path | None) -> None:
+    global _DRAFT_DIR
+    _DRAFT_DIR = Path(ddir) if ddir else None
+
+
+def rescue(win, kind: str | None = None, ddir: Path | None = None) -> bool:
+    """The window's unsaved report could not be saved quietly: it is kept in the drafts file of this PC and offered
+    back after the next sign-in of the same user. True when it was written (the window may then close)."""
+    kind = kind or getattr(win, "RESCUE_KIND", None)
+    watcher = getattr(win, "_update_watcher", None)
+    ddir = ddir or _DRAFT_DIR or getattr(watcher, "ddir", None)
+    if kind not in RESCUE_KINDS or ddir is None:
+        _log(f"Nacrt ({kind}) nije sačuvan lokalno: nema foldera za nacrte")
+        return False
+    try:
+        report = win.collect()
+    except Exception:                                    # noqa: BLE001 - what the window holds, as it is
+        report = getattr(win, "report", None)
+    user = getattr(win, "user", None)
+    entry = {"kind": kind, "user": user.username if user is not None else None,
+             "saved": datetime.now().isoformat(timespec="seconds"), "version": __version__,
+             "report": json.loads(json.dumps(dict(report or {}), ensure_ascii=False, default=str))}
+    rid = entry["report"].get("id")
+    drafts = [d for d in load_drafts(ddir)
+              if not (d.get("kind") == kind and d.get("user") == entry["user"] and rid is not None
+                      and (d.get("report") or {}).get("id") == rid)]
+    try:
+        p = Path(ddir) / DRAFT_FILE
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"drafts": drafts + [entry]}, ensure_ascii=False, default=str), encoding="utf-8")
+        os.replace(tmp, p)
+    except OSError as e:
+        _log(f"Nacrt ({kind}) nije sačuvan lokalno: {e}")
+        return False
+    _log(f"Nacrt ({kind}) nije mogao u bazu; sačuvan na ovom računaru do sledeće prijave")
+    return True
+
+
+def _rescue_target(win, kind: str):
+    """The window that takes back a draft of this kind: the window itself, or the LI-RADS / O-RADS window it opens."""
+    if getattr(win, "RESCUE_KIND", None) == kind:
+        return win
+    if kind == "lirads" and hasattr(win, "open_lirads"):
+        return win.open_lirads()
+    if kind == "orads" and hasattr(win, "show_orads"):
+        win.show_orads()
+        return getattr(win, "_orads_win", None)
+    return None
+
+
+def restore_rescued(win, d: dict) -> str | None:
+    """Opens a kept draft in its window, unsaved. None when no window of this program takes it (it stays kept)."""
+    target = _rescue_target(win, d.get("kind"))
+    if target is None or getattr(target, "dirty", False):
+        return None
+    report = dict(d.get("report") or {})
+    target.load(report)
+    target.dirty = True
+    what = RESCUE_TITLES.get(d.get("kind"), "nalaz")
+    pid = report.get("patient_id") or "bez ID pacijenta"
+    return (f"Vraćen je nesačuvan {what} ({pid}) koji se pri zatvaranju nije mogao sačuvati u bazu. "
+            "Proverite ga i sačuvajte.")
 
 
 def restore_into(win, d: dict) -> str:
@@ -336,7 +416,19 @@ def restore_drafts(win, ddir: Path) -> list[str]:
         return []
     from .main_window import MainWindow
     lines = []
+    kept = []                                            # U2: drafts no window of this program takes stay kept
     for d in mine:
+        if d.get("kind") in RESCUE_KINDS:
+            try:
+                line = restore_rescued(win, d)
+            except Exception as e:  # noqa: BLE001 - a broken draft must not stop the program
+                _log(f"Nacrt nije vraćen: {e}")
+                line = None
+            if line:
+                lines.append(line)
+            else:
+                kept.append(d)
+            continue
         target = None
         if isinstance(win, MainWindow):
             target = win
@@ -349,7 +441,7 @@ def restore_drafts(win, ddir: Path) -> list[str]:
             lines.append(restore_into(target, d))
         except Exception as e:  # noqa: BLE001 - a broken draft must not stop the program
             _log(f"Ažuriranje: nacrt nije vraćen: {e}")
-    _store_drafts(ddir, [d for d in drafts if d.get("user") != user.username])
+    _store_drafts(ddir, [d for d in drafts if d.get("user") != user.username] + kept)
     if lines:
         QMessageBox.information(win, "Nesačuvan rad je vraćen", "\n\n".join(lines))
     return lines
@@ -634,6 +726,7 @@ class UpdateWatcher(QObject):
 
 def after_start(win, db, user, cfg, ddir: Path) -> UpdateWatcher:
     """After the sign-in: drafts back, the 15 s check, and for an Administrator the offer to publish."""
+    set_draft_dir(ddir)                           # U2: where a window keeps a draft it could not save
     restore_drafts(win, ddir)
     watcher = UpdateWatcher(win, db, cfg, ddir)
     watcher._state(None)                          # this PC runs the version it should

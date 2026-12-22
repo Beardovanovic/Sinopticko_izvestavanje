@@ -69,6 +69,7 @@ def map_store():
 
 class GynWindow(OradsWindow):
     """The Ginekologija window: OradsWindow with UterusMap in the place of OradsMap."""
+    RESCUE_KIND = "gyn"                         # U2: its own kind of kept draft (its program opens no O-RADS window)
 
     def __init__(self, db, user: User | None, standalone: bool = True, parent=None, backups=None):
         self.uterus_map = None                  # UterusMap, or None (no file, or the level has no access)
