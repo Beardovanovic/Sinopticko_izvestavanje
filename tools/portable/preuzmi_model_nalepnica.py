@@ -12,16 +12,14 @@ gleda sliku). Bez --gpu/--cpu bira sam: grafička karta kada je na računaru Nvi
 (nvidia-smi). Folder modeli\\ocr se može kopirati USB-om ili preko deljenog foldera na drugi računar (Skladište
 preparata, Jak računar). Model ne šalje ništa van računara: Sinoptik ga pokreće na 127.0.0.1.
 Antivirus ponekad pogrešno prijavi llama.cpp: dozvolite folder modeli\\ocr (IT služba).
+Izdanje llama.cpp i model su zakucani na tačnu verziju i kontrolni zbir (preuzimanje.py); posle preuzimanja zbir se
+proverava, iz zip-a se uzimaju samo llama-server.exe i DLL datoteke, a u folder se upisuje IZVOR.txt.
 """
 import argparse
 import fnmatch
-import json
 import os
 import shutil
 import sys
-import tempfile
-import urllib.request
-import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -31,11 +29,11 @@ for base in (HERE, *HERE.parents[:2]):
         break
 sys.path.insert(0, str(HERE))
 
+import preuzimanje  # noqa: E402
 from sinoptik import ocr3  # noqa: E402
 
 REPO = "ggml-org/GLM-OCR-GGUF"
 QUANT = "Q8_0"                       # measured 29 Nov 2026: 98 of 98 printed test labels, as the full model
-LLAMA_RELEASES = "https://api.github.com/repos/ggml-org/llama.cpp/releases/latest"
 CPU_ASSET = "*bin-win-cpu-x64.zip"
 GPU_ASSET = "llama-*bin-win-cuda-12*-x64.zip"
 CUDART_ASSET = "cudart-*win-cuda-12*-x64.zip"
@@ -69,39 +67,20 @@ def has_nvidia() -> bool:
     return Path(root, "System32", "nvidia-smi.exe").is_file()
 
 
-def download(url: str, dest: Path) -> None:
-    with urllib.request.urlopen(url, timeout=60) as r, open(dest, "wb") as f:
-        shutil.copyfileobj(r, f, 1 << 20)
-
-
 def get_llama(target: Path, gpu: bool) -> None:
-    with urllib.request.urlopen(LLAMA_RELEASES, timeout=60) as r:
-        rel = json.loads(r.read().decode("utf-8"))
-    chosen = pick_assets(rel.get("assets", []), gpu)
+    """The pinned llama.cpp build (DL2: one release, each zip checked by its SHA-256, never "the latest")."""
+    chosen = pick_assets([{"name": n} for n in preuzimanje.LLAMA_ASSETS], gpu)
     if not chosen:
-        raise SystemExit(f"U izdanju llama.cpp {rel.get('tag_name')} nema datoteke "
-                         f"{GPU_ASSET if gpu else CPU_ASSET}.")
-    for asset in chosen:
-        print(f"llama.cpp {rel.get('tag_name')}: {asset['name']}")
-        with tempfile.TemporaryDirectory() as tmp:
-            z = Path(tmp) / asset["name"]
-            download(asset["browser_download_url"], z)
-            with zipfile.ZipFile(z) as zf:
-                for name in zf.namelist():
-                    base = Path(name).name
-                    if base and not name.endswith("/") and base.lower().endswith((".exe", ".dll")):
-                        with zf.open(name) as src, open(target / base, "wb") as out:
-                            shutil.copyfileobj(src, out)
+        raise SystemExit(f"Na spisku proverenih izdanja llama.cpp nema datoteke {GPU_ASSET if gpu else CPU_ASSET}.")
+    preuzimanje.llama_download(target, [a["name"] for a in chosen])
 
 
 def get_model(target: Path, quant: str) -> None:
-    from huggingface_hub import hf_hub_download, list_repo_files
-    model, proj = pick_files(list_repo_files(REPO), quant)
-    if model is None or proj is None:
-        raise SystemExit(f"U {REPO} nema modela i mmproj .gguf datoteke.")
-    for name in (model, proj):
-        print(f"Model: {REPO} / {name}")
-        hf_hub_download(REPO, name, local_dir=str(target))
+    model, proj = pick_files(list(preuzimanje.hf_pin(REPO)["files"]), quant)
+    if model is None or proj is None or quant.lower() not in model.lower():
+        raise SystemExit(f"Za {REPO} je proverena samo kvantizacija {QUANT}; {quant} se ne preuzima.")
+    print(f"Model: {REPO} / {model}, {proj}")
+    preuzimanje.hf_download(REPO, target, [model, proj], append=True)
 
 
 def main(argv=None) -> int:
@@ -109,7 +88,7 @@ def main(argv=None) -> int:
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--gpu", action="store_true", help="llama.cpp za Nvidia grafičku kartu (CUDA 12)")
     g.add_argument("--cpu", action="store_true", help="llama.cpp samo za procesor")
-    ap.add_argument("--kvant", default=QUANT)
+    ap.add_argument("--kvant", default=QUANT, help=f"samo proverena: {QUANT}")
     ap.add_argument("--u", default=None)
     ap.add_argument("--proxy", default=None)
     ap.add_argument("--bez-programa", action="store_true", help="samo model (llama-server već postoji)")

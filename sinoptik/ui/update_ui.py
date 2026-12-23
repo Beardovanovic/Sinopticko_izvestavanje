@@ -555,7 +555,9 @@ class UpdateWatcher(QObject):
         self.window = window
         self.db = db
         self.ddir = Path(ddir)
+        self.cfg = cfg
         self.folder = update.update_folder(cfg) if cfg is not None else None
+        self._trust: dict = {}                    # C29: (sha256, version, back) -> (problem or None, checked at)
         self.notice: update.Notice | None = None
         self.forced_dialog: ForcedUpdateNotice | None = None
         self.polite_widget: QWidget | None = None
@@ -606,11 +608,42 @@ class UpdateWatcher(QObject):
                 return self._manifest            # being replaced right now: the next tick reads it
         return self._manifest
 
+    def verify(self, m: update.Manifest) -> str | None:
+        """C29: the published version is the Administrator's (its record in the database); checked again at most
+        once a minute per publication, a refusal written to the log once."""
+        import time
+        key = (m.sha256, m.version, m.back)
+        hit = self._trust.get(key)
+        if hit is not None and time.monotonic() - hit[1] < 60:
+            return hit[0]
+        conn = getattr(self.db, "conn", None)
+        if conn is not None:
+            try:
+                problem = update.release_problem(conn, m)
+            except update.UpdateError as e:
+                problem = str(e)
+        else:
+            problem = update.default_verifier(self.cfg)(m)
+        if problem and (hit is None or hit[0] != problem):
+            _log(f"Ažuriranje: {problem}")
+        self._trust[key] = (problem, time.monotonic())
+        return problem
+
+    def _verify_in_thread(self):
+        """The same check for the background install, through a connection of its own."""
+        db, cfg = self.db, self.cfg
+        if db is not None and getattr(db, "path", None) is not None:
+            return lambda m: update.release_problem_at(db.path, getattr(db, "key", None), m)
+        return update.default_verifier(cfg)
+
     def check(self) -> update.Notice | None:
         if self.restarting:
             return None
         n = update.check(self.folder, __version__, _schema(), db_schema(self.db) if self.db is not None else None,
-                         m=self._read())
+                         m=self._read(), verify=self.verify)
+        if n is not None and n.forced and n.version and not self._can_follow(n):
+            n = update.Notice(n.version, False, "Ovaj računar novu verziju dobija noćnim zadatkom ili kada "
+                                                "Administrator pokrene BRPIS.")
         if n is None:
             return None
         if not n.forced:
@@ -630,6 +663,18 @@ class UpdateWatcher(QObject):
             self._show_polite(n)
         return n
 
+    def _can_follow(self, n: update.Notice) -> bool:
+        """ST1: a forced restart helps only when this PC can install the version (its program folder can be written
+        by this user) or already has it; otherwise the restart would only start the same version again, in a loop.
+        A database already upgraded by a newer version still restarts (the old program cannot go on with it)."""
+        code = update.code_dir()
+        if not update.is_portable(code):
+            return True
+        if (self.db is not None and (db_schema(self.db) or 0) > _schema()):
+            return True
+        root = update.install_root(code)
+        return bool(update.installed(root, n.version) or update.can_write(root))
+
     def install_ahead(self, version: str | None, run=update.install_ahead) -> bool:
         """A newly published version that is not forced is installed now, in the background at low priority, so
         the next start only switches (finding 9 of the speed review). It never switches or restarts this session,
@@ -640,13 +685,13 @@ class UpdateWatcher(QObject):
             return False
         self._ahead_tried.add(version)
         m = self._manifest if self._manifest is not None and self._manifest.version == version else None
-        folder, stop = self.folder, self._ahead_stop
+        folder, stop, verify = self.folder, self._ahead_stop, self._verify_in_thread()
 
         def work():
             from .. import background
             try:
                 with background.thread_background():
-                    run(folder, __version__, _schema(), m=m, cancel=stop.is_set, log=_log)
+                    run(folder, __version__, _schema(), m=m, cancel=stop.is_set, log=_log, verify=verify)
             except Exception as e:  # noqa: BLE001 - never in the way of the running program
                 _log(f"Ažuriranje unapred: {e!r}")
 
@@ -835,6 +880,9 @@ class PublishDialog(QDialog):
                          + (", prinudno" if m.forced else "") + ".")
             if m.previous:
                 lines.append(f"Prethodna: {m.previous.version} (šema {m.previous.schema}).")
+            problem = self._trust_problem(m)
+            if problem:
+                lines.append(f"PAŽNJA: {problem}")
         else:
             lines.append(err or "Nijedna verzija još nije objavljena.")
         self.info.setText("\n".join(lines))
@@ -871,6 +919,28 @@ class PublishDialog(QDialog):
     def _who(self) -> str:
         return self.user.display if self.user is not None else ""
 
+    def _trust_problem(self, m) -> str | None:
+        """C29: is the published version recorded in the database as published by an Administrator?"""
+        conn = getattr(self.db, "conn", None)
+        if conn is None:
+            return None
+        try:
+            return update.release_problem(conn, m)
+        except update.UpdateError as e:
+            return str(e)
+
+    def _record(self):
+        """C29: writes the Administrator's record of a publication, through a connection of its own (publishing
+        runs in a background thread); None without a database (nothing to record)."""
+        db = self.db
+        if db is None or getattr(db, "path", None) is None:
+            return None
+        who, host = self._who(), storage.hostname()
+        login = getattr(self.user, "username", "") or ""
+        by = f"{who} ({login})" if login and login != who else who
+        return lambda r, back: update.record_release_at(db.path, getattr(db, "key", None), r, back=back, by=by,
+                                                        host=host)
+
     def _confirm(self, purpose: str) -> bool:
         """SD1: publishing a version to every PC asks the Administrator's BRPIS password again."""
         if self.db is None:
@@ -880,6 +950,7 @@ class PublishDialog(QDialog):
 
     def do_publish(self):
         local = Path(self.ddir_for_pack())
+        record = self._record()
 
         def work(progress):
             if self.r_this.isChecked():
@@ -892,7 +963,7 @@ class PublishDialog(QDialog):
             try:
                 return update.publish(src, self.folder, by=self._who(), host=storage.hostname(),
                                       forced=self.forced.isChecked(), db_schema=self.schema,
-                                      allow_older=self._older_ok, progress=progress)
+                                      allow_older=self._older_ok, progress=progress, record=record)
             finally:
                 if self.r_this.isChecked():
                     src.unlink(missing_ok=True)
@@ -938,7 +1009,10 @@ class PublishDialog(QDialog):
         if not self._confirm("Vraćanje svih računara na prethodnu verziju programa."):
             return
         try:
-            nm = update.go_back(self.folder, by=self._who(), host=storage.hostname(), db_schema=self.schema)
+            conn = getattr(self.db, "conn", None)
+            known = (lambda r: update.recorded(conn, r.sha256, r.version)) if conn is not None else None
+            nm = update.go_back(self.folder, by=self._who(), host=storage.hostname(), db_schema=self.schema,
+                                record=self._record(), known=known)
         except (update.UpdateError, OSError) as e:
             QMessageBox.warning(self, "Vrati prethodnu verziju", str(e))
             return

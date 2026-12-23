@@ -83,6 +83,7 @@ PORTABLE_FILES = ["Sinoptik.bat", "Sinoptik (sa konzolom).bat", "provera_mreze.b
                   "PROCITAJ.txt", "Preuzmi model za diktiranje.bat", "Preuzmi modele za poredjenje.bat",
                   "Test diktiranja (paketno).bat", "Preuzmi model za predlog teksta.bat",
                   "preuzmi_model.py", "preuzmi_model_predloga.py",
+                  "preuzimanje.py",          # zakucane verzije i kontrolni zbirovi svih preuzimanja (DL1, DL2, PT1)
                   # v0.60: GLM-OCR, treće čitanje nalepnica preparata (modeli\ocr, nije u zip-u)
                   "Preuzmi model za nalepnice.bat", "preuzmi_model_nalepnica.py",
                   # v0.67: DINOv2-small za proveru organa na fotografijama (modeli\organi, nije u zip-u)
