@@ -341,8 +341,8 @@ def test_panel_and_unassigned_dialog(qapp, tmp_path, monkeypatch):
         _slide(root, n, "x")
     idx = S.SlideIndex(sqlite3.connect(":memory:"))
     idx.record_ocr(names[0], "10741/26", "000001", "")
-    idx.record_ocr(names[1], None, None, "")
-    idx.record_ocr(names[2], None, None, "")
+    _uncertain(idx, names[1], "10741/26", "10747/26")                 # C52: uncertain readings, not filed
+    _uncertain(idx, names[2], "10741/26", None)
     panel = SlidePanel(cache_dir=tmp_path / "cache")
     counts = []
     panel.count_changed.connect(counts.append)
@@ -438,21 +438,45 @@ def test_label_case_number_with_dash():
     assert S.normalise_case("10926-26") == S.normalise_case("10926/26") == "10926/26"
 
 
+def _uncertain(idx, folder, a, b, code="000001"):
+    """A label the two engines read differently: the slide is filed under no case (C52, v0.154.0)."""
+    idx.record_read(folder, S.SlideRead(S.LabelReading(a, code, False, a or "", True, b, code, b or ""), mtime=1.0))
+
+
 def test_maybe_slides_of_a_case_and_counts():
+    """C52 (v0.154.0): only an unfiled slide whose readings disagree, one of them this case or one slip from it,
+    is offered; never a slide filed under another case, an unread one or a manual assignment."""
     idx = S.SlideIndex(sqlite3.connect(":memory:"))
     idx.record_ocr("slide-2026-11-24T10-00-00-R1-S1", "10818/26", "000002", "")
-    idx.record_ocr("slide-2026-11-24T10-01-00-R1-S2", None, None, "")              # not read, same run
-    idx.record_ocr("slide-2026-11-24T10-02-00-R1-S3", "10816/26", "000003", "")    # one digit wrong
+    idx.record_ocr("slide-2026-11-24T10-01-00-R1-S2", None, None, "")              # not read: not offered now
+    idx.record_ocr("slide-2026-11-24T10-02-00-R1-S3", "10816/26", "000003", "")    # filed under another case
     idx.record_ocr("slide-2026-11-24T10-03-00-R1-S4", "10818/26", "000004", "")
-    idx.record_ocr("slide-2026-11-24T10-04-00-R1-S5", "1018/26", "000005", "")     # one digit dropped
+    _uncertain(idx, "slide-2026-11-24T10-04-00-R1-S5", "1018/26", "10813/26")     # one digit dropped, unfiled
+    _uncertain(idx, "slide-2026-11-24T10-07-00-R1-S8", "10818/26", "10813/26")    # one engine read this case
+    _uncertain(idx, "slide-2026-11-24T10-08-00-R1-S9", "10700/26", "10913/26")    # neither near this case
     idx.record_ocr("slide-2026-11-24T15-00-00-R2-S1", None, None, "")              # not read, hours later
     idx.record_ocr("slide-2026-11-24T10-05-00-R1-S6", "20818/27", "000001", "")    # two characters off
     idx.assign("slide-2026-11-24T10-06-00-R1-S7", "10819/26", "000001")            # a person decided: kept
     assert [s.code for s in idx.for_case("10818/26")] == ["000002", "000004"]
     maybe = idx.maybe_for_case("10818/26")
-    assert [s.folder[-5:] for s in maybe] == ["R1-S2", "R1-S3", "R1-S5"]
-    assert idx.counts() == {"indexed": 8, "ocr": 5, "manual": 1, "unread": 2}
-    assert idx.forget_ocr() == 7 and idx.counts()["indexed"] == 1
+    assert [s.folder[-5:] for s in maybe] == ["R1-S5", "R1-S8"]
+    assert idx.counts() == {"indexed": 10, "ocr": 4, "manual": 1, "unread": 5}
+    assert idx.forget_ocr() == 9 and idx.counts()["indexed"] == 1
+
+
+def test_neighbouring_cases_are_not_offered_each_others_slides():
+    """C52 proof (review script slides_timing.py): five filed slides per case of numbers 10740-10749 and last
+    year's same numbers – no case is offered a single slide of another."""
+    idx = S.SlideIndex(sqlite3.connect(":memory:"))
+    i = 0
+    for year in ("25", "26"):
+        for n in range(10740, 10750):
+            for k in range(1, 6):
+                i += 1
+                idx.record_ocr(f"slide-2026-11-24T{8 + i // 60:02d}-{i % 60:02d}-00-R1-S{k}", f"{n}/{year}",
+                               f"00000{k}", "")
+    for n in range(10740, 10750):
+        assert idx.maybe_for_case(f"{n}/26") == []
 
 
 def test_panel_shows_maybe_slides_and_assigns_them(qapp, tmp_path):
@@ -463,7 +487,7 @@ def test_panel_shows_maybe_slides_and_assigns_them(qapp, tmp_path):
         _slide(root, n, "x")
     idx = S.SlideIndex(sqlite3.connect(":memory:"))
     idx.record_ocr(names[0], "10818/26", "000001", "")
-    idx.record_ocr(names[1], None, None, "")
+    _uncertain(idx, names[1], "10818/26", "10816/26")                  # C52: an uncertain, unfiled reading
     panel = SlidePanel(cache_dir=tmp_path / "c")
     panel.set_source(idx, str(root))
     panel.set_case("10818/26")
@@ -836,13 +860,14 @@ def test_missing_cassettes_and_candidates():
     for f, case, code, t in (("slide-2026-11-26T08-00-00-R1-S1", "10/26", "000001", "x"),
                              ("slide-2026-11-26T08-05-00-R1-S1", "10/26", "000004", "x")):
         idx.record_ocr(f, case, code, t)
-    idx.record_ocr("slide-2026-11-26T15-00-00-R1-S1", None, "000003", "")            # same day, later
-    idx.record_ocr("slide-2026-11-26T08-20-00-R1-S1", None, "000002", "")            # same day, nearest
-    idx.record_ocr("slide-2026-11-25T08-03-00-R1-S1", None, None, "")                # day before
-    near = [s.folder for s in idx.maybe_for_case("10/26")]
-    assert near == ["slide-2026-11-26T08-20-00-R1-S1"]                               # within 30 min only
-    all_ = [s.folder[6:22] for s in idx.maybe_for_case("10/26", same_day=True)]
-    assert all_ == ["2026-11-26T08-20", "2026-11-26T15-00"]
+    _uncertain(idx, "slide-2026-11-26T15-00-00-R1-S1", "10/26", "16/26", "000003")  # same day, later
+    _uncertain(idx, "slide-2026-11-26T08-20-00-R1-S1", "10/26", "18/26", "000002")  # same day, nearest
+    _uncertain(idx, "slide-2026-11-25T08-03-00-R1-S1", "19/26", "11/26")            # day before
+    idx.record_ocr("slide-2026-11-26T08-21-00-R1-S1", None, None, "")                # unread: never offered (C52)
+    # C52 (v0.154.0): every unfiled slide with an uncertain reading of this case, the same day first, then by time
+    near = [s.folder[6:22] for s in idx.maybe_for_case("10/26")]
+    assert near == ["2026-11-26T08-20", "2026-11-26T15-00", "2026-11-25T08-03"]
+    assert [s.folder[6:22] for s in idx.maybe_for_case("10/26", same_day=True)] == near
 
 
 def test_panel_shows_red_notice_for_missing_slides(qapp, tmp_path):
@@ -852,7 +877,7 @@ def test_panel_shows_red_notice_for_missing_slides(qapp, tmp_path):
     idx = S.SlideIndex(sqlite3.connect(":memory:"))
     for i, code in enumerate(("000001", "000002", "000004", "000008")):
         idx.record_ocr(f"slide-2026-11-26T08-0{i}-00-R1-S1", "110/26", code, "x")
-    idx.record_ocr("slide-2026-11-26T11-00-00-R1-S1", None, None, "")
+    _uncertain(idx, "slide-2026-11-26T11-00-00-R1-S1", "110/26", "116/26")   # C52: an uncertain reading
     panel = SlidePanel(cache_dir=tmp_path / "c")
     panel.set_source(idx, str(root))
     panel.set_case("110/26")

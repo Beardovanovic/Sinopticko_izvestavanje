@@ -23,6 +23,17 @@ from .. import gross, photo_store, workplace
 CHECK_MS = 60_000
 
 
+TICK_WRAP = 0x1_0000_0000                    # GetTickCount and LASTINPUTINFO.dwTime are 32-bit, unsigned (ms)
+
+
+def idle_ms(tick: int, last_input: int) -> int:
+    """GA1 (v0.154.0): milliseconds from the last input to now, both as 32-bit millisecond counters since Windows
+    started. They wrap after 49.7 days, and Windows „fast startup” keeps them across Shut down, so weeks of uptime
+    are normal: the difference is taken modulo 2**32 (it was negative from 24.9 days of uptime on, read as
+    „0 seconds idle”, and the 20-minute end of an open case never came)."""
+    return (int(tick) - int(last_input)) % TICK_WRAP
+
+
 def system_idle_seconds() -> float | None:
     """Seconds since the last keyboard or mouse input anywhere on this Windows PC; None elsewhere."""
     try:
@@ -36,7 +47,10 @@ def system_idle_seconds() -> float | None:
         info.cbSize = ctypes.sizeof(LASTINPUTINFO)
         if not ctypes.windll.user32.GetLastInputInfo(ctypes.byref(info)):
             return None
-        return max(0.0, (ctypes.windll.kernel32.GetTickCount() - info.dwTime) / 1000.0)
+        tick = ctypes.windll.kernel32.GetTickCount
+        tick.restype = wintypes.DWORD              # GA1: ctypes' default return type is a signed int
+        tick.argtypes = []
+        return idle_ms(tick(), info.dwTime) / 1000.0
     except Exception:
         return None
 

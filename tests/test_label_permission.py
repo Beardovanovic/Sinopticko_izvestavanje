@@ -107,6 +107,8 @@ def test_allowed_levels_print(window, protocols, tmp_path, monkeypatch, role):
     from sinoptik.ui import casecode as U
     from sinoptik.ui import labels as UL
     db = CaseDB(tmp_path / "a.db", protocols)
+    from numcases import add_cases
+    add_cases(db.conn, "1234/26")                                # SB2 (v0.154.0): labels only of a real case
     users = _users(db)
     w = window(db, users[role])
     w.f_case.setText("1234/26")

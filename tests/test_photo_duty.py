@@ -37,7 +37,12 @@ def protocols():
 @pytest.fixture
 def db(tmp_path, protocols):
     from sinoptik.db import CaseDB
-    return CaseDB(tmp_path / "d.db", protocols)
+    from numcases import add_cases
+    d = CaseDB(tmp_path / "d.db", protocols)
+    # SB2 (v0.154.0): a photo goes only to a case that exists
+    add_cases(d.conn, "7/26", "77/26", "100/26", "101/26", "201/26", "300/26", "500/26", "501/26", "640/26",
+              "812/26", "1234/26", "10926/26")
+    return d
 
 
 @pytest.fixture(autouse=True)

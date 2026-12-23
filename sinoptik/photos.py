@@ -340,6 +340,30 @@ def _shared_conn():
         return None
 
 
+def known_codes(rows) -> set[tuple[int, int]] | None:
+    """C57 (v0.154.0): of every case read from a code in these photo rows (rel, capture, keys, codes, …), the
+    (number, year) pairs that a case in the department database holds. None when that could not be checked (no
+    department database, the network): a code then files nothing in this pass, and is not called unknown."""
+    from . import photo_assign as PA
+    wanted = {(k.number, k.year) for r in rows for c in (r[3] or "").split(";") if c for k in PA.keys_parse(c)}
+    if not wanted:
+        return set()
+    conn = _shared_conn()
+    if conn is None:
+        return None
+    try:
+        from . import case_lookup
+        return case_lookup.existing(conn, wanted)
+    except Exception:                                    # the network, an older database: decide on the next pass
+        return None
+    finally:
+        conn.close()
+
+
+def _all_known(keys, known: set) -> bool:
+    return bool(keys) and all((k.number, k.year) in known for k in keys)
+
+
 def shared_evidence(since: float, now: float) -> tuple[list, list, dict]:
     """(intervals at the Grossing PC, ex tempore cases, decisions) from the department database; all empty
     without one. Activity counts only where the workplace roles name a Grossing PC (v0.52)."""
@@ -694,9 +718,14 @@ class FolderIndex:
             decided = _own(decided, self.src)        # v0.66: the decisions about this folder's photos
             rows = conn.execute("SELECT rel, COALESCE(capture, taken), keys, codes, ocr FROM photo_file "
                                 "WHERE state != 'missing' AND COALESCE(capture, taken) >= ?", (since,)).fetchall()
-            items = [PA.Item(rel, cap or 0.0, name=PA.keys_parse(keys),
-                             codes=[PA.keys_parse(c) for c in (codes or "").split(";") if c],
-                             ocr=PA.keys_parse(ocr), person=decided.get(rel)) for rel, cap, keys, codes, ocr in rows]
+            known = known_codes(rows)                    # C57: a code files a photo only when its case exists
+            items = []
+            for rel, cap, keys, codes, ocr in rows:
+                read_ = [PA.keys_parse(c) for c in (codes or "").split(";") if c]
+                items.append(PA.Item(rel, cap or 0.0, name=PA.keys_parse(keys),
+                                     codes=[k for k in read_ if known is not None and _all_known(k, known)],
+                                     unknown=[k for k in read_ if known is not None and not _all_known(k, known)],
+                                     ocr=PA.keys_parse(ocr), person=decided.get(rel)))
             rows = [r[:4] for r in rows]
             res, info = PA.assign(items, intervals, et_cases, now, timed=self.main)
             out = []

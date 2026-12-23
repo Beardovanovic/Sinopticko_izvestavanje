@@ -237,7 +237,9 @@ class SearchWindow(QDialog):
         self._fill()
 
     def _fill(self):
-        self.header, self.data = SE.build_table(self.db, self.case_ids, self.columns(), self.protocols)
+        kept: list[int] = []
+        self.header, self.data = SE.build_table(self.db, self.case_ids, self.columns(), self.protocols, kept=kept)
+        self.case_ids = kept                     # SR2: a found draft deleted meanwhile no longer shifts the ids
         self.table.setSortingEnabled(False)
         self.table.clear()
         self.table.setColumnCount(len(self.header))
