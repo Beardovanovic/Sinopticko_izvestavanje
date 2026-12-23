@@ -330,17 +330,26 @@ def reopen(conn, user, nc_id: int) -> None:
 
 
 # ---------------------------------------------------------------- the list
+def _day_after(day: str) -> str:
+    """'2026-12-31' -> '2027-01-01' (a time before it is on that day or earlier); text that is no date stays."""
+    from datetime import date, timedelta
+    try:
+        return (date.fromisoformat(day[:10]) + timedelta(days=1)).isoformat()
+    except ValueError:
+        return day[:10] + "\uffff"
+
+
 def query(conn, user, date_from: str | None = None, date_to: str | None = None, kind_id: int | None = None,
           place: str | None = None, status: str | None = None, source: str | None = None) -> list[dict]:
     """The records the user sees, recorded between the two dates (inclusive, 'YYYY-MM-DD'; None = no limit):
     open ones first, then the newest."""
     where, args = [], []
-    if date_from:
-        where.append("substr(n.at, 1, 10) >= ?")
+    if date_from:                       # v0.156.0 (C46): on the time itself, so the index on it is used
+        where.append("n.at >= ?")
         args.append(date_from)
     if date_to:
-        where.append("substr(n.at, 1, 10) <= ?")
-        args.append(date_to)
+        where.append("n.at < ?")
+        args.append(_day_after(date_to))
     if kind_id is not None:
         where.append("n.kind_id = ?")
         args.append(kind_id)

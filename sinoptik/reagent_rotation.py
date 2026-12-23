@@ -25,7 +25,7 @@ Tables are made at every start with CREATE TABLE IF NOT EXISTS (no schema number
 """
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from . import xlsx_out
 
 SCHEMA = """
@@ -442,8 +442,9 @@ def cassettes_suggestion(conn, day=None) -> int | None:
         return None
     d = _iso_date(day or date.today(), "datum", required=True)
     from .labels import CASSETTE
-    n = conn.execute("SELECT COUNT(*) FROM label_prints WHERE kind=? AND substr(at, 1, 10)=?",
-                     (CASSETTE, d)).fetchone()[0]
+    nxt = (date.fromisoformat(d) + timedelta(days=1)).isoformat()     # v0.156.0 (C46): through the index on at
+    n = conn.execute("SELECT COUNT(*) FROM label_prints WHERE kind=? AND at >= ? AND at < ?",
+                     (CASSETTE, d, nxt)).fetchone()[0]
     return n or None
 
 

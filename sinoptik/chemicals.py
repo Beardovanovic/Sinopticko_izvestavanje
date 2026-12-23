@@ -714,10 +714,11 @@ def _sign(m: dict) -> float:
     return 0.0
 
 
-def stock(conn, item_id: int | None = None) -> list[dict]:
-    """Per chemical and place: the quantity now (may be below zero: shown for checking)."""
+def stock(conn, item_id: int | None = None, live: list[dict] | None = None) -> list[dict]:
+    """Per chemical and place: the quantity now (may be below zero: shown for checking). live: the movements
+    already read (_live_moves), so that problems() reads them once (v0.156.0, C46)."""
     out: dict[tuple[int, str], dict] = {}
-    for m in _live_moves(conn, item_id):
+    for m in (_live_moves(conn, item_id) if live is None else live):
         key = (m["item_id"], m.get("place") or "")
         g = out.setdefault(key, {"item_id": m["item_id"], "item_name": m["item_name"], "unit": m["unit"],
                                  "place": key[1], "qty": 0.0})
@@ -729,10 +730,10 @@ def total(conn, item_id: int) -> float:
     return round(sum(g["qty"] for g in stock(conn, item_id)), 3)
 
 
-def lots(conn, item_id: int | None = None) -> list[dict]:
+def lots(conn, item_id: int | None = None, live: list[dict] | None = None) -> list[dict]:
     """Per chemical and lot (no lot number = one lot ""): received, left, expiry, opened, places."""
     out: dict[tuple[int, str], dict] = {}
-    for m in sorted(_live_moves(conn, item_id), key=lambda m: (m["day"], m["id"])):
+    for m in sorted(_live_moves(conn, item_id) if live is None else live, key=lambda m: (m["day"], m["id"])):
         key = (m["item_id"], m.get("lot") or "")
         g = out.setdefault(key, {"item_id": m["item_id"], "item_name": m["item_name"], "unit": m["unit"],
                                  "lot": key[1], "received": 0.0, "left": 0.0, "expiry": None, "opened": None,
@@ -786,7 +787,8 @@ def problems(conn, today: date | None = None) -> dict[str, list]:
     today = today or date.today()
     days, years = warn_days(conn), sds_years(conn)
     active = {r["id"]: r for r in items(conn, active_only=True)}
-    expiring = [g for g in lots(conn) if g["item_id"] in active and expiry_state(g, days, today)]
+    live = _live_moves(conn)                          # v0.156.0 (C46): the movements are read once, not twice
+    expiring = [g for g in lots(conn, live=live) if g["item_id"] in active and expiry_state(g, days, today)]
     sds = []
     for it in active.values():
         state, issued = sds_state(conn, it["id"], today, years)
@@ -794,7 +796,7 @@ def problems(conn, today: date | None = None) -> dict[str, list]:
             sds.append({**it, "sds_state": state, "sds_issued": issued})
     totals: dict[int, float] = {}
     below = []
-    for g in stock(conn):
+    for g in stock(conn, live=live):
         totals[g["item_id"]] = round(totals.get(g["item_id"], 0.0) + g["qty"], 3)
         if g["qty"] < 0 and g["item_id"] in active:
             below.append(g)

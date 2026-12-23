@@ -208,3 +208,218 @@ def test_rfzo_sheet_of_one_day_reads_only_that_day(lab):
     _year_of_rfzo_work(db, 400, first_case=900_000, first_day=50)       # ten times the history
     assert steps(conn, lambda: R.sheet(conn, "histolab", day, day)) < one * 1.5
     assert R.sheet(conn, "histolab", day, day) == _old_sheet(conn, "histolab", day, day)
+
+
+# ---------------------------------------------------------------- C46: IHC runs („Ponoviti”, „Sve kontrole u redu”)
+from sinoptik import ab_usage as AU  # noqa: E402
+from sinoptik import chemicals as CH  # noqa: E402
+from sinoptik import ihc_runs as IR  # noqa: E402
+from sinoptik import nonconformance as NC  # noqa: E402
+from sinoptik import supplies as Z  # noqa: E402
+
+
+def _runs_history(db, days: int, first_day: int = 0, seed: int = 5) -> None:
+    """Imunolab runs: every day two runs of 30 slides (ER, PR, HER2, CD20); about one control in 20 fails, most
+    failed slides are repeated in a later run, some cards are cancelled."""
+    rnd = random.Random(seed + first_day)
+    conn = db.conn
+    oid = conn.execute("SELECT COALESCE(MAX(id), 0) FROM lab_orders").fetchone()[0]
+    rid = conn.execute("SELECT COALESCE(MAX(id), 0) FROM lab_runs").fetchone()[0]
+    names = ("ER", "PR", "HER2 Ventana", "CD20")
+    pending = []                                       # (order_id, n, name, line id of the failed run)
+    lid = conn.execute("SELECT COALESCE(MAX(id), 0) FROM lab_run_lines").fetchone()[0]
+    for d in range(first_day, first_day + days):
+        day = (START + timedelta(days=d)).isoformat()
+        for tura in ("1", "2"):
+            rid += 1
+            conn.execute("INSERT INTO lab_runs (id, lab, day, tura, stainer_id, started_at) VALUES (?,?,?,?,?,?)",
+                         (rid, "imuno", day, tura, None, day + "T08:00:00"))
+            lines = []
+            for _ in range(10):
+                oid += 1
+                status = "cancelled" if rnd.random() < 0.03 else "done"
+                conn.execute("INSERT INTO lab_orders (id, case_number, patient_id, lab, service, kind, levels, block,"
+                             " status, done_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                             (oid, f"{oid}/25", "P1", "imuno", "Imunohistohemija", "antibodies", 1, "A1", status,
+                              day + "T15:00:00"))
+                for n, name in enumerate(rnd.sample(names, 3), 1):
+                    lines.append((oid, n, name, None))
+            while pending and rnd.random() < 0.8:      # repeats of earlier failed slides
+                o, n, name, of = pending.pop(0)
+                lines.append((o, n, name, of))
+            for o, n, name, of in lines:
+                lid += 1
+                conn.execute("INSERT INTO lab_run_lines (id, run_id, order_id, n, name, repeat_of, added_at)"
+                             " VALUES (?,?,?,?,?,?,?)", (lid, rid, o, n, name, of, day + "T08:00:00"))
+            for name in ("ER", "PR", "HER2 Ventana"):
+                bad = rnd.random() < 0.05
+                conn.execute("INSERT INTO lab_run_controls (run_id, akey, antibody, pos_ok, neg_ok, at) VALUES"
+                             " (?,?,?,?,?,?)", (rid, IR._key(name), name, 0 if bad else 1, 1, day + "T16:00:00"))
+                if bad:
+                    for x in conn.execute("SELECT id, order_id, n, name FROM lab_run_lines WHERE run_id=? AND name=?",
+                                          (rid, name)).fetchall():
+                        if rnd.random() < 0.7:
+                            pending.append((x[1], x[2], x[3], x[0]))
+    conn.commit()
+
+
+def _old_to_repeat(conn, lab=None):
+    out = []
+    for r in conn.execute("SELECT l.*, o.case_number, o.patient_id, o.block, o.num, o.status AS order_status,"
+                          " r.day, r.tura, r.stainer, r.stainer_id, r.lab FROM lab_run_lines l"
+                          " JOIN lab_runs r ON r.id = l.run_id LEFT JOIN lab_orders o ON o.id = l.order_id"
+                          + (" WHERE r.lab = ?" if lab else "") + " ORDER BY l.id", (lab,) if lab else ()):
+        line = dict(r)
+        if line["order_status"] in ("cancelled", "rejected"):
+            continue
+        last = IR._latest(conn, line["order_id"], line["n"])
+        if last is not None and last["id"] == line["id"] and IR._failed(conn, line):
+            out.append(line)
+    return out
+
+
+def test_runs_to_repeat_and_all_ok_read_only_what_they_need(lab):
+    db, u = lab
+    conn = db.conn
+    _runs_history(db, 30)
+    new = IR.to_repeat(conn, "imuno")
+    assert new and new == _old_to_repeat(conn, "imuno") and IR.to_repeat(conn) == _old_to_repeat(conn)
+    assert IR.to_repeat(conn, "histo") == _old_to_repeat(conn, "histo") == []
+    one = steps(conn, lambda: IR.to_repeat(conn, "imuno"))
+    _runs_history(db, 300, first_day=40)               # ten times the history
+    assert IR.to_repeat(conn, "imuno") == _old_to_repeat(conn, "imuno")
+    assert steps(conn, lambda: IR.to_repeat(conn, "imuno")) < one * 12      # grows with the failures only
+    # „Sve kontrole u redu”: one run is read, not every run with its lines
+    rid = conn.execute("INSERT INTO lab_runs (lab, day, tura, started_at) VALUES ('imuno', '2026-01-01', '1',"
+                       " '2026-01-01T08:00:00')").lastrowid
+    conn.execute("INSERT INTO lab_run_lines (run_id, order_id, n, name, added_at) VALUES (?, 1, 9, 'ER', 'x')", (rid,))
+    conn.commit()
+    work = steps(conn, lambda: IR.all_ok(conn, rid, u["imu"]))
+    assert IR.runs(conn, run_id=rid)[0]["state"] == IR.OK
+    assert work < steps(conn, lambda: IR.runs(conn)) / 20
+
+
+# ---------------------------------------------------------------- C46: antibody usage
+def _old_lines(conn, date_from=None, date_to=None):
+    abs_ = {r["id"]: dict(r) for r in conn.execute("SELECT * FROM lab_antibodies")}
+    out = []
+    for r in conn.execute(
+            "SELECT a.order_id, a.n, a.antibody_id, a.name, a.area, a.used_ul, a.staining_at, o.done_at, o.status,"
+            " o.case_number, o.block, o.patient_id, o.pathologist, o.eta_kind, o.eta_round, o.eta_date"
+            " FROM lab_order_antibodies a JOIN lab_orders o ON o.id = a.order_id"
+            " WHERE o.kind = 'antibodies' AND (o.status = 'done' OR (o.status = 'working'"
+            " AND a.staining_at IS NOT NULL)) ORDER BY COALESCE(a.staining_at, o.done_at), a.order_id, a.n"):
+        at = r["staining_at"] or r["done_at"]
+        if not at or (date_from and at[:10] < date_from) or (date_to and at[:10] > date_to):
+            continue
+        d = dict(r)
+        d["at"], d["day"] = at, at[:10]
+        d["ul"] = r["used_ul"] if r["used_ul"] is not None else AU.per_slide(abs_.get(r["antibody_id"]), r["area"])
+        out.append(d)
+    return out
+
+
+def _usage_history(db, days: int, first_day: int = 0, seed: int = 9) -> date:
+    rnd = random.Random(seed + first_day)
+    conn = db.conn
+    S.add_antibodies(db, db.users.get("imu"))
+    ids = [r[0] for r in conn.execute("SELECT id FROM lab_antibodies")]
+    conn.execute("UPDATE lab_antibodies SET whole_ul = 100")
+    oid = conn.execute("SELECT COALESCE(MAX(id), 0) FROM lab_orders").fetchone()[0]
+    for d in range(first_day, first_day + days):
+        day = (START + timedelta(days=d)).isoformat()
+        for _ in range(rnd.randint(3, 9 + d % 5)):
+            oid += 1
+            status = rnd.choice(("done", "done", "done", "working", "cancelled"))
+            conn.execute("INSERT INTO lab_orders (id, case_number, patient_id, lab, service, kind, levels, block,"
+                         " status, done_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                         (oid, f"{oid}/25", "P1", "imuno", "Imunohistohemija", "antibodies", 1, "A1", status,
+                          day + "T15:00:00" if status == "done" else None))
+            for n, aid in enumerate(rnd.sample(ids, 2), 1):
+                st = day + "T09:30:00" if rnd.random() < 0.6 else None
+                conn.execute("INSERT INTO lab_order_antibodies (order_id, n, antibody_id, name, staining_at, area)"
+                             " VALUES (?,?,?,(SELECT name FROM lab_antibodies WHERE id=?),?,?)",
+                             (oid, n, aid, aid, st, rnd.choice((None, "1/3", "2/3"))))
+    conn.commit()
+    return START + timedelta(days=first_day + days - 1)
+
+
+def test_antibody_usage_reads_the_period(lab, monkeypatch):
+    db, u = lab
+    conn = db.conn
+    end = _usage_history(db, 400)
+    aid = conn.execute("SELECT id FROM lab_antibodies WHERE name='Ki-67'").fetchone()[0]
+    AU.add_stock(db.lab, aid, u["imu"], "set", 5000)
+    conn.execute("UPDATE lab_stock_moves SET at = ?", ((end - timedelta(days=50)).isoformat() + "T10:00:00",))
+    conn.commit()
+    for a, b in (("2025-03-01", "2025-03-31"), ("2025-12-31", "2026-01-01"), (None, None), ("2025-06-10", None)):
+        assert AU.lines(conn, a, b) == _old_lines(conn, a, b), (a, b)
+    ki = dict(conn.execute("SELECT * FROM lab_antibodies WHERE id=?", (aid,)).fetchone())
+    assert AU.left(conn, ki) == AU.left(conn, ki, _old_lines(conn)) is not None
+    monkeypatch.setattr(AU, "lines", lambda c, f=None, t=None: _old_lines(c, f, t))
+    old = (AU.suggestions(conn, end), AU.overview(conn, 3, end), AU.export_rows(conn, "2025-11-01", "2025-11-30"))
+    monkeypatch.undo()
+    assert (AU.suggestions(conn, end), AU.overview(conn, 3, end),
+            AU.export_rows(conn, "2025-11-01", "2025-11-30")) == old
+    month = steps(conn, lambda: AU.lines(conn, "2025-11-01", "2025-11-30"))
+    assert month < steps(conn, lambda: _old_lines(conn, "2025-11-01", "2025-11-30")) / 5
+
+
+# ---------------------------------------------------------------- C46: stock (Zalihe) books IHC slides once
+def test_supplies_books_only_new_ihc_cards(lab):
+    db, u = lab
+    conn = db.conn
+    cat = conn.execute("INSERT INTO lab_supply_categories (name) VALUES ('IHC')").lastrowid
+    kit = conn.execute("INSERT INTO lab_supply_items (category_id, name, auto, auto_since) VALUES"
+                       " (?, 'Detekcioni kit', 'ihc_slide', '2025-01-01T00:00:00')", (cat,)).lastrowid
+    conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, '2025-01-01T00:00:00')", (Z.AUTO_SINCE_KEY,))
+    conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('zalihe_automatski', '1')")
+    conn.commit()
+    assert Z.auto_on(conn)
+    _usage_history(db, 200)
+    lines_done = conn.execute("SELECT COUNT(*) FROM lab_order_antibodies a JOIN lab_orders o ON o.id = a.order_id"
+                              " WHERE o.status='done'").fetchone()[0]
+    assert Z.sync_ihc(conn) == lines_done and Z.sync_ihc(conn) == 0
+    idle = steps(conn, lambda: Z.sync_ihc(conn))
+    _usage_history(db, 600, first_day=200)
+    Z.sync_ihc(conn)
+    assert steps(conn, lambda: Z.sync_ihc(conn)) < max(idle, 20) * 3        # not every card since the switch
+    # a card finished on a PC whose clock is a day behind is still booked, once
+    conn.execute("INSERT INTO lab_orders (id, case_number, lab, service, kind, levels, block, status, done_at) VALUES"
+                 " (999999, '1/26', 'imuno', 'Imunohistohemija', 'antibodies', 1, 'A1', 'done', ?)",
+                 ((START + timedelta(days=798)).isoformat() + "T08:00:00",))
+    conn.execute("INSERT INTO lab_order_antibodies (order_id, n, name) VALUES (999999, 1, 'ER')")
+    conn.commit()
+    assert Z.sync_ihc(conn) == 1 and Z.sync_ihc(conn) == 0
+    every = conn.execute("SELECT COUNT(*) FROM lab_order_antibodies a JOIN lab_orders o ON o.id = a.order_id"
+                         " WHERE o.status='done'").fetchone()[0]
+    assert conn.execute("SELECT COUNT(*) FROM lab_supply_moves WHERE item_id=?", (kit,)).fetchone()[0] == every
+
+
+# ---------------------------------------------------------------- C46: chemicals, rotation, non-conformances
+def test_chemicals_problems_read_the_movements_once(lab):
+    db, _u = lab
+    read = []
+    real = CH._live_moves
+    CH._live_moves = lambda conn, item_id=None: read.append(item_id) or real(conn, item_id)
+    try:
+        CH.problems(db.conn)
+    finally:
+        CH._live_moves = real
+    assert read == [None]
+
+
+def test_day_filters_use_the_index_on_time(lab):
+    db, u = lab
+    conn = db.conn
+    plan = " ".join(r[3] for r in conn.execute(
+        "EXPLAIN QUERY PLAN SELECT * FROM nonconformances n WHERE n.at >= ? AND n.at < ?", ("2025-01-01", "2025-01-02")))
+    assert "idx_nc_at" in plan
+    assert NC._day_after("2025-12-31") == "2026-01-01"
+    from sinoptik import reagent_rotation as RR
+    conn.executemany("INSERT INTO label_prints (number, kind, code, slide, stain, by_user, host, at) VALUES"
+                     " (?, 'kasetica', ?, 0, '', 'his', 'pc', ?)",
+                     [("5/25", "000001", "2025-03-01T23:59:59"), ("5/25", "000002", "2025-03-02T00:00:00"),
+                      ("5/25", "000003", "2025-03-01T00:00:00"), ("6/25", "000001", "2025-02-28T23:59:59")])
+    conn.commit()
+    assert RR.cassettes_suggestion(conn, "2025-03-01") == 2 and RR.cassettes_suggestion(conn, "2025-03-03") is None
