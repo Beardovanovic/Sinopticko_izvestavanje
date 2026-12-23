@@ -232,7 +232,7 @@ def test_documents_are_blobs_with_history(lab):
     db, u = lab
     sid = _scheme(db, u)
     rid = E.save_round(db.conn, u["admin"], scheme_id=sid, round_code="R1")
-    data = bytes(range(256)) * 10
+    data = b"%PDF-1.4\n" + bytes(range(256)) * 10      # E1 (v0.155.0): the content must be a PDF
     did = E.add_document(db.conn, u["admin"], rid, r"C:\Users\x\Rezultat Run 72.pdf", data)
     docs = E.documents(db.conn, rid)
     assert [(d["name"], d["size"]) for d in docs] == [("Rezultat Run 72.pdf", len(data))]

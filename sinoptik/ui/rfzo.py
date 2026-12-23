@@ -15,6 +15,7 @@ from .. import lab as L
 from .. import rfzo as R
 from .. import storage
 from ..auth import AuthError, ui_visible
+from .. import xlsx_out
 from .lab_window import DB_AWAY, PlainDialog
 
 ADMIN_TITLE = "RFZO šifre"
@@ -215,8 +216,8 @@ class SheetDialog(PlainDialog):
         except storage.Errors:
             QMessageBox.information(self, R.TITLE, DB_AWAY)
             return None
-        except OSError as e:
-            QMessageBox.warning(self, R.TITLE, f"Datoteka nije sačuvana: {e}")
+        except Exception as e:  # noqa: BLE001 - C64: a failed export says so, never the general error box
+            QMessageBox.warning(self, R.TITLE, xlsx_out.failure(e))
             return None
         return path
 

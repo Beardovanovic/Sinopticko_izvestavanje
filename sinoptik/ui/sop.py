@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDateEdi
 from .. import auth, live, storage, workplace
 from .. import sop as S
 from ..auth import AuthError
+from .. import xlsx_out
 from . import theme
 
 _state: dict = {}
@@ -71,8 +72,8 @@ def _save_xlsx(parent, default_name: str, write, path: str | None = None) -> str
         return None
     try:
         write(path)
-    except (OSError, *storage.Errors) as e:
-        QMessageBox.warning(parent, "Izvoz u Excel", f"Datoteka nije sačuvana: {e}")
+    except Exception as e:  # noqa: BLE001 - C64: a failed export says so, never the general error box
+        QMessageBox.warning(parent, "Izvoz u Excel", xlsx_out.failure(e))
         return None
     return path
 

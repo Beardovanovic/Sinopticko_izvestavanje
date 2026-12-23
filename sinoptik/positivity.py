@@ -31,6 +31,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 
 from . import ihc as IHC
+from . import xlsx_out
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS positivity_settings (
@@ -843,37 +844,38 @@ def export_xlsx(path, conn, protocols: dict, kind: str, period: Period, site: st
     wb = Workbook()
     ws = wb.active
     ws.title = "Pregled"
-    ws.append([f"Stope pozitivnosti – {period.label}" + (f" – {site_label.strip()}" if site_label else "")])
+    xlsx_out.append(ws, [f"Stope pozitivnosti – {period.label}"
+                         + (f" – {site_label.strip()}" if site_label else "")])
     ws["A1"].font = Font(bold=True, size=13)
-    ws.append(["Samo potpisani slučajevi; jedan rezultat po slučaju i markeru."])
-    ws.append([])
-    ws.append(["Marker", "Grupa", "Rezultata", "Ocenjivih", "Pozitivnih / gubitak", "Stopa ili medijana",
-               "Očekivani opseg", "Van opsega"])
+    xlsx_out.append(ws, ["Samo potpisani slučajevi; jedan rezultat po slučaju i markeru."])
+    xlsx_out.append(ws)
+    xlsx_out.append(ws, ["Marker", "Grupa", "Rezultata", "Ocenjivih", "Pozitivnih / gubitak", "Stopa ili medijana",
+                         "Očekivani opseg", "Van opsega"])
     for c in ws[4]:
         c.font = Font(bold=True)
     stats = {m.key: stat(m, res[m.key], period, site, protocols, conf) for m in markers}
     for m in markers:
         s = stats[m.key]
-        ws.append([m.label, m.group, s.n, s.evaluable, None if m.numeric else s.positive,
-                   s.headline, range_text(s) or None, FLAG_TEXT.get(s.flag)])
+        xlsx_out.append(ws, [m.label, m.group, s.n, s.evaluable, None if m.numeric else s.positive,
+                             s.headline, range_text(s) or None, FLAG_TEXT.get(s.flag)])
     ws2 = wb.create_sheet("Kategorije")
-    ws2.append(["Marker", "Kategorija", "Broj", "% ocenjivih"])
+    xlsx_out.append(ws2, ["Marker", "Kategorija", "Broj", "% ocenjivih"])
     for c in ws2[1]:
         c.font = Font(bold=True)
     for m in markers:
         for code, label, k, pct in stats[m.key].cats:
-            ws2.append([m.label, label, k, pct])
+            xlsx_out.append(ws2, [m.label, label, k, pct])
     ws3 = wb.create_sheet("Trend")
     periods = previous(kind, period, n_trend)
-    ws3.append(["Marker"] + [short_label(kind, p) for p in periods])
+    xlsx_out.append(ws3, ["Marker"] + [short_label(kind, p) for p in periods])
     for c in ws3[1]:
         c.font = Font(bold=True)
     for m in markers:
         row = [m.label]
         for p in periods:
             row.append(stat(m, res[m.key], p, site, protocols, conf).headline)
-        ws3.append(row)
+        xlsx_out.append(ws3, row)
     for sheet, widths in ((ws, (52, 26, 11, 11, 18, 18, 16, 18)), (ws2, (52, 46, 8, 12)), (ws3, (52,) + (10,) * n_trend)):
         for i, w in enumerate(widths):
             sheet.column_dimensions[chr(65 + i) if i < 26 else "A"].width = w
-    wb.save(path)
+    xlsx_out.save(wb, path)

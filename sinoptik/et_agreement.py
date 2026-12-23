@@ -24,6 +24,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from . import audit_store, case_sections, storage
+from . import xlsx_out
 
 CATEGORIES = {"saglasno": "Saglasno", "odlozeno": "Odloženo", "manja": "Manja razlika", "veca": "Veća razlika",
               "bez_materijala": "Bez daljeg materijala"}
@@ -222,8 +223,8 @@ def to_xlsx(path, recs: list[dict]) -> None:
     write(path, HEADER, table_rows(recs), title="Ex tempore saglasnost")
     wb = load_workbook(path)
     ws = wb.create_sheet("Zbir")
-    ws.append(["Ocena", "Broj"])
+    xlsx_out.append(ws, ["Ocena", "Broj"])
     for k, n in counts(recs).items():
-        ws.append([CATEGORIES[k], n])
-    ws.append(["Ukupno", len(recs)])
-    wb.save(path)
+        xlsx_out.append(ws, [CATEGORIES[k], n])
+    xlsx_out.append(ws, ["Ukupno", len(recs)])
+    xlsx_out.save(wb, path)

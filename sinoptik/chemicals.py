@@ -37,6 +37,8 @@ import re
 import socket
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from . import documents as doc_kinds
+from . import xlsx_out
 
 ONE = "Hemikalije – registar opasnih hemikalija"
 BUTTON = "Hemikalije…"
@@ -543,6 +545,10 @@ def add_sds(conn, user, item_id: int, name: str, data: bytes, issued) -> int:
         raise ChemError("Datoteka je prazna.")
     if len(data) > MAX_DOC_BYTES:
         raise ChemError(f"Datoteka je veća od {MAX_DOC_BYTES // (1024 * 1024)} MB.")
+    try:
+        doc_kinds.check(name, data)                       # E1: PDF, DOCX, XLSX, PNG, JPG, TIFF or TXT only
+    except doc_kinds.DocumentError as e:
+        raise ChemError(str(e)) from None
     issued = parse_date(issued)
     if not issued:
         raise ChemError("Upišite datum izdanja (revizije) bezbednosnog lista.")
@@ -859,9 +865,9 @@ def _sheet(wb, title: str, head: list[str], rows: list[list], widths: dict[int, 
     from openpyxl.utils import get_column_letter
     ws = wb.active if first else wb.create_sheet(title)
     ws.title = title
-    ws.append(head)
+    xlsx_out.append(ws, head)
     for r in rows:
-        ws.append(r)
+        xlsx_out.append(ws, r)
     for i, h in enumerate(head, start=1):
         ws.cell(row=1, column=i).font = Font(bold=True)
         ws.column_dimensions[get_column_letter(i)].width = (widths or {}).get(i, max(12, len(h) + 2))
@@ -918,7 +924,7 @@ def export_register(conn, path, today: date | None = None) -> None:
              (f"poništava unos {m['cancels']}: " if m["kind"] == "storno" else "") + (m["note"] or ""),
              "da" if m["cancelled"] else ""] for m in moves(conn)], {2: 34, 12: 40})
     _sheet(wb, "Otpad", WASTE_HEAD, _waste_rows(waste(conn)), {2: 34, 6: 40, 8: 24})
-    wb.save(str(path))
+    xlsx_out.save(wb, str(path))
 
 
 def export_waste(conn, path, start=None, end=None) -> None:
@@ -932,4 +938,4 @@ def export_waste(conn, path, start=None, end=None) -> None:
                           "Predaja"],
            [[g["item_name"], g["waste_code"], names.get(g["waste_code"] or "", ""), qty_text(g["qty"]), g["unit"],
              g["count"]] for g in waste_totals(rows)], {1: 34, 3: 40})
-    wb.save(str(path))
+    xlsx_out.save(wb, str(path))

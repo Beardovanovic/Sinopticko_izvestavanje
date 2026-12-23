@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDateEdit, QDialog,
 from .. import nonconformance as N
 from .. import storage
 from ..auth import ui_visible
+from .. import xlsx_out
 from . import theme
 
 DB_AWAY = "Baza trenutno nije dostupna, pa izmena nije sačuvana. Pokušajte ponovo za nekoliko trenutaka."
@@ -634,8 +635,8 @@ class ListDialog(_Plain):
             return None
         try:
             N.to_xlsx(path, self.db.conn, self.recs, first, last, self.month_kind.currentData())
-        except OSError as e:
-            QMessageBox.warning(self, N.TITLE, f"Fajl nije sačuvan: {e}")
+        except Exception as e:  # noqa: BLE001 - C64: a failed export says so, never the general error box
+            QMessageBox.warning(self, N.TITLE, xlsx_out.failure(e))
             return None
         return path
 

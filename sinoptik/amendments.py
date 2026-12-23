@@ -27,6 +27,7 @@ import json
 from datetime import datetime
 
 from . import audit_store, case_sections, storage
+from . import xlsx_out
 
 KINDS = {"dijagnoza": "Izmena dijagnoze", "podaci": "Ispravka podataka", "dopuna": "Dopuna",
          "tekst": "Ispravka teksta"}
@@ -295,8 +296,8 @@ def to_xlsx(path, recs: list[dict]) -> None:
     write(path, HEADER, table_rows(recs), title="Izmenjeni izveštaji")
     wb = load_workbook(path)
     ws = wb.create_sheet("Zbir")
-    ws.append(["Vrsta izmene", "Broj"])
+    xlsx_out.append(ws, ["Vrsta izmene", "Broj"])
     for k, n in counts(recs).items():
-        ws.append([KINDS[k], n])
-    ws.append(["Ukupno", len(recs)])
-    wb.save(path)
+        xlsx_out.append(ws, [KINDS[k], n])
+    xlsx_out.append(ws, ["Ukupno", len(recs)])
+    xlsx_out.save(wb, path)

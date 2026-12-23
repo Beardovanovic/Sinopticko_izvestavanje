@@ -37,6 +37,7 @@ from datetime import datetime
 from html import escape
 
 from . import audit_store, storage
+from . import xlsx_out
 
 TITLE = "Dnevnik specijalizanta"
 ACTION = "Dnevnik specijalizanta…"
@@ -449,11 +450,11 @@ def to_xlsx(path, book: dict) -> None:
     wb = Workbook()
 
     def sheet(ws, header, rows):
-        ws.append(header)
+        xlsx_out.append(ws, header)
         for c in ws[1]:
             c.font = Font(bold=True)
         for r in rows:
-            ws.append(r)
+            xlsx_out.append(ws, r)
         ws.freeze_panes = "A2"
         for i, h in enumerate(header, 1):
             width = max([len(str(h))] + [len(str(r[i - 1])) for r in rows[:200]]) + 2
@@ -471,13 +472,13 @@ def to_xlsx(path, book: dict) -> None:
                  ("Izmenjena dijagnoza", s["dx_changed"]), ("Nije potpisano", s["unsigned"]),
                  ("Bez sačuvane verzije specijalizanta", s["no_record"]),
                  ("Izvezeno", datetime.now().strftime("%d.%m.%Y. %H:%M"))):
-        ws.append([k, v])
+        xlsx_out.append(ws, [k, v])
     ws.column_dimensions["A"].width = 42
     ws.column_dimensions["B"].width = 30
     sheet(wb.create_sheet("Po organu i vrsti"), COUNT_HEADER, count_rows(book["counts"]))
     sheet(wb.create_sheet("Slučajevi"), CASE_HEADER, case_rows(book["cases"]))
     sheet(wb.create_sheet("Izmene"), ITEM_HEADER, item_rows(book["cases"]))
-    wb.save(path)
+    xlsx_out.save(wb, path)
 
 
 def print_html(book: dict, printed_by: str = "") -> str:

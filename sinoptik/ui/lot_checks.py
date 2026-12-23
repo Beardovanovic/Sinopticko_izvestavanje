@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDateEdit, QDialog,
 from .. import lab as L
 from .. import lot_checks as C
 from .. import storage
+from .. import xlsx_out
 from . import theme
 
 TITLE = "Verifikacija lotova"
@@ -454,8 +455,8 @@ class LotChecksDialog(QDialog):
         except storage.Errors:
             QMessageBox.information(self, TITLE, "Baza trenutno nije dostupna. Pokušajte ponovo.")
             return None
-        except OSError as e:
-            QMessageBox.warning(self, TITLE, f"Datoteka nije sačuvana: {e}")
+        except Exception as e:  # noqa: BLE001 - C64: a failed export says so, never the general error box
+            QMessageBox.warning(self, TITLE, xlsx_out.failure(e))
             return None
         QMessageBox.information(self, TITLE, f"Sačuvano ({n} lotova): {path}")
         return path

@@ -30,6 +30,7 @@ import hashlib
 import json
 import zlib
 from datetime import datetime
+from . import xlsx_out
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS template_versions (
@@ -516,14 +517,14 @@ def to_xlsx(path, rows: list[dict]) -> None:
     wb = Workbook()
     ws = wb.active
     ws.title = TITLE
-    ws.append(HEADER)
+    xlsx_out.append(ws, HEADER)
     for c in ws[1]:
         c.font = Font(bold=True)
     data = table_rows(rows)
     for r in data:
-        ws.append(r[:7] + [int(r[7]), int(r[8])])
+        xlsx_out.append(ws, r[:7] + [int(r[7]), int(r[8])])
     ws.freeze_panes = "A2"
     for i, h in enumerate(HEADER, 1):
         width = max([len(h)] + [len(str(r[i - 1])) for r in data[:300]]) + 2
         ws.column_dimensions[get_column_letter(i)].width = min(width, 60)
-    wb.save(path)
+    xlsx_out.save(wb, path)

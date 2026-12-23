@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDateEdit, QDialogB
 from .. import ihc_runs as R
 from .. import lab as L
 from .. import storage
+from .. import xlsx_out
 from . import theme
 from .lab_window import DB_AWAY, PlainDialog
 
@@ -400,7 +401,7 @@ class ControlsDialog(PlainDialog):
         except storage.Errors:
             QMessageBox.information(self, TITLE, DB_AWAY)
             return
-        except OSError as e:
-            QMessageBox.warning(self, TITLE, f"Fajl nije sačuvan: {e}")
+        except Exception as e:  # noqa: BLE001 - C64: a failed export says so, never the general error box
+            QMessageBox.warning(self, TITLE, xlsx_out.failure(e))
             return
         QMessageBox.information(self, TITLE, f"Sačuvano: {path}")

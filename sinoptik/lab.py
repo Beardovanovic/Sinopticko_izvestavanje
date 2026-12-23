@@ -34,6 +34,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from . import hitno as H
+from . import xlsx_out
 from .storage import IntegrityErrors
 
 LABS = {"imuno": "Imunolab", "histo": "Histolab", "cyto": "Citologija"}     # cyto: the cytology bench (cyto_bench.py)
@@ -2297,14 +2298,12 @@ def registry_to_xlsx(path: str | Path, header: list[str], rows: list[list], more
     for n, (title, head, body, frozen) in enumerate(sheets):
         ws = wb.active if n == 0 else wb.create_sheet()
         ws.title = title
-        ws.append(head)
+        xlsx_out.append(ws, head)                   # C40/C64: „=…” is text, control characters cannot break it
         for c in ws[1]:
             c.font = Font(bold=True)
             c.alignment = Alignment(vertical="top", wrap_text=True)
-            if isinstance(c.value, str) and c.value.startswith("="):   # an analysis or an antibody named „=…”
-                c.data_type = "s"                                      # is a title, not a formula
         for r in body:
-            ws.append(r)
+            xlsx_out.append(ws, r)
         for row in ws.iter_rows(min_row=2):
             for c in row:
                 if isinstance(c.value, datetime):
@@ -2313,13 +2312,11 @@ def registry_to_xlsx(path: str | Path, header: list[str], rows: list[list], more
                     c.number_format = "DD.MM.YYYY"
                 elif isinstance(c.value, str):
                     c.number_format = "@"                  # text: a patient ID or a lot keeps its leading zeros
-                    if c.value.startswith("="):            # a reason or a block typed as „=…” is text, not a formula
-                        c.data_type = "s"
         ws.freeze_panes = frozen
         for i, h in enumerate(head, 1):
             longest = max([len(str(h))] + [len(cell_text(r[i - 1])) for r in body[:300]])
             ws.column_dimensions[get_column_letter(i)].width = max(6, min(longest + 2, 42))
-    wb.save(path)
+    xlsx_out.save(wb, path)
 
 
 # ---------------------------------------------------------------- a list read from a file (antibodies)
