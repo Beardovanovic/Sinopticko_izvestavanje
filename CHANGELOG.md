@@ -8,6 +8,43 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.157.0 — Ispravke iz pregleda celog koda, grupa 5: broj uputnice u bar kodu, bez imena pacijenata i brojeva slučaja gde ne treba (2026-12-23)
+
+Peta grupa ispravki iz pregleda celog koda verzije 0.152.1 (`pregled-koda/pregled.md`): RO5, C49, C25, BR2, TE3.
+Nema nove šeme baze; dve nove kolone se dodaju same pri pokretanju.
+
+**Bar kod na uputnici i nalepnici za posudu nosi broj uputnice (RO5)**
+- Na A4 uputnici i na nalepnici za posudu (56 × 30 mm) sve četiri vrste uputnica patologiji (BI-RADS, LI-RADS,
+  O-RADS, Nuklearna medicina) bar kod sada nosi broj uputnice (IMG-…, GIN-…, NM-…), a ne ID pacijenta; ID
+  pacijenta je odštampan kao tekst (na nalepnici prvi red počinje sa „ID …”). Bar kod se crta i čita kao i do sada
+  (jedna logika bar kodova u programu).
+- Prijem u laboratoriji: skeniran kod uputnice otvara tačno tu uputnicu, i kada pacijent ima dve otvorene uputnice
+  (dve promene biopsirane istog dana). Skener radi i kada je na računaru srpska latinica ili ćirilica.
+- Stariji papiri sa kodom pacijenta i dalje rade: skeniran ili upisan ID pacijenta prikazuje njegove uputnice koje
+  čekaju prijem, a kada ih je više nijedna nije unapred izabrana – tehničar bira onu čiji broj piše na posudi.
+  Uputnica se unapred bira samo kada je na spisku jedna.
+- Ko sme da štampa uputnicu i nalepnicu – nepromenjeno.
+
+**Pozajmice blokova i preparata bez imena pacijenta (C49), šta štite nalozi u BRPIS-u (C25)**
+- „Zahtev pacijenta”: nema slobodnog upisa primaoca; pozajmica čuva bolnički ID pacijenta tog slučaja (upisuje se
+  samo za stari materijal koji nije u BRPIS-u) i obaveznu oznaku „identitet proveren”; revers i dnevnik štampaju
+  stalni tekst sa ID-om. Za ostale razloge primalac je ustanova ili zaposleni, uz napomenu da se ne upisuju imena
+  pacijenata; stara imena se više ne nude pri kucanju. Stare pozajmice se ne menjaju.
+- `docs/PILOT.md` (7a): nalozi, uloge i dnevnik izmena štite samo rad kroz BRPIS; svaki Windows korisnik računara
+  sa BRPIS-om može doći do fajla baze, zato Windows naloge na tim računarima treba ograničiti.
+
+**Prijave grešaka, nastavna zbirka i konzilijum (BR2, TE3)**
+- Prijave grešaka: uz prijavu se čuva samo vrsta prozora, nikad njegov naslov (u prozoru za izveštavanje to je PH
+  broj). Izvoz za programera iz svih tekstova (opis, napomena, poslednji redovi dnevnika, stari nazivi prozora)
+  zamenjuje PH brojeve, ID pacijenata i nazive datoteka koji ih nose oznakom [uklonjeno]; prozor izvoza kaže šta
+  tekstualne datoteke sadrže. Sačuvane prijave se ne menjaju (BR2).
+- Nastavna zbirka: „Otvori u SlideViewer-u” vide samo onaj ko je dodao slučaj i administrator, jer SlideViewer
+  prikazuje nalepnicu sa brojem slučaja; ostali vide sken tkiva u BRPIS-u i objašnjenje. „Sakrij dijagnozu” krije i
+  organski sistem i oznake. Tekst unosa se prikazuje kao običan tekst (TE3).
+- Konzilijum: predugo pitanje ili zaključak se ne skraćuje bez reči – brojač znakova i poruka, tekst ostaje. Ako je
+  kolega u međuvremenu sačuvao zaključak, drugi dobija poruku i sveži tekst umesto da ga prepiše. Datum sastanka se
+  ne učitava posle svake otkucane cifre; naziv konzilijuma za štampu i PDF uzima se iz podataka (TE3).
+
 ## v0.156.1 — GitHub provere: testovi na istim paketima kao zip, ponovljiv zip, zaštita Release-a (2026-12-23)
 
 Ispravke CI1, CI3, TS1 i BP1 iz pregleda celog koda (`pregled-koda/pregled.md`); menja se samo način testiranja i
