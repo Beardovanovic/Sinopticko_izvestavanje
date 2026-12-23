@@ -191,12 +191,8 @@ def server_away() -> bool:
 def resting() -> bool:
     """True while the program is locked, closing or restarting (third C's one answer, lockguard.program_state):
     a window's timer then does not read the database."""
-    try:
-        from . import lockguard
-        state = getattr(lockguard, "program_state", None)
-        return bool(state()) if state is not None else False
-    except Exception:                          # noqa: BLE001 - no answer: not resting
-        return False
+    from . import lockguard
+    return lockguard.program_state() is not None
 
 
 def unless_away(fn):

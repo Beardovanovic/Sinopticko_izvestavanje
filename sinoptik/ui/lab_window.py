@@ -2612,14 +2612,15 @@ class LabWindow(QMainWindow):
             win._gross_rest = _GrossRest(win)
             win.destroyed.connect(lambda *_: setattr(self, "_gross_win", None))
             self._gross_win = win
-        register = getattr(lockguard, "register", None)   # third C: the lock and close list of the program
-        if register is not None:
-            register(win, owner=self)
+        lockguard.register(win, owner=self)              # the lock and close list of the program
         if reused and not win.isVisible():
             win.last_activity = datetime.now()           # the idle lock counts from this opening
+            win._locked = False                          # a quiet close marked it closed for the program
             rest = getattr(win, "_gross_rest", None)
             if rest is not None and rest.kept:           # closed quietly (a lock, a restart) with an unsaved entry:
-                rest.kept = False                        # it is offered back as it was, with its case lock again
+                rest.kept = False                        # it was saved as a draft (or kept on this PC) and is
+                if win.case_id is None and win.f_case.text().strip():   # offered back as it was, with its case
+                    win.dirty = True                     # lock again; never saved: still unsaved here
                 if win.case_id is not None:
                     dbguard.quiet(win._take_lock, where="Makroskopija: zaključavanje slučaja")
                     win._apply_status()
@@ -2687,6 +2688,7 @@ class LabWindow(QMainWindow):
         if not lockguard.close_owned(self, mode):    # unsaved Makroskopski opis: the technician decided to stay
             e.ignore()
             return
+        win = getattr(self, "_gross_win", None)
         if win is not None and lockguard._alive(win):
             win.deleteLater()                        # DW1: the reused window (hidden, not deleted, at its close)
         if not self._photos_resolved("zatvorite tablu"):    # v0.63
@@ -2713,14 +2715,18 @@ class _GrossRest(QObject):
         super().__init__(win)
         self._paused: list = []
         self.kept = False                                # hidden by a quiet close with an unsaved entry
+        self._was_dirty = False
         win.installEventFilter(self)
 
     def eventFilter(self, obj, ev):  # noqa: N802 - Qt's name
         if obj is self.parent():
-            if ev.type() == QEvent.Hide and not obj.isMinimized():
-                self.kept = bool(getattr(obj, "dirty", False)) and lockguard.quiet_mode(obj) is not None
+            if ev.type() == QEvent.Close:                # before its closeEvent, which saves a quiet close's entry
+                self._was_dirty = bool(getattr(obj, "dirty", False))
+            elif ev.type() == QEvent.Hide and not obj.isMinimized():
+                self.kept = self._was_dirty and lockguard.quiet_mode(obj) is not None
                 self._pause(obj)
             elif ev.type() == QEvent.Show:
+                self._was_dirty = False
                 self._resume()
         return False
 

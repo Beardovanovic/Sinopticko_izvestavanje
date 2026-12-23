@@ -341,8 +341,8 @@ def reconnect(db) -> bool:
     way the new connection is put inside the one db.SharedConnection that every store and dialog holds, so nobody
     is left with a closed one. Returns True when this call reconnected."""
     from . import lockguard
-    state = getattr(lockguard, "program_state", lambda: None)()
-    if state is not None and state != getattr(lockguard, "QUIET_LOCK", "lock"):
+    state = lockguard.program_state()
+    if state is not None and state != lockguard.QUIET_LOCK:
         return False                           # the program is closing or restarting: it rests
     r = _shared.get("refresh")
     if r is not None and not r.stopped and getattr(r, "db", None) is db:

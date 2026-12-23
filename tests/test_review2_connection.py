@@ -245,11 +245,29 @@ def test_unless_away_rests_while_the_program_closes(monkeypatch):
     ran = []
     tick = dbguard.unless_away(lambda: ran.append(1))
     monkeypatch.setattr(dbguard, "server_away", lambda: False)
-    monkeypatch.setattr(lockguard, "program_state", lambda: "close", raising=False)
+    monkeypatch.setattr(lockguard, "program_state", lambda: "close")
     tick()
-    monkeypatch.setattr(lockguard, "program_state", lambda: None, raising=False)
+    monkeypatch.setattr(lockguard, "program_state", lambda: None)
     tick()
     assert ran == [1]
+
+
+def test_the_update_watchers_own_timer_rests_while_away_or_restarting(qapp, monkeypatch):
+    """H1S: without a live refresh the update watcher's 15 s timer reads nothing while the server is away or the
+    program closes or restarts; on the lock screen it still looks, so a forced update reaches a locked PC."""
+    from sinoptik.ui import dbguard, lockguard, update_ui
+    watcher = update_ui.UpdateWatcher(None, None, None, ROOT, start=False)
+    ran = []
+    monkeypatch.setattr(watcher, "check", lambda: ran.append(lockguard.program_state()))
+    monkeypatch.setattr(dbguard, "server_away", lambda: True)
+    monkeypatch.setattr(lockguard, "program_state", lambda: None)
+    watcher._tick()
+    monkeypatch.setattr(dbguard, "server_away", lambda: False)
+    for state in (lockguard.QUIET_RESTART, lockguard.QUIET_CLOSE, lockguard.QUIET_LOCK, None):
+        monkeypatch.setattr(lockguard, "program_state", lambda s=state: s)
+        watcher._tick()
+    assert ran == [lockguard.QUIET_LOCK, None]
+    watcher.deleteLater()
 
 
 # ================================================================ GC1
@@ -378,8 +396,9 @@ def test_makroskopija_closed_quietly_keeps_the_unsaved_entry(qapp, tmp_path, pro
     assert not g.isVisible() and g._gross_rest.kept
     g._quiet_close = None
     board.show_grossing()
-    assert board._gross_win is g and g.isVisible()
-    assert g.dirty and g.f_case.text() == "1234/26"              # offered back as it was, never dropped
+    assert board._gross_win is g and g.isVisible() and not g._locked
+    assert g.f_case.text() == "1234/26"                          # offered back as it was, never dropped:
+    assert g.case_id is not None or g.dirty                      # saved as a draft by the quiet close, or unsaved
     g.dirty = False
     g.close()
     board.close()

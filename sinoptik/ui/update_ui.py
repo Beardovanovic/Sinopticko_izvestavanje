@@ -656,7 +656,7 @@ class UpdateWatcher(QObject):
         if app is not None:
             app.aboutToQuit.connect(self.stop_ahead)
         self.timer = QTimer(self, interval=interval_ms)
-        self.timer.timeout.connect(self.check)
+        self.timer.timeout.connect(self._tick)
         self.live = None
         if start and (self.folder is not None or db is not None):
             try:                                  # v0.52: the program's live refresh, at the general interval
@@ -666,6 +666,15 @@ class UpdateWatcher(QObject):
             except Exception:  # noqa: BLE001 - no live refresh: an own 15 s timer
                 self.live = None
                 self.timer.start()
+
+    def _tick(self) -> None:
+        """The own 15 s timer (no live refresh) reads nothing while the shared database does not answer or the
+        program closes or restarts (H1S, code review of v0.157.0); a locked PC still looks, so a forced update
+        reaches it on the lock screen too (UR1)."""
+        from . import dbguard, lockguard
+        if dbguard.server_away() or lockguard.program_state() in (lockguard.QUIET_RESTART, lockguard.QUIET_CLOSE):
+            return
+        self.check()
 
     def _state(self, text: str | None) -> None:
         """What the Administrator sees for this PC (Objavi verziju…, Radna mesta)."""
