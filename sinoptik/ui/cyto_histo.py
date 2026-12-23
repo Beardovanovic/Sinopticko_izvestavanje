@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QButtonGroup, QDateEdit, QDial
 from .. import cyto_histo as X
 from .. import storage
 from .. import xlsx_out
+from . import dbguard
 
 LATER = "Kasnije"
 ACTION = "Oceni korelaciju…"
@@ -30,6 +31,7 @@ ACTION = "Oceni korelaciju…"
 class CorrelationDialog(QDialog):
     """One box per open pair: the cytology (number, date, template, category), four choices, a reason."""
 
+    @dbguard.opening()
     def __init__(self, pairs: list[dict], number: str = "", protocols: dict | None = None, parent=None,
                  signing: bool = True):
         super().__init__(parent)
@@ -229,6 +231,7 @@ def answer_now(win) -> None:
 class CorrelationAdminDialog(QDialog):
     """Podešavanja → „Citologija – histologija…”: a period, the records, a total, Excel."""
 
+    @dbguard.opening()
     def __init__(self, db, parent=None):
         super().__init__(parent)
         self.db = db
@@ -282,6 +285,7 @@ class CorrelationAdminDialog(QDialog):
             a, b = b, a
         return a.isoformat(), b.isoformat()
 
+    @dbguard.guard()
     def load(self) -> None:
         self.recs = X.period(self.db.conn, *self._range())
         rows = X.table_rows(self.recs)

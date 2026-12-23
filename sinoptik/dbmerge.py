@@ -54,7 +54,7 @@ HANDLED = ({"cases", "users", "case_nums", "lab_orders", "wording_docs", "wordin
            | {t for t, *_ in PAIR_TABLES})
 # internal tables of a database: never imported and never reported as left out
 SYSTEM = {"settings", "backups", "variables", "variable_map", "case_locks", "changes", "workplaces", "sqlite_sequence",
-          "proba", "gross_activity"}
+          "proba", "gross_activity", "positivity_changes"}
 _LABELS = {      # the order tables of the centres are labelled in order_sources.py (labels())
     "dictation_clips": "snimci diktata", "dictation_words": "učenje diktata", "dictation_subs": "učenje diktata",
     "dictation_rounds": "obuka diktata", "dictation_models": "modeli diktata", "dictation_fix_off": "učenje diktata",
@@ -86,6 +86,7 @@ _LABELS = {      # the order tables of the centres are labelled in order_sources
     "second_looks": "druga mišljenja", "second_look_rules": "druga mišljenja", "second_look_passes": "druga mišljenja",
     "teach_entries": "nastavna zbirka", "teach_items": "nastavna zbirka",
     "track_stations": "praćenje uzoraka", "track_scans": "praćenje uzoraka", "track_log": "praćenje uzoraka",
+    "track_latest": "praćenje uzoraka", "track_checked": "praćenje uzoraka",
     "lirads_reports": "nalazi LI-RADS", "lirads_log": "nalazi LI-RADS",
     "label_reprints": "ponovna štampa nalepnica", "update_releases": "zapisi objavljenih verzija"}
 

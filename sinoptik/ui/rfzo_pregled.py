@@ -12,6 +12,7 @@ from .. import rfzo_pregled as P
 from .. import storage
 from ..auth import AuthError
 from .lab_window import DB_AWAY, PlainDialog
+from . import dbguard
 
 TITLE = "RFZO pregled"
 STAR = "★ "
@@ -28,6 +29,7 @@ def context_of(db, case: dict | None, number: str | None = None) -> dict:
 class PickDialog(PlainDialog):
     """One Pregled code for a PH number (or the whole range): every code of the list, suggestions first."""
 
+    @dbguard.opening(TITLE)
     def __init__(self, db, user, case_number: str, ctx: dict, number: str | None = None, parent=None):
         super().__init__(parent)
         self.db, self.user, self.case_number, self.ctx = db, user, case_number, ctx
@@ -272,6 +274,7 @@ class SuggestionsTab(QWidget):
         v.addWidget(b_code, 0, Qt.AlignLeft)
         self.load()
 
+    @dbguard.guard(TITLE)
     def load(self):
         self.data = P.data(self.db.conn)
         self.organs.setRowCount(len(self.data["organi"]))

@@ -390,6 +390,7 @@ def test_register_lists_filters_and_reads_only_for_a_technician(lab, ui):
     assert d.table.rowCount() == 2 and d.b_new.isVisibleTo(d) and d.b_settings.isVisibleTo(d)
     assert d.due_line.text().startswith("Rok za slanje: 1 kolo")    # Run 72 already has its result
     d.f_text.setText("her2")
+    d._typed.flush()                                     # H1: read once the typing stops
     assert d.table.rowCount() == 1 and d.table.item(0, 1).text() == "Run 72"
     d.f_text.setText("")
     d.f_class.setCurrentIndex(d.f_class.findData("-"))

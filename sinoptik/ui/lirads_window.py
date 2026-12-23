@@ -12,7 +12,7 @@ from __future__ import annotations
 from datetime import date
 
 from PySide6.QtCore import QDate, QRegularExpression, Qt, QTimer, Signal
-from PySide6.QtGui import (QAction, QCursor, QDoubleValidator, QFont, QGuiApplication, QKeySequence,
+from PySide6.QtGui import (QAction, QCursor, QFont, QGuiApplication, QKeySequence,
                            QRegularExpressionValidator)
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, QDateEdit, QDialog,
                                QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGridLayout, QGroupBox,
@@ -26,10 +26,11 @@ from .. import lirads_orders as LRO
 from .. import storage
 from .. import thyroid_lab as TL
 from ..auth import User, ui_visible
-from . import theme
+from . import mm_field, theme
 from .auth_dialogs import confirm_password
 from .lirads_map import LiverMap, obs_point
 from .thyroid_lab import _Row as LabRow
+from . import dbguard
 
 TITLE = "LI-RADS – jetra"
 LABEL_W, COMMENT_W = 210, 160
@@ -222,7 +223,7 @@ class FieldRow(QFrame):
             lay.addWidget(e)
         elif f.kind == "mm":
             e = QLineEdit(placeholderText="mm")
-            e.setValidator(QDoubleValidator(0, 999, 1))
+            mm_field.size_box(e)                                 # C44: a size above 0, digits only
             e.setFixedWidth(64)
             e.textEdited.connect(lambda _t: self.changed.emit())
             self.edits = [e]
@@ -1349,10 +1350,8 @@ class LiradsWindow(QMainWindow):
 
     # ---------------------------------------------------------------- the list
     def _names(self) -> dict:
-        try:
-            return {u.username: u.display for u in self.db.users.all()}
-        except storage.Errors:
-            return {}
+        """Display names of all users (IW3: read once a minute per window, not at every key press)."""
+        return dbguard.user_names(self)
 
     def refresh_list(self):
         try:
@@ -1495,7 +1494,8 @@ class LiradsWindow(QMainWindow):
         self.form.refresh(r, show_risk)
         text = r.get("report_text") if r.get("status") == "final" and r.get("report_text") \
             else LR.report_text(r, self._names())
-        self.text.setPlainText(text)
+        if self.text.toPlainText() != text:      # IW3: setting the same text again jumped the tab back to the top
+            self.text.setPlainText(text)
         gaps = LR.missing(r) if r.get("status") != "final" else []
         self.missing_list.clear()
         for k, t in gaps:

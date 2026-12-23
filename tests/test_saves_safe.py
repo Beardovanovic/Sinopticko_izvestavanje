@@ -244,7 +244,7 @@ def test_c42_a_draft_saved_on_another_pc_at_the_same_moment_is_refused(db, monke
 def test_c42_the_order_dialog_offers_the_newer_version(db, qapp, monkeypatch):
     from PySide6.QtWidgets import QMessageBox
 
-    from sinoptik.ui import imaging_orders as UI
+    from sinoptik.ui import order_base as UI          # DUP1: the one take_newer of the four order dialogs
     u = _users(db)
     s, a = _img_order(db, u)
     newer = s.save(dict(a, taken_at=EARLIER), u["rad2"])

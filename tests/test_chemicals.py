@@ -338,6 +338,7 @@ def test_register_tabs_and_booking(lab, ui):
     d.f_all.setChecked(True)
     assert d.reg.rowCount() == len(C.items(db.conn))
     d.f_text.setText("1330-20")
+    d._typed.flush()                                     # H1: read once the typing stops
     assert d.reg.rowCount() == 1
     d.reg.selectRow(0)
     assert d.move_buttons["utroseno"].isEnabled()

@@ -39,6 +39,7 @@ def test_upgrade_from_schema_21_adds_the_column_and_keeps_the_orders(base, proto
     db, u = S.fresh(base, tmp_path, protocols)
     case = _case(db, u, "1234/26")
     oid = _ihc(db, u, case)
+    db.conn.execute("DROP INDEX IF EXISTS idx_lab_orders_num")     # v0.156.0 (RF3): v0.78 never had this index
     db.conn.execute("ALTER TABLE lab_orders DROP COLUMN num")      # as a database of v0.78 (schema 21) has it
     db.conn.execute("PRAGMA user_version = 21")
     db.conn.commit()

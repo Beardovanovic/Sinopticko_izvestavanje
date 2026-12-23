@@ -8,6 +8,57 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.156.0 — Ispravke iz pregleda celog koda, grupa 4: spiskovi koji rastu sa istorijom, prozori koji se ne zamrzavaju, izgled i uputnice (2026-12-23)
+
+Četvrta (poslednja) grupa ispravki iz pregleda celog koda verzije 0.152.1 (`pregled-koda/pregled.md`). Nema nove šeme
+baze; nove tabele, kolone, indeksi i okidači prave se sami pri pokretanju.
+
+**Spiskovi i listovi koji su rasli sa istorijom**
+- „Praćenje uzoraka”: „Nije viđeno” se računa iz poslednjih skeniranja (ne iz cele istorije); laborant ili
+  administrator može stavku označiti „Provereno…” uz kratku napomenu (ime i vreme se beleže, stavka se vraća na listu
+  tek posle novog skeniranja); brojač na tabli se preračunava samo kad se nešto promeni (TR1).
+- RFZO list jednog dana ili perioda čita samo slučajeve tog perioda; isti sadržaj kao ranije (RF3).
+- Ponavljanje IHC serija, potrošnja antitela, zalihe, hemikalije, neusaglašenosti i rotacija reagenasa čitaju samo
+  potreban period (C46).
+- „Stope pozitivnosti” posle promene ponovo čitaju samo promenjene potpisane slučajeve; broj slučajeva u „Izvozu za
+  istraživanje” se broji po indeksu perioda (PO1).
+- Lokalni indeks preparata: sačuvani tekstovi nalepnica se obrađuju jednom po verziji programa, posle toga samo
+  promenjeni preparati; otvaranje i preuzimanje objavljenog indeksa više ne traju sekundama (C51).
+- „Pretraga” radi za bilo koliko pronađenih slučajeva (ranije greška posle oko 32.000) (C4).
+
+**Prozori koji se ne zamrzavaju kada baza nije dostupna**
+- Kada server baze nije dostupan, prozor za izveštavanje se više ne zamrzava iznova: program to primeti za najviše
+  jednu sekundu, u statusnoj liniji piše „Baza trenutno nije dostupna” i sam proverava vezu (posle 5, 10, 20, 40,
+  pa na svakih 60 sekundi). Upisani tekst ostaje na ekranu; sačuvajte kada se veza vrati.
+- Registri laboratorije (neusaglašenosti, arhiva, praćenje uzoraka, zalihe, RFZO, EQA, hemikalije, temperature,
+  rotacija reagenasa, lotovi, potrošnja antitela, stope pozitivnosti, istraživanje, korelacija, raniji nalazi,
+  pretraga, saglasnost ET, registar, štampači laboratorije i ostali) kada baza nakratko nije dostupna pokazuju
+  jednu poruku „Baza trenutno nije dostupna”, a ne „Neočekivana greška”.
+- Tabla laboratorije: greška u programu se više ne prikazuje kao „baza nije dostupna”; tabla tada ima stalnu
+  liniju „Tabla se ne osvežava zbog greške u programu”, a greška se upisuje u dnevnik.
+- Spoljašnji materijal: zauzeta baza se više ne skriva (oznaka Hitno i prijem na kartici se ne gube tiho); novu
+  ustanovu na spisak dodaje administrator, a prijem samo ukucani naziv.
+- Pretrage u zalihama, arhivi, tabli, EQA, hemikalijama, nastavnoj zbirci i datumi u knjizi rada čitaju bazu kada
+  se kucanje zaustavi (300 ms), a ne na svaki taster; Enter traži odmah.
+- Prozori za snimanje (dojka, O-RADS, LI-RADS, Nuklearna medicina) čitaju imena korisnika jednom u minuti, a ne
+  na svaki taster; LI-RADS tekst više ne skače na vrh pri kucanju.
+- Nastavna zbirka: velika slika se učitava u pozadini; sličice ranije otvorenog slučaja se ne učitavaju dalje.
+- Indeksi fotografija i preparata: dok baza nije dostupna, provera na 15 sekundi ne dira deljeni folder; novi
+  indeks koji nije mogao da se stavi na mesto pokušava se ponovo umesto da indeks ostane zatvoren do ponovnog
+  pokretanja.
+
+**Izgled i uputnice**
+- Izgled: promena izgleda više ne izaziva grešku za već zatvorene dijagrame (štitna žlezda, materica, jetra,
+  jajnici); tamni izgled ima iste, jasnije ivice polja (kontrast 3,3:1) i kada se na njega pređe posle svetle prijave.
+- Uputnice patologiji (BI-RADS, O-RADS, LI-RADS, Nuklearna medicina): jedan zajednički prozor za uputnicu i za
+  prijem; „Dnevnik uputnice” i oznaka Hitno u sva četiri; uputnicu i nalepnicu za posudu štampa samo nivo koji piše tu
+  uputnicu i administrator (rezident i patolog koji je samo čita ne štampaju).
+- Polja za veličinu (mm) u BI-RADS, TI-RADS, O-RADS i LI-RADS izveštajima primaju samo broj veći od 0 (najviše
+  999 mm); „nan”, „inf”, nula i negativan broj se odbijaju pri unosu i navode u spisku „Nedostaje”.
+- Dijagram dojke: intramamarni limfni čvor sa položajem na satu crta se na tom položaju.
+- Sitne ispravke: liste lotova, rotacije reagenasa i dijagnostike ne padaju na nepoznat status; upozorenje lota
+  zavisi od statusa, a ne od teksta.
+
 ## v0.155.0 — Ispravke iz pregleda celog koda, grupa 3: bezbedno ažuriranje, izvozi u Excel, čuvanje uputnica i izveštaja (2026-12-23)
 
 Treća grupa ispravki iz pregleda celog koda verzije 0.152.1 (`pregled-koda/pregled.md`). Nema nove šeme baze; nove

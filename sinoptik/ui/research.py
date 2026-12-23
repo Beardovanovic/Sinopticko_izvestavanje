@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDateEdit, QDialog, QDialog
 from .. import research as R
 from .. import storage
 from .. import xlsx_out
+from . import dbguard
 
 ACTION = R.TITLE + "…"
 ACTION_TIP = ("Anonimni strukturisani podaci potpisanih slučajeva u Excel (po organu, periodu i markeru), bez "
@@ -49,6 +50,7 @@ def _guarded(parent, fn, *args, _export: bool = False, **kw):
 class GrantDialog(QDialog):
     """The Administrator: which pathologists may export."""
 
+    @dbguard.opening()
     def __init__(self, db, user, parent=None):
         super().__init__(parent)
         self.db, self.user = db, user
@@ -87,6 +89,7 @@ class GrantDialog(QDialog):
 
 
 class ResearchDialog(QDialog):
+    @dbguard.opening()
     def __init__(self, db, protocols: dict, user, parent=None, start_dir: str | None = None):
         super().__init__(parent)
         self.db, self.protocols, self.user = db, protocols, user

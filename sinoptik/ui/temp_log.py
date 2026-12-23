@@ -25,6 +25,7 @@ from ..auth import ui_visible
 from .. import xlsx_out
 from . import theme
 from .lab_window import PlainDialog, guarded
+from . import dbguard
 
 TITLE = "Temperature"
 
@@ -62,6 +63,7 @@ class Badge(QLabel):
     def mousePressEvent(self, e):
         open_entry(self.board)
 
+    @dbguard.quietly("tabla laboratorije")
     def refresh(self) -> None:
         board = self.board
         try:
@@ -162,6 +164,7 @@ class EntryDialog(PlainDialog):
     """Today's readings of the user's benches. „Sačuvaj” writes every row that changed; a row that cannot be
     written keeps the window open with its text, so nothing typed is lost."""
 
+    @dbguard.opening()
     def __init__(self, db, user, parent=None):
         super().__init__(parent)
         self.db, self.user = db, user
@@ -197,6 +200,7 @@ class EntryDialog(PlainDialog):
         lay.addLayout(bottom)
         self.load()
 
+    @dbguard.guard()
     def load(self) -> None:
         self.rows = []
         items = T.today_list(self.db.conn, self.user)
@@ -315,6 +319,7 @@ class EntryDialog(PlainDialog):
 class PointDialog(QDialog):
     """One measuring point. Written on OK (temp_log.add_point / edit_point); stays open when something is wrong."""
 
+    @dbguard.opening()
     def __init__(self, db, user, p: dict | None = None, parent=None):
         super().__init__(parent)
         self.db, self.user, self.p = db, user, p
@@ -443,6 +448,7 @@ class PointsDialog(PlainDialog):
 
     COLUMNS = ("Merno mesto", "Vrsta", "Radno mesto", "Opseg", "Vlažnost", "Merenje", "Stanje")
 
+    @dbguard.opening()
     def __init__(self, db, user, parent=None):
         super().__init__(parent)
         self.db, self.user = db, user
@@ -478,6 +484,7 @@ class PointsDialog(PlainDialog):
         lay.addLayout(row)
         self.load()
 
+    @dbguard.guard()
     def load(self, select: int | None = None) -> None:
         self.items = T.points(self.db.conn, active_only=False)
         self.table.setRowCount(len(self.items))
@@ -538,6 +545,7 @@ class PointsDialog(PlainDialog):
 class ActionsDialog(QDialog):
     """„Preduzete mere”: the pick-list, one per line (the Administrator)."""
 
+    @dbguard.opening()
     def __init__(self, db, user, parent=None):
         super().__init__(parent)
         self.db, self.user = db, user
@@ -563,6 +571,7 @@ class ActionsDialog(QDialog):
 class SheetDialog(PlainDialog):
     """„Mesečni list”: a month of one point or one bench; Štampaj…, PDF…, Excel… and „Pregledao/la”."""
 
+    @dbguard.opening()
     def __init__(self, db, user, scope: str | None = None, parent=None):
         super().__init__(parent)
         self.db, self.user = db, user
@@ -617,6 +626,7 @@ class SheetDialog(PlainDialog):
     def month_key(self) -> str:
         return self.month.date().toString("yyyy-MM")
 
+    @dbguard.guard()
     def load(self) -> None:
         scope = self.scope.currentData()
         if not scope:

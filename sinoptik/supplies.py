@@ -28,10 +28,11 @@ from __future__ import annotations
 
 import json
 import math
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from . import lab as L
+from . import storage
 from . import xlsx_out
 
 TITLE = "Zalihe potrošnog materijala"
@@ -484,6 +485,10 @@ def _auto_items(conn, source: str) -> list[dict]:
     return [dict(r) for r in conn.execute("SELECT * FROM lab_supply_items WHERE active=1 AND auto=?", (source,))]
 
 
+SYNC_MARK_KEY = "supplies_ihc_mark:"      # + item id: the newest finished IHC card booked for it (v0.156.0)
+SYNC_MARGIN = timedelta(days=2)            # cards finished that much earlier are looked at again (PC clocks)
+
+
 def sync_ihc(conn) -> int:
     """Books every antibody line of a finished IHC order (one slide each) for the items linked to „IHC pločica”,
     once, and only lines finished after both the switch and the item's link were on. Returns how many movements
@@ -499,14 +504,28 @@ def sync_ihc(conn) -> int:
     with conn:
         for it in targets:
             start = max(since, it["auto_since"] or "")
+            # v0.156.0 (C46): only the cards finished since the last booking looked at (less a margin for the
+            # clocks of the PCs), not every finished IHC card since the switch went on; a line is still booked once
+            mark_key = f"{SYNC_MARK_KEY}{it['id']}"
+            mark = _setting(conn, mark_key, "") or ""
+            if mark > start:
+                try:
+                    start = max(start, (datetime.fromisoformat(mark) - SYNC_MARGIN).isoformat(timespec="seconds"))
+                except ValueError:
+                    pass
             per = float(it["auto_per"] or 1)
             prefix = f"ihc:{it['id']}:"
-            rows = conn.execute(
-                "SELECT o.id, a.n, o.case_number, o.done_at FROM lab_order_antibodies a "
-                "JOIN lab_orders o ON o.id = a.order_id "
-                "WHERE o.status='done' AND o.kind='antibodies' AND o.done_at >= ? AND NOT EXISTS "
-                "(SELECT 1 FROM lab_supply_moves m WHERE m.ref = ? || o.id || ':' || a.n) ORDER BY o.done_at, o.id, a.n",
-                (start, prefix)).fetchall()
+            sql = ("SELECT o.id, a.n, o.case_number, o.done_at FROM lab_order_antibodies a "
+                   "JOIN lab_orders o {} ON o.id = a.order_id "
+                   "WHERE o.status IN ('done', 'impossible') AND substr(COALESCE(o.done_at, o.closed_at), 1, 10) >= ?"
+                   " AND o.status='done' AND o.kind='antibodies' AND o.done_at >= ? AND NOT EXISTS "
+                   "(SELECT 1 FROM lab_supply_moves m WHERE m.ref = ? || o.id || ':' || a.n)"
+                   " ORDER BY o.done_at, o.id, a.n")
+            args = (start[:10], start, prefix)
+            try:                               # the board's index of finished cards by day (lab.SCHEMA_INDEXES)
+                rows = conn.execute(sql.format("INDEXED BY idx_lab_orders_closed"), args).fetchall()
+            except storage.OperationalErrors:
+                rows = conn.execute(sql.format(""), args).fetchall()
             for r in rows:
                 cur = conn.execute("INSERT OR IGNORE INTO lab_supply_moves (item_id, at, kind, qty, name, note, source, "
                                    "ref) VALUES (?,?,'used',?,?,?,'ihc_slide',?)",
@@ -515,6 +534,9 @@ def sync_ihc(conn) -> int:
                 if cur.rowcount:
                     added += 1
                     names[it["name"]] = names.get(it["name"], 0) + 1
+            last = rows[-1]["done_at"] if rows else ""
+            if last and last > mark:
+                conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?,?)", (mark_key, last))
         if added:
             _log(conn, "zalihe: " + KINDS["used"], None,
                  "IHC pločice: " + ", ".join(f"{n} ×{k}" for n, k in names.items()))

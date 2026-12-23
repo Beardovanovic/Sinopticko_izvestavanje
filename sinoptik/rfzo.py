@@ -34,10 +34,10 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from html import escape as _esc
 from pathlib import Path
-from . import xlsx_out
+from . import storage, xlsx_out
 
 DATA_FILE = Path(__file__).resolve().parent / "data" / "rfzo_sifre.json"
 SEED_KEY = "rfzo_codes_seed"          # settings: the version of the data file loaded last
@@ -124,6 +124,8 @@ CREATE TABLE IF NOT EXISTS label_prints (             -- 4b: every label printed
     UNIQUE (number, kind, code, slide, stain)
 );
 CREATE INDEX IF NOT EXISTS idx_label_prints_at ON label_prints(at);
+-- v0.156.0 (RF3): the orders of a PH number written on the order as one number of a range (lab_orders.num)
+CREATE INDEX IF NOT EXISTS idx_lab_orders_num ON lab_orders(num);
 CREATE TABLE IF NOT EXISTS rfzo_entered (             -- „uneto u BIRPIS”
     workplace   TEXT NOT NULL,
     case_number TEXT NOT NULL,
@@ -356,16 +358,79 @@ def blocks_in(text: str | None) -> int:
     return max(1, len([p for p in re.split(r"[,;]", text or "") if p.strip()]))
 
 
-def events(conn) -> list[dict]:
-    """Every coded event BRPIS holds: [{day, case_number, patient_id, key, kind, units, workplace, what}]."""
+CHUNK = 500                           # numbers per IN (...) – well under SQLite's limit of variables
+
+
+def _chunks(values) -> list[list]:
+    v = sorted(values)
+    return [v[i:i + CHUNK] for i in range(0, len(v), CHUNK)]
+
+
+def _next_day(day: str) -> str:
+    try:
+        return (date.fromisoformat(day) + timedelta(days=1)).isoformat()
+    except (TypeError, ValueError):
+        return "9999-12-31"
+
+
+def numbers_on(conn, date_from: str, date_to: str) -> set[str]:
+    """v0.156.0 (RF3): the PH numbers that have any coded event on the days date_from..date_to (a superset is
+    harmless: the sheet still keeps only the lines of those days). Each source is read through an index on its day."""
+    nxt = _next_day(date_to)
+    out = set()
+    sql = ("SELECT COALESCE(num, case_number) FROM lab_orders {} WHERE status IN ('done', 'impossible')"
+           " AND substr(COALESCE(done_at, closed_at), 1, 10) BETWEEN ? AND ? AND status = 'done'"
+           " AND done_at IS NOT NULL")
+    try:                                  # the board's index of finished cards by day (lab.SCHEMA_INDEXES)
+        rows = conn.execute(sql.format("INDEXED BY idx_lab_orders_closed"), (date_from, date_to)).fetchall()
+    except storage.OperationalErrors:     # an old copy without that index: the same rows, read the long way
+        rows = conn.execute(sql.format(""), (date_from, date_to)).fetchall()
+    out.update(r[0] for r in rows)
+    out.update(r[0] for r in conn.execute("SELECT number FROM label_prints WHERE at >= ? AND at < ?",
+                                          (date_from, nxt)))
+    out.update(r[0] for r in conn.execute("SELECT num FROM rfzo_pregled WHERE at >= ? AND at < ?"
+                                          " AND removed_at IS NULL", (date_from, nxt)))
+    out.update(r[0] for r in conn.execute("SELECT case_number FROM cases WHERE et_stage IS NOT NULL"
+                                          " AND substr(created_at, 1, 10) BETWEEN ? AND ?", (date_from, date_to)))
+    out.update(r[0] for r in conn.execute("SELECT case_number FROM external_cases WHERE handed_at >= ?"
+                                          " AND handed_at < ?", (date_from, nxt)))
+    out.discard(None)
+    return out
+
+
+def events(conn, numbers=None) -> list[dict]:
+    """Every coded event BRPIS holds: [{day, case_number, patient_id, key, kind, units, workplace, what}].
+    v0.156.0 (RF3): with `numbers` only the events of those PH numbers (each source read through an index on the
+    number), in the same order as the whole list would give them."""
+    want = None if numbers is None else set(numbers)
     out = []
-    rows = conn.execute(
-        "SELECT o.id, substr(o.done_at, 1, 10), COALESCE(o.num, o.case_number), o.patient_id, o.lab, o.service,"
-        " o.kind, o.levels, o.block FROM lab_orders o WHERE o.status='done' AND o.done_at IS NOT NULL").fetchall()
+    if want is None:
+        rows = conn.execute(
+            "SELECT o.id, substr(o.done_at, 1, 10), COALESCE(o.num, o.case_number), o.patient_id, o.lab, o.service,"
+            " o.kind, o.levels, o.block FROM lab_orders o WHERE o.status='done' AND o.done_at IS NOT NULL").fetchall()
+    else:
+        found = {}
+        for part in _chunks(want):
+            q = ",".join("?" * len(part))
+            for cond in (f"o.num IN ({q})", f"o.case_number IN ({q}) AND +o.num IS NULL"):   # each by its index
+                for r in conn.execute(
+                        "SELECT o.id, substr(o.done_at, 1, 10), COALESCE(o.num, o.case_number), o.patient_id, o.lab,"
+                        " o.service, o.kind, o.levels, o.block FROM lab_orders o WHERE +o.status='done' AND"
+                        f" o.done_at IS NOT NULL AND {cond}", tuple(part)):     # +: by number, not by status
+                    found[r[0]] = r
+        rows = [found[k] for k in sorted(found)]
     ab = {}
-    for oid, name in conn.execute("SELECT a.order_id, a.name FROM lab_order_antibodies a JOIN lab_orders o"
-                                  " ON o.id = a.order_id WHERE o.status='done' ORDER BY a.order_id, a.n"):
-        ab.setdefault(oid, []).append(name)
+    if want is None:
+        for oid, name in conn.execute("SELECT a.order_id, a.name FROM lab_order_antibodies a JOIN lab_orders o"
+                                      " ON o.id = a.order_id WHERE o.status='done' ORDER BY a.order_id, a.n"):
+            ab.setdefault(oid, []).append(name)
+    else:
+        ids = [r[0] for r in rows if r[6] == "antibodies"]
+        for part in _chunks(ids):
+            q = ",".join("?" * len(part))
+            for oid, name in conn.execute(f"SELECT order_id, name FROM lab_order_antibodies WHERE order_id IN ({q})"
+                                          " ORDER BY order_id, n", tuple(part)):
+                ab.setdefault(oid, []).append(name)
     for oid, day, number, pid, lab, service, kind, levels, block in rows:
         base = dict(day=day, case_number=number, patient_id=pid or "", order_id=oid)
         if kind == "antibodies":
@@ -375,17 +440,14 @@ def events(conn) -> list[dict]:
             continue
         out.append(dict(base, key=f"svc:{lab}:{_norm(service)}", kind=kind, workplace=LAB_WORKPLACE.get(lab, "histolab"),
                         units=dict(order=1, block=blocks_in(block), level=max(1, levels or 1)), what=service))
-    out += _label_events(conn)
+    out += _label_events(conn, want)
     from . import rfzo_pregled
     if conn.execute("SELECT 1 FROM rfzo_pregled WHERE removed_at IS NULL LIMIT 1").fetchone():
-        out += rfzo_pregled.events(conn, _patient_ids(conn))
-    for number, pid, day in conn.execute("SELECT case_number, patient_id, substr(created_at, 1, 10) FROM cases"
-                                         " WHERE et_stage IS NOT NULL"):
+        out += rfzo_pregled.events(conn, _patient_ids(conn, want), want)
+    for number, pid, day in _et_rows(conn, want):
         out.append(dict(day=day, case_number=number, patient_id=pid or "", key=ET_KEY, kind="plain",
                         units=dict(order=1, block=1, level=1), workplace="ex_tempore", what="Ex tempore"))
-    for number, pid, day, kind, blocks in conn.execute(
-            "SELECT case_number, patient_id, substr(handed_at, 1, 10), kind, blocks FROM external_cases"
-            " WHERE handed_at IS NOT NULL"):
+    for number, pid, day, kind, blocks in _external_rows(conn, want):
         key = f"ext:{kind}" if kind in ("revizija", "ihc") else f"ext:{kind}:{'kalupi' if blocks else 'plocice'}"
         out.append(dict(day=day, case_number=number, patient_id=pid or "", key=key, kind="plain",
                         units=dict(order=1, block=1, level=1), workplace="spoljasnji",
@@ -393,22 +455,80 @@ def events(conn) -> list[dict]:
     return out
 
 
-def _patient_ids(conn) -> dict:
-    """PH number (each number of a range too) -> hospital patient ID of its case."""
+def _et_rows(conn, want) -> list:
+    sql = "SELECT case_number, patient_id, substr(created_at, 1, 10) FROM cases WHERE et_stage IS NOT NULL"
+    if want is None:
+        return conn.execute(sql).fetchall()
+    found = {}
+    for part in _chunks(want):
+        q = ",".join("?" * len(part))
+        for r in conn.execute("SELECT id, case_number, patient_id, substr(created_at, 1, 10) FROM cases"
+                              f" WHERE et_stage IS NOT NULL AND case_number IN ({q})", tuple(part)):
+            found[r[0]] = tuple(r)[1:]
+    return [found[k] for k in sorted(found)]
+
+
+def _external_rows(conn, want) -> list:
+    sql = ("SELECT case_number, patient_id, substr(handed_at, 1, 10), kind, blocks FROM external_cases"
+           " WHERE handed_at IS NOT NULL")
+    if want is None:
+        return conn.execute(sql).fetchall()
+    from .casenum import parse
+    keys = set()
+    for n in want:
+        k = parse(n or "")
+        if k is not None:
+            keys.add((k.year, k.first))
+    found = {}
+    for part in _chunks(keys):
+        q = " OR ".join("(year=? AND first=?)" for _ in part)
+        for r in conn.execute("SELECT id, case_number, patient_id, substr(handed_at, 1, 10), kind, blocks"
+                              f" FROM external_cases WHERE handed_at IS NOT NULL AND ({q})",
+                              tuple(x for yf in part for x in yf)):
+            if r[1] in want:
+                found[r[0]] = tuple(r)[1:]
+    return [found[k] for k in sorted(found)]
+
+
+def _patient_ids(conn, numbers=None) -> dict:
+    """PH number (each number of a range too) -> hospital patient ID of its case (v0.156.0: only of `numbers`)."""
     out = {}
-    for year, num, pid in conn.execute("SELECT n.year, n.num, c.patient_id FROM case_nums n JOIN cases c"
-                                       " ON c.id = n.case_id"):
-        out[f"{num}/{year % 100:02d}"] = pid or ""
+    if numbers is None:
+        for year, num, pid in conn.execute("SELECT n.year, n.num, c.patient_id FROM case_nums n JOIN cases c"
+                                           " ON c.id = n.case_id"):
+            out[f"{num}/{year % 100:02d}"] = pid or ""
+        return out
+    from .casenum import parse
+    keys = set()
+    for n in numbers:
+        k = parse(n or "")
+        if k is not None and not k.is_range:
+            keys.add((k.year, k.first))
+    for part in _chunks(keys):
+        q = " OR ".join("(n.year=? AND n.num=?)" for _ in part)
+        for year, num, pid in conn.execute("SELECT n.year, n.num, c.patient_id FROM case_nums n JOIN cases c"
+                                           f" ON c.id = n.case_id WHERE {q} ORDER BY n.rowid",
+                                           tuple(x for yn in part for x in yn)):
+            out[f"{num}/{year % 100:02d}"] = pid or ""
     return out
 
 
-def _label_events(conn) -> list[dict]:
+def _label_events(conn, numbers=None) -> list[dict]:
     from . import labels as LB
     abs_ = {_norm(r[0]) for r in conn.execute("SELECT name FROM lab_antibodies")}
     pids = None
     out = []
-    for number, kind, code, stain, day in conn.execute(
-            "SELECT number, kind, code, stain, substr(at, 1, 10) FROM label_prints"):
+    if numbers is None:
+        rows = conn.execute("SELECT number, kind, code, stain, substr(at, 1, 10) FROM label_prints").fetchall()
+    else:
+        found = {}
+        for part in _chunks(numbers):
+            q = ",".join("?" * len(part))
+            for r in conn.execute("SELECT rowid, number, kind, code, stain, substr(at, 1, 10) FROM label_prints"
+                                  f" WHERE number IN ({q})", tuple(part)):
+                found[r[0]] = tuple(r)[1:]
+        rows = [found[k] for k in sorted(found)]
+    for number, kind, code, stain, day in rows:
         if kind == LB.CASSETTE:
             key, wp, what = (EXT_BLOCK_KEY if code.upper().startswith("EXT") else BLOCK_KEY), "makroskopija", "Kalup"
         else:
@@ -417,7 +537,7 @@ def _label_events(conn) -> list[dict]:
                 continue                                  # an antibody: its IHC line counts
             key, wp, what = (HE_KEY if n == "he" else f"stain:{n}"), "histolab", f"Pločica {stain}"
         if pids is None:
-            pids = _patient_ids(conn)
+            pids = _patient_ids(conn, numbers)
         out.append(dict(day=day, case_number=number, patient_id=pids.get(number, ""), key=key, kind="plain",
                         units=dict(order=1, block=1, level=1), workplace=wp, what=what))
     return out
@@ -469,7 +589,8 @@ def sheet(conn, workplace: str, date_from: str, date_to: str) -> list[dict]:
     """The sheet of one workplace for the days date_from..date_to (YYYY-MM-DD): one row per PH number with its
     codes [{case_number, patient_id, day, codes: [{code, name, count}], entered: {...} | None, changed: bool,
     seen: {code: count}}] – seen: every code of the case at the workplace when the sheet was read (RF1)."""
-    all_lines = [x for x in lines(conn) if x["workplace"] == workplace]
+    nums = numbers_on(conn, date_from, date_to)          # v0.156.0 (RF3): only the cases of these days
+    all_lines = [x for x in lines(conn, events(conn, nums)) if x["workplace"] == workplace] if nums else []
     names = code_names(conn)
     done = entered(conn, workplace)
     cases: dict[str, dict] = {}
@@ -502,7 +623,7 @@ def corrections(conn, workplace: str) -> list[dict]:
         return []
     names = code_names(conn)
     by_case: dict[str, list] = {}
-    for x in lines(conn):
+    for x in lines(conn, events(conn, set(done))):      # v0.156.0: only the cases marked entered
         if x["workplace"] == workplace and x["case_number"] in done:
             by_case.setdefault(x["case_number"], []).append(x)
     out = []
@@ -527,7 +648,7 @@ def mark_entered(conn, user, workplace: str, case_numbers) -> int:
     seen = dict(case_numbers) if isinstance(case_numbers, dict) else None
     wanted = set(seen if seen is not None else case_numbers)
     by_case: dict[str, list] = {}
-    for x in lines(conn):
+    for x in lines(conn, events(conn, wanted)) if wanted else []:     # v0.156.0: only these cases
         if x["workplace"] == workplace and x["case_number"] in wanted:
             by_case.setdefault(x["case_number"], []).append(x)
     now = _now()

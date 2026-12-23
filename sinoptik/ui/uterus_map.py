@@ -370,7 +370,10 @@ class UterusMap(QWidget):
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.setFocusPolicy(Qt.StrongFocus)
         self.setCursor(Qt.CrossCursor)
-        theme.notifier().changed.connect(lambda _s: self.update())
+        theme.notifier().changed.connect(self._retheme)      # THEME1: a bound slot, dropped with the widget
+
+    def _retheme(self, _scheme: str = "") -> None:
+        self.update()
 
     # ---------------------------------------------------------------- the interface
     def set_markers(self, markers: list[dict]) -> None:

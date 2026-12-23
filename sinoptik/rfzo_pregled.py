@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS rfzo_pregled (
 );
 CREATE INDEX IF NOT EXISTS idx_rfzo_pregled_num ON rfzo_pregled(num);
 CREATE INDEX IF NOT EXISTS idx_rfzo_pregled_case ON rfzo_pregled(case_number);
+CREATE INDEX IF NOT EXISTS idx_rfzo_pregled_at ON rfzo_pregled(at);            -- v0.156.0 (RF3)
 """
 
 
@@ -282,16 +283,17 @@ def remove(conn, user, line_id: int) -> None:
 
 
 def case_lines(conn, case_number: str) -> list[dict]:
-    """The lines of a case (every number of a range), oldest first."""
+    """The lines of a case (every number of a range), oldest first (v0.156.0: read by number, not all lines)."""
     from . import rfzo as R
     names = R.code_names(conn)
-    nums = set(numbers(case_number))
+    nums = sorted(set(numbers(case_number)))
+    q = ",".join("?" * len(nums)) or "NULL"
     out = []
     for r in conn.execute("SELECT id, case_number, num, scope, code, by_name, at FROM rfzo_pregled"
-                          " WHERE removed_at IS NULL ORDER BY id"):
-        if r[2] in nums or r[1] == case_number:
-            out.append(dict(id=r[0], case_number=r[1], num=r[2], scope=r[3], code=r[4], name=names.get(r[4], ""),
-                            by_name=r[5] or "", at=r[6]))
+                          f" WHERE removed_at IS NULL AND (num IN ({q}) OR case_number = ?) ORDER BY id",
+                          (*nums, case_number)):
+        out.append(dict(id=r[0], case_number=r[1], num=r[2], scope=r[3], code=r[4], name=names.get(r[4], ""),
+                        by_name=r[5] or "", at=r[6]))
     return out
 
 
@@ -300,11 +302,22 @@ def line_text(line: dict) -> str:
     return f"{line['code']} – {line['name']} ({where})"
 
 
-def events(conn, patient_ids: dict) -> list[dict]:
-    """The lines as rfzo events, each with its own code."""
+def events(conn, patient_ids: dict, nums=None) -> list[dict]:
+    """The lines as rfzo events, each with its own code (v0.156.0: with `nums`, only the lines of those numbers)."""
+    sql = "SELECT case_number, num, scope, code, substr(at, 1, 10) FROM rfzo_pregled WHERE removed_at IS NULL"
+    if nums is None:
+        rows = conn.execute(sql).fetchall()
+    else:
+        from .rfzo import _chunks
+        found = {}
+        for part in _chunks(nums):
+            q = ",".join("?" * len(part))
+            for r in conn.execute("SELECT id, case_number, num, scope, code, substr(at, 1, 10) FROM rfzo_pregled"
+                                  f" WHERE removed_at IS NULL AND num IN ({q})", tuple(part)):
+                found[r[0]] = tuple(r)[1:]
+        rows = [found[k] for k in sorted(found)]
     out = []
-    for case_number, num, scope, code, day in conn.execute(
-            "SELECT case_number, num, scope, code, substr(at, 1, 10) FROM rfzo_pregled WHERE removed_at IS NULL"):
+    for case_number, num, scope, code, day in rows:
         rng = case_number if scope == RANGE else ""
         out.append(dict(day=day, case_number=num, patient_id=patient_ids.get(num, ""), key="pregled", code=code,
                         kind="plain", units=dict(order=1, block=1, level=1), workplace=WORKPLACE,
@@ -315,14 +328,20 @@ def events(conn, patient_ids: dict) -> list[dict]:
 def missing(conn, date_from: str, date_to: str) -> list[dict]:
     """PH numbers of cases started in date_from..date_to without any Pregled code (a range line covers every number
     of its range): [{case_id, case_number, num, patient_id, protocol_id}]."""
-    have_num, have_range = set(), set()
-    for case_number, num, scope in conn.execute("SELECT case_number, num, scope FROM rfzo_pregled"
-                                                " WHERE removed_at IS NULL"):
-        (have_range if scope == RANGE else have_num).add(case_number if scope == RANGE else num)
+    cases = conn.execute(
+        "SELECT id, case_number, patient_id, protocol_id FROM cases WHERE et_stage IS NULL"
+        " AND substr(created_at, 1, 10) BETWEEN ? AND ? ORDER BY created_at", (date_from, date_to)).fetchall()
+    have_num, have_range = set(), set()                # v0.156.0 (RF3): only the lines of these cases
+    from .rfzo import _chunks
+    wanted_nums = {n for c in cases for n in numbers(c[1])}
+    for part in _chunks(wanted_nums | {c[1] for c in cases}):
+        q = ",".join("?" * len(part))
+        for case_number, num, scope in conn.execute("SELECT case_number, num, scope FROM rfzo_pregled"
+                                                    f" WHERE removed_at IS NULL AND (num IN ({q})"
+                                                    f" OR case_number IN ({q}))", (*part, *part)):
+            (have_range if scope == RANGE else have_num).add(case_number if scope == RANGE else num)
     out = []
-    for cid, number, pid, protocol_id in conn.execute(
-            "SELECT id, case_number, patient_id, protocol_id FROM cases WHERE et_stage IS NULL"
-            " AND substr(created_at, 1, 10) BETWEEN ? AND ? ORDER BY created_at", (date_from, date_to)):
+    for cid, number, pid, protocol_id in cases:
         if not applies(protocol_id) or number in have_range:
             continue
         for num in numbers(number):

@@ -182,7 +182,7 @@ def case_totals(conn, workplace: str, numbers) -> dict:
     wanted, out = set(numbers), {}
     if not wanted:
         return out
-    for x in R.lines(conn):
+    for x in R.lines(conn, R.events(conn, wanted)):      # v0.156.0 (RF3): only these cases
         if x["workplace"] == workplace and x["case_number"] in wanted:
             t = out.setdefault(x["case_number"], {})
             t[x["code"]] = t.get(x["code"], 0) + x["count"]

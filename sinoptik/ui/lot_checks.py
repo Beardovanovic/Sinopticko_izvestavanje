@@ -22,6 +22,7 @@ from .. import lot_checks as C
 from .. import storage
 from .. import xlsx_out
 from . import theme
+from . import dbguard
 
 TITLE = "Verifikacija lotova"
 COLUMNS = ("Antitelo", "Lot", "Rok", "Status", "Prvi put upisan", "Verifikacija", "Rezultat", "Uradio", "Potvrdio")
@@ -40,7 +41,17 @@ def line_warnings(conn, order: dict) -> dict[int, str]:
         states = C.line_states(conn, [order])
     except storage.Errors:
         return {}
-    return {n: C.warning_text(st, lot) for (_o, n), (st, lot) in states.items()}
+    return {n: LotLine(C.warning_text(st, lot), st) for (_o, n), (st, lot) in states.items()}
+
+
+class LotLine(str):
+    """The text of a lot warning that also carries its status (TH2: the colour is chosen by the status, never by
+    looking for words in the text)."""
+
+    def __new__(cls, text: str, status: str | None = None):
+        obj = super().__new__(cls, text)
+        obj.status = status
+        return obj
 
 
 def annotate(conn, data: dict) -> None:
@@ -80,7 +91,10 @@ def staining_line(box, text: str) -> None:
     label = QLabel(esc(text))
     label.setObjectName("labLotWarn")
     label.setContentsMargins(22, 0, 0, 2)
-    theme.set_tone(label, "alarm" if "ne koristiti" in text else "warn")
+    status = getattr(text, "status", None)
+    if status is None:                              # a plain text (older callers): the words decide, as before
+        status = C.BAD if C.warning_text(C.BAD, "").split(":", 1)[-1].strip() in text else C.PENDING
+    theme.set_tone(label, "alarm" if status == C.BAD else "warn")
     box.addWidget(label)
 
 
@@ -170,6 +184,7 @@ def refresh_menu(win) -> None:
 class RecordDialog(QDialog):
     """The record of one lot's verification."""
 
+    @dbguard.opening()
     def __init__(self, row: dict, previous: str = "", parent=None, today_: date | None = None):
         super().__init__(parent)
         self.setWindowTitle(f"Verifikacija lota – {row['name']}")
@@ -237,6 +252,7 @@ class RecordDialog(QDialog):
 class RequiredDialog(QDialog):
     """„Zahteva verifikaciju lota”: one tick per antibody (Administrator)."""
 
+    @dbguard.opening()
     def __init__(self, db, user, parent=None):
         super().__init__(parent)
         self.db, self.user = db, user
@@ -271,6 +287,7 @@ class RequiredDialog(QDialog):
 class LotChecksDialog(QDialog):
     """The lots: by default those waiting; „Svi lotovi” with a period for the Administrator's list and Excel."""
 
+    @dbguard.opening()
     def __init__(self, db, user, parent=None, today_: date | None = None):
         super().__init__(parent)
         self.db, self.user, self.today = db, user, today_ or date.today()
@@ -362,7 +379,7 @@ class LotChecksDialog(QDialog):
             for c, text in enumerate(cells):
                 it = QTableWidgetItem(text)
                 if c == 3 and r["status"] in TONE and (r["required"] or r["status"] in (C.BAD, C.OK)):
-                    theme.set_item_tone(it, TONE[r["status"]])
+                    theme.set_item_tone(it, TONE.get(r["status"]))
                 self.table.setItem(i, c, it)
         self._buttons()
 
@@ -406,6 +423,7 @@ class LotChecksDialog(QDialog):
                 self.table.selectRow(i)
                 return
 
+    @dbguard.guard(text=dbguard.AWAY_SAVE)
     def enter(self) -> None:
         r = self.selected()
         if not r:
@@ -419,6 +437,7 @@ class LotChecksDialog(QDialog):
         self.reload()
         self._select(r["antibody_id"], r["lot"])
 
+    @dbguard.guard(text=dbguard.AWAY_SAVE)
     def confirm(self) -> None:
         r = self.selected()
         if not r or not C.may_confirm(self.user, r):
@@ -433,6 +452,7 @@ class LotChecksDialog(QDialog):
         self.reload()
         self._select(r["antibody_id"], r["lot"])
 
+    @dbguard.guard()
     def rules(self) -> None:
         d = RequiredDialog(self.db, self.user, self)
         if d.exec():

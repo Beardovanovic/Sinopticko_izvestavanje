@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComb
 from .. import logbook as LB
 from .. import storage
 from .. import xlsx_out
+from . import dbguard
 
 DB_AWAY = "Baza podataka trenutno nije dostupna. Pokušajte ponovo za trenutak."
 CASE_COLUMNS = ["Datum", "Broj slučaja", "Organski sistem", "Vrsta", "Makroskopski opis", "Izmene specijaliste"]
@@ -147,8 +148,9 @@ class LogbookWindow(QDialog):
         self.b_pdf.setVisible(printing)
         self.fill_residents()
         self.who.currentIndexChanged.connect(lambda _i: self.reload())
-        self.date_from.dateChanged.connect(lambda _d: self.reload())
-        self.date_to.dateChanged.connect(lambda _d: self.reload())
+        self._dates = dbguard.Debounce(self, self.reload)    # SU1: one read after the date stops changing
+        self.date_from.dateChanged.connect(self._dates)
+        self.date_to.dateChanged.connect(self._dates)
         self.resize(1100, 720)
         self.reload()
 
@@ -172,6 +174,9 @@ class LogbookWindow(QDialog):
         return self.who.currentData()
 
     def reload(self) -> None:
+        dates = getattr(self, "_dates", None)
+        if dates is not None and dates.pending:
+            dates.timer.stop()                               # this read is the one the date change waited for
         name = self.username()
         self.book = None
         if not name:
@@ -268,6 +273,7 @@ class LogbookWindow(QDialog):
         who = getattr(self.user, "display", "") if self.user is not None else ""
         return LB.print_html(self.book, who)
 
+    @dbguard.guard(LB.TITLE)
     def print_page(self) -> None:
         if not self.book or not LB.may_print(self.user):
             return

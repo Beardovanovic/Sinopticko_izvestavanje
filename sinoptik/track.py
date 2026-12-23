@@ -22,7 +22,9 @@ in the archive counts as the last station.
 
 „Nije viđeno”: items with at least one scan whose last scan is older than the Administrator's number of hours
 (UNSEEN_KEY, default 48), whose last station is not the last one of the list, and that were not filed in the archive
-after it.
+after it. v0.156.0 (TR1): an item also leaves the list when the technician or the Administrator marks it
+„Provereno” with a short note (track_checked, append-only, name and time; it shows in the timeline); a new scan puts
+it back under the usual rule. The list is read from track_latest (the last scan of each item, kept by a trigger).
 
 Rights: the laboratory technician and the Administrator scan (lab_work); doctors read the timeline in the archive's
 lookup; the Administrator edits stations and the number of hours (manage). No patient names: only PH numbers.
@@ -47,13 +49,16 @@ CASE = "slucaj"
 KINDS = {CASE: "Slučaj", A.BLOCK: "Kalup", A.SLIDE: "Pločica"}
 STARTER = ("Prijem", "Makroskopija", "Kalupljenje", "Sečenje", "Bojenje", "Predato patologu")
 SEEDED_KEY = "track_seeded"
+LATEST_KEY = "track_latest_filled"  # v0.156.0: track_latest was filled once from the history
 PC_KEY = "track_station:"           # + host name: the station of that PC
 UNSEEN_KEY = "track_unseen_hours"
+MAX_NOTE = 300                      # „Provereno”: the note
 DEFAULT_HOURS, MIN_HOURS, MAX_HOURS = 48, 1, 24 * 30
 MAX_NAME = 40
 
 # what an event of the timeline is
 EV_SCAN, EV_LABEL, EV_GROSS, EV_LAB, EV_ARCHIVE = "scan", "label", "gross", "lab", "archive"
+EV_CHECK = "checked"                # v0.156.0: „Provereno” of an item of „Nije viđeno”
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS track_stations (
@@ -91,12 +96,52 @@ CREATE TABLE IF NOT EXISTS track_log (
     host      TEXT,
     text      TEXT NOT NULL
 );
+-- the last scan of each item (v0.156.0, TR1): kept by the trigger below at every scan of every PC, filled once from
+-- the history; „Nije viđeno” reads this instead of grouping every scan ever
+CREATE TABLE IF NOT EXISTS track_latest (
+    case_number  TEXT NOT NULL,
+    kind         TEXT NOT NULL,
+    mark         TEXT NOT NULL DEFAULT '',
+    slide        INTEGER NOT NULL DEFAULT 0,
+    scan_id      INTEGER NOT NULL,
+    station_id   INTEGER,
+    at           TEXT NOT NULL,
+    PRIMARY KEY (case_number, kind, mark, slide)
+);
+CREATE INDEX IF NOT EXISTS idx_track_latest_station_at ON track_latest(station_id, at);
+CREATE TRIGGER IF NOT EXISTS track_scans_latest AFTER INSERT ON track_scans BEGIN
+    INSERT INTO track_latest (case_number, kind, mark, slide, scan_id, station_id, at)
+        VALUES (NEW.case_number, NEW.kind, COALESCE(NEW.mark, ''), COALESCE(NEW.slide, 0), NEW.id, NEW.station_id,
+                NEW.at)
+        ON CONFLICT (case_number, kind, mark, slide) DO UPDATE SET scan_id = excluded.scan_id,
+            station_id = excluded.station_id, at = excluded.at WHERE excluded.scan_id > track_latest.scan_id;
+END;
+-- „Provereno” (v0.156.0, TR1): the technician or the Administrator checked an item of „Nije viđeno” – append-only,
+-- with the note, name and time; it takes the item off the list until it is scanned again
+CREATE TABLE IF NOT EXISTS track_checked (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    case_number  TEXT NOT NULL,
+    kind         TEXT NOT NULL,
+    mark         TEXT NOT NULL DEFAULT '',
+    slide        INTEGER NOT NULL DEFAULT 0,
+    scan_id      INTEGER NOT NULL,               -- the item's last scan when it was checked
+    note         TEXT NOT NULL,
+    at           TEXT NOT NULL,
+    username     TEXT,
+    user_name    TEXT,
+    host         TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_track_checked_item ON track_checked(case_number, kind, mark, slide, scan_id);
+CREATE TRIGGER IF NOT EXISTS track_checked_no_update BEFORE UPDATE ON track_checked
+    BEGIN SELECT RAISE(ABORT, 'track_checked is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS track_checked_no_delete BEFORE DELETE ON track_checked
+    BEGIN SELECT RAISE(ABORT, 'track_checked is append-only'); END;
 CREATE TRIGGER IF NOT EXISTS track_log_no_update BEFORE UPDATE ON track_log
     BEGIN SELECT RAISE(ABORT, 'track_log is append-only'); END;
 CREATE TRIGGER IF NOT EXISTS track_log_no_delete BEFORE DELETE ON track_log
     BEGIN SELECT RAISE(ABORT, 'track_log is append-only'); END;
 """
-LIVE_TABLES = ("track_stations", "track_scans")
+LIVE_TABLES = ("track_stations", "track_scans", "track_checked")
 
 
 class TrackError(Exception):
@@ -128,6 +173,16 @@ def create(conn) -> None:
                 conn.executemany("INSERT INTO track_stations (name, sort, created_at) VALUES (?,?,?)",
                                  [(n, i, now) for i, n in enumerate(STARTER)])
             _set(conn, SEEDED_KEY, "1")
+    if _setting(conn, LATEST_KEY) is None:
+        with conn:                                   # once: the last scan of every item scanned before v0.156.0
+            conn.execute("INSERT INTO track_latest (case_number, kind, mark, slide, scan_id, station_id, at)"
+                         " SELECT s.case_number, s.kind, COALESCE(s.mark, ''), COALESCE(s.slide, 0), s.id,"
+                         " s.station_id, s.at FROM track_scans s JOIN (SELECT MAX(id) AS last FROM track_scans"
+                         " GROUP BY case_number, kind, COALESCE(mark, ''), COALESCE(slide, 0)) m ON m.last = s.id"
+                         " WHERE true ON CONFLICT (case_number, kind, mark, slide) DO UPDATE SET"
+                         " scan_id = excluded.scan_id, station_id = excluded.station_id, at = excluded.at"
+                         " WHERE excluded.scan_id > track_latest.scan_id")
+            _set(conn, LATEST_KEY, "1")
 
 
 def _setting(conn, key: str) -> str | None:
@@ -396,6 +451,10 @@ def _events(conn, nums: list[str]) -> list[tuple[Item, dict]]:
         out.append((_item_of(r), {"at": r["at"], "kind": EV_SCAN, "where": r["station"],
                                   "text": "Skenirano" + (" (upisano ručno)" if r["manual"] else ""),
                                   "who": r["user_name"] or r["username"] or ""}))
+    for r in conn.execute(f"SELECT * FROM track_checked WHERE case_number IN ({q}) ORDER BY id", tuple(nums)):
+        out.append((_item_of(r), {"at": r["at"], "kind": EV_CHECK, "where": "Provereno",
+                                  "text": f"Provereno (nije viđeno): {r['note']}",
+                                  "who": r["user_name"] or r["username"] or ""}))
     if _has_table(conn, "label_prints"):
         from .labels import SLIDE as LABEL_SLIDE
         for r in conn.execute(f"SELECT * FROM label_prints WHERE number IN ({q})", tuple(nums)):
@@ -486,26 +545,93 @@ def timeline(conn, case_text: str) -> list[dict]:
 
 
 # ---------------------------------------------------------------- „Nije viđeno”
+# v0.156.0 (TR1): one statement over track_latest (the last scan of each item, kept by a trigger) instead of grouping
+# every scan ever and two look-ups per row; only items whose last scan is at a station other than the last one are
+# read (index on station and time), and an item leaves the list when it is scanned again, filed in or lent from the
+# archive since, or checked („Provereno”, with a note) by the technician or the Administrator.
+_OPEN_SQL = """
+FROM track_latest l
+WHERE (l.station_id IS NULL OR l.station_id IN (SELECT id FROM track_stations WHERE id IS NOT :final))
+  AND l.at {cmp} :limit
+  AND NOT EXISTS (SELECT 1 FROM track_checked c WHERE c.case_number = l.case_number AND c.kind = l.kind
+                  AND c.mark = l.mark AND c.slide = l.slide AND c.scan_id >= l.scan_id)
+  AND (l.kind = 'slucaj' OR NOT EXISTS (
+        SELECT 1 FROM archive_items ai WHERE ai.case_number = l.case_number AND ai.kind = l.kind
+          AND ai.mark = l.mark AND ai.slide = l.slide
+          AND (COALESCE(ai.filed_at, '') >= l.at
+               OR EXISTS (SELECT 1 FROM archive_loan_items li JOIN archive_loans lo ON lo.id = li.loan_id
+                          WHERE li.item_id = ai.id AND li.outcome IS NULL))))
+"""
+
+
+def _open_args(conn, now: datetime, hours: int) -> dict:
+    final = final_station(conn)
+    return {"final": final["id"] if final else None,
+            "limit": (now - timedelta(hours=hours)).isoformat(timespec="seconds")}
+
+
 def unseen(conn, now: datetime | None = None, hours: int | None = None) -> list[dict]:
-    """Scanned items whose last scan is older than `hours`, not at the last station, not filed in the archive since:
-    [{item, station, at, hours}] oldest first."""
+    """Scanned items whose last scan is older than `hours`, not at the last station, not filed in the archive since,
+    not checked since: [{item, station, at, hours, who}] oldest first."""
     now = now or datetime.now()
     hours = hours or unseen_hours(conn)
-    limit = (now - timedelta(hours=hours)).isoformat(timespec="seconds")
-    final = final_station(conn)
-    rows = conn.execute("SELECT s.* FROM track_scans s JOIN (SELECT case_number, kind, mark, slide, MAX(id) AS last"
-                        " FROM track_scans GROUP BY case_number, kind, mark, slide) m ON m.last = s.id"
-                        " WHERE s.at < ? ORDER BY s.at", (limit,))
+    rows = conn.execute("SELECT s.*, l.mark AS lmark, l.slide AS lslide FROM (SELECT l.scan_id "
+                        + _OPEN_SQL.format(cmp="<") + ") o JOIN track_latest l ON l.scan_id = o.scan_id"
+                        " JOIN track_scans s ON s.id = o.scan_id ORDER BY s.at, s.id", _open_args(conn, now, hours))
     out = []
     for r in rows:
-        if final is not None and r["station_id"] == final["id"]:
-            continue
-        it = _item_of(r)
-        if it.kind != CASE:
-            row = A.find_item(conn, A.Entry(it.case, it.kind, it.mark, it.slide))
-            if row is not None and ((row["filed_at"] or "") >= r["at"] or A._open_loan_item(conn, row["id"])):
-                continue                               # filed in the archive since, or lent from it
+        it = Item(r["case_number"], r["kind"], r["lmark"], r["lslide"])
         age = (now - datetime.fromisoformat(r["at"])).total_seconds() / 3600
         out.append({"item": it, "station": r["station"], "at": r["at"], "hours": int(age),
                     "who": r["user_name"] or r["username"] or ""})
     return out
+
+
+def unseen_count(conn, now: datetime | None = None, hours: int | None = None) -> int:
+    """len(unseen(...)) in one short statement (the board's counter)."""
+    now = now or datetime.now()
+    hours = hours or unseen_hours(conn)
+    return conn.execute("SELECT COUNT(*) " + _OPEN_SQL.format(cmp="<"), _open_args(conn, now, hours)).fetchone()[0]
+
+
+def next_due(conn, now: datetime | None = None, hours: int | None = None) -> datetime | None:
+    """When the next item not yet on the list would reach it if nothing happens to it (None: no such item)."""
+    now = now or datetime.now()
+    hours = hours or unseen_hours(conn)
+    r = conn.execute("SELECT MIN(l.at) " + _OPEN_SQL.format(cmp=">="), _open_args(conn, now, hours)).fetchone()
+    if not r or not r[0]:
+        return None
+    try:
+        return datetime.fromisoformat(r[0]) + timedelta(hours=hours)
+    except ValueError:
+        return None
+
+
+def unseen_state(conn) -> tuple:
+    """A cheap fingerprint of everything that can change the list besides the time (one statement, read by
+    the board instead of counting every minute): the last scan, check and archive change, the hours, the stations."""
+    return tuple(conn.execute(
+        "SELECT (SELECT MAX(id) FROM track_scans), (SELECT MAX(id) FROM track_checked),"
+        " (SELECT MAX(id) FROM archive_log), (SELECT COUNT(*) || ':' || COALESCE(MAX(id), 0) FROM archive_items),"
+        " (SELECT group_concat(id || '.' || active || '.' || sort) FROM track_stations),"
+        " (SELECT value FROM settings WHERE key = ?)", (UNSEEN_KEY,)).fetchone())
+
+
+def mark_checked(conn, user, it: Item, note: str, host: str | None = None) -> dict:
+    """„Provereno”: the technician or the Administrator checked an item of „Nije viđeno” (a short note is required);
+    stored with name and time, append-only. The item leaves the list until it is scanned again. Raises TrackError."""
+    _need_scan(user)
+    note = " ".join(str(note or "").split())[:MAX_NOTE]
+    if not note:
+        raise TrackError("Upišite kratku napomenu: šta je provereno.")
+    last = conn.execute("SELECT scan_id FROM track_latest WHERE case_number=? AND kind=? AND mark=? AND slide=?",
+                        (it.case, it.kind, it.mark or "", it.slide or 0)).fetchone()
+    if last is None:
+        raise TrackError(f"{it.text()} nije skenirano: nema šta da se proveri.")
+    username, name = _uname(user)
+    with conn:
+        rid = conn.execute("INSERT INTO track_checked (case_number, kind, mark, slide, scan_id, note, at, username,"
+                           " user_name, host) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                           (it.case, it.kind, it.mark or "", it.slide or 0, last[0], note, _now(), username, name,
+                            host or host_name())).lastrowid
+    return dict(conn.execute("SELECT * FROM track_checked WHERE id=?", (rid,)).fetchone())

@@ -20,18 +20,25 @@ The Administrator switches markers on and off (all on by default) and may give a
 (empty by default); a period outside it is marked, nothing is ever blocked. Settings: table positivity_settings (no
 schema bump – CREATE TABLE IF NOT EXISTS, a live-refresh trigger in live.py).
 
+PO1 (v0.156.0): the results of every signed case are kept in memory after the first reading; triggers on cases,
+addenda and case_values note each signed case whose rows changed (table positivity_changes, no schema bump), and
+the next reading re-reads only those cases – the results are exactly those of a whole reading.
+
 No Qt in this module.
 """
 from __future__ import annotations
 
+import copy
 import json
 import re
+import secrets
 import statistics
+import threading
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 
 from . import ihc as IHC
-from . import xlsx_out
+from . import storage, xlsx_out
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS positivity_settings (
@@ -47,8 +54,49 @@ CREATE TABLE IF NOT EXISTS positivity_settings (
 IHC_KEY = "_ihc"                          # case_sections.IHC_KEY (not imported: that module needs the protocols)
 
 
+# PO1: the signed cases whose rows changed since a reading (one row per case, the newest change number)
+CHANGES_SCHEMA = """
+CREATE TABLE IF NOT EXISTS positivity_changes (
+    case_id  INTEGER PRIMARY KEY,
+    seq      INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_positivity_changes_seq ON positivity_changes(seq);
+"""
+TOKEN_KEY = "positivity_db_token"        # settings: tells two databases apart in the memory of the results
+
+
+def _mark(case_id: str) -> str:
+    return ("INSERT OR REPLACE INTO positivity_changes(case_id, seq) VALUES (" + case_id
+            + ", (SELECT COALESCE(MAX(seq), 0) + 1 FROM positivity_changes));")
+
+
+_FINAL_CASE = "EXISTS (SELECT 1 FROM cases WHERE id = {0}.case_id AND status = 'final')"
+CHANGE_TRIGGERS = (
+    ("positivity_cases_ins", "AFTER INSERT ON cases", "NEW.status = 'final'", _mark("NEW.id")),
+    ("positivity_cases_upd", "AFTER UPDATE ON cases", "OLD.status = 'final' OR NEW.status = 'final'",
+     _mark("NEW.id")),
+    ("positivity_cases_del", "AFTER DELETE ON cases", "OLD.status = 'final'", _mark("OLD.id")),
+    ("positivity_addenda_ins", "AFTER INSERT ON addenda", None, _mark("NEW.case_id")),
+    ("positivity_addenda_upd", "AFTER UPDATE ON addenda", None, _mark("OLD.case_id") + _mark("NEW.case_id")),
+    ("positivity_addenda_del", "AFTER DELETE ON addenda", None, _mark("OLD.case_id")),
+    ("positivity_values_ins", "AFTER INSERT ON case_values", _FINAL_CASE.format("NEW"), _mark("NEW.case_id")),
+    ("positivity_values_upd", "AFTER UPDATE ON case_values",
+     _FINAL_CASE.format("OLD") + " OR " + _FINAL_CASE.format("NEW"), _mark("OLD.case_id") + _mark("NEW.case_id")),
+    ("positivity_values_del", "AFTER DELETE ON case_values", _FINAL_CASE.format("OLD"), _mark("OLD.case_id")),
+)
+
+
 def create(conn) -> None:
     conn.executescript(SCHEMA)
+    tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    if not {"cases", "addenda", "case_values", "settings"} <= tables:
+        return
+    conn.executescript(CHANGES_SCHEMA)
+    for name, on, when, body in CHANGE_TRIGGERS:
+        conn.execute(f"CREATE TRIGGER IF NOT EXISTS {name} {on}" + (f" WHEN {when}" if when else "")
+                     + f" BEGIN {body} END")
+    conn.execute("INSERT OR IGNORE INTO settings(key, value) VALUES (?, ?)", (TOKEN_KEY, secrets.token_hex(8)))
+    conn.commit()
 
 
 # ---------------------------------------------------------------- categories and bands
@@ -474,7 +522,15 @@ def _day(iso) -> str:
     return str(iso or "")[:10]
 
 
-def _protocol_facts(conn) -> list[Fact]:
+CHUNK = 500
+
+
+def _chunks(ids) -> list[list[int]]:
+    ids = sorted(ids)
+    return [ids[i:i + CHUNK] for i in range(0, len(ids), CHUNK)]
+
+
+def _protocol_facts(conn, ids=None) -> list[Fact]:
     index: dict[tuple, list[tuple[Marker, Src]]] = {}
     for m in MARKERS:
         for s in m.sources:
@@ -483,13 +539,22 @@ def _protocol_facts(conn) -> list[Fact]:
     if not index:
         return []
     items = sorted({k[1] for k in index})
-    added = {(r[0], r[1]): r[2] for r in conn.execute(
-        "SELECT case_id, protocol_id, MIN(created_at) FROM addenda WHERE protocol_id IS NOT NULL GROUP BY 1, 2")}
-    out = []
+    q_added = ("SELECT case_id, protocol_id, MIN(created_at) FROM addenda WHERE protocol_id IS NOT NULL{} GROUP BY 1, 2")
     q = ("SELECT c.id, c.protocol_id AS cp, c.finalized_at, v.protocol_id AS vp, v.item_id, v.code, v.num, v.text"
          " FROM case_values v JOIN cases c ON c.id = v.case_id WHERE c.status = 'final' AND v.item_id IN ("
-         + ",".join("?" * len(items)) + ")")
-    for r in conn.execute(q, items):
+         + ",".join("?" * len(items)) + "){}")
+    if ids is None:
+        added = {(r[0], r[1]): r[2] for r in conn.execute(q_added.format(""))}
+        rows = list(conn.execute(q.format(""), items))
+    else:
+        added, rows = {}, []
+        for part in _chunks(ids):
+            marks = ",".join("?" * len(part))
+            added.update({(r[0], r[1]): r[2] for r in conn.execute(
+                q_added.format(f" AND case_id IN ({marks})"), part)})
+            rows += conn.execute(q.format(f" AND v.case_id IN ({marks})"), items + part).fetchall()
+    out = []
+    for r in rows:
         for m, s in index.get((r[3], r[4]), ()):
             if not _site_ok(s, r[1]):
                 continue
@@ -561,15 +626,23 @@ def _row_cat(m: Marker, row: dict):
     return None
 
 
-def _ihc_rows(conn):
-    """(case_id, case protocol, day, row) of every result row of signed cases and of signed addenda."""
-    for c in conn.execute("SELECT id, protocol_id, finalized_at, answers FROM cases WHERE status = 'final'"
-                          " AND instr(answers, '\"_ihc\"') > 0"):
-        yield from _rows_of(c[0], c[1], c[2], c[3])
-    for a in conn.execute("SELECT a.case_id, c.protocol_id, a.created_at, a.answers FROM addenda a"
-                          " JOIN cases c ON c.id = a.case_id WHERE a.answers IS NOT NULL"
-                          " AND instr(a.answers, '\"_ihc\"') > 0"):
-        yield from _rows_of(a[0], a[1], a[2], a[3])
+def _ihc_rows(conn, ids=None):
+    """(case_id, case protocol, day, row) of every result row of signed cases and of signed addenda (only of the
+    cases `ids` when given)."""
+    q_cases = ("SELECT id, protocol_id, finalized_at, answers FROM cases WHERE status = 'final'"
+               " AND instr(answers, '\"_ihc\"') > 0{}")
+    q_addenda = ("SELECT a.case_id, c.protocol_id, a.created_at, a.answers FROM addenda a"
+                 " JOIN cases c ON c.id = a.case_id WHERE a.answers IS NOT NULL"
+                 " AND instr(a.answers, '\"_ihc\"') > 0{}")
+    parts = [None] if ids is None else _chunks(ids)
+    for part in parts:
+        where = "" if part is None else f" AND id IN ({','.join('?' * len(part))})"
+        for c in conn.execute(q_cases.format(where), part or ()):
+            yield from _rows_of(c[0], c[1], c[2], c[3])
+    for part in parts:
+        where = "" if part is None else f" AND a.case_id IN ({','.join('?' * len(part))})"
+        for a in conn.execute(q_addenda.format(where), part or ()):
+            yield from _rows_of(a[0], a[1], a[2], a[3])
 
 
 def _rows_of(case_id, protocol_id, at, blob):
@@ -583,11 +656,11 @@ def _rows_of(case_id, protocol_id, at, blob):
             yield case_id, protocol_id, _day(at), row
 
 
-def _row_facts(conn, conf: dict) -> list[Fact]:
+def _row_facts(conn, conf: dict, ids=None) -> list[Fact]:
     with_rows = [m for m in MARKERS if m.rows is not None]
     matchers = {m.key: _names(m, conf.get(m.key, {}).get("aliases", "")) for m in with_rows}
     out = []
-    for case_id, protocol_id, day, row in _ihc_rows(conn):
+    for case_id, protocol_id, day, row in _ihc_rows(conn, ids):
         name = row.get("antibody") or ""
         for m in with_rows:
             if not _site_ok(m.rows, protocol_id) or not matchers[m.key](name):
@@ -608,23 +681,101 @@ def _pick(facts: list[Fact]) -> Fact:
     return max(facts, key=lambda f: (f.rank, f.day))
 
 
-def results(conn, conf: dict | None = None) -> dict[str, dict[int, Fact]]:
-    """{marker key: {case_id: Fact}} of every signed case, combined markers included."""
-    conf = conf if conf is not None else settings(conn)
-    grouped: dict[tuple, list[Fact]] = {}
-    for f in _protocol_facts(conn) + _row_facts(conn, conf):
-        grouped.setdefault((f.marker, f.case_id), []).append(f)
+def _facts_by_case(conn, conf: dict, ids=None) -> dict[int, list[Fact]]:
+    by_case: dict[int, list[Fact]] = {}
+    for f in _protocol_facts(conn, ids) + _row_facts(conn, conf, ids):
+        by_case.setdefault(f.case_id, []).append(f)
+    return by_case
+
+
+def _put(out: dict[str, dict[int, Fact]], cid: int, facts: list[Fact]) -> None:
+    grouped: dict[str, list[Fact]] = {}
+    for f in facts:
+        grouped.setdefault(f.marker, []).append(f)
+    for key, fs in grouped.items():
+        out[key][cid] = _pick(fs)
+
+
+def _build(by_case: dict[int, list[Fact]]) -> dict[str, dict[int, Fact]]:
     out: dict[str, dict[int, Fact]] = {m.key: {} for m in MARKERS}
-    for (key, cid), facts in grouped.items():
-        out[key][cid] = _pick(facts)
+    for cid, facts in by_case.items():
+        _put(out, cid, facts)
     _derive(out)
     return out
 
 
-def _derive(out: dict[str, dict[int, Fact]]) -> None:
+@dataclass
+class _Memory:
+    conf: dict
+    seq: int
+    by_case: dict
+    out: dict
+
+
+_MEMORY: dict[tuple, _Memory] = {}
+_MEMORY_LOCK = threading.Lock()
+_MEMORY_MAX = 4                     # databases kept in memory at once (the department's, an import's source …)
+
+
+def _memory_key(conn) -> tuple[tuple, int] | None:
+    """((file, token) of the database, its newest change number), or None when it has no change table (then every reading is whole)."""
+    try:
+        tok = conn.execute("SELECT value FROM settings WHERE key=?", (TOKEN_KEY,)).fetchone()
+        top = conn.execute("SELECT MAX(seq) FROM positivity_changes").fetchone()
+        path = next((r[2] for r in conn.execute("PRAGMA database_list") if r[1] == "main"), "")
+    except storage.Errors:
+        return None
+    if not tok:
+        return None
+    return (path or "", tok[0]), (top[0] or 0)
+
+
+def _copy(out: dict[str, dict[int, Fact]]) -> dict[str, dict[int, Fact]]:
+    return {k: dict(v) for k, v in out.items()}
+
+
+def results(conn, conf: dict | None = None, case_ids=None) -> dict[str, dict[int, Fact]]:
+    """{marker key: {case_id: Fact}} of every signed case (only of `case_ids` when given), combined markers
+    included. PO1: a whole reading is kept in memory per database; a later call re-reads only the signed cases
+    noted in positivity_changes since then (or everything after a change of the settings)."""
+    conf = conf if conf is not None else settings(conn)
+    if case_ids is not None:
+        return _build(_facts_by_case(conn, conf, set(case_ids)))
+    got = _memory_key(conn)
+    if got is None:
+        return _build(_facts_by_case(conn, conf))
+    key, top = got
+    with _MEMORY_LOCK:
+        mem = _MEMORY.get(key)
+        if mem is None or mem.conf != conf or top < mem.seq:
+            by_case = _facts_by_case(conn, conf)
+            mem = _Memory(copy.deepcopy(conf), top, by_case, _build(by_case))
+            _MEMORY.pop(key, None)
+            while len(_MEMORY) >= _MEMORY_MAX:
+                _MEMORY.pop(next(iter(_MEMORY)))
+            _MEMORY[key] = mem
+        elif top > mem.seq:
+            changed = {r[0] for r in conn.execute("SELECT case_id FROM positivity_changes WHERE seq > ?", (mem.seq,))}
+            fresh = _facts_by_case(conn, conf, changed)
+            for cid in changed:
+                for v in mem.out.values():
+                    v.pop(cid, None)
+                mem.by_case.pop(cid, None)
+                if cid in fresh:
+                    mem.by_case[cid] = fresh[cid]
+                    _put(mem.out, cid, fresh[cid])
+            _derive(mem.out, changed)
+            mem.seq = top
+        return _copy(mem.out)
+
+
+def _derive(out: dict[str, dict[int, Fact]], only=None) -> None:
+    """The combined markers; of the cases `only` when given (their old combined results already taken out)."""
+    def chosen(cids):
+        return cids if only is None else cids & set(only)
     # MMR together
     proteins = ("mlh1", "pms2", "msh2", "msh6")
-    for cid in set().union(*(out[p].keys() for p in proteins)):
+    for cid in chosen(set().union(*(out[p].keys() for p in proteins))):
         fs = [out[p].get(cid) for p in proteins]
         got = [f for f in fs if f is not None]
         cats = [f.cat for f in got]
@@ -639,7 +790,8 @@ def _derive(out: dict[str, dict[int, Fact]]) -> None:
         f0 = max(got, key=lambda f: f.day)
         out["mmr_any"][cid] = Fact(cid, "mmr_any", cat, f0.day, f0.protocol, f0.source)
     # HER2 categories of the breast
-    for cid, f in out["her2_breast"].items():
+    for cid in chosen(set(out["her2_breast"])):
+        f = out["her2_breast"][cid]
         ish = out["her2_ish_breast"].get(cid)
         ish_cat = ish.cat if ish else None
         cat = {"3+": "positive", "1+": "low", "ultralow": "ultralow", "0": "null", "0x": "zero_unsplit",
@@ -651,7 +803,7 @@ def _derive(out: dict[str, dict[int, Fact]]) -> None:
         day = max(f.day, ish.day) if ish and ish_cat in ("pos", "neg") else f.day
         out["her2_status_breast"][cid] = Fact(cid, "her2_status_breast", cat, day, f.protocol, f.source)
     # MYC + BCL2
-    for cid in set(out["myc_dlbcl"]) | set(out["bcl2_dlbcl"]):
+    for cid in chosen(set(out["myc_dlbcl"]) | set(out["bcl2_dlbcl"])):
         myc, bcl2 = out["myc_dlbcl"].get(cid), out["bcl2_dlbcl"].get(cid)
         if myc is None or bcl2 is None:
             continue

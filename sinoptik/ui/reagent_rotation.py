@@ -25,6 +25,7 @@ from .. import reagent_rotation as R
 from .. import storage
 from .. import xlsx_out
 from . import theme
+from . import dbguard
 
 ENTRY = "Rotacija reagenasa"
 CHECK_MS = 30_000             # the database is read at most this often (one MAX(id))
@@ -128,6 +129,7 @@ def _buttons(dlg, ok_text: str) -> QDialogButtonBox:
 class RunDialog(QDialog):
     """„Upiši ciklus”: date, program, cassettes; the cassettes of the day only as a suggestion."""
 
+    @dbguard.opening()
     def __init__(self, processor: str, programs: list[str], suggestion: int | None, parent=None):
         super().__init__(parent)
         self.setWindowTitle(f"Ciklus – {processor}")
@@ -161,6 +163,7 @@ class RunDialog(QDialog):
 class ReagentDialog(QDialog):
     """„Zamenjen reagens” of one station, or „Rotacija” of a group: lot and expiry of the fresh reagent."""
 
+    @dbguard.opening()
     def __init__(self, title: str, text: str, groups: list[str] | None = None, group: str | None = None,
                  explain=None, parent=None):
         super().__init__(parent)
@@ -243,6 +246,7 @@ class StationDialog(QDialog):
 class StationsDialog(QDialog):
     """„Stanice i granice…” of one processor (Administrator)."""
 
+    @dbguard.opening()
     def __init__(self, db, user, device: dict, parent=None):
         super().__init__(parent)
         self.db, self.user, self.device = db, user, device
@@ -279,6 +283,7 @@ class StationsDialog(QDialog):
         self.resize(720, 460)
         self.load()
 
+    @dbguard.guard()
     def load(self) -> None:
         self.rows = R.stations(self.db.conn, self.device["id"], active_only=False)
         self.rows.sort(key=lambda s: (not s["active"], s["number"], s["id"]))
@@ -344,6 +349,7 @@ class StationsDialog(QDialog):
 class RotationDialog(QDialog):
     """„Rotacija reagenasa procesora”."""
 
+    @dbguard.opening()
     def __init__(self, db, user, parent=None, device_id: int | None = None):
         super().__init__(parent)
         self.db, self.user = db, user
@@ -481,7 +487,7 @@ class RotationDialog(QDialog):
         for i, (row, s) in enumerate(zip(rows, self.state)):
             for j, v in enumerate(row):
                 it = QTableWidgetItem(str(v))
-                theme.set_item_tone(it, TONES[s["status"]])
+                theme.set_item_tone(it, TONES.get(s.get("status")))    # TH2: an unknown status has no colour
                 self.table.setItem(i, j, it)
         self.table.resizeColumnsToContents()
         hrows = R.history_rows(self.hist)
@@ -507,6 +513,7 @@ class RotationDialog(QDialog):
         rows = {i.row() for i in self.history.selectedItems()}
         return self.hist[rows.pop()] if len(rows) == 1 else None
 
+    @dbguard.quietly("rotacija reagenasa")
     def _sync(self) -> None:
         book = R.may_book(self.user) and self.device_id() is not None
         s = self.selected_station()
@@ -547,6 +554,7 @@ class RotationDialog(QDialog):
             if self._try("Ciklus", lambda: R.book_run(self.db.conn, did, self.user, **d.values())):
                 break
 
+    @dbguard.guard(text=dbguard.AWAY_SAVE)
     def change(self) -> None:
         s = self.selected_station()
         if s is None:
@@ -566,6 +574,7 @@ class RotationDialog(QDialog):
                 f"ostale boce se pomeraju za jednu stanicu napred sa svojim brojanjem, a stanica "
                 f"{members[-1]['number']} dobija svež reagens.")
 
+    @dbguard.guard(text=dbguard.AWAY_SAVE)
     def rotate(self) -> None:
         did = self.device_id()
         groups = R.groups(self.db.conn, did) if did is not None else []
@@ -580,6 +589,7 @@ class RotationDialog(QDialog):
             if self._try("Rotacija", lambda: R.rotate(self.db.conn, did, group, self.user, **v)):
                 break
 
+    @dbguard.guard(text=dbguard.AWAY_SAVE)
     def topup(self) -> None:
         s = self.selected_station()
         if s is None:
@@ -589,6 +599,7 @@ class RotationDialog(QDialog):
         if ok:
             self._try("Dopunjeno", lambda: R.topup(self.db.conn, s["id"], self.user, note))
 
+    @dbguard.guard(text=dbguard.AWAY_SAVE)
     def cancel_run(self) -> None:
         h = self.selected_history()
         if h is None or h["kind"] != "run" or h["cancelled"]:
@@ -628,6 +639,7 @@ class RotationDialog(QDialog):
         StationsDialog(self.db, self.user, device, self).exec()
         self.fill_processors(device["id"])
 
+    @dbguard.guard(text=dbguard.AWAY_SAVE)
     def edit_stations(self) -> None:
         did = self.device_id()
         if did is None:
@@ -638,6 +650,7 @@ class RotationDialog(QDialog):
         StationsDialog(self.db, self.user, device, self).exec()
         self.fill_processors(did)
 
+    @dbguard.guard()
     def export(self) -> None:
         did = self.device_id()
         if did is None:

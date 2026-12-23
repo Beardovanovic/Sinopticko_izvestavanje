@@ -77,6 +77,8 @@ CREATE TABLE IF NOT EXISTS lab_run_controls (
     at          TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_lab_run_controls_key ON lab_run_controls(run_id, akey);
+-- v0.156.0 (C46): the failed controls alone, so „Ponoviti” reads only the runs that failed, not every line ever
+CREATE INDEX IF NOT EXISTS idx_lab_run_controls_failed ON lab_run_controls(run_id) WHERE pos_ok = 0 OR neg_ok = 0;
 CREATE TABLE IF NOT EXISTS lab_he_controls (       -- 3c: the daily HE control of a stainer
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     day         TEXT NOT NULL,                 -- YYYY-MM-DD
@@ -293,12 +295,16 @@ def states(conn, order_ids) -> dict[tuple[int, int], str]:
 
 
 # ---------------------------------------------------------------- the window
-def runs(conn, date_from: str | None = None, date_to: str | None = None, lab: str | None = None) -> list[dict]:
+def runs(conn, date_from: str | None = None, date_to: str | None = None, lab: str | None = None,
+         run_id: int | None = None) -> list[dict]:
     """The runs of a period, newest first: {"id", "day", "tura", "stainer", …, "lines": [...], "controls":
     [{"akey", "antibody", "pos_ok", "neg_ok", "tissue", "comment", "by_name", "at", "state", "slides"}],
     "state"} – in Imunolab controls only for ER, PR, HER2 and PD-L1; a run without them has state None.
-    lab: imuno | histo → only that laboratory's runs; None → all."""
+    lab: imuno | histo → only that laboratory's runs; None → all. run_id (v0.156.0): only that run."""
     where, args = [], []
+    if run_id is not None:
+        where.append("id = ?")
+        args.append(int(run_id))
     if lab in (IMUNO, HISTO):
         where.append("lab = ?")
         args.append(lab)
@@ -373,7 +379,7 @@ def judge(conn, run_id: int, antibody: str, user, *, pos_ok=None, neg_ok=None, t
 
 def all_ok(conn, run_id: int, user, tissue: str = "") -> int:
     """„Sve kontrole u redu”: every control of the run not judged yet is in order. Returns how many were written."""
-    run = next((r for r in runs(conn) if r["id"] == run_id), None)
+    run = next(iter(runs(conn, run_id=run_id)), None)        # v0.156.0 (C46): that run, not every run
     if run is None:
         raise RunError("Tura bojenja više ne postoji.")
     _need(user, run["lab"])
@@ -396,19 +402,28 @@ def run_label(run: dict) -> str:
 
 def to_repeat(conn, lab: str | None = None) -> list[dict]:
     """Slides whose last run failed its control and that are not repeated yet („Ponoviti”), oldest first.
-    lab: imuno | histo → only that laboratory's runs."""
-    out = []
+    lab: imuno | histo → only that laboratory's runs.
+    v0.156.0 (C46): read from the failed controls (their own index) and their runs' lines that are still the last
+    line of their slide, in one statement – not every run line ever with three look-ups each."""
+    out, seen = [], set()
     for r in conn.execute("SELECT l.*, o.case_number, o.patient_id, o.block, o.num, o.status AS order_status,"
-                          " r.day, r.tura, r.stainer, r.stainer_id, r.lab FROM lab_run_lines l"
-                          " JOIN lab_runs r ON r.id = l.run_id LEFT JOIN lab_orders o ON o.id = l.order_id"
-                          + (" WHERE r.lab = ?" if lab in (IMUNO, HISTO) else "") + " ORDER BY l.id",
+                          " r.day, r.tura, r.stainer, r.stainer_id, r.lab, c.akey AS _akey"
+                          " FROM lab_run_controls c INDEXED BY idx_lab_run_controls_failed"
+                          " JOIN lab_runs r ON r.id = c.run_id JOIN lab_run_lines l ON l.run_id = c.run_id"
+                          " LEFT JOIN lab_orders o ON o.id = l.order_id"
+                          " WHERE (c.pos_ok = 0 OR c.neg_ok = 0)"
+                          + (" AND r.lab = ?" if lab in (IMUNO, HISTO) else "")
+                          + " AND NOT EXISTS (SELECT 1 FROM lab_run_lines l2 WHERE l2.order_id = l.order_id"
+                          " AND l2.n = l.n AND l2.id > l.id) ORDER BY l.id",
                           (lab,) if lab in (IMUNO, HISTO) else ()):
         line = dict(r)
-        if line["order_status"] in ("cancelled", "rejected"):
+        akey = line.pop("_akey")
+        if line["order_status"] in ("cancelled", "rejected") or line["id"] in seen:
             continue
-        last = _latest(conn, line["order_id"], line["n"])
-        if last is not None and last["id"] == line["id"] and _failed(conn, line):
-            out.append(line)
+        if _key(line["name"]) != akey or not _checked(line["lab"], line["name"]):
+            continue                                   # another antibody of the run failed, not this one
+        seen.add(line["id"])
+        out.append(line)
     return out
 
 

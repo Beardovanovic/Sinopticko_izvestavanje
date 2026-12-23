@@ -86,7 +86,7 @@ TOKENS: dict[str, dict[str, str]] = {
     DARK: {
         "window": "#1f2227", "base": "#2a2e35", "alt_base": "#30343c", "button": "#353a42",
         "text": "#e6e8eb", "text_soft": "#d6d9dd", "muted": "#a3adb9", "disabled": "#6f7782",
-        "border": "#3e444d", "border_strong": "#59606a", "edge": "#8c96a3",
+        "border": "#3e444d", "border_strong": "#59606a", "edge": "#949fac",
         "highlight": "#2f6db0", "highlight_text": "#ffffff", "link": "#86b6ff", "link_visited": "#c3a5f0",
         "tooltip_bg": "#353a42", "tooltip_text": "#e6e8eb",
         "accent": "#a5c8f0",
@@ -570,7 +570,7 @@ class _Style:
                     except TypeError:        # pragma: no cover – an option type without a copy constructor
                         return opt
                     pal = QPalette(opt.palette)
-                    pal.setColor(QPalette.Window, QColor(merged(DARK)["edge"]))
+                    pal.setColor(QPalette.Window, _edge_color())
                     o.palette = pal
                     return o
 
@@ -585,13 +585,35 @@ class _Style:
         return cls.cls(cls.base())
 
 
-def _ensure_style(app) -> None:
-    st = app.style()
-    if type(st).__name__ == "ThemeStyle":
+def _edge_color() -> QColor:
+    """The edge colour of the dark look, made once per look (TH2: the style asks for it at every drawing step)."""
+    key = _state["look"]
+    cached = _state.get("edge_color")
+    if cached is None or cached[0] != key:
+        cached = (key, QColor(merged(DARK)["edge"]))
+        _state["edge_color"] = cached
+    return cached[1]
+
+
+def _note_base_style(app) -> None:
+    """Remember, at the first look put on this application, whether it runs on Fusion. TH3: once a style sheet is set,
+    app.style() is Qt's style-sheet wrapper and no longer says its name, so it is asked before the first sheet."""
+    if _state.get("base_of") == id(app):
         return
-    if (st.name() or "").lower() != "fusion":    # the program always runs on Fusion (main.py)
+    st = app.style()
+    _state["base_of"] = id(app)
+    _state["fusion"] = type(st).__name__ == "ThemeStyle" or (st.name() or "").lower() == "fusion"
+    _state["styled"] = type(st).__name__ == "ThemeStyle"
+
+
+def _ensure_style(app) -> None:
+    """The dark look's style with visible edges (_Style), installed once on a Fusion application – also when the
+    program started light and the user switches to dark later (TH3)."""
+    _note_base_style(app)
+    if _state.get("styled") or not _state.get("fusion"):     # the program always runs on Fusion (main.py)
         return
     app.setStyle(_Style.make())
+    _state["styled"] = True
 
 
 def apply(m: str | None = None, app=None) -> str:
@@ -604,6 +626,7 @@ def apply(m: str | None = None, app=None) -> str:
     if app is None:
         return which
     _watch_system(app)
+    _note_base_style(app)
     if _state.get("shown") == (id(app), which, _state["look"]):   # already on screen: nothing to repaint
         return which
     _state["shown"] = (id(app), which, _state["look"])

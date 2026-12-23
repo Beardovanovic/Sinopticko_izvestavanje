@@ -31,7 +31,7 @@ import json
 import re
 import secrets
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from . import calculators, engine
@@ -73,8 +73,16 @@ class ResearchError(Exception):
     pass
 
 
+# PO1 (v0.156.0): the signed cases by signing time, with the protocol – the count of a period reads only this index
+FINAL_INDEX = ("CREATE INDEX IF NOT EXISTS idx_cases_final_at ON cases(finalized_at, protocol_id)"
+               " WHERE status = 'final'")
+
+
 def create(conn) -> None:
     conn.executescript(SCHEMA)
+    if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='cases'").fetchone():
+        conn.execute(FINAL_INDEX)
+        conn.commit()
 
 
 # ---------------------------------------------------------------- who
@@ -176,24 +184,33 @@ def _wanted_protocols(protocols: dict, f: Filters) -> set[str] | None:
     return None
 
 
+def _period(f: Filters) -> tuple[str, str]:
+    """[from, to) of finalized_at for the signing days of the filters (the same cases as substr(…, 1, 10) BETWEEN
+    start AND end, but along idx_cases_final_at)."""
+    if f.end < f.start:
+        f.start, f.end = f.end, f.start
+    return f.start.isoformat(), (f.end + timedelta(days=1)).isoformat()
+
+
+_IN_PERIOD = " FROM cases WHERE status='final' AND finalized_at >= ? AND finalized_at < ?"
+
+
+def _with_marker(conn, f: Filters, ids) -> set[int]:
+    from . import positivity
+    return set(positivity.results(conn, case_ids=ids).get(f.marker, {}))
+
+
 def select(conn, protocols: dict, f: Filters) -> list[dict]:
     """The signed cases the filters choose (dicts with id, case_number, patient_id, protocol_id, protocol_version,
     answers (dict), report_text, finalized_at), in signing order."""
-    if f.end < f.start:
-        f.start, f.end = f.end, f.start
     wanted = _wanted_protocols(protocols, f)
     rows = conn.execute(
         "SELECT id, case_number, patient_id, protocol_id, protocol_version, answers, report_text, finalized_at"
-        " FROM cases WHERE status='final' AND substr(finalized_at, 1, 10) BETWEEN ? AND ? ORDER BY finalized_at, id",
-        (f.start.isoformat(), f.end.isoformat())).fetchall()
-    with_marker = None
-    if f.marker:
-        from . import positivity
-        with_marker = set(positivity.results(conn).get(f.marker, {}))
+        + _IN_PERIOD + " ORDER BY finalized_at, id", _period(f)).fetchall()
+    rows = [r for r in rows if r[3] in protocols and (wanted is None or r[3] in wanted)]
+    with_marker = _with_marker(conn, f, [r[0] for r in rows]) if f.marker else None
     out = []
     for r in rows:
-        if r[3] not in protocols or (wanted is not None and r[3] not in wanted):
-            continue
         if with_marker is not None and r[0] not in with_marker:
             continue
         a = _answers(r[5])
@@ -207,7 +224,27 @@ def select(conn, protocols: dict, f: Filters) -> list[dict]:
 
 
 def count(conn, protocols: dict, f: Filters) -> int:
-    return len(select(conn, protocols, f))
+    """len(select(…)) without reading answers and report texts: PO1 – a count along the index of signed cases by
+    time; the answers are read only for an item filter, the positivity results only of the cases of the period."""
+    wanted = _wanted_protocols(protocols, f)
+
+    def chosen(pid) -> bool:
+        return pid in protocols and (wanted is None or pid in wanted)
+    if not f.marker and not (f.protocol and f.item and f.option):
+        return sum(n for pid, n in conn.execute("SELECT protocol_id, COUNT(*)" + _IN_PERIOD + " GROUP BY protocol_id",
+                                                _period(f)) if chosen(pid))
+    item = bool(f.protocol and f.item and f.option)
+    rows = [r for r in conn.execute("SELECT id, protocol_id" + (", answers" if item else "") + _IN_PERIOD, _period(f))
+            if chosen(r[1])]
+    if f.marker:
+        with_marker = _with_marker(conn, f, [r[0] for r in rows])
+        rows = [r for r in rows if r[0] in with_marker]
+    if item:
+        def has(raw) -> bool:
+            v = _answers(raw).get(f.item)
+            return v == f.option or (isinstance(v, list) and f.option in v)
+        rows = [r for r in rows if has(r[2])]
+    return len(rows)
 
 
 # ---------------------------------------------------------------- values

@@ -1,18 +1,23 @@
 """„Praćenje uzoraka…” in the windows (the rules are in sinoptik/track.py).
 
 - The laboratory board's toolbar (technician and Administrator): „Praćenje uzoraka…”; with items not seen for longer
-  than the Administrator's number of hours it reads „Praćenje uzoraka (N)…” – a quiet counter, refreshed once a minute.
+  than the Administrator's number of hours it reads „Praćenje uzoraka (N)…” – a quiet counter; once a minute only a cheap
+  fingerprint is read and the count is read again when something changed or the next item reaches the limit.
 - The window (TrackDialog), in tabs:
     „Skeniranje”      the station of this PC (remembered per PC) and one field for continuous scanning: each scan is
                       stored at once with a clear confirmation line; an unreadable label or an unknown PH number gives
                       a warning line and stores nothing. A row for typing a case, block or slide by hand.
     „Pregled slučaja” the timeline: every block and slide (and the case as a whole) with its events in time order
                       and the last place it was seen (TimelineView, also shown in the archive's lookup for doctors).
-    „Nije viđeno”     scanned items not seen for longer than the set number of hours and not handed over or filed.
+    „Nije viđeno”     scanned items not seen for longer than the set number of hours and not handed over or filed;
+                      v0.156.0: „Provereno…” takes the chosen item off the list with a short note (name and time
+                      are recorded) until it is scanned again.
     „Mesta rada”      the Administrator: the ordered list of stations and the number of hours.
 No colours here: the windows use the theme of the program (tones "ok", "warn", "muted").
 """
 from __future__ import annotations
+
+from datetime import datetime
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QAction
@@ -26,6 +31,7 @@ from .. import storage
 from .. import track as T
 from . import theme
 from .lab_window import DB_AWAY, PlainDialog
+from . import dbguard
 
 REFRESH_MS = 60_000
 
@@ -61,7 +67,10 @@ def install_board(board, toolbar) -> QAction:
     return a
 
 
-def update_board(board) -> None:
+def update_board(board, force: bool = False) -> None:
+    """The counter on the board's action. v0.156.0 (TR1): the timer only reads a cheap fingerprint
+    (T.unseen_state); the count is read again only when that changed, when the next item reaches the hours limit
+    (T.next_due), or when forced – not recomputed from the whole history every minute."""
     a = getattr(board, "a_track", None)
     if a is None:
         return
@@ -69,17 +78,25 @@ def update_board(board) -> None:
     a.setVisible(on)
     if not on:
         return
+    conn = board.db.conn
+    now = datetime.now()
+    cache = getattr(board, "track_cache", None) or {}
     try:
-        n = len(T.unseen(board.db.conn))
+        state = T.unseen_state(conn)
+        if force or cache.get("state") != state or (cache.get("due") is not None and now >= cache["due"]):
+            cache = {"state": state, "n": T.unseen_count(conn, now), "due": T.next_due(conn, now),
+                     "hours": T.unseen_hours(conn)}
+            board.track_cache = cache
     except storage.Errors:
         return
+    n = cache["n"]
     a.setText(f"Praćenje uzoraka ({n})…" if n else T.BUTTON)
-    a.setToolTip(T.BUTTON_TIP + (f"\nNije viđeno duže od {T.unseen_hours(board.db.conn)} h: {n}" if n else ""))
+    a.setToolTip(T.BUTTON_TIP + (f"\nNije viđeno duže od {cache['hours']} h: {n}" if n else ""))
 
 
 def _open(board) -> None:
     TrackDialog(board.db, board.user, board).exec()
-    update_board(board)
+    update_board(board, force=True)
 
 
 # ---------------------------------------------------------------- the timeline (also in the archive's lookup)
@@ -291,8 +308,19 @@ class TrackDialog(PlainDialog):
         lay.addWidget(self.u_info)
         self.u_table = _table(["PH broj", "Materijal", "Poslednje mesto", "Viđeno", "Pre (sati)", "Ko"])
         self.u_table.cellDoubleClicked.connect(lambda r, _c: self.show_case(self.u_table.item(r, 0).text()))
+        self.u_table.itemSelectionChanged.connect(self._unseen_picked)
         lay.addWidget(self.u_table, 1)
-        lay.addWidget(QLabel("Dvoklik na red otvara pregled slučaja."))
+        row = QHBoxLayout()
+        row.addWidget(QLabel("Dvoklik na red otvara pregled slučaja."), 1)
+        self.u_check = QPushButton("Provereno…")          # v0.156.0 (TR1): off the list with a note, name and time
+        self.u_check.setToolTip("Stavka je proverena (npr. nađena, nije ni postojala, vraćena na drugi način): "
+                                "uz kratku napomenu skida se sa spiska dok se ponovo ne skenira. Zapisuje se ko i "
+                                "kada je proverio.")
+        self.u_check.setEnabled(False)
+        self.u_check.setVisible(T.may_scan(self.user))
+        self.u_check.clicked.connect(self._check_unseen)
+        row.addWidget(self.u_check)
+        lay.addLayout(row)
         self.tabs.addTab(w, "Nije viđeno")
 
     def refresh_unseen(self):
@@ -307,7 +335,7 @@ class TrackDialog(PlainDialog):
             self.u_table.insertRow(i)
             for c, v in enumerate((r["item"].case, r["item"].material(), r["station"], A.when_text(r["at"]),
                                    r["hours"], r["who"])):
-                it = _item(v)
+                it = _item(v, r["item"] if c == 0 else None)
                 theme.set_item_tone(it, "warn")
                 self.u_table.setItem(i, c, it)
         self.u_table.resizeColumnsToContents()
@@ -315,6 +343,22 @@ class TrackDialog(PlainDialog):
         self.u_info.setText(f"Skenirano, a nije viđeno duže od {hours} h (nije predato patologu ni arhivirano): "
                             f"{len(rows)}")
         theme.set_tone(self.u_info, "warn" if rows else None)
+        self._unseen_picked()
+
+    def _unseen_picked(self):
+        self.u_check.setEnabled(self.u_table.currentRow() >= 0 and bool(self.u_table.selectedItems()))
+
+    def _check_unseen(self):
+        r = self.u_table.currentRow()
+        cell = self.u_table.item(r, 0) if r >= 0 else None
+        it = cell.data(Qt.UserRole) if cell is not None else None
+        if it is None:
+            return
+        note, ok = QInputDialog.getText(self, "Provereno", f"{it.text()}\nKratka napomena (šta je provereno):")
+        if not ok:
+            return
+        if guarded(self, "Provereno", T.mark_checked, self.conn, self.user, it, note)[0]:
+            self.refresh_unseen()
 
     # ------------------------------------------------------------ „Mesta rada”
     def _build_stations(self):
@@ -388,6 +432,7 @@ class TrackDialog(PlainDialog):
         if ok and guarded(self, "Novo mesto rada", T.add_station, self.conn, self.user, name)[0]:
             self.refresh_stations()
 
+    @dbguard.guard(T.TITLE)
     def _rename(self):
         sid = self._sel_station()
         s = T.station(self.conn, sid) if sid else None
@@ -402,6 +447,7 @@ class TrackDialog(PlainDialog):
         if sid and guarded(self, "Mesta rada", T.move_station, self.conn, self.user, sid, step)[0]:
             self.refresh_stations()
 
+    @dbguard.guard(T.TITLE)
     def _toggle(self):
         sid = self._sel_station()
         s = T.station(self.conn, sid) if sid else None

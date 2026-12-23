@@ -24,7 +24,7 @@ import calendar
 import json
 import math
 from datetime import date, datetime, timedelta
-from . import xlsx_out
+from . import storage, xlsx_out
 
 AREAS = {"1": "cela pločica", "2/3": "2/3 pločice", "1/3": "1/3 pločice"}     # the marks, whole slide first
 AREA_SHORT = {"1": "cela", "2/3": "2/3", "1/3": "1/3"}
@@ -55,6 +55,8 @@ CREATE TABLE IF NOT EXISTS lab_stock_moves (
 );
 CREATE INDEX IF NOT EXISTS idx_lab_stock_moves ON lab_stock_moves(antibody_id, at);
 """
+STAINING_INDEX = ("CREATE INDEX IF NOT EXISTS idx_lab_order_antibodies_staining ON lab_order_antibodies(staining_at)"
+                  " WHERE staining_at IS NOT NULL")
 COLUMNS = (
     ("lab_antibodies", "whole_ul", "REAL"),              # µl for a whole slide; NULL = not set
     ("lab_antibodies", "pct_third", "REAL"),             # % of whole_ul for the 1/3 mark; NULL = DEFAULT_PCT
@@ -74,6 +76,8 @@ def create(conn) -> None:
     conn.executescript(SCHEMA)
     for table, column, kind in COLUMNS:
         storage.add_column(conn, table, column, kind)        # C3: another PC may add it at the same second
+    if "staining_at" in {r[1] for r in conn.execute("PRAGMA table_info(lab_order_antibodies)")}:
+        conn.execute(STAINING_INDEX)                         # v0.156.0 (C46): the slides of a period by their day
     conn.commit()
 
 
@@ -302,19 +306,45 @@ def stock_moves(conn, antibody_id: int) -> list[dict]:
 
 
 # ---------------------------------------------------------------- what was used
+_LINE_COLS = ("SELECT a.order_id, a.n, a.antibody_id, a.name, a.area, a.used_ul, a.staining_at, o.done_at, o.status,"
+              " o.case_number, o.block, o.patient_id, o.pathologist, o.eta_kind, o.eta_round, o.eta_date"
+              " FROM lab_order_antibodies a JOIN lab_orders o ON o.id = a.order_id")
+
+
+def _next_day(day: str) -> str:
+    return (date.fromisoformat(day) + timedelta(days=1)).isoformat()
+
+
+def _line_rows(conn, date_from: str | None, date_to: str | None) -> list:
+    """The used slides' rows in staining order. v0.156.0 (C46): with date_from only the slides of those days, read
+    through two indexes (stained: the day it went into staining; else: the day its card was finished)."""
+    if not date_from:
+        return conn.execute(_LINE_COLS + " WHERE o.kind = 'antibodies' AND (o.status = 'done' OR (o.status = 'working'"
+                            " AND a.staining_at IS NOT NULL)) ORDER BY COALESCE(a.staining_at, o.done_at), a.order_id,"
+                            " a.n").fetchall()
+    upto = _next_day(date_to) if date_to else "9999"
+    stained = conn.execute(_LINE_COLS + " WHERE a.staining_at >= ? AND a.staining_at < ? AND +o.kind = 'antibodies'"
+                           " AND +o.status IN ('done', 'working')", (date_from, upto)).fetchall()   # +: by the day
+    sql = (_LINE_COLS.replace("JOIN lab_orders o", "JOIN lab_orders o {}") + " WHERE o.status IN ('done', 'impossible')"
+           " AND substr(COALESCE(o.done_at, o.closed_at), 1, 10) >= ? AND substr(COALESCE(o.done_at, o.closed_at), 1,"
+           " 10) < ? AND o.status = 'done' AND o.kind = 'antibodies' AND a.staining_at IS NULL")
+    try:                                   # the board's index of finished cards by day (lab.SCHEMA_INDEXES)
+        finished = conn.execute(sql.format("INDEXED BY idx_lab_orders_closed"), (date_from, upto)).fetchall()
+    except storage.OperationalErrors:
+        finished = conn.execute(sql.format(""), (date_from, upto)).fetchall()
+    rows = list(stained) + list(finished)
+    rows.sort(key=lambda r: (r["staining_at"] or r["done_at"] or "", r["order_id"], r["n"]))
+    return rows
+
+
 def lines(conn, date_from: str | None = None, date_to: str | None = None) -> list[dict]:
     """Every used slide: {order_id, n, antibody_id, name, area, case_number, block, patient_id, pathologist, eta_*
     (the tura), at (when used), day, ul}.
     ul: the kept volume, else the present setting (None when no volume is set). date_from / date_to: days,
-    inclusive."""
+    inclusive (v0.156.0: only those days are read)."""
     abs_ = {r["id"]: dict(r) for r in conn.execute("SELECT * FROM lab_antibodies")}
     out = []
-    for r in conn.execute(
-            "SELECT a.order_id, a.n, a.antibody_id, a.name, a.area, a.used_ul, a.staining_at, o.done_at, o.status,"
-            " o.case_number, o.block, o.patient_id, o.pathologist, o.eta_kind, o.eta_round, o.eta_date"
-            " FROM lab_order_antibodies a JOIN lab_orders o ON o.id = a.order_id"
-            " WHERE o.kind = 'antibodies' AND (o.status = 'done' OR (o.status = 'working'"
-            " AND a.staining_at IS NOT NULL)) ORDER BY COALESCE(a.staining_at, o.done_at), a.order_id, a.n"):
+    for r in _line_rows(conn, date_from, date_to):
         at = r["staining_at"] or r["done_at"]
         if not at:
             continue
@@ -328,6 +358,24 @@ def lines(conn, date_from: str | None = None, date_to: str | None = None) -> lis
     return out
 
 
+def _counted_since(conn) -> dict[int, str]:
+    """{antibody id: when its stock counts from} – the last count („set”), else its first move (as left() takes it)."""
+    out = {}
+    for aid, last_set, first in conn.execute("SELECT antibody_id, MAX(CASE WHEN kind = 'set' THEN at END), MIN(at)"
+                                             " FROM lab_stock_moves GROUP BY antibody_id"):
+        out[aid] = last_set or first
+    return out
+
+
+def _since_lines(conn, also_from: str | None = None) -> list[dict]:
+    """The used slides that left() can need (since the oldest count of any antibody) and, with also_from, those
+    from that day on: one bounded read instead of every slide ever."""
+    days = [v[:10] for v in _counted_since(conn).values() if v]
+    if also_from:
+        days.append(also_from)
+    return lines(conn, min(days)) if days else []
+
+
 def left(conn, antibody: dict, used: list[dict] | None = None) -> float | None:
     """Amount left (µl): the last count + received since − used since; None when no stock was ever entered.
     Slides without a volume are left out (their volume is unknown)."""
@@ -337,7 +385,7 @@ def left(conn, antibody: dict, used: list[dict] | None = None) -> float | None:
     base = max((i for i, m in enumerate(moves) if m["kind"] == "set"), default=0)
     since = moves[base]["at"]
     amount = sum(m["amount_ul"] for m in moves[base:])
-    used = used if used is not None else lines(conn)
+    used = used if used is not None else lines(conn, since[:10])     # v0.156.0: only since the last count
     amount -= sum(u["ul"] or 0 for u in used if u["antibody_id"] == antibody["id"] and u["at"] >= since)
     return amount
 
@@ -348,15 +396,17 @@ def _sum(rows, a, b):
     return len(rs), vol, all(r["ul"] is not None for r in rs)
 
 
-def overview(conn, months: int, today_: date | None = None, antibodies: list[dict] | None = None) -> list[dict]:
+def overview(conn, months: int, today_: date | None = None, antibodies: list[dict] | None = None,
+             every: list[dict] | None = None) -> list[dict]:
     """Per antibody (those on the list, and any other that was used): the slides and volume of the last `months`
     months and of the period before, the change, the p value, whether it is flagged, the amount left and how long
     it lasts at the pace of the last 3 months."""
     today_ = today_ or date.today()
     cur, prev = periods(months, today_)
     pace = (today_ - timedelta(days=PACE_DAYS - 1), today_)
-    every = lines(conn)                               # for the amount left (since the last count)
     start = min(prev[0], pace[0]).isoformat()
+    if every is None:                                 # for the amount left (since the last count) and the periods
+        every = _since_lines(conn, start)             # v0.156.0 (C46): not every slide ever
     used = [u for u in every if start <= u["day"] <= today_.isoformat()]
     if antibodies is None:
         antibodies = [dict(r) for r in conn.execute("SELECT * FROM lab_antibodies")]
@@ -427,9 +477,12 @@ def sentence(row: dict) -> str:
 def suggestions(conn, today_: date | None = None) -> list[dict]:
     """Every flagged antibody of the 1, 3, 6 and 12 month comparison: [{name, months, text, flags, …}]."""
     antibodies = [dict(r) for r in conn.execute("SELECT * FROM lab_antibodies")]
+    today_ = today_ or date.today()
+    start = min(min(periods(m, today_)[1][0] for m in WINDOWS), today_ - timedelta(days=PACE_DAYS - 1))
+    every = _since_lines(conn, start.isoformat())     # v0.156.0 (C46): read once for the four windows
     out = []
     for m in WINDOWS:
-        for row in overview(conn, m, today_, antibodies):
+        for row in overview(conn, m, today_, antibodies, every):
             if row["flags"]:
                 out.append({**row, "text": sentence(row)})
     return out
@@ -509,7 +562,7 @@ def export_rows(conn, date_from: str, date_to: str) -> dict:
     "patient_id", "lines": [line, …]}]}], "antibodies": [{"name", "expires", "left", "counts", "ul"}],
     "doctors": [names]}."""
     used = lines(conn, date_from, date_to)
-    every = lines(conn)
+    every = _since_lines(conn)                         # v0.156.0 (C46): only what left() needs
     from .lab import natural_key
     runs: dict[tuple, dict] = {}
     for u in used:                                     # lines() comes in the order the slides were stained

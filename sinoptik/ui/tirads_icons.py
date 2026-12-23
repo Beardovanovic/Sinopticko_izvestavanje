@@ -10,8 +10,8 @@ ACR chart or the EU-TIRADS figures (both copyrighted; design ulazi.md 3.4):
 - Ivica: clean edge, dashed edge, bumps, spikes, a nodule breaking the capsule line;
 - Ehogeni fokusi: comet tail, coarse spot with a shadow, a bright rim, tiny dots;
 - Limfni čvor: bean with a bright hilum, without it, round, with dots, with a cyst, with rim vessels.
-icon(field_key, option_id) gives a QIcon (None for an option without a drawing); the cache is cleared when the
-look changes.
+icon(field_key, option_id) gives a QIcon (None for an option without a drawing); the cache holds the drawings of
+one look and is cleared on the first drawing after the look changes.
 """
 from __future__ import annotations
 
@@ -242,7 +242,10 @@ def pixmap(field_key: str, option_id: str, size: int = SIZE) -> QPixmap | None:
     draw = DRAW.get(field_key)
     if draw is None:
         return None
-    key = (theme.scheme(), field_key, option_id, size)
+    scheme = theme.scheme()
+    if _cache and next(iter(_cache))[0] != scheme:     # TH2: the look changed, drop the old look's drawings
+        clear()
+    key = (scheme, field_key, option_id, size)
     if key in _cache:
         return _cache[key]
     pm = QPixmap(size, size)

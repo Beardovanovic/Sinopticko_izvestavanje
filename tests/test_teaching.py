@@ -17,6 +17,7 @@ from sinoptik import teaching as T  # noqa: E402
 from sinoptik import workplace as W  # noqa: E402
 from sinoptik.db import SCHEMA_VERSION, CaseDB  # noqa: E402
 from sinoptik.engine import load_all  # noqa: E402
+from sinoptik.ui import dbguard  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = "breast_invasive_res"
@@ -338,9 +339,11 @@ def test_collection_window_quiz_source_missing_pictures_edit_remove(window, env,
     cw = UI.show_window(w)
     assert [r["id"] for r in cw.rows] == [e2, eid]
     cw.search.setText("granular")
+    cw._typed.flush()                                                 # the search waits for a pause in typing
     assert [r["id"] for r in cw.rows] == [e2]
     assert cw.l_source.isHidden() and cw.b_edit.isHidden()            # not his: no source, no edit
     cw.search.setText("")
+    cw._typed.flush()
     cw.tag.setCurrentIndex(cw.tag.findData("retko"))
     assert [r["id"] for r in cw.rows] == [eid]
     assert cw.current["id"] == eid and not cw.l_source.isHidden()
@@ -360,9 +363,11 @@ def test_collection_window_quiz_source_missing_pictures_edit_remove(window, env,
     assert cw.table.item(0, 1).text() == DX and "Lobularni" in cw.l_title.text() and not cw.b_show.isEnabled()
     # one picture: the photo; the slide without its label, with SlideViewer and its note
     d = cw.open_item(T.PHOTO, 0)
+    assert dbguard.wait()                                             # the picture is read in a worker thread
     assert d is not None and not d.img.isNull() and d.viewer_btn is None
     d.close()
     gone = cw.open_item(T.PHOTO, 1)
+    assert dbguard.wait()
     assert T.NOT_AVAILABLE in gone.state.text()
     gone.close()
     s = cw.open_item(T.SLIDE, 0)
@@ -398,5 +403,6 @@ def test_slide_pictures_never_read_the_label(monkeypatch, qapp, tmp_path):
     sdir.mkdir(parents=True)
     assert UI.slide_thumb(sdir, True, None).isNull()                  # no scan: no picture (not the label)
     d = UI.PictureDialog({"kind": T.SLIDE, "ref": "slide-Y", "path": str(sdir), "caption": "Kalup 1", "turned": 0})
+    assert dbguard.wait()
     assert d.img.isNull() and tiles and read == []
     d.close()

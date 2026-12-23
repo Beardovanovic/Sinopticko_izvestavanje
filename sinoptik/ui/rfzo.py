@@ -17,6 +17,7 @@ from .. import storage
 from ..auth import AuthError, ui_visible
 from .. import xlsx_out
 from .lab_window import DB_AWAY, PlainDialog
+from . import dbguard
 
 ADMIN_TITLE = "RFZO šifre"
 
@@ -48,6 +49,7 @@ def start_workplace(user) -> str:
 class SheetDialog(PlainDialog):
     """„RFZO usluge”: per PH number and patient ID the codes and counts of a workplace for a day or a period."""
 
+    @dbguard.opening(R.TITLE)
     def __init__(self, db, user, parent=None, today: date | None = None):
         super().__init__(parent)
         self.db, self.user = db, user
@@ -123,6 +125,7 @@ class SheetDialog(PlainDialog):
         a, b = _iso(self.d_from), _iso(self.d_to)
         return (a, b) if a <= b else (b, a)
 
+    @dbguard.guard(R.TITLE)
     def reload(self):
         wp = self.wp.currentData()
         try:
@@ -159,6 +162,7 @@ class SheetDialog(PlainDialog):
         self.b_fix.setVisible(bool(self.fix_rows))
         self.b_mark.setEnabled(any(not r["entered"] or r["changed"] for r in self.rows))
 
+    @dbguard.guard(R.TITLE, default=False)
     def pick_missing(self, code: str | None = None) -> bool:
         """4c: the Pregled code of the chosen number „bez šifre pregleda” (code: picked without the dialog)."""
         from .rfzo_pregled import PickDialog, context_of
@@ -234,6 +238,7 @@ class SheetDialog(PlainDialog):
     def html(self) -> str:
         return R.sheet_html(self.db.conn, self.wp.currentData(), *self.period())
 
+    @dbguard.guard(R.TITLE, default=False)
     def print_sheet(self, printer=None) -> bool:
         from PySide6.QtGui import QTextDocument
         from PySide6.QtPrintSupport import QPrintDialog, QPrinter
@@ -250,6 +255,7 @@ class SheetDialog(PlainDialog):
 class CodeDialog(QDialog):
     """The code (and the unit) of one event."""
 
+    @dbguard.opening(ADMIN_TITLE)
     def __init__(self, conn, row: dict, parent=None):
         super().__init__(parent)
         self.setWindowTitle("RFZO šifra")
@@ -288,6 +294,7 @@ class CodeDialog(QDialog):
 class AdminDialog(QDialog):
     """„RFZO šifre”: which codes each workplace uses, and the code of each BRPIS event."""
 
+    @dbguard.opening(ADMIN_TITLE)
     def __init__(self, db, user, parent=None):
         super().__init__(parent)
         self.db, self.user = db, user
@@ -384,6 +391,7 @@ class AdminDialog(QDialog):
         keys = [w["key"] for w in self.wps]
         self.wp_list.setCurrentRow(keys.index(select) if select in keys else 0)
 
+    @dbguard.guard(ADMIN_TITLE)
     def _show_ticks(self):
         row = self.wp_list.currentRow()
         if row < 0 or row >= len(self.wps):
@@ -422,6 +430,7 @@ class AdminDialog(QDialog):
             return False
         return True
 
+    @dbguard.guard(ADMIN_TITLE)
     def add_workplace(self, name: str | None = None) -> str | None:
         if name is None:
             name, ok = QInputDialog.getText(self, ADMIN_TITLE, "Naziv radnog mesta:")
@@ -443,6 +452,7 @@ class AdminDialog(QDialog):
             for j, v in enumerate((r["label"], r["code"] or "— bez šifre —", self.names.get(r["code"], ""), unit)):
                 self.events.setItem(i, j, QTableWidgetItem(v))
 
+    @dbguard.guard(ADMIN_TITLE, default=False)
     def edit_event(self, values: tuple[str, str] | None = None) -> bool:
         rows = sorted({i.row() for i in self.events.selectedIndexes()})
         if not rows:

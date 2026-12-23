@@ -19,7 +19,7 @@ from __future__ import annotations
 from datetime import date, datetime
 
 from PySide6.QtCore import QDate, QEvent, QObject, QRegularExpression, Qt, QTimer, Signal
-from PySide6.QtGui import QAction, QDoubleValidator, QFont, QGuiApplication, QKeySequence, QRegularExpressionValidator
+from PySide6.QtGui import QAction, QFont, QGuiApplication, QKeySequence, QRegularExpressionValidator
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, QDateEdit, QDialog, QFileDialog,
                                QFrame, QGridLayout, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
                                QListWidget, QListWidgetItem, QMainWindow, QMenu, QMessageBox, QPlainTextEdit,
@@ -34,10 +34,11 @@ from .. import thyroid_lab as TL
 from .. import thyroid_orders as N
 from ..auth import AUTO_LOCK_MINUTES, User, ui_visible
 from . import appfilter
-from . import theme, tirads_icons
+from . import mm_field, theme, tirads_icons
 from .auth_dialogs import ChangePasswordDialog, LoginDialog, confirm_password
 from .thyroid_lab import LabSection, open_ranges
 from .thyroid_map import ThyroidMap, TransverseView, gland_point, node_point
+from . import dbguard
 
 TITLE = T.TITLE
 CHOOSE = "— izaberite —"
@@ -203,7 +204,7 @@ class FieldRow(QFrame):
         elif f.kind in ("mm", "mm3"):
             for i in range(1 if f.kind == "mm" else 3):
                 e = QLineEdit(placeholderText="mm")
-                e.setValidator(QDoubleValidator(0, 999, 1))
+                mm_field.size_box(e)                             # C44: a size above 0, digits only
                 e.setFixedWidth(64)
                 e.textEdited.connect(lambda _t: self.changed.emit())
                 self.edits.append(e)
@@ -1321,10 +1322,8 @@ class ThyroidWindow(QMainWindow):
 
     # ---------------------------------------------------------------- the list
     def _names(self) -> dict:
-        try:
-            return {u.username: u.display for u in self.db.users.all()}
-        except storage.Errors:
-            return {}
+        """Display names of all users (IW3: read once a minute per window, not at every key press)."""
+        return dbguard.user_names(self)
 
     def refresh_list(self):
         try:
