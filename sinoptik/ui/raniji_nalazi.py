@@ -24,6 +24,7 @@ from ..auth import AuthError
 from .. import raniji_nalazi as R
 from .. import storage
 from .. import xlsx_out
+from . import dbguard
 
 STRIP_MAX = 4                 # cases listed in the strip; the rest are in the tab „Pacijent”
 
@@ -96,6 +97,7 @@ def show_prior(win, link: str) -> None:
 class CheckDialog(QDialog):
     """The disagreements of the case with earlier results: each can be marked „Provereno”; never blocking."""
 
+    @dbguard.opening()
     def __init__(self, lines: list[dict], parent=None):
         super().__init__(parent)
         self.lines = lines
@@ -197,6 +199,7 @@ def signing_cancelled(win) -> None:
 class PriorAdminDialog(QDialog):
     """Podešavanja → „Raniji nalazi – provereno…”: the records of a period (Excel) and the rules on or off."""
 
+    @dbguard.opening()
     def __init__(self, db, parent=None):
         super().__init__(parent)
         self.db = db
@@ -273,6 +276,7 @@ class PriorAdminDialog(QDialog):
             a, b = b, a
         return a.isoformat(), b.isoformat()
 
+    @dbguard.guard()
     def load(self) -> None:
         self.recs = R.period(self.db.conn, *self._range())
         rows = R.table_rows(self.recs)
@@ -284,6 +288,7 @@ class PriorAdminDialog(QDialog):
         self.count.setText(f"Ukupno: {len(self.recs)}")
         self.excel_btn.setEnabled(bool(self.recs))
 
+    @dbguard.guard(text=dbguard.AWAY_SAVE)
     def save_rules(self) -> None:
         R.set_rule_choices(self.db.conn, {k: b.isChecked() for k, b in self.rule_boxes.items()})
         QMessageBox.information(self, R.TITLE, "Pravila su sačuvana.")

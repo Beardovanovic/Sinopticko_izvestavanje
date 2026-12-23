@@ -21,6 +21,7 @@ from .. import positivity as P
 from .. import storage
 from .. import xlsx_out
 from . import theme
+from . import dbguard
 
 TITLE = "Stope pozitivnosti"
 HINT = ("Samo potpisani slučajevi, jedan rezultat po slučaju i markeru: odgovor protokola, a kada ga nema red "
@@ -96,6 +97,7 @@ class TrendBars(QWidget):
 class SettingsDialog(QDialog):
     """The Administrator: which markers are followed, the expected range of each, more antibody names."""
 
+    @dbguard.opening()
     def __init__(self, db, user, parent=None):
         super().__init__(parent)
         self.db, self.user = db, user
@@ -163,6 +165,7 @@ class SettingsDialog(QDialog):
 
 
 class PositivityDialog(QDialog):
+    @dbguard.opening()
     def __init__(self, db, user=None, protocols: dict | None = None, parent=None):
         super().__init__(parent)
         self.db, self.user = db, user
@@ -394,6 +397,7 @@ class PositivityDialog(QDialog):
         self.trend_title.setText(f"Trend ({'medijana' if m.numeric else 'stopa %'}, poslednjih {TREND_N} perioda):")
 
     # ------------------------------------------------------------ actions
+    @dbguard.guard()
     def export(self) -> None:
         p = self.period()
         default = str(Path.home() / f"stope_pozitivnosti_{p.start:%Y%m%d}_{p.end:%Y%m%d}.xlsx")

@@ -370,6 +370,7 @@ def test_board_window_read_withdraw_correct_and_readers(env, qapp, ui, monkeypat
     assert [r["title"] for r in w.rows] == ["Drugo"]
     w.f_unread.setChecked(False)
     w.search.setText("prvo")
+    w._typed.flush()                                     # SU1: read once the typing stops
     assert [r["title"] for r in w.rows] == ["Prvo"]
     w.close()
     # the Administrator: who read, withdraw, correct, a new notice

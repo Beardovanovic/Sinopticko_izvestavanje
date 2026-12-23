@@ -25,6 +25,7 @@ from . import theme
 from ..auth import LABEL_PRINT_REFUSED, may_print_labels
 from ..casecode import (BAR_HEIGHT_MM, BAR_MODULE_MM, BAR_QUIET, NUMBER_GAP_MM, NUMBER_MM, QR_MODULE_MM, QR_QUIET,
                         code_size_mm)
+from . import dbguard
 
 SLIP_PAD_MM = 3.0            # free space around each code on the sheet of copies
 
@@ -418,6 +419,7 @@ class PositionDialog(QDialog):
         self.where.setText(f"Kod počinje {col} cm od leve i {row} cm od gornje ivice papira "
                            f"(zauzima oko {fw} × {fh} cm).")
 
+    @dbguard.guard(text=dbguard.AWAY_SAVE)
     def save(self):
         kind = self.grid.kind
         self.db.set_setting(casecode.KIND_KEY, kind)
@@ -430,6 +432,7 @@ def show_position_dialog(window) -> None:
         PositionDialog(window.db, window).exec()
 
 
+@dbguard.guard_fn(text=dbguard.AWAY_SAVE)
 def show_tag_module_dialog(window) -> None:
     """v0.63: how big the code of the photo tag is (the QR module in mm; the bar code follows), for all PCs."""
     if not window._settings_allowed():

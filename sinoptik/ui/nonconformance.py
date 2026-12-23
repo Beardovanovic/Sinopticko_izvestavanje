@@ -26,6 +26,7 @@ from .. import storage
 from ..auth import ui_visible
 from .. import xlsx_out
 from . import theme
+from . import dbguard
 
 DB_AWAY = "Baza trenutno nije dostupna, pa izmena nije sačuvana. Pokušajte ponovo za nekoliko trenutaka."
 ENTRY_TIP = ("Upišite neusaglašenost (grešku u procesu rada): vrsta, mesto i šta je odmah urađeno. Ne zaustavlja "
@@ -156,6 +157,7 @@ class EntryDialog(_Plain):
         text, ok = QInputDialog.getText(self, N.ONE, f"„{kind_name}”: upišite razlog (kratak opis):")
         return text if ok else None
 
+    @dbguard.guard(N.ONE)
     def save_as(self, kind_id: int) -> int | None:
         description = self.description.toPlainText()
         k = N.kind(self.db.conn, kind_id)
@@ -193,6 +195,7 @@ def open_entry(parent, db, user, **prefill) -> int | None:
 class DetailDialog(_Plain):
     """The record: what was entered (the Administrator may correct it), cause and corrective action, closing."""
 
+    @dbguard.opening(N.ONE)
     def __init__(self, db, user, rec: dict, parent=None):
         super().__init__(parent)
         self.db, self.user, self.rec = db, user, rec
@@ -345,6 +348,7 @@ class KindsDialog(_Plain):
         self.resize(640, 420)
         self.refresh()
 
+    @dbguard.guard(N.TITLE)
     def refresh(self, select: int | None = None):
         cur = self.selected()
         select = select if select is not None else (cur["id"] if cur else None)
@@ -433,6 +437,7 @@ def _fill(table: QTableWidget, rows: list, tones: list | None = None) -> None:
 class ListDialog(_Plain):
     """„Neusaglašenosti”: the records the user sees, with filters; statistics of the same period; Excel."""
 
+    @dbguard.opening(N.TITLE)
     def __init__(self, db, user, parent=None):
         super().__init__(parent)
         self.db, self.user = db, user
@@ -593,7 +598,9 @@ class ListDialog(_Plain):
                 self.table.selectRow(i)
         n_open = sum(r["status"] == "open" for r in self.recs)
         self.summary.setText(f"Ukupno: {len(self.recs)} · otvoreno: {n_open}")
-        _fill(self.by_kind, [list(x) for x in N.by_kind(self.db.conn, self.recs)])
+        by_kind = dbguard.quiet(N.by_kind, self.db.conn, self.recs, default=[], where=N.TITLE,
+                                show=self.summary.setText)
+        _fill(self.by_kind, [list(x) for x in by_kind])
         _fill(self.by_place, [list(x) for x in N.by_place(self.recs) if x[1] or x[0] in self._place_names()])
         _fill(self.by_month, [list(x) for x in N.by_month(self.recs, first, last, self.month_kind.currentData())])
         self._selection()
@@ -612,6 +619,7 @@ class ListDialog(_Plain):
         if open_entry(self, self.db, self.user) is not None:
             self.refresh()
 
+    @dbguard.guard(N.TITLE)
     def open_selected(self):
         r = self.selected()
         if r is None:
@@ -620,6 +628,7 @@ class ListDialog(_Plain):
         if rec is not None and DetailDialog(self.db, self.user, rec, self).exec():
             self.refresh()
 
+    @dbguard.guard(N.TITLE)
     def edit_kinds(self):
         KindsDialog(self.db, self.user, self).exec()
         self._fill_kinds()

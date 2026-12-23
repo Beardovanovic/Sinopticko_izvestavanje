@@ -32,6 +32,7 @@ from .. import storage
 from ..auth import ui_visible
 from . import theme
 from .lab_window import DB_AWAY, PlainDialog
+from . import dbguard
 
 REFRESH_MS = 60_000
 DUE_DAYS = 30                     # the return date offered for a new issue
@@ -349,6 +350,7 @@ class ArchiveDialog(PlainDialog):
         self.shown_case = ""
         self.tabs.addTab(w, "Pretraga")
 
+    @dbguard.guard(A.TITLE, default=False)
     def lookup(self, text: str) -> bool:
         """A scanned label or a typed PH number: the case's blocks and slides (the scanned one selected)."""
         text = (text or "").strip()
@@ -498,7 +500,7 @@ class ArchiveDialog(PlainDialog):
         self.o_all = QCheckBox("Prikaži i zatvorena izdavanja")
         self.o_all.toggled.connect(self.refresh_loans)
         self.o_text = QLineEdit(placeholderText="Traži: PH broj ili primalac")
-        self.o_text.textChanged.connect(self.refresh_loans)
+        dbguard.on_typing(self, self.o_text, self.refresh_loans)   # SU1: one read after the typing stops
         self.b_new_loan = QPushButton("Novo izdavanje…")
         self.b_new_loan.clicked.connect(lambda: self.new_loan([]))
         self.b_new_loan.setVisible(self.work)
@@ -541,6 +543,7 @@ class ArchiveDialog(PlainDialog):
         self.tabs.addTab(w, "Izdato")
 
     def refresh_loans(self):
+        dbguard.settle(self)
         keep = self._loan_id()
         try:
             rows = A.loans(self.conn, open_only=not self.o_all.isChecked(), text=self.o_text.text())
@@ -580,6 +583,7 @@ class ArchiveDialog(PlainDialog):
         d = _selected_data(self.o_table) if hasattr(self, "o_table") else []
         return d[0] if d else None
 
+    @dbguard.guard(A.TITLE)
     def _loan_picked(self):
         lid = self._loan_id()
         d = A.loan(self.conn, lid) if lid is not None else None
@@ -744,6 +748,7 @@ class ArchiveDialog(PlainDialog):
         it = self.p_tree.currentItem()
         return it.data(0, Qt.UserRole) if it is not None else None
 
+    @dbguard.guard(A.TITLE)
     def _place_picked(self):
         pid = self._tree_place()
         p = A.place(self.conn, pid) if pid is not None else None
@@ -760,6 +765,7 @@ class ArchiveDialog(PlainDialog):
               [STATE_TONES.get(r["state"]) for r in rows], stretch=2)
         self.p_info.setText(f"{p['path']}: {len(rows)} " + ("stavka" if len(rows) == 1 else "stavki"))
 
+    @dbguard.guard(A.TITLE)
     def _add_place(self, parent_id):
         level = 0 if parent_id is None else (A.place(self.conn, parent_id) or {"level": -1})["level"] + 1
         if level >= len(A.LEVELS):
@@ -774,6 +780,7 @@ class ArchiveDialog(PlainDialog):
                 if it.data(0, Qt.UserRole) == pid:
                     self.p_tree.setCurrentItem(it)
 
+    @dbguard.guard(A.TITLE)
     def _rename_place(self):
         pid = self._tree_place()
         p = A.place(self.conn, pid) if pid is not None else None
@@ -783,6 +790,7 @@ class ArchiveDialog(PlainDialog):
         if ok and guarded(self, "Preimenuj mesto", A.rename_place, self.conn, self.user, pid, name)[0]:
             self.refresh_places()
 
+    @dbguard.guard(A.TITLE)
     def _toggle_place(self):
         pid = self._tree_place()
         p = A.place(self.conn, pid) if pid is not None else None
@@ -864,6 +872,7 @@ class LoanDialog(PlainDialog):
         self.status.setText(text)
         theme.set_tone(self.status, tone)
 
+    @dbguard.guard(A.TITLE, default=False)
     def add(self, e: A.Entry) -> bool:
         if e in self.entries():
             self._said(f"{e.text()} je već na spisku.", "muted")

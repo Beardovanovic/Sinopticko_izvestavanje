@@ -26,7 +26,7 @@ import json
 from datetime import date, datetime
 from pathlib import Path
 
-from . import casenum
+from . import casenum, storage
 
 KINDS = {"konsultacija": "Konsultacija", "revizija": "Revizija", "drugo_misljenje": "Drugo mišljenje",
          "ihc": "Imunohistohemija"}
@@ -101,6 +101,12 @@ def _need(user, what: str = "Prijem spoljašnjeg materijala radi laboratorijski 
         raise AuthError(what)
 
 
+def _no_table(e: BaseException) -> bool:
+    """EXT1: only "this table is not in this database" (an old copy of the database) is answered quietly; a busy or
+    unreachable database, or a fault of the program, is raised to the window, which says so."""
+    return isinstance(e, storage.OperationalErrors) and "no such table" in str(e).lower()
+
+
 def _admin(user) -> None:
     if user is not None and not user.can("manage"):
         from .auth import AuthError
@@ -125,7 +131,9 @@ def load_data(path: Path | None = None) -> dict:
 def _setting(conn, key: str) -> str | None:
     try:
         r = conn.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
-    except Exception:  # noqa: BLE001 - a bare test database without the settings table
+    except storage.OperationalErrors as e:
+        if not _no_table(e):               # EXT1: a busy or unreachable database is not "no settings"
+            raise
         return None
     return r[0] if r else None
 
@@ -153,8 +161,9 @@ def seed_senders(conn, path: Path | None = None, force: bool = False) -> int:
             added += cur.rowcount
         try:
             conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?,?)", (SEED_KEY, version))
-        except Exception:  # noqa: BLE001 - no settings table (a bare test database): seeded every time, harmless
-            pass
+        except storage.OperationalErrors as e:   # no settings table (an old copy): seeded every time, harmless
+            if not _no_table(e):
+                raise
     return added
 
 
@@ -197,6 +206,10 @@ def add_sender(conn, name: str, user=None, *, place: str = "", short: str = "", 
                source: str = ADDED_SOURCE) -> int:
     """A new sender (the Administrator, or – source TYPED_SOURCE – the reception for a name not on the list).
     A name already on the list returns its id (and puts it back on the list when it was off)."""
+    if source == TYPED_SOURCE:             # EXT1: the reception adds a typed name, the Administrator anything else
+        _need(user)
+    else:
+        _admin(user)
     name = _line(name)
     if not name:
         raise ExternalError("Upišite naziv ustanove.")
@@ -252,7 +265,9 @@ def _cases_with(conn, k: casenum.CaseNo) -> list[str]:
         return [r[0] for r in conn.execute(
             "SELECT DISTINCT c.case_number FROM cases c JOIN case_nums n ON n.case_id=c.id"
             " WHERE n.year=? AND n.num BETWEEN ? AND ? ORDER BY c.id", (k.year, k.first, k.last))]
-    except Exception:  # noqa: BLE001 - a bare test database without the cases tables
+    except storage.OperationalErrors as e:   # an old copy of the database without the cases tables
+        if not _no_table(e):
+            raise
         return []
 
 
@@ -366,7 +381,9 @@ def of_day(conn, day: str | None = None) -> list[dict]:
             "SELECT e.*, COALESCE(o.hitno = 1 AND o.status IN ('proposed', 'ordered', 'working'), 0) AS urgent "
             "FROM external_cases e LEFT JOIN lab_orders o ON o.id = e.order_id "
             "WHERE substr(e.handed_at, 1, 10)=? ORDER BY urgent DESC, e.handed_at DESC, e.id DESC", (day,)).fetchall()
-    except Exception:  # noqa: BLE001 - no lab_orders table (an old copy of the database)
+    except storage.OperationalErrors as e:   # no lab_orders table (an old copy of the database)
+        if not _no_table(e):               # EXT1: a busy database must not drop the Hitno mark silently
+            raise
         rows = conn.execute("SELECT *, 0 AS urgent FROM external_cases WHERE substr(handed_at, 1, 10)=? "
                             "ORDER BY handed_at DESC, id DESC", (day,)).fetchall()
     out = []
@@ -385,7 +402,9 @@ def for_orders(conn, order_ids) -> dict[int, dict]:
         part = ids[i:i + 500]
         try:
             rows = conn.execute(f"SELECT * FROM external_cases WHERE order_id IN ({','.join('?' * len(part))})", part)
-        except Exception:  # noqa: BLE001 - the table is not there (an old copy of the database)
+        except storage.OperationalErrors as e:   # the table is not there (an old copy of the database)
+            if not _no_table(e):           # EXT1: a busy database must not drop the receipt from the cards
+                raise
             return out
         for r in rows:
             out[r["order_id"]] = dict(r)

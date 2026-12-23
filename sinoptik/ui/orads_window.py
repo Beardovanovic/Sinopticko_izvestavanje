@@ -36,6 +36,7 @@ from .orads_map import OradsMap, lesion_point
 from .. import thyroid_lab as TL
 from .thyroid_lab import LabSection, open_ranges
 from .thyroid_window import FieldRow, _collect_rows, _sub, rec_line
+from . import dbguard
 
 TITLE = O.TITLE
 LIST_REFRESH_MS = 20_000
@@ -1032,10 +1033,8 @@ class OradsWindow(QMainWindow):
         return w
 
     def _names(self) -> dict:
-        try:
-            return {u.username: u.display for u in self.db.users.all()}
-        except storage.Errors:
-            return {}
+        """Display names of all users (IW3: read once a minute per window, not at every key press)."""
+        return dbguard.user_names(self)
 
     def set_risk(self, on: bool):
         """Administrator: risk bands on screen for every PC (others see it when they next open the window)."""

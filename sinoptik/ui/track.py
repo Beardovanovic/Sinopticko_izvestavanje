@@ -26,6 +26,7 @@ from .. import storage
 from .. import track as T
 from . import theme
 from .lab_window import DB_AWAY, PlainDialog
+from . import dbguard
 
 REFRESH_MS = 60_000
 
@@ -388,6 +389,7 @@ class TrackDialog(PlainDialog):
         if ok and guarded(self, "Novo mesto rada", T.add_station, self.conn, self.user, name)[0]:
             self.refresh_stations()
 
+    @dbguard.guard(T.TITLE)
     def _rename(self):
         sid = self._sel_station()
         s = T.station(self.conn, sid) if sid else None
@@ -402,6 +404,7 @@ class TrackDialog(PlainDialog):
         if sid and guarded(self, "Mesta rada", T.move_station, self.conn, self.user, sid, step)[0]:
             self.refresh_stations()
 
+    @dbguard.guard(T.TITLE)
     def _toggle(self):
         sid = self._sel_station()
         s = T.station(self.conn, sid) if sid else None

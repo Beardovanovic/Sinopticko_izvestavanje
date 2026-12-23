@@ -21,6 +21,7 @@ from .. import supplies as S
 from .. import xlsx_out
 from . import theme
 from .lab_window import DB_AWAY, PlainDialog
+from . import dbguard
 
 TITLE = S.TITLE
 COLUMNS = ("Kategorija", "Naziv", "Stanje", "Jedinica", "Minimum", "Lot", "Rok trajanja", "Dobavljač / kat. broj",
@@ -151,6 +152,7 @@ class ItemDialog(QDialog):
 class SettingsDialog(QDialog):
     """Podešavanja zaliha (Administrator): days of the expiry warning, the automatic deduction switch."""
 
+    @dbguard.opening(TITLE)
     def __init__(self, conn, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Zalihe – podešavanja")
@@ -180,6 +182,7 @@ class SettingsDialog(QDialog):
 class MovesDialog(QDialog):
     """Kretanja: every movement of an item, newest first (read only)."""
 
+    @dbguard.opening(TITLE)
     def __init__(self, conn, item: dict, parent=None):
         super().__init__(parent)
         self.setWindowTitle(f"Kretanja – {item['name']}")
@@ -235,6 +238,7 @@ class CategoriesDialog(PlainDialog):
         lay.addLayout(row)
         self.refresh()
 
+    @dbguard.guard(TITLE)
     def refresh(self):
         self.list.clear()
         for c in S.categories(self.conn):
@@ -293,11 +297,12 @@ class SuppliesDialog(PlainDialog):
         lay = QVBoxLayout(self)
         top = QHBoxLayout()
         self.category = QComboBox()
-        self.category.currentIndexChanged.connect(lambda _i: self.reload())
+        self.category.currentIndexChanged.connect(lambda _i: self.show_rows())     # SU1: filters in memory
         top.addWidget(self.category)
         self.search = QLineEdit()
         self.search.setPlaceholderText("Traži po nazivu, dobavljaču, kataloškom broju ili mestu…")
-        self.search.textChanged.connect(lambda _t: self.reload())
+        self._typed = dbguard.Debounce(self, self.show_rows)        # SU1: no database read at a key press
+        self.search.textChanged.connect(self._typed)
         top.addWidget(self.search, 1)
         self.only_warn = QCheckBox("Samo ispod minimuma / ističe uskoro")
         self.only_warn.setChecked(warnings_only)
@@ -390,18 +395,29 @@ class SuppliesDialog(PlainDialog):
         return True
 
     def reload(self):
+        """Reads the register (and books the IHC usage); the search field and the category only filter what was
+        read (SU1: typing used to read everything again, twice, at every key)."""
         try:
             S.sync_ihc(self.db.conn)
             days = S.expiry_days(self.db.conn)
+            warnings = S.warnings(self.db.conn, self.today)
             if self.only_warn.isChecked():
-                rows = S.warnings(self.db.conn, self.today)
+                rows = warnings
             else:
                 rows = [{**it, "reasons": S.item_reasons(it, self.today, days), "antibody": False}
                         for it in S.items(self.db.conn)]
-            n_warn = len(S.warnings(self.db.conn, self.today))
-        except storage.Errors:
-            QMessageBox.information(self, TITLE, DB_AWAY)
+            auto = S.auto_on(self.db.conn)
+        except dbguard.errors():
+            dbguard.tell(self, TITLE, DB_AWAY)
             return
+        self._read = (rows, days, len(warnings), auto)
+        self.show_rows()
+
+    def show_rows(self):
+        """The rows read last, filtered by the category and the search text (no database read)."""
+        if self._typed.pending:
+            self._typed.timer.stop()
+        rows, days, n_warn, auto = getattr(self, "_read", None) or ([], 0, 0, False)
         keep = self._selected()
         self.rows = [r for r in rows if self._matches(r)]
         self.table.setRowCount(len(self.rows))
@@ -431,7 +447,7 @@ class SuppliesDialog(PlainDialog):
             i = next((i for i, r in enumerate(self.rows) if r["id"] == keep["id"] and not r["antibody"]), -1)
             if i >= 0:
                 self.table.selectRow(i)
-        auto = " Automatsko skidanje sa zalihe je uključeno." if S.auto_on(self.db.conn) else ""
+        auto = " Automatsko skidanje sa zalihe je uključeno." if auto else ""
         self.summary.setText(f"Ispod minimuma ili ističe uskoro (u narednih {days} dana): {n_warn}.{auto} "
                              "Stanje je zbir svih prijema, utrošaka, otpisa i korekcija; rad laboratorije se ne "
                              "zaustavlja ni kada je stanje nula.")
@@ -441,6 +457,7 @@ class SuppliesDialog(PlainDialog):
         rows = {i.row() for i in self.table.selectedIndexes()}
         return self.rows[min(rows)] if rows and min(rows) < len(self.rows) else None
 
+    @dbguard.guard(TITLE)
     def _item(self) -> dict | None:
         r = self._selected()
         if r is None or r["antibody"]:
@@ -491,6 +508,7 @@ class SuppliesDialog(PlainDialog):
         if it is not None:
             MovesDialog(self.db.conn, it, self).exec()
 
+    @dbguard.guard(TITLE, default=False)
     def edit_item(self, new: bool = False, values: dict | None = None) -> bool:
         it = None if new else self._item()
         if not new and it is None:

@@ -28,6 +28,7 @@ from .. import slides as S
 from .. import storage
 from .. import teaching as T
 from . import theme
+from . import dbguard
 
 DB_AWAY = "Baza podataka trenutno nije dostupna. Pokušajte ponovo za trenutak."
 ANY_ORGAN = "Svi organski sistemi"
@@ -292,22 +293,40 @@ class _Signals(QObject):
     missing = Signal(int, str, int)               # token, kind, index (the picture is gone)
 
 
+class _Seen:
+    """What the thumbnail jobs of one window learned: the token of the entry now shown (a job of an earlier entry
+    stops at its next picture) and, per (token, kind, index), whether the picture is still there. Plain Python
+    object, shared with the worker thread (single assignments, no lock needed)."""
+
+    def __init__(self):
+        self.token = 0
+        self.available: dict[tuple, bool] = {}
+
+
 class _ThumbJob(QRunnable):
-    def __init__(self, token: int, its: list[dict], sig: _Signals):
+    def __init__(self, token: int, its: list[dict], sig: _Signals, seen: _Seen | None = None):
         super().__init__()
-        self.token, self.sig = token, sig
+        self.token, self.sig, self.seen = token, sig, seen
         self.its = [dict(it) for it in its]
+
+    def stale(self) -> bool:
+        return self.seen is not None and self.seen.token != self.token
 
     def run(self):
         from . import photo_thumbs
         from .slides import default_cache_dir
         n = {T.PHOTO: 0, T.SLIDE: 0}
         for it in self.its:
+            if self.stale():                          # another entry is open now: the rest is not wanted (TE1)
+                return
             kind = it["kind"]
             i = n[kind]
             n[kind] += 1
             try:
-                if not T.item_available(it):
+                there = T.item_available(it)
+                if self.seen is not None:
+                    self.seen.available[(self.token, kind, i)] = there
+                if not there:
                     self.sig.missing.emit(self.token, kind, i)
                     continue
                 p = T.item_path(it)
@@ -320,6 +339,26 @@ class _ThumbJob(QRunnable):
                 continue
             if not img.isNull():
                 self.sig.thumb.emit(self.token, kind, i, img)
+
+
+def _read_picture(it: dict) -> tuple[bool, QImage]:
+    """(still there, picture) of one item, read in a worker thread; a null picture when it cannot be read."""
+    if not T.item_available(it):
+        return False, QImage()
+    p = T.item_path(it)
+    if it["kind"] == T.PHOTO:
+        from . import photo_thumbs
+        return True, photo_thumbs.read_scaled(p, 3000)
+    return True, tissue_image(p, bool(it["turned"]), small=False)
+
+
+def _alive(w) -> bool:
+    """False when the widget was closed (and deleted) before a worker's result came back."""
+    try:
+        from shiboken6 import isValid
+        return isValid(w)
+    except ImportError:                               # pragma: no cover - shiboken6 ships with PySide6
+        return True
 
 
 # ---------------------------------------------------------------- viewing one picture
@@ -362,23 +401,32 @@ class PictureDialog(QDialog):
         self.load()
 
     def load(self) -> None:
-        p = T.item_path(self.it)
-        if not T.item_available(self.it):
+        """Reads the picture in a worker thread (TE1): a large photo or a slide scan on a slow share must not hold
+        the window. The dialog shows "Učitava se…" until it arrives."""
+        self.state.setText("Učitava se…")
+        it = dict(self.it)
+        dbguard.run(lambda: _read_picture(it), self._loaded, self._load_failed, where="nastavna zbirka – slika")
+
+    def _loaded(self, result) -> None:
+        if not _alive(self):
+            return
+        there, img = result
+        if not there:
             self.state.setText(f"Ova {'slika preparata' if self.it['kind'] == T.SLIDE else 'fotografija'} "
                                f"{T.NOT_AVAILABLE}.")
             if self.viewer_btn is not None:
                 self.viewer_btn.setEnabled(False)
             return
-        if self.it["kind"] == T.PHOTO:
-            from . import photo_thumbs
-            img = photo_thumbs.read_scaled(p, 3000)
-        else:
-            img = tissue_image(p, bool(self.it["turned"]), small=False)
         if img.isNull():
             self.state.setText("Slika ne može da se pročita.")
             return
+        self.state.setText("")
         self.img = img
         self.view.set_image(img)
+
+    def _load_failed(self, _text) -> None:
+        if _alive(self):
+            self.state.setText("Slika ne može da se pročita.")
 
     def turn(self) -> None:
         if not self.img.isNull():
@@ -414,6 +462,7 @@ class CollectionWindow(QDialog):
         self.current: dict | None = None
         self.current_items: list[dict] = []
         self._token = 0
+        self._seen = _Seen()                         # what the thumbnail jobs learned (TE1)
         self._sig = _Signals()                       # no parent: a late thumbnail never reaches a closed window
         self._sig.thumb.connect(self._on_thumb)
         self._sig.missing.connect(self._on_missing)
@@ -424,7 +473,7 @@ class CollectionWindow(QDialog):
         self.search = QLineEdit()
         self.search.setPlaceholderText("Pretraga po dijagnozi ili naslovu")
         self.search.setClearButtonEnabled(True)
-        self.search.textChanged.connect(lambda _t: self.reload())
+        dbguard.on_typing(self, self.search, self.reload)   # one search per pause in typing (TE1)
         self.organ = QComboBox()
         self.organ.currentIndexChanged.connect(lambda _i: self.reload())
         self.tag = QComboBox()
@@ -557,6 +606,7 @@ class CollectionWindow(QDialog):
         return e is not None and self.hide_dx.isChecked() and e["id"] not in self.revealed
 
     def reload(self) -> None:
+        dbguard.settle(self)
         keep = self.current["id"] if self.current else None
         try:
             self.rows = T.search(self.db.conn, self.search.text(), self.organ.currentData() or "",
@@ -600,6 +650,8 @@ class CollectionWindow(QDialog):
     def show_entry(self) -> None:
         e = self.current
         self._token += 1
+        self._seen.token = self._token               # a thumbnail job of the previous entry stops (TE1)
+        self._seen.available.clear()
         self.photos.clear()
         self.slides.clear()
         self.l_missing.hide()
@@ -633,7 +685,7 @@ class CollectionWindow(QDialog):
         for it in self.current_items:
             lw = self.photos if it["kind"] == T.PHOTO else self.slides
             lw.addItem(QListWidgetItem(it["caption"] or ""))
-        QThreadPool.globalInstance().start(_ThumbJob(self._token, self.current_items, self._sig))
+        QThreadPool.globalInstance().start(_ThumbJob(self._token, self.current_items, self._sig, self._seen))
 
     def _on_thumb(self, token, kind, i, img) -> None:
         if token != self._token:
@@ -678,9 +730,14 @@ class CollectionWindow(QDialog):
         if e is None or not T.may_edit(e, self.user):
             return
         have = []
+        n = {T.PHOTO: 0, T.SLIDE: 0}
         for it in self.current_items:
             c = {k: it[k] for k in ("kind", "ref", "path", "caption", "turned")}
-            c["available"] = T.item_available(it)
+            i = n[it["kind"]]
+            n[it["kind"]] += 1
+            # what the thumbnail job already learned; only a picture it has not reached yet is looked at here (TE1)
+            known = self._seen.available.get((self._token, it["kind"], i))
+            c["available"] = T.item_available(it) if known is None else known
             have.append(c)
         extra = self.case_choices_fn(e["case_id"]) if self.case_choices_fn else []
         known = {(c["kind"], c["ref"]) for c in have}
@@ -717,6 +774,7 @@ class CollectionWindow(QDialog):
 
     def closeEvent(self, ev):
         self._token += 1                              # thumbnails still on the way are dropped
+        self._seen.token = self._token
         super().closeEvent(ev)
 
 

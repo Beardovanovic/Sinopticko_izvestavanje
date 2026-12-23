@@ -26,6 +26,7 @@ from . import theme
 from . import lockguard
 from .auth_dialogs import LOCK_CLOSE_REFUSED, ChangePasswordDialog, LoginDialog, confirm_password
 from .breast_map import LEGEND, SHAPES, BreastMap
+from . import dbguard
 
 TITLE = "Centar za imidžing dijagnostiku"
 CHOOSE = "— izaberite —"
@@ -807,10 +808,8 @@ class ImagingWindow(QMainWindow):
 
     # ---------------------------------------------------------------- the list
     def _names(self) -> dict:
-        try:
-            return {u.username: u.display for u in self.db.users.all()}
-        except storage.Errors:
-            return {}
+        """Display names of all users (IW3: read once a minute per window, not at every key press)."""
+        return dbguard.user_names(self)
 
     def refresh_list(self):
         try:

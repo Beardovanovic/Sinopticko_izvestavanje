@@ -360,6 +360,7 @@ def test_window(lab, qapp, tmp_path, monkeypatch):
         assert _item(db, "Formalin 10 % (puferovan)")["qty"] == 20
         assert not w.book("used", {"kind": "used", "qty": "x"}) and "nije broj" in w.status.text()
         w.search.setText("puferovan")
+        w._typed.flush()                          # SU1: the list is filtered 300 ms after the last key
         assert {w.table.item(i, 1).text() for i in range(w.table.rowCount())} == \
             {"Formalin 10 % (puferovan)"}
         w.search.setText("")

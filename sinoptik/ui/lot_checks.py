@@ -22,6 +22,7 @@ from .. import lot_checks as C
 from .. import storage
 from .. import xlsx_out
 from . import theme
+from . import dbguard
 
 TITLE = "Verifikacija lotova"
 COLUMNS = ("Antitelo", "Lot", "Rok", "Status", "Prvi put upisan", "Verifikacija", "Rezultat", "Uradio", "Potvrdio")
@@ -170,6 +171,7 @@ def refresh_menu(win) -> None:
 class RecordDialog(QDialog):
     """The record of one lot's verification."""
 
+    @dbguard.opening()
     def __init__(self, row: dict, previous: str = "", parent=None, today_: date | None = None):
         super().__init__(parent)
         self.setWindowTitle(f"Verifikacija lota – {row['name']}")
@@ -237,6 +239,7 @@ class RecordDialog(QDialog):
 class RequiredDialog(QDialog):
     """„Zahteva verifikaciju lota”: one tick per antibody (Administrator)."""
 
+    @dbguard.opening()
     def __init__(self, db, user, parent=None):
         super().__init__(parent)
         self.db, self.user = db, user
@@ -271,6 +274,7 @@ class RequiredDialog(QDialog):
 class LotChecksDialog(QDialog):
     """The lots: by default those waiting; „Svi lotovi” with a period for the Administrator's list and Excel."""
 
+    @dbguard.opening()
     def __init__(self, db, user, parent=None, today_: date | None = None):
         super().__init__(parent)
         self.db, self.user, self.today = db, user, today_ or date.today()
@@ -406,6 +410,7 @@ class LotChecksDialog(QDialog):
                 self.table.selectRow(i)
                 return
 
+    @dbguard.guard(text=dbguard.AWAY_SAVE)
     def enter(self) -> None:
         r = self.selected()
         if not r:
@@ -419,6 +424,7 @@ class LotChecksDialog(QDialog):
         self.reload()
         self._select(r["antibody_id"], r["lot"])
 
+    @dbguard.guard(text=dbguard.AWAY_SAVE)
     def confirm(self) -> None:
         r = self.selected()
         if not r or not C.may_confirm(self.user, r):
@@ -433,6 +439,7 @@ class LotChecksDialog(QDialog):
         self.reload()
         self._select(r["antibody_id"], r["lot"])
 
+    @dbguard.guard()
     def rules(self) -> None:
         d = RequiredDialog(self.db, self.user, self)
         if d.exec():

@@ -30,6 +30,7 @@ from .. import sop as S
 from ..auth import AuthError
 from .. import xlsx_out
 from . import theme
+from . import dbguard
 
 _state: dict = {}
 
@@ -485,6 +486,7 @@ class SopWindow(QDialog):
             self.arch.selectRow(0)
         self.show_selected()
 
+    @dbguard.guard(S.TITLE)
     def show_selected(self) -> None:
         """The header, „šta je novo”, the state and the buttons for the version chosen in the archive (the current
         one by default)."""
