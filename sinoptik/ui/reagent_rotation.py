@@ -481,7 +481,7 @@ class RotationDialog(QDialog):
         for i, (row, s) in enumerate(zip(rows, self.state)):
             for j, v in enumerate(row):
                 it = QTableWidgetItem(str(v))
-                theme.set_item_tone(it, TONES[s["status"]])
+                theme.set_item_tone(it, TONES.get(s.get("status")))    # TH2: an unknown status has no colour
                 self.table.setItem(i, j, it)
         self.table.resizeColumnsToContents()
         hrows = R.history_rows(self.hist)

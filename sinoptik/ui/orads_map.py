@@ -13,12 +13,12 @@ the marker gives the case's diagnosis line (orads_orders.result_line, no interpr
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QBrush, QFont, QPainter, QPainterPath, QPen
-from PySide6.QtWidgets import QSizePolicy, QToolTip, QWidget
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QBrush, QPainter, QPainterPath, QPen
 
 from .. import orads as O
 from . import theme
+from .marker_map import MarkerMap
 
 W, H = 440, 330                        # drawing units; the painter scales them to the widget
 MID_X = (160, 280)                     # the middle zone (the uterus) between the two adnexal zones
@@ -61,118 +61,23 @@ def lesion_point(report: dict, lesion: dict, result: str = "") -> dict | None:
             "group": O.group(O.final_category(lesion, report)), "result": result or ""}
 
 
-class OradsMap(QWidget):
+class OradsMap(MarkerMap):
     """set_points(list of lesion_point dicts, selected n). placed(x, y, side): a click on the drawing in placing mode
-    (drawing units); picked(n): a click on marker n (always, also on a signed report)."""
-    placed = Signal(float, float, str)
-    picked = Signal(int)
+    (drawing units); picked(n): a click on marker n (always, also on a signed report). The widget itself is the
+    shared diagram of ui/marker_map.py."""
+    W, H = W, H
+    MIN_SIZE = (260, 200)
+    KEY = "side"
+    MAX_R = 18.0
+    STEP = 26
+    TIP_WORD = "Promena"
+    MARKER_BOLD = False
 
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.points: list[dict] = []
-        self.selected: int | None = None
-        self.placing = False
-        self._k, self._ox, self._oy = 1.0, 0.0, 0.0
-        self._hits: list[tuple[int, QPointF, float]] = []
-        self.setMinimumSize(260, 200)
-        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
-        theme.notifier().changed.connect(lambda _s: self.update())
+    def home(self, place: str) -> QPointF:
+        return HOME[place]
 
-    def set_points(self, points: list[dict], selected: int | None = None) -> None:
-        self.points = [p for p in points if p]
-        self.selected = selected
-        self._layout()
-        self.update()
-
-    def set_placing(self, on: bool) -> None:
-        self.placing = on
-        self.setCursor(Qt.CrossCursor if on else Qt.ArrowCursor)
-        self.update()
-
-    # ---------------------------------------------------------------- geometry
-    def _fit(self) -> None:
-        self._k = min(self.width() / W, self.height() / H) or 1.0
-        self._ox, self._oy = (self.width() - W * self._k) / 2, (self.height() - H * self._k) / 2
-
-    def to_design(self, pos) -> tuple[float, float]:
-        self._fit()
-        return (pos.x() - self._ox) / self._k, (pos.y() - self._oy) / self._k
-
-    def to_widget(self, x: float, y: float) -> QPointF:
-        self._fit()
-        return QPointF(self._ox + x * self._k, self._oy + y * self._k)
-
-    @staticmethod
-    def radius(p: dict) -> float:
-        size = p.get("size") or 0
-        return max(10.0, min(18.0, 8 + size / 8))
-
-    def _layout(self) -> None:
-        """Where each marker sits (drawing units): the clicked place, or the home of its side with a small step for
-        each further lesion there, so markers of one side do not cover each other."""
-        self._hits = []
-        seen: dict[str, int] = {}
-        for p in self.points:
-            if p.get("pos"):
-                c = QPointF(*p["pos"])
-            else:
-                i = seen.get(p["side"], 0)
-                seen[p["side"]] = i + 1
-                h = HOME[p["side"]]
-                step = (0, 26, -26)[i % 3]
-                c = QPointF(h.x() + step, h.y() + (i // 3) * 26)
-            self._hits.append((p.get("n"), c, self.radius(p)))
-
-    def marker_at(self, x: float, y: float) -> int | None:
-        for n, c, r in reversed(self._hits):
-            if (x - c.x()) ** 2 + (y - c.y()) ** 2 <= (r + 3) ** 2:
-                return n
-        return None
-
-    # ---------------------------------------------------------------- events
-    def tip_at(self, x: float, y: float) -> str:
-        """The tooltip of the marker at (x, y) drawing units: the lesion and its pathology result, if any."""
-        n = self.marker_at(x, y)
-        if n is None:
-            return ""
-        pt = next((p for p in self.points if p.get("n") == n), {})
-        return f"Promena {n}" + (f"\n{pt['result']}" if pt.get("result") else "")
-
-    def event(self, e):
-        if e.type() == QEvent.ToolTip:
-            tip = self.tip_at(*self.to_design(e.pos()))
-            if tip:
-                QToolTip.showText(e.globalPos(), tip, self)
-            else:
-                QToolTip.hideText()
-                e.ignore()
-            return True
-        return super().event(e)
-
-    def mousePressEvent(self, e):
-        x, y = self.to_design(e.position())
-        n = self.marker_at(x, y)
-        if n is not None:
-            self.picked.emit(n)
-            return
-        side = side_at(x, y)
-        if self.placing and side is not None:
-            self.placed.emit(round(x, 1), round(y, 1), side)
-
-    # ---------------------------------------------------------------- painting
-    def paintEvent(self, _e):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        p.fillRect(self.rect(), theme.color("base"))
-        self._fit()
-        p.translate(self._ox, self._oy)
-        p.scale(self._k, self._k)
-        f = QFont()
-        f.setPointSizeF(9)
-        p.setFont(f)
-        self._drawing(p)
-        self._markers(p)
-        p.end()
+    def place_at(self, x: float, y: float) -> str | None:
+        return side_at(x, y)
 
     def _drawing(self, p: QPainter):
         p.setPen(theme.color("muted"))
@@ -223,24 +128,3 @@ class OradsMap(QWidget):
         if self.placing:
             p.setPen(theme.color("accent"))
             p.drawText(QRectF(0, H - 24, W, 20), Qt.AlignCenter, "Kliknite na mesto izabrane promene")
-
-    def _markers(self, p: QPainter):
-        self._layout()
-        for pt, (n, c, r) in zip(self.points, self._hits):
-            color = theme.color(f"mk_{pt.get('group') or 'none'}")
-            if n == self.selected:
-                p.setPen(QPen(theme.color("map_select"), 3))
-                p.setBrush(Qt.NoBrush)
-                p.drawEllipse(c, r + 4, r + 4)
-            p.setPen(QPen(theme.color("map_line"), 1))
-            p.setBrush(QBrush(color))
-            p.drawEllipse(c, r, r)
-            p.setPen(theme.color("mk_text"))
-            p.drawText(QRectF(c.x() - r, c.y() - r, 2 * r, 2 * r), Qt.AlignCenter, str(n))
-            if pt.get("result"):                                       # v0.143.0: a signed pathology case
-                tag = QRectF(c.x() + r * 0.55, c.y() - r - 6, 13, 13)
-                p.setPen(QPen(theme.color("map_line"), 1))
-                p.setBrush(QBrush(theme.color("base")))
-                p.drawRoundedRect(tag, 3, 3)
-                p.setPen(theme.color("accent"))
-                p.drawText(tag, Qt.AlignCenter, "P")

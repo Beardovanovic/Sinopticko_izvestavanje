@@ -496,7 +496,12 @@ def map_point(report: dict, finding: dict) -> dict | None:
         basin = BASIN_ZONES.get(v.get("ln_basin") or "")
         if basin is None:
             return None
-        return {"n": finding.get("n"), "kind": kind, "cat": cat, "basin": basin}
+        out = {"n": finding.get("n"), "kind": kind, "cat": cat, "basin": basin}
+        h = clock_hours(v.get("clock")) if basin == "intra" else None
+        if h is not None:                        # TH2: an intramammary node is drawn on the breast, at its clock
+            mm = number(v.get("nipple_mm"))
+            out.update(clock=h, mm=40.0 if mm is None else mm)
+        return out
     h = clock_hours(v.get("clock"))
     if h is None:
         return None
