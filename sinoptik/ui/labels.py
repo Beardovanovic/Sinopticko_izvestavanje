@@ -9,6 +9,10 @@ when cassettes are prepared or extra sections are cut):
 Only the laboratory technician and the administrator print labels (v0.44, auth.may_print_labels): the window
 refuses to open for anyone else, and printing is refused too. Labels are never saved as PDF (Bojan, 5 Dec 2026).
 
+v0.154.0 (code review): the case number must belong to an existing case (SB2: shown as understood beside the
+field, printing refused otherwise); slide numbers of a block continue from the last one printed in any earlier
+session (LB1), and „Ponovna štampa…” is the one, explicit way to print a number again, recorded as a reprint.
+
 The printer settings belong to the computer (QSettings), one set for cassettes and one for slides, because the
 two are usually different printers.
 """
@@ -21,6 +25,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
                                QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSpinBox, QTableWidget,
                                QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget)
 
+from .. import case_lookup
 from .. import lab as LAB
 from .. import labels as L
 from ..auth import LABEL_PRINT_REFUSED, may_print_labels
@@ -35,9 +40,11 @@ def _settings() -> QSettings:
 
 class LabelDialog(QDialog):
     def __init__(self, parent=None, case_number: str = "", cassettes=None, slides=None, kind: str | None = None,
-                 settings: QSettings | None = None, stains=None, user=None, num: str = ""):
+                 settings: QSettings | None = None, stains=None, user=None, num: str = "", db=None):
         super().__init__(parent)
         self.user = user
+        self._db = db                                # None: the parent window's db (LB1/SB2 need the database)
+        self._next_cache: tuple[str, dict] | None = None
         self.setWindowTitle("Štampa nalepnica")
         self.resize(980, 640)
         self.settings = settings or _settings()
@@ -53,6 +60,8 @@ class LabelDialog(QDialog):
         self.case = QLineEdit(case_number or "")
         self.case.setPlaceholderText("npr. 10926/26")
         self.case.setMaximumWidth(160)
+        self.found = QLabel("")                      # SB2: what the number is understood as
+        self.found.setWordWrap(True)
         # schema 22: a range case (11123-11128/26) – the labels carry the one number the blocks belong to
         self.num_label = QLabel("Broj:", self)
         self.num = QComboBox(self)
@@ -86,7 +95,11 @@ class LabelDialog(QDialog):
         self.fill = QPushButton("Po jedna HE za sve kalupe")
         self.fill.setToolTip("Popunjava tabelu kalupima sa kartice Kasetice")
         self.fill.clicked.connect(self._fill_from_cassettes)
-        for b in (add, rem, self.fill):
+        self.b_reprint = QPushButton("Ponovna štampa…")
+        self.b_reprint.setToolTip("Ponovo štampa već odštampane pločice sa istim brojevima (npr. oštećena "
+                                  "nalepnica); upisuje se kao ponovna štampa")
+        self.b_reprint.clicked.connect(self.reprint)
+        for b in (add, rem, self.fill, self.b_reprint):
             row.addWidget(b)
         row.addStretch(1)
         sv.addLayout(row)
@@ -173,7 +186,7 @@ class LabelDialog(QDialog):
         top.addWidget(self.case)
         top.addWidget(self.num_label)
         top.addWidget(self.num)
-        top.addStretch(1)
+        top.addWidget(self.found, 1)
         left = QVBoxLayout()
         left.addWidget(self.tabs, 1)
         left.addWidget(self.out_box)
@@ -303,10 +316,52 @@ class LabelDialog(QDialog):
                              "pripadaju.")
         return num
 
+    def db(self):
+        return self._db if self._db is not None else getattr(self.parent(), "db", None)
+
+    def next_numbers(self, case: str) -> dict:
+        """LB1: the next free slide number per block of `case` (from the labels printed before); cached until the
+        number changes or labels are printed."""
+        if self._next_cache is not None and self._next_cache[0] == case:
+            return self._next_cache[1]
+        db = self.db()
+        try:
+            nxt = L.next_slide_numbers(db.conn, case) if db is not None else {}
+        except Exception:                            # noqa: BLE001 – checked again when printing
+            nxt = {}
+        self._next_cache = (case, nxt)
+        return nxt
+
     def labels(self) -> list[L.Label]:
         if self.kind() == L.CASSETTE:
             return L.cassette_labels(self.label_case(), L.parse_cassettes(self.cassettes.text()))
-        return L.slide_labels(self.label_case(), self.slide_specs())
+        case = self.label_case()
+        return L.slide_labels(case, self.slide_specs(), first=self.next_numbers(L.normalise_case(case) or case))
+
+    def found_case(self, case: str | None = None):
+        """SB2: the case the number belongs to (case_lookup.Found); True without a database to ask (nothing to
+        check against); None when no case has it."""
+        db = self.db()
+        if db is None:
+            return True
+        return case_lookup.find(db.conn, case or self.case.text())
+
+    def show_found(self) -> None:
+        text = self.case.text().strip()
+        if not text:
+            self.found.setText("")
+            return
+        try:
+            found = self.found_case(text)
+        except Exception:                            # noqa: BLE001 – checked again when printing
+            self.found.setText("")
+            return
+        if found is True:
+            self.found.setText("")
+        elif found is None:
+            self.found.setText(f"Nema slučaja {text} u bazi – nalepnice se ne mogu štampati.")
+        else:
+            self.found.setText("Slučaj: " + found.understood(getattr(self.db(), "protocols", None)))
 
     def _later(self, *_):
         self._timer.start()
@@ -314,6 +369,7 @@ class LabelDialog(QDialog):
     def refresh(self):
         self._timer.stop()
         self.preview.clear()
+        self.show_found()
         try:
             labels = self.labels()
         except ValueError as e:
@@ -328,7 +384,14 @@ class LabelDialog(QDialog):
             item.setToolTip(f"{lab.title()}\nKod: {lab.payload()}")
             self.preview.addItem(item)
         more = f" (u pregledu prvih {PREVIEW_MAX})" if len(labels) > PREVIEW_MAX else ""
-        self.count.setText(f"{len(labels)} nalepnica{more}")
+        cont = ""
+        if self.kind() == L.SLIDE:                   # LB1: say where the numbers continue from
+            nxt = self.next_numbers(labels[0].case_number) if labels else {}
+            went_on = sorted({lb.code for lb in labels if lb.code in nxt})
+            if went_on:
+                cont = "; nastavlja se od ranije odštampanih: " + ", ".join(
+                    f"{L.describe(c)} od pl. {nxt[c]}" for c in went_on)
+        self.count.setText(f"{len(labels)} nalepnica{more}{cont}")
         self.status.setText("" if labels else "Nema nalepnica za štampu")
         self.b_print.setEnabled(bool(labels))
 
@@ -415,11 +478,30 @@ class LabelDialog(QDialog):
         QMessageBox.warning(self, "Štampa nalepnica", LABEL_PRINT_REFUSED)
         return True
 
+    def _check_case(self, case: str) -> bool:
+        """SB2: never a label for a number no case has."""
+        try:
+            found = self.found_case(case)
+        except Exception as e:                       # noqa: BLE001 – the network, an older database
+            msg = f"Broj slučaja nije mogao da se proveri u bazi, ništa nije odštampano: {e}"
+            self.status.setText(msg)
+            QMessageBox.warning(self, "Štampa nalepnica", msg)
+            return False
+        if found is None:
+            msg = case_lookup.not_found(case)
+            self.status.setText(msg)
+            QMessageBox.warning(self, "Štampa nalepnica", msg)
+            return False
+        return True
+
     def print_labels(self):
         if self._refused():
             return
         try:
+            self._next_cache = None                  # LB1: numbers printed meanwhile on another PC count too
             labels = self.labels()
+            if labels and not self._check_case(labels[0].case_number):
+                return
             out = self.current_output()
             msg = L.send(labels, out)
         except (ValueError, L.PrintError, OSError) as e:
@@ -428,11 +510,57 @@ class LabelDialog(QDialog):
             return
         L.save_output(self.settings, self.kind(), out)
         _book_supplies(self, labels)                 # L7: stock of linked consumables (Admin switch, off by default)
-        self.status.setText(msg + self._record(labels))
+        note = self._record(labels)
+        self._next_cache = None
+        self.refresh()                               # LB1: the next print goes on from these numbers
+        self.status.setText(msg + note)
+
+    def reprint(self) -> None:
+        """LB1: „Ponovna štampa…” – pick slides already printed for this number, they are printed again as they
+        were (same block, slide number and stain) and recorded as a reprint."""
+        if self._refused():
+            return
+        db = self.db()
+        try:
+            case = self.label_case()
+            done = L.printed_slides(db.conn, case) if db is not None else []
+        except ValueError as e:
+            QMessageBox.warning(self, "Ponovna štampa", str(e))
+            return
+        except Exception as e:                       # noqa: BLE001
+            QMessageBox.warning(self, "Ponovna štampa", f"Baza nije dostupna: {e}")
+            return
+        if not done:
+            QMessageBox.information(self, "Ponovna štampa", f"Za broj {case.strip()} još nije odštampana nijedna "
+                                                            "pločica u BRPIS-u.")
+            return
+        dlg = ReprintDialog(done, self)
+        if dlg.exec() == QDialog.Accepted and dlg.chosen():
+            self.print_reprint(dlg.chosen())
+
+    def print_reprint(self, labels: list[L.Label]) -> bool:
+        if self._refused() or not labels or not self._check_case(labels[0].case_number):
+            return False
+        try:
+            out = self.current_output()
+            msg = L.send(labels, out)
+        except (ValueError, L.PrintError, OSError) as e:
+            self.status.setText(str(e))
+            QMessageBox.warning(self, "Ponovna štampa", str(e))
+            return False
+        db = self.db()
+        note = ""
+        if db is not None:
+            try:
+                L.record_reprint(db.conn, self.user, labels)
+            except Exception:                        # noqa: BLE001 – the labels are printed; only the note is lost
+                note = " Baza nije bila dostupna: ponovna štampa nije upisana."
+        self.status.setText(f"{msg} (ponovna štampa){note}")
+        return True
 
     def _record(self, labels) -> str:
         """RFZO 4b: the printed labels are the count of blocks and slides (a reprint counts once)."""
-        db = getattr(self.parent(), "db", None)
+        db = self.db()
         if db is None:
             return ""
         from .. import rfzo, storage
@@ -443,10 +571,46 @@ class LabelDialog(QDialog):
         return ""
 
 
+class ReprintDialog(QDialog):
+    """LB1: the slides already printed for a number; the ticked ones are printed again with the same numbers."""
+
+    def __init__(self, done: list[L.Label], parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Ponovna štampa pločica")
+        self.done = done
+        lay = QVBoxLayout(self)
+        info = QLabel("Izaberite pločice čija se nalepnica štampa ponovo (isti broj kalupa, pločice i bojenje). "
+                      "Za novu pločicu istog kalupa koristite tabelu: broj se nastavlja sam.")
+        info.setWordWrap(True)
+        lay.addWidget(info)
+        self.list = QListWidget()
+        for lb in done:
+            it = QListWidgetItem(lb.title())
+            it.setFlags(it.flags() | Qt.ItemIsUserCheckable)
+            it.setCheckState(Qt.Unchecked)
+            self.list.addItem(it)
+        lay.addWidget(self.list, 1)
+        row = QHBoxLayout()
+        ok = QPushButton("Štampaj ponovo")
+        ok.clicked.connect(self.accept)
+        no = QPushButton("Odustani")
+        no.clicked.connect(self.reject)
+        row.addStretch(1)
+        row.addWidget(ok)
+        row.addWidget(no)
+        lay.addLayout(row)
+
+    def chosen(self) -> list[L.Label]:
+        return [lb for i, lb in enumerate(self.done) if self.list.item(i).checkState() == Qt.Checked]
+
+
 def _book_supplies(dialog, labels) -> None:
     """L7 (supplies.book_labels): labels that went to a printer take the items the Administrator linked to them
     off the stock, when the automatic deduction is on. Never stops a print: a busy database only skips it."""
-    db = getattr(dialog.parent(), "db", None)
+    try:
+        db = dialog.db()
+    except (AttributeError, TypeError):              # a plain window (tests): its parent's database, if any
+        db = getattr(dialog.parent(), "db", None)
     if db is None:
         return
     from .. import storage, supplies
@@ -457,7 +621,7 @@ def _book_supplies(dialog, labels) -> None:
 
 
 def open_label_dialog(parent=None, case_number: str = "", cassettes=None, slides=None, kind: str | None = None,
-                      stains=None, user=None, num: str = "") -> LabelDialog | None:
+                      stains=None, user=None, num: str = "", db=None) -> LabelDialog | None:
     """Opens the window (modeless) and returns it; None, with a warning, for a user who may not print labels
     (`user` defaults to the parent window's user). `cassettes`: list of '1', '1-5', 'EXT1' …; `slides`: list of
     labels.SlideSpec; `stains`: extra names for the stain list (for example the laboratory's antibodies); `num`: for a
@@ -468,7 +632,7 @@ def open_label_dialog(parent=None, case_number: str = "", cassettes=None, slides
         QMessageBox.warning(parent, "Štampa nalepnica", LABEL_PRINT_REFUSED)
         return None
     names = list(L.DEFAULT_STAINS) + [s for s in (stains or []) if s not in L.DEFAULT_STAINS]
-    dlg = LabelDialog(parent, case_number, cassettes, slides, kind, stains=names, user=user, num=num)
+    dlg = LabelDialog(parent, case_number, cassettes, slides, kind, stains=names, user=user, num=num, db=db)
     dlg.setAttribute(Qt.WA_DeleteOnClose)
     dlg.show()
     return dlg

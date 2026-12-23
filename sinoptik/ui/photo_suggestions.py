@@ -24,12 +24,12 @@ from __future__ import annotations
 import time
 from datetime import datetime
 
-from PySide6.QtCore import QObject, QRunnable, QSize, Qt, QThreadPool, Signal
-from PySide6.QtGui import QIcon, QImage, QImageReader, QPixmap
+from PySide6.QtCore import QObject, QRunnable, QSize, QThreadPool, Signal
+from PySide6.QtGui import QIcon, QImage, QPixmap
 from PySide6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QHBoxLayout, QInputDialog, QLabel,
                                QListWidget, QListWidgetItem, QMessageBox, QPushButton, QVBoxLayout, QWidget)
 
-from .. import casecode, casenum, organ_check as OC, photo_assign as PA, photo_store
+from .. import case_lookup, casecode, casenum, organ_check as OC, photo_assign as PA, photo_store
 from . import theme
 
 THUMB = 120
@@ -107,20 +107,27 @@ class _Signals(QObject):
 
 
 class _Thumbs(QRunnable):
-    def __init__(self, token: int, paths: list, sig: _Signals):
+    """PS1 (v0.154.0): thumbnails come from the same cache on this computer as the case's photo panel
+    (photo_thumbs), so a photo is read from the share once, not again at every decision and every refresh."""
+
+    def __init__(self, token: int, paths: list, sig: _Signals, cache=None):
         super().__init__()
-        self.token, self.paths, self.sig = token, paths, sig
+        self.token, self.paths, self.sig, self.cache = token, paths, sig, cache
 
     def run(self):
+        import os
+        from . import photo_thumbs
         for i, path in enumerate(self.paths):
-            r = QImageReader(str(path))
-            r.setAutoTransform(True)
-            size = r.size()
-            if size.isValid():
-                r.setScaledSize(size.scaled(THUMB, THUMB, Qt.KeepAspectRatio))
-            img = r.read()
+            try:
+                st = os.stat(path)
+                img = photo_thumbs.thumbnail(path, st.st_size, st.st_mtime, THUMB, self.cache)
+            except Exception:                        # noqa: BLE001 – a missing or damaged photo: no thumbnail
+                continue
             if not img.isNull():
-                self.sig.thumb.emit(self.token, i, img)
+                try:
+                    self.sig.thumb.emit(self.token, i, img)
+                except RuntimeError:                 # the list is gone
+                    return
 
 
 def _may_assign(user) -> bool:
@@ -144,7 +151,9 @@ class SuggestionsWidget(QWidget):
         self.duty = duty
         self.may_decide = user is None or _may_assign(user)   # permission „gross” (photo_assign); others only look
         self.rows: list[dict] = []
+        self.error = ""                         # PS1: why the list could not be read ('' = it was read)
         self._token = 0
+        self._thumb_cache = None
         self._pool = QThreadPool(self)
         self._pool.setMaxThreadCount(1)
         self._sig = _Signals(self)
@@ -229,8 +238,10 @@ class SuggestionsWidget(QWidget):
     def reload(self) -> None:
         try:
             self.rows = self.load_rows()
-        except Exception:                        # an older database, the network: an empty list, never a crash
-            self.rows = []
+            self.error = ""
+        except Exception as e:                   # an older database, the network: never a crash, and never
+            self.rows = []                       # „nothing to do” either (PS1): the reason is shown
+            self.error = f"{type(e).__name__}: {e}"
         for r in self.rows:
             r["path"] = self._path(r["rel"])
         self._token += 1
@@ -238,7 +249,11 @@ class SuggestionsWidget(QWidget):
         n_conf = sum(r["status"] == PA.CONFLICT for r in self.rows)
         n_organ = sum(bool(r.get("organ")) for r in self.rows)
         n_own = sum(bool(r.get("own")) for r in self.rows)
-        if not self.rows:
+        if self.error:
+            self.head.setText("<b>Spisak fotografija nije mogao da se pročita</b> (baza ili mreža): "
+                              f"{self.error}. Pokušajte ponovo dugmetom „Osveži”.")
+            theme.set_tone(self.head, "alarm")
+        elif not self.rows:
             self.head.setText("Nema fotografija bez slučaja." if self.duty else
                               "Nema predloga ni fotografija bez slučaja: svaka fotografija je razvrstana po imenu, "
                               "kodu ili odluci.")
@@ -261,9 +276,17 @@ class SuggestionsWidget(QWidget):
                 theme.set_item_tone(it, "alarm")
             it.setToolTip(str(r["path"] or r["rel"]))
             self.list.addItem(it)
+        if not self.error:
+            theme.set_tone(self.head, None)
         paths = [r["path"] for r in self.rows]
         if self.rows and all(paths):
-            self._pool.start(_Thumbs(self._token, paths, self._sig))
+            if self._thumb_cache is None:
+                try:
+                    from . import photo_thumbs
+                    self._thumb_cache = photo_thumbs.default_cache_dir()
+                except Exception:                # noqa: BLE001 – no cache folder: read from the share
+                    self._thumb_cache = None
+            self._pool.start(_Thumbs(self._token, paths, self._sig, self._thumb_cache))
         self._update_buttons()
 
     def _clock_text(self) -> str:
@@ -337,13 +360,29 @@ class SuggestionsWidget(QWidget):
         self._decide(rows, photo_store.CONFIRMED, number)
 
     def ask_number(self) -> str | None:
+        """SB2/PS1 (v0.154.0): the typed or scanned number is looked up and shown as understood („1234/26 –
+        šablon, nacrt”) before anything is decided; a number no case has is refused."""
         text, ok = QInputDialog.getText(self, "Dodeli slučaju", NUMBER_PROMPT)
         if not ok:
             return None
         number, why = number_from(text)
         if number is None:
             QMessageBox.warning(self, "Dodeli slučaju", why)
-        return number
+            return None
+        try:
+            found = case_lookup.find(self.db.conn, number)
+        except Exception as e:                  # noqa: BLE001 – the network: nothing is decided
+            QMessageBox.warning(self, "Dodeli slučaju", f"Broj nije mogao da se proveri u bazi: {e}")
+            return None
+        if found is None:
+            QMessageBox.warning(self, "Dodeli slučaju", case_lookup.not_found(number))
+            return None
+        answer = QMessageBox.question(
+            self, "Dodeli slučaju",
+            f"Upisano ili skenirano: „{text.strip()}”\nRazumljeno kao slučaj: "
+            f"{found.understood(getattr(self.db, 'protocols', None))}\n\nDodeliti izabrane fotografije ovom "
+            "slučaju?", QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        return number if answer == QMessageBox.Yes else None
 
     def change(self) -> None:
         rows = self.targets()
@@ -385,6 +424,7 @@ class SuggestionsDialog(QDialog):
             bb.addButton("Odustani", QDialogButtonBox.RejectRole)
             bb.accepted.connect(self.accept)
             self.widget.decided.connect(self._update_go)
+            self.widget.b_reload.clicked.connect(self._update_go)    # PS1: after „Osveži” too
             self._update_go()
         else:
             bb.addButton(QDialogButtonBox.Close)
@@ -393,5 +433,7 @@ class SuggestionsDialog(QDialog):
 
     def _update_go(self) -> None:
         open_ = len(self.widget.rows)
-        self.b_go.setEnabled(open_ == 0)
-        self.b_go.setToolTip("" if open_ == 0 else f"Još {open_} fotografija nema slučaj.")
+        failed = bool(self.widget.error)         # PS1: an unread list is not an empty one
+        self.b_go.setEnabled(open_ == 0 and not failed)
+        self.b_go.setToolTip("Spisak fotografija nije pročitan; pokušajte ponovo („Osveži”)." if failed else
+                             "" if open_ == 0 else f"Još {open_} fotografija nema slučaj.")

@@ -1350,8 +1350,10 @@ class SlideIndex:
                  a[0], a[1], b[0], b[1], text_b, int(bool(unsure)), third, angle, how, unoriented, text_bw, b_bw,
                  *six))
 
-    def assign(self, folder: str, case_number: str | None, code: str | None, user: str | None = None) -> None:
-        """Manual assignment (None = back to unassigned); always wins over OCR."""
+    def assign(self, folder: str, case_number: str | None, code: str | None, user: str | None = None,
+               keep_order: bool = False) -> None:
+        """Manual assignment (None = back to unassigned); always wins over OCR. keep_order (SB1, v0.154.0): the
+        Skener board closes the slide's order itself, with who and how, after this assignment succeeded."""
         st = scan_time(folder)
         case = normalise_case(case_number) if case_number else None
         if case_number and case is None:
@@ -1371,7 +1373,7 @@ class SlideIndex:
                     self._shared_upsert(folder, st.isoformat() if st else None, case, code, now, user)
             except storage.Errors:
                 pass                                  # sent with the next sync_manual()
-            if case:                                  # v0.62: its open order for the scanner goes, silently
+            if case and not keep_order:               # v0.62: its open order for the scanner goes, silently
                 from . import scanner_orders
                 scanner_orders.cancel(self.shared, self.gkey(folder))
 
@@ -1395,12 +1397,14 @@ class SlideIndex:
 
     def maybe_for_case(self, case_number: str, assigned: list[Slide] | None = None,
                        minutes: int = 30, same_day: bool = False) -> list[Slide]:
-        """Slides that probably belong to the case but are not assigned to it: the label was read with one
-        character wrong (10816/26 for 10818/26), or not read at all and the slide was scanned within
-        `minutes` of a slide of the case (one case usually goes through the scanner in a row). With
-        `same_day` (slides of the case are missing, v0.41) also every slide without a case scanned the same
-        day as a slide of the case. Manual assignments are never second-guessed. Most likely first: scanned
-        the same day as the case's slides, then nearest in time."""
+        """Slides that may belong to the case although they are not filed under it („MOŽDA pripada slučaju”).
+        C52 (v0.154.0, coordinator's design): only a slide that is filed under NO case and whose label reading
+        was uncertain – the readings did not agree on one number, and at least one of them gave this case or a
+        number one character away from it (10816/26 for 10818/26). A slide filed under another case, a manual
+        assignment and a slide nobody read anything on are never offered: before, every case listed 145-180 slides
+        of its neighbouring numbers, of other patients, each one wrong click away from leaving its own case.
+        `minutes` and `same_day` only order the list now (scanned the same day as the case's slides, then
+        nearest in time first)."""
         case = normalise_case(case_number)
         if not case:
             return []
@@ -1409,18 +1413,8 @@ class SlideIndex:
         days = {t.date() for t in times}
         rows = self.conn.execute(
             f"SELECT {_COLS} FROM slide_index WHERE source != 'manual' AND state != 'missing' "
-            "AND (case_number IS NULL OR case_number != ?)", (case,)).fetchall()
-        out = []
-        for r in rows:
-            sl = _slide(r)
-            near = sl.scanned is not None and any(abs((sl.scanned - t).total_seconds()) <= minutes * 60
-                                                  for t in times)
-            day = same_day and sl.scanned is not None and sl.scanned.date() in days
-            # the two engines disagreed and one of them read this case (or one slip from it)
-            either = any(c and (c == case or _one_off(c, case)) for c in (sl.case_a, sl.case_b))
-            if (sl.case_number and _one_off(sl.case_number, case)) or (
-                    sl.case_number is None and (near or either or day)):
-                out.append(sl)
+            "AND case_number IS NULL").fetchall()
+        out = [sl for sl in map(_slide, rows) if uncertain_for(sl, case)]
 
         def rank(sl):
             if sl.scanned is None or not times:
@@ -1738,9 +1732,10 @@ class SlideSet:
         return {gkey(fid, k): v for fid, (_f, idx) in self.parts.items() for k, v in idx.known().items()}
 
     # ------------------------------------------------------------ changes (passed to the slide's folder)
-    def assign(self, key: str, case_number: str | None, code: str | None, user: str | None = None) -> None:
+    def assign(self, key: str, case_number: str | None, code: str | None, user: str | None = None,
+               keep_order: bool = False) -> None:
         idx, rel = self._route(key)
-        idx.assign(rel, case_number, code, user)
+        idx.assign(rel, case_number, code, user, keep_order=keep_order)
 
     def record_ocr(self, key: str, *args, **kw) -> None:
         idx, rel = self._route(key)
@@ -1816,6 +1811,25 @@ def _slide(r) -> Slide:
                  r[6], r[7], r[8], r[9], bool(r[10]), r[11], r[12], bool(r[13]), r[14], r[15], r[16], bool(r[17]),
                  six=bool(r[18]), case_a_bw=r[19], code_a_bw=r[20], case_b_bw=r[21], code_b_bw=r[22],
                  case_c_bw=r[23], code_c_bw=r[24], has_b=bool(r[25]), has_c_bw=bool(r[26]))
+
+
+def readings_of(sl: "Slide") -> list[str]:
+    """Every case number any engine read on the slide's label (original and black-and-white), normalised."""
+    out = []
+    for c in (sl.case_a, sl.case_b, sl.case_c, sl.case_a_bw, sl.case_b_bw, sl.case_c_bw):
+        n = normalise_case(c) if c else None
+        if n and n not in out:
+            out.append(n)
+    return out
+
+
+def uncertain_for(sl: "Slide", case: str) -> bool:
+    """C52: an unfiled, machine-read slide whose readings make it a candidate for `case`: one reading gave the
+    case or one slip from it. An unfiled slide with a reading is uncertain by definition (the readings did not
+    agree enough to file it)."""
+    if sl.case_number or sl.source == "manual":
+        return False
+    return any(r == case or _one_off(r, case) for r in readings_of(sl))
 
 
 def _one_off(a: str, b: str) -> bool:

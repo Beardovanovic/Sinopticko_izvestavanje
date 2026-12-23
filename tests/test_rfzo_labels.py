@@ -115,6 +115,8 @@ def test_label_window_records_what_it_printed(lab, qapp, tmp_path):
     db, u = lab
     parent = QWidget()
     parent.db = db
+    from numcases import add_cases
+    add_cases(db.conn, "830/26")                                     # SB2 (v0.154.0): labels of a real case
     qs = QSettings(str(tmp_path / "d.ini"), QSettings.IniFormat)
     d = UL.LabelDialog(parent, "830/26", cassettes=["1-2"], settings=qs, user=u["his"])
     d.driver.setCurrentIndex(d.driver.findData("zpl_file"))         # no PDF driver since 5 Dec 2026 (PR 127)

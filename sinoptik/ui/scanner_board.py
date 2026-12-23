@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QInputDialog, QLabel, QLineE
                                QMainWindow, QMessageBox, QPushButton, QScrollArea, QSplitter, QToolBar, QVBoxLayout,
                                QWidget)
 
-from .. import live, ocr3, storage, workplace
+from .. import case_lookup, live, ocr3, storage, workplace
 from .. import hitno as H
 from .. import scanner_orders as O
 from .. import slides as S
@@ -48,6 +48,13 @@ def _when(at: str | None) -> str:
     if dt.tzinfo is not None:
         dt = dt.astimezone().replace(tzinfo=None)
     return dt.strftime("%d.%m. %H:%M")
+
+
+def _number(text: str) -> str | None:
+    """A typed number or a scanned case code ('10741 / 26', '10741&26') as '10741/26'; None when it is none."""
+    from .. import casecode
+    text = (text or "").strip()
+    return S.normalise_case(text) or casecode.parse_scan(text)
 
 
 def readings_line(r: dict) -> str:
@@ -123,6 +130,11 @@ class OrderCard(QFrame):
         for w in (self.turn_btn, self.read_btn, self.case_edit, self.assign_btn):
             row.addWidget(w)
         col.addLayout(row)
+        # SB2 (v0.154.0): what the typed or scanned number is understood as, beside the label picture
+        self.found = QLabel("")
+        self.found.setWordWrap(True)
+        col.addWidget(self.found)
+        self.case_edit.textChanged.connect(self.show_found)
         row2 = QHBoxLayout()
         self.rescan_btn = QPushButton("Ponovo skeniran")
         self.rescan_btn.setToolTip("Preparat je skeniran još jednom; nov sken se čita sam")
@@ -141,7 +153,7 @@ class OrderCard(QFrame):
         col.addLayout(row2)
         lay.addLayout(col, 1)
         assign = O.may_assign(board.user)
-        for w in (self.read_btn, self.case_edit, self.assign_btn):
+        for w in (self.read_btn, self.case_edit, self.assign_btn, self.found):
             w.setVisible(assign)
         self.show_hitno(order)
 
@@ -195,11 +207,27 @@ class OrderCard(QFrame):
         self.case_edit.setText(case)
         return case
 
+    def show_found(self, text: str = "") -> None:
+        """SB2: „Slučaj: 10741/26 – Dojka …, nacrt” or that no case has the number, while it is typed."""
+        case = _number(text if text else self.case_edit.text())
+        if not case:
+            self.found.setText("")
+            return
+        try:
+            found = case_lookup.find(self.board.db.conn, case)
+        except Exception:                                  # noqa: BLE001 – checked again by „Dodeli”
+            self.found.setText("")
+            return
+        if found is None:
+            theme.set_tone(self.found, "alarm")
+            self.found.setText(f"Nema slučaja {esc(case)} u bazi.")
+        else:
+            theme.set_tone(self.found, None)
+            self.found.setText("Slučaj: " + esc(found.understood(getattr(self.board.db, "protocols", None))))
+
     # ------------------------------------------------------------ finishing
     def give_number(self) -> bool:
-        text = self.case_edit.text().strip()
-        from .. import casecode
-        case = S.normalise_case(text) or casecode.parse_scan(text)
+        case = _number(self.case_edit.text())
         if not case:
             QMessageBox.warning(self, TITLE, "Broj slučaja treba da bude u obliku 10741/26.")
             return False
@@ -401,13 +429,19 @@ class ScannerBoard(QMainWindow):
     # ------------------------------------------------------------ the operator's work
     def finish(self, folder: str, how: str, case: str | None = None, code: str | None = None,
                note: str | None = None) -> bool:
+        """SB2 (v0.154.0): a typed or read number must belong to an existing case. SB1: the slide is assigned
+        first; the order is closed (with who and how) only after that succeeded, so a failed assignment never
+        leaves a closed order and an unfiled slide."""
         if how in (O.TYPED, O.REREAD) and not O.may_assign(self.user):
             return False
         who = self.user.username if self.user else None
         try:
-            O.finish(self.db.conn, folder, who, how, case_number=case, note=note)
             if case:
-                self.index.assign(folder, case, code, who)
+                if case_lookup.find(self.db.conn, case) is None:
+                    QMessageBox.warning(self, TITLE, case_lookup.not_found(case))
+                    return False
+                self.index.assign(folder, case, code, who, keep_order=True)
+            O.finish(self.db.conn, folder, who, how, case_number=case, note=note)
         except O.OrderGone as e:
             QMessageBox.information(self, TITLE, str(e))
         except ValueError as e:

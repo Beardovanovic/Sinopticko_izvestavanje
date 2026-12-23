@@ -174,6 +174,78 @@ def slide_labels(case_number: str, specs: list[SlideSpec], first: dict[str, int]
     return out
 
 
+# ---------------------------------------------------------------- slide numbers across print sessions (LB1)
+# v0.154.0 (review finding LB1): slide numbers of a block used to start at 1 in every print session, so an HE slide
+# printed on day 1 and a PAS slide of the same block printed later both carried '…-000001-1'; the archive, loans,
+# sample tracking and RFZO identify a slide by exactly these numbers. Now a new slide of a block continues from the
+# highest number ever printed for that block (table label_prints, RFZO 4b, written after every print), and a
+# reprint is a separate, explicit action that repeats numbers already printed and is recorded as a reprint.
+
+REPRINT_SCHEMA = """
+CREATE TABLE IF NOT EXISTS label_reprints (           -- LB1: every reprint of a label (label_prints keeps the first)
+    number  TEXT NOT NULL,
+    kind    TEXT NOT NULL,
+    code    TEXT NOT NULL,
+    slide   INTEGER NOT NULL DEFAULT 0,
+    stain   TEXT NOT NULL DEFAULT '',
+    by_user TEXT,
+    host    TEXT,
+    at      TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_label_reprints_number ON label_reprints(number);
+"""
+
+
+def _has_table(conn, name: str) -> bool:
+    return conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone() is not None
+
+
+def next_slide_numbers(conn, case_number: str) -> dict[str, int]:
+    """{cassette code: the next free slide number} of the slides already printed for this PH number (one number of
+    a range, as on the label); a block with no printed slide is not in it (it starts at 1)."""
+    case = normalise_case(case_number)
+    if not case or conn is None or not _has_table(conn, "label_prints"):
+        return {}
+    return {code: int(top) + 1 for code, top in conn.execute(
+        "SELECT code, MAX(slide) FROM label_prints WHERE number=? AND kind=? GROUP BY code", (case, SLIDE))}
+
+
+def printed_slides(conn, case_number: str) -> list[Label]:
+    """Every slide label printed for this PH number, by block and slide number (what „Ponovna štampa” offers)."""
+    case = normalise_case(case_number)
+    if not case or conn is None or not _has_table(conn, "label_prints"):
+        return []
+    rows = conn.execute("SELECT code, slide, stain FROM label_prints WHERE number=? AND kind=? AND slide > 0",
+                        (case, SLIDE)).fetchall()
+    out = [Label(SLIDE, case, str(code), int(slide), str(stain or "")) for code, slide, stain in rows]
+    return sorted(out, key=lambda lb: (lb.code.startswith("EXT"), lb.code, lb.slide, lb.stain))
+
+
+def record_reprint(conn, user, labels: list[Label], host: str | None = None) -> int:
+    """LB1: a reprint is written down (who, where, when) and never counted as a new block or slide."""
+    from .storage import hostname
+    host = host or hostname()
+    now = datetime.now().isoformat(timespec="seconds")
+    conn.executescript(REPRINT_SCHEMA)
+    with conn:
+        conn.executemany(
+            "INSERT INTO label_reprints (number, kind, code, slide, stain, by_user, host, at) VALUES (?,?,?,?,?,?,?,?)",
+            [(lb.case_number, lb.kind, lb.code, lb.slide if lb.kind == SLIDE else 0,
+              (lb.stain or "").strip() if lb.kind == SLIDE else "", getattr(user, "username", None), host, now)
+             for lb in labels])
+    return len(labels)
+
+
+def reprints(conn, case_number: str) -> list[dict]:
+    case = normalise_case(case_number)
+    if not case or conn is None or not _has_table(conn, "label_reprints"):
+        return []
+    cur = conn.execute("SELECT number, kind, code, slide, stain, by_user, host, at FROM label_reprints "
+                       "WHERE number=? ORDER BY at, code, slide", (case,))
+    names = [d[0] for d in cur.description]
+    return [dict(zip(names, r)) for r in cur.fetchall()]
+
+
 # ---------------------------------------------------------------- label size and settings
 
 @dataclass

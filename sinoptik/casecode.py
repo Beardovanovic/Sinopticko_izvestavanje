@@ -233,7 +233,13 @@ def code_rect_mm(cell: tuple[int, int], number: str = LONGEST, kind: str = DEFAU
 # DataMatrix, labels.payload). case_of_code() turns either into the case number; read_image_codes() finds every
 # such code in a picture (a grossing photo): zxing-cpp for all three symbologies, then libdmtx for DataMatrix
 # only when zxing-cpp found nothing.
-_IN_CODE = re.compile(r"(?<!\d)0*(\d{1,6})\s*\S\s*(\d{2})(?!\d)")
+# C57 (v0.154.0): the separator is never a digit (it was `\S`: '2026/12345' read as 2/26, '1234567/26' as 1234/67).
+_IN_CODE = re.compile(r"(?<!\d)0*(\d{1,6})\s*[^\s\d]\s*(\d{2})(?!\d)")
+# C57: exactly what BRPIS itself prints into a code – the case code 'n/yy' (casecode.content: no leading zeros) and
+# the label payload 'n/yy-000001[-2]' or 'n/yy-EXT1[-2]' (labels.Label.payload). A code in a grossing photo files
+# the photo only in one of these shapes; any other bar code (a clinic's container label, a lot, an expiry date)
+# is never read as a case number.
+_OWN_CODE = re.compile(r"([1-9]\d{0,4})/(\d{2})(?:-(?:\d{6}|EXT[1-9]\d{0,2})(?:-[1-9]\d{0,2})?)?")
 DMTX_TIMEOUT_MS = 700
 IMAGE_SIDES = (2400, 0)      # longest side of the first reading of a photo; 0 = full size, when nothing was found
 
@@ -253,8 +259,29 @@ def case_of_code(text: str | None) -> str | None:
     m = _IN_CODE.match(t)
     if m and m.end() < len(t) and not t[m.end()].isdigit():
         n, _why = casenum.check(f"{int(m.group(1))}/{m.group(2)}")
-        return n.text() if n is not None else None
+        return n.text() if n is not None and year_in_use(n.year) else None
     return None
+
+
+def year_in_use(year: int, today=None) -> bool:
+    """C57: a case year that can be on a code today: not later than this year (a two-digit '27' read in 2026 is
+    an expiry date or a lot, never a case). `year` has four digits."""
+    import datetime
+    today = today or datetime.date.today()
+    return 2000 <= int(year) <= today.year
+
+
+def own_code_case(text: str | None, today=None) -> str | None:
+    """C57: the case number of a code BRPIS itself printed ('1234/26' from '1234/26' or '1234/26-000002-1'), None
+    for every other text. Strict: no spaces, no other separator, no leading zeros, no year in the future. Whether
+    such a case exists is the caller's question (case_lookup)."""
+    m = _OWN_CODE.fullmatch(text or "")
+    if not m:
+        return None
+    n, _why = casenum.check(f"{m.group(1)}/{m.group(2)}")
+    if n is None or not year_in_use(n.year, today):
+        return None
+    return n.text()
 
 
 def reader_available() -> bool:
@@ -409,7 +436,7 @@ def Qt_smooth():
 def _numbers(texts) -> list[str]:
     out: list[str] = []
     for t in texts:
-        n = case_of_code(t)
+        n = own_code_case(t)                 # C57: only codes BRPIS printed, never a clinic's or a maker's code
         if n and n not in out:
             out.append(n)
     return out

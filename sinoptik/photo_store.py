@@ -162,6 +162,10 @@ def decide(conn, rels: list[str], action: str, case_number: str | None, user: st
         raise ValueError(action)
     if action != REJECTED and not PA.case_keys(case_number):
         raise ValueError(f"„{case_number}” nije broj slučaja.")
+    if action != REJECTED:                   # SB2 (v0.154.0): never a photo under a number no case has
+        from . import case_lookup
+        if case_lookup.find(conn, case_number) is None:
+            raise ValueError(case_lookup.not_found(case_number))
     at = datetime.now().isoformat(timespec="seconds")
     with conn:
         conn.executemany("INSERT OR REPLACE INTO photo_assign (rel, case_number, action, by_user, at) "
