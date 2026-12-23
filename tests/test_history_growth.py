@@ -423,3 +423,150 @@ def test_day_filters_use_the_index_on_time(lab):
                       ("5/25", "000003", "2025-03-01T00:00:00"), ("6/25", "000001", "2025-02-28T23:59:59")])
     conn.commit()
     assert RR.cassettes_suggestion(conn, "2025-03-01") == 2 and RR.cassettes_suggestion(conn, "2025-03-03") is None
+
+
+# ---------------------------------------------------------------- PO1: positivity rates and the research count
+def _ihc_row(antibody, result, percent=None, intensity=""):
+    return {"block": "A1", "antibody": antibody, "clone": "", "result": result, "percent": percent,
+            "intensity": intensity, "note": ""}
+
+
+def _signed_cases(db, protocols, user, n: int, seed: int = 5) -> list[int]:
+    """n signed cases of four kinds (breast with answers and IHC rows, colorectal MMR, lung, lymphoma rows)."""
+    from sinoptik import ihc as IHC
+    rnd = random.Random(seed)
+    made = []
+    for i in range(n):
+        kind = i % 4
+        if kind == 0:
+            pid = "breast_invasive_res"
+            a = {"biomarkers_done": ["er", "her2_ihc"], "er": rnd.choice(["positive", "negative"]),
+                 "her2_ihc": rnd.choice(["0", "0plus", "1", "3"]),
+                 "_ihc": IHC.value([_ihc_row("Ki-67", "pozitivan", rnd.randint(1, 90), "jak")])}
+        elif kind == 1:
+            pid = "colorectal_res"
+            a = {"mmr_done": "done", "mlh1": rnd.choice(["loss", "intact"]), "pms2": "intact", "msh2": "intact",
+                 "msh6": "intact"}
+        elif kind == 2:
+            pid, a = "lung", {}
+        else:
+            pid = "heme_lymphoid_bx_res"
+            a = {"_ihc": IHC.value([_ihc_row("MYC", "pozitivan", rnd.choice([30, 50]), "jak"),
+                                    _ihc_row("BCL2", "pozitivan", rnd.choice([40, 70]), "jak"),
+                                    _ihc_row("CD20", "pozitivan", None, "jak")])}
+        meta = {"case_number": f"{9000 + i}/25", "patient_id": f"G-{i}", "pathologist": ""}
+        made.append(db.save(None, meta, protocols[pid], a, "tekst", "final", user=user))
+    return made
+
+
+def _plain(res) -> dict:
+    return {k: {cid: (f.cat, f.day, f.protocol, f.source, f.num, f.rank) for cid, f in v.items()}
+            for k, v in res.items()}
+
+
+def _whole(conn):
+    from sinoptik import positivity as PO
+    conf = PO.settings(conn)
+    return _plain(PO._build(PO._facts_by_case(conn, conf)))
+
+
+def test_positivity_rates_re_read_only_the_changed_cases(lab, protocols):
+    import json as _json
+
+    from sinoptik import ihc as IHC
+    from sinoptik import positivity as PO
+    db, u = lab
+    conn = db.conn
+    pat = u.get("pat") or next(iter(u.values()))
+    cases = _signed_cases(db, protocols, pat, 160)
+    assert _plain(PO.results(conn)) == _whole(conn)                       # the first reading is whole
+    whole = steps(conn, lambda: PO._build(PO._facts_by_case(conn, PO.settings(conn))))
+    assert steps(conn, lambda: PO.results(conn)) < whole / 10             # nothing changed: nothing re-read
+
+    def same_after(change):
+        change()
+        conn.commit()
+        assert _plain(PO.results(conn)) == _whole(conn)
+
+    # a new signed case, an addendum, answers changed without the case's own save, a value row, an unsigned case,
+    # a deleted case, a draft (never counted), the Administrator's settings
+    same_after(lambda: _signed_cases(db, protocols, pat, 2, seed=9))
+    same_after(lambda: db.add_addendum(cases[2], "ALK pozitivan", pat, "Pat", kind="biomarker",
+                                       protocol_id="lung_bmk", answers={"alk_immunohistochemistry": "positive"}))
+    rows = _json.dumps({"_ihc": IHC.value([_ihc_row("MYC", "pozitivan", 90, "jak"),
+                                           _ihc_row("BCL2", "pozitivan", 90, "jak")])})
+    same_after(lambda: conn.execute("UPDATE cases SET answers=? WHERE id=?", (rows, cases[3])))
+    same_after(lambda: conn.execute("UPDATE case_values SET code='loss' WHERE case_id=? AND item_id='msh2'",
+                                    (cases[1],)))
+    same_after(lambda: conn.execute("UPDATE cases SET status='draft' WHERE id=?", (cases[5],)))
+    same_after(lambda: conn.execute("DELETE FROM cases WHERE id=?", (cases[4],)))
+    same_after(lambda: db.save(None, {"case_number": "8999/25", "patient_id": "G-x", "pathologist": ""},
+                               protocols["colorectal_res"], {"mmr_done": "done", "mlh1": "loss"}, "t", "draft",
+                               user=pat))
+    admin = u.get("admin") or pat
+    same_after(lambda: PO.save_settings(conn, {"cd20": {"enabled": True, "aliases": "MS4A1"}}, admin))
+    # one more signed case re-reads that case only
+    _signed_cases(db, protocols, pat, 1, seed=11)
+    conn.commit()
+    assert steps(conn, lambda: PO.results(conn)) < whole / 10
+    assert _plain(PO.results(conn)) == _whole(conn)
+    # only some cases: the same results as the whole reading has for them
+    some = set(cases[10:30])
+    part = _plain(PO.results(conn, case_ids=some))
+    assert part == {k: {c: v for c, v in got.items() if c in some} for k, got in _whole(conn).items()}
+
+
+def _old_select(conn, protocols, f):
+    from sinoptik import positivity as PO
+    from sinoptik import research as RS
+    if f.end < f.start:
+        f.start, f.end = f.end, f.start
+    wanted = RS._wanted_protocols(protocols, f)
+    rows = conn.execute(
+        "SELECT id, case_number, patient_id, protocol_id, protocol_version, answers, report_text, finalized_at"
+        " FROM cases WHERE status='final' AND substr(finalized_at, 1, 10) BETWEEN ? AND ? ORDER BY finalized_at, id",
+        (f.start.isoformat(), f.end.isoformat())).fetchall()
+    with_marker = set(PO.results(conn).get(f.marker, {})) if f.marker else None
+    out = []
+    for r in rows:
+        if r[3] not in protocols or (wanted is not None and r[3] not in wanted):
+            continue
+        if with_marker is not None and r[0] not in with_marker:
+            continue
+        a = RS._answers(r[5])
+        if f.protocol and f.item and f.option:
+            v = a.get(f.item)
+            if not (v == f.option or (isinstance(v, list) and f.option in v)):
+                continue
+        out.append(r[0])
+    return out
+
+
+def test_research_count_reads_the_period_along_an_index(lab, protocols):
+    from sinoptik import research as RS
+    db, u = lab
+    conn = db.conn
+    pat = u.get("pat") or next(iter(u.values()))
+    cases = _signed_cases(db, protocols, pat, 120)
+    for i, cid in enumerate(cases):                                       # signed over 120 days, two a day at noon
+        day = START + timedelta(days=i // 2)
+        conn.execute("UPDATE cases SET finalized_at=? WHERE id=?", (f"{day.isoformat()}T12:00:0{i % 2}", cid))
+    conn.commit()
+    d = lambda n: START + timedelta(days=n)                               # noqa: E731
+    filters = [RS.Filters(d(0), d(59)), RS.Filters(d(10), d(10)), RS.Filters(d(30), d(20)),
+               RS.Filters(d(0), d(59), protocol="colorectal_res"), RS.Filters(d(0), d(59), marker="mlh1"),
+               RS.Filters(d(0), d(40), marker="double_expressor"),
+               RS.Filters(d(0), d(59), protocol="breast_invasive_res", item="er", option="positive"),
+               RS.Filters(d(5), d(50), group=getattr(protocols["lung"], "category", None) or "Ostalo")]
+    for f in filters:
+        ref = _old_select(conn, protocols, RS.Filters(**{**f.__dict__}))
+        assert [c["id"] for c in RS.select(conn, protocols, RS.Filters(**{**f.__dict__}))] == ref
+        assert RS.count(conn, protocols, RS.Filters(**{**f.__dict__})) == len(ref)
+    plan = " ".join(str(r[-1]) for r in conn.execute(
+        "EXPLAIN QUERY PLAN SELECT protocol_id, COUNT(*)" + RS._IN_PERIOD + " GROUP BY protocol_id",
+        ("2025-01-01", "2025-01-02")))
+    assert "idx_cases_final_at" in plan
+    # one day of a long history: the count reads that day, not the history
+    one = lambda: RS.count(conn, protocols, RS.Filters(d(10), d(10)))     # noqa: E731
+    old = lambda: _old_select(conn, protocols, RS.Filters(d(10), d(10)))  # noqa: E731
+    assert steps(conn, one, 1) * 5 < steps(conn, old, 1)

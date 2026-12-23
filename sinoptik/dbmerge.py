@@ -54,7 +54,7 @@ HANDLED = ({"cases", "users", "case_nums", "lab_orders", "wording_docs", "wordin
            | {t for t, *_ in PAIR_TABLES})
 # internal tables of a database: never imported and never reported as left out
 SYSTEM = {"settings", "backups", "variables", "variable_map", "case_locks", "changes", "workplaces", "sqlite_sequence",
-          "proba", "gross_activity"}
+          "proba", "gross_activity", "positivity_changes"}
 _LABELS = {      # the order tables of the centres are labelled in order_sources.py (labels())
     "dictation_clips": "snimci diktata", "dictation_words": "učenje diktata", "dictation_subs": "učenje diktata",
     "dictation_rounds": "obuka diktata", "dictation_models": "modeli diktata", "dictation_fix_off": "učenje diktata",
