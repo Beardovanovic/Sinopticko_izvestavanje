@@ -368,6 +368,7 @@ class BugAdminDialog(QDialog):
 
     def load(self) -> None:
         keep = set(self.selected_ids())
+        typed = self._typed()                    # BR1: what the Administrator is typing survives a reload
         self.recs = B.reports(self.db.conn, self.filter.currentData() or None)
         self.table.blockSignals(True)
         self.table.clearSelection()
@@ -389,6 +390,23 @@ class BugAdminDialog(QDialog):
         n_new = sum(1 for r in self.recs if r["status"] == B.NEW)
         self.count.setText(f"Prijava: {len(self.recs)}" + (f", novih: {n_new}" if n_new else ""))
         self.show_current()
+        rec = self.current()
+        if typed is not None and rec is not None and rec["id"] == typed[0]:
+            self.status.setCurrentIndex(max(0, self.status.findData(typed[1])))
+            self.note.setPlainText(typed[2])
+            cur = self.note.textCursor()
+            cur.setPosition(min(typed[3], len(typed[2])))
+            self.note.setTextCursor(cur)
+
+    def _typed(self):
+        """(id, status, note, cursor) of the chosen report when its status or note was changed and not saved."""
+        rec = self.current()
+        if rec is None:
+            return None
+        note, st = self.note.toPlainText(), self.status.currentData()
+        if note == (rec.get("admin_note") or "") and st == rec["status"]:
+            return None
+        return rec["id"], st, note, self.note.textCursor().position()
 
     def show_current(self) -> None:
         rec = self.current()

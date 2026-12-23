@@ -31,6 +31,11 @@ ta dva za tog korisnika.
   - **stručne reči** koje potpisujete (i one koje Whisper najčešće promaši) idu u Whisperov početni tekst;
   - **ispravke**: reč koju Whisper kod vas uporno piše pogrešno (bar 3 puta, u bar 80% slučajeva istu
     ispravku) program sam ispravlja posle prepisa. Administrator može svaku ispravku da isključi.
+    Program nikada ne uči niti primenjuje ispravku reči strane i položaja (levi/desni, gornji/donji,
+    prednji/zadnji…), negacije i potvrde (nije/jeste, ne/da, bez/sa, negativan/pozitivan…), broja, jedinice
+    mere ni gradusa i stadijuma; ranije naučene takve ispravke se ne primenjuju. Posle diktata dugme
+    **✎ Ispravke (n)** pored „Diktiraj” pokazuje koje su reči zamenjene i svaku može da vrati na ono što je
+    Whisper napisao.
 - Kad stigne vaš novi model (posle obuke), preuzima se sam pri prijavi; u statusnoj traci piše
   „Diktiranje: lični model vN”. Brzi prikaz teksta uživo ostaje na osnovnom turbo modelu, tačniji konačni
   prolaz koristi vaš model.
@@ -39,14 +44,17 @@ ta dva za tog korisnika.
 
 | Šta | Gde | Koliko dugo |
 |---|---|---|
-| Snimak, FLAC 16 kHz mono, šifrovan (AES-GCM, ključ izveden iz ključa baze) | `<folder baze>\diktati\` (podešava se), nasumično ime fajla, bez broja slučaja i pacijenta | do obuke koja ga je iskoristila, zatim se briše |
+| Snimak, FLAC 16 kHz mono, šifrovan (AES-GCM, ključ izveden iz ključa baze) | `<folder baze>\diktati\` (podešava se), nasumično ime fajla, bez broja slučaja i pacijenta | do obuke koja ga je iskoristila, zatim se briše; snimak koji se ne iskoristi za obuku briše se posle 30 dana |
 | Snimci test skupa (sa tačnim ili potpisanim tekstom) | isto | stalno, do 20 h po korisniku |
 | Whisperov tekst, delovi sa vremenima, potpisan tekst, tačan tekst | šifrovana baza (`dictation_clips`) | stalno (bez glasa) |
 | Lični modeli | `<folder baze>\diktat_modeli\<korisnik>\vNNNN\` | trenutna i prethodna verzija |
 | Model odeljenja (v0.59) | `<folder baze>\diktat_modeli\@odeljenje\vNNNN\` | trenutna i prethodna verzija |
 
 Veza snimka sa korisnikom i slučajem postoji samo u šifrovanoj bazi. Snimak slučaja koji nikada nije
-sačuvan briše se odmah. Kad server nije dostupan, snimak sačeka na računaru
+sačuvan briše se odmah. Snimak koji za 30 dana nije iskorišćen za obuku (slučaj nije potpisan ili je obrisan,
+tekst nije odgovarao nijednom polju, obuka nije pokrenuta) briše se pri sledećoj prijavi na bilo kom računaru
+ili na kraju obuke; snimci test skupa ostaju. Snimak se označi kao obrisan tek kad fajla zaista više nema.
+Jedan diktat traje najviše 10 minuta; tada se završava sam, a tekst se prepisuje kao i inače. Kad server nije dostupan, snimak sačeka na računaru
 (`%LOCALAPPDATA%\Sinoptik\diktati_na_cekanju`) i prebaci se pri sledećoj prijavi.
 
 **Zauzeće (mereno 27.11.2026, FLAC 16 kHz mono 16 bit):** čist govor 60 MB po satu, sa šumom sobe i mikrofona

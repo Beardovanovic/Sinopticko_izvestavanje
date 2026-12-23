@@ -48,6 +48,7 @@ LANGUAGE = "sr"
 LIVE_INTERVAL = 0.5                    # s između dva prikaza uživo; na slabijem računaru čim prethodni završi
 LIVE_MIN_AUDIO = 0.3                   # s novog zvuka pre sledećeg prikaza uživo
 LIVE_WINDOW = 15.0                     # s; duži snimak se uživo prepisuje u delovima (kraći prozor = brži prikaz)
+MAX_SECONDS = 10 * 60                  # C62 (code review, coordinator 22 Dec 2026): one dictation lasts at most 10 min
 IDLE_UNLOAD = 20 * 60                  # s bez diktiranja posle kojih se oba modela izbacuju iz memorije (PR B)
 IDLE_CHECK = 60.0                      # s između dve provere da li su modeli dugo neiskorišćeni
 WORDLIST_FILE = "diktiranje_recnik.txt"
@@ -173,10 +174,22 @@ def set_user_context(ctx) -> None:
 
 
 def apply_user_fixes(text: str) -> str:
+    return apply_user_fixes_detailed(text)[0]
+
+
+def apply_user_fixes_detailed(text: str) -> tuple[str, list[dict]]:
+    """(text, corrections applied) – C59: the bar shows the applied corrections and can undo each one."""
     if USER is None or not getattr(USER, "fixes", None):
-        return text
-    from .dictation_learn import apply_fixes
-    return apply_fixes(text, list(USER.fixes))
+        return text, []
+    from .dictation_learn import apply_fixes_detailed
+    return apply_fixes_detailed(text, list(USER.fixes))
+
+
+def no_internet() -> None:
+    """DA2: the model libraries never reach the internet from the program (models are local folders); a
+    download script sets nothing of this and runs in its own process."""
+    for k in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "HF_DATASETS_OFFLINE"):
+        os.environ[k] = "1"
 
 
 def load_prompt(extra_file: Path | None = None) -> str:
@@ -260,6 +273,7 @@ def cpu_threads(live: bool = False) -> int:
 def load_whisper(path: Path, device: str | None = None, threads: int | None = None):
     """(WhisperModel, uređaj). Grafička kartica: int8_float16 (~1,5 GB za large-v3 umesto ~3 GB; radi i na
     slabijim karticama); ako ne uspe (memorija, CUDA biblioteke) ili kartice nema: procesor, int8."""
+    no_internet()                                            # DA2
     from faster_whisper import WhisperModel
     threads = threads or cpu_threads()
     if device in (None, "cuda") and cuda_available():
@@ -531,6 +545,7 @@ class Session:
         self.models, self.on_live, self.on_final, self.on_error = models, on_live, on_final, on_error
         self.prompt = prompt if prompt is not None else load_prompt()
         self._chunks: list = []
+        self._samples = 0
         self._lock = threading.Lock()
         self._recording = threading.Event()
         self._stream = None
@@ -539,6 +554,9 @@ class Session:
         self._committed = ""                 # tekst uživo iz prethodnih prozora
         self._window_start = 0               # broj uzoraka na početku trenutnog prozora uživo
         self.raw_text = ""                   # v0.51: Whisper's final text before the learned corrections
+        self.applied_fixes: list = []        # C59: the learned corrections the final text got (shown, undoable)
+        self.max_seconds = MAX_SECONDS       # C62/DA2: audio beyond this is not kept (the bar stops at it)
+        self.too_long = False
         self.segments: list = []
         self.final_audio = None
         self._counted = False                # PR B: Models.sessions holds the models in memory while this runs
@@ -548,7 +566,13 @@ class Session:
         if self._recording.is_set():
             ch = resample(indata[:, 0].copy(), self._rate)
             with self._lock:
+                room = int(self.max_seconds * SAMPLE_RATE) - self._samples
+                if room <= 0:
+                    self.too_long = True             # the bar sees it and ends the dictation
+                    return
+                ch = ch[:room]
                 self._chunks.append(ch)
+                self._samples += len(ch)
 
     def audio(self):
         import numpy as np
@@ -656,7 +680,8 @@ class Session:
             else:                                            # a stand-in in the tests
                 self.raw_text = self.models.transcribe(audio, final=True, prompt=self.prompt)
                 self.segments = []
-            self.on_final(apply_user_fixes(self.raw_text))
+            text, self.applied_fixes = apply_user_fixes_detailed(self.raw_text)
+            self.on_final(text)
         except Exception as e:                               # noqa: BLE001
             self.on_error(f"Greška pri prepisu: {e}")
 

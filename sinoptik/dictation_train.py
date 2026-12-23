@@ -65,6 +65,8 @@ from . import dictation_compare as dc
 from . import dictation_learn as dl
 from . import dictation_models as dm
 
+dictation.no_internet()                  # DA2: training reads local models only (pripremi_obuku downloads in its own process)
+
 LOG_FILE = "obuka_diktata.log"
 INI_SECTION = "obuka"
 BASE_NAME = "whisper-large-v3"
@@ -880,11 +882,30 @@ def _skip_message(p: UserPlan) -> str:
             "prekucajte diktate (Treniraj naš model)")
 
 
+def drop_unreadable(db, p: UserPlan, log: Callable[[str], None] = _log) -> list[int]:
+    """DA2: a clip whose audio cannot be opened (damaged file, unknown key) is marked 'missing' and left out, so
+    that one bad recording no longer fails the user's whole round every time. Returns the ids left out."""
+    bad: list[int] = []
+    for c in {it.clip.id: it.clip for it in [*p.test, *p.train]}.values():
+        try:
+            dl.load_audio(db, c)
+        except Exception as e:                               # noqa: BLE001 (ValueError, OSError, av errors)
+            bad.append(c.id)
+            log(f"  UPOZORENJE: snimak {c.id} nije čitljiv ({e}); izostavljen iz obuke")
+    if bad:
+        with db.conn:
+            db.conn.executemany("UPDATE dictation_clips SET audio='missing' WHERE id=?", [(i,) for i in bad])
+        p.test = [it for it in p.test if it.clip.id not in bad]
+        p.train = [it for it in p.train if it.clip.id not in bad]
+    return bad
+
+
 def train_user(db, trainer: Trainer, p: UserPlan, plan: DevicePlan, base: Path, work: Path, host: str,
                log: Callable[[str], None] = _log) -> bool:
     """One user's round; True when it finished (adopted or kept), False when it failed."""
     conn, u = db.conn, p.username
     root = dl.model_dir(db)
+    drop_unreadable(db, p, log)
     rid = _insert_round(conn, u, host, train_seconds=p.train_seconds, test_seconds=p.test_seconds,
                         device=plan.describe())
     log(f"{u}: obuka (krug {rid}) – test {_hours(p.test_seconds)} ({len(p.test)} delova), za obuku "
@@ -1347,6 +1368,12 @@ def _run_locked(db, make_trainer, base, user, device, settings, probe, log, host
             log(f"Obrisano još {n} snimaka koje su iskoristile obe obuke")
     except Exception as e:                                   # noqa: BLE001
         log(f"UPOZORENJE: snimci posle obuke nisu obrisani: {e}")
+    try:                                                     # DA1: recordings not used within 30 days
+        n = dl.expire_unused(db, limit=100000)
+        if n:
+            log(f"Obrisano {n} snimaka koji za {dl.UNUSED_DAYS} dana nisu iskorišćeni za obuku")
+    except Exception as e:                                   # noqa: BLE001
+        log(f"UPOZORENJE: stari neiskorišćeni snimci nisu obrisani: {e}")
     if not failed and not user:
         with conn:
             _put(conn, dl.S_LAST, _now())

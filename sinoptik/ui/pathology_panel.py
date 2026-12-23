@@ -46,6 +46,7 @@ class PathologyPanel(QGroupBox):
         self.names = names or {}
         self.order: dict | None = None
         self.info: dict = {}
+        self.earlier: dict | None = None      # PP2: an earlier version the user chose stays until another choice
         v = QVBoxLayout(self)
         v.setContentsMargins(4, 4, 4, 4)
         self.line = QLabel()
@@ -80,6 +81,9 @@ class PathologyPanel(QGroupBox):
         self.set_order(None)
 
     def set_order(self, order: dict | None) -> None:
+        if (order or {}).get("id") != (self.order or {}).get("id"):
+            self.earlier = None                      # another order: its current report
+            self.info = {}
         self.order = order
         self.refresh()
 
@@ -97,6 +101,11 @@ class PathologyPanel(QGroupBox):
         if info == self.info and o is not None:
             return
         self.info = info
+        if self.earlier is not None and o is not None and any(
+                e.get("version") == self.earlier.get("version") for e in info.get("earlier") or []):
+            self._fill_menu(info)                    # PP2: the chosen earlier version stays on the screen
+            return
+        self.earlier = None
         state = info.get("state")
         if o is None:
             self.line.setText("Izaberite uputnicu.")
@@ -113,11 +122,23 @@ class PathologyPanel(QGroupBox):
         self.text.setVisible(shown)
         self.copy_btn.setEnabled(shown)
         self.print_btn.setEnabled(shown)
+        self._fill_menu(info)
+
+    def _fill_menu(self, info: dict) -> None:
         self.earlier_menu.clear()
+        if self.earlier is not None:
+            self.earlier_menu.addAction("Trenutna verzija", self.show_current)
+            self.earlier_menu.addSeparator()
         for e in info.get("earlier") or []:
             self.earlier_menu.addAction(f"Verzija {e['version']} – potpisano {_date(e['signed_at'])}, zamenjena "
                                         f"{_date(e['replaced_at'])}", lambda e=e: self.show_earlier(e))
         self.earlier_btn.setVisible(bool(info.get("earlier")))
+
+    def show_current(self) -> None:
+        """Back from an earlier version to the current signed report."""
+        self.earlier = None
+        self.info = {}
+        self.refresh()
 
     def show_earlier(self, e: dict) -> None:
         who = self.names.get(e.get("signed_by"), e.get("signed_by") or "")
@@ -125,7 +146,8 @@ class PathologyPanel(QGroupBox):
                           f"{e.get('reason') or '—'}) · potpisao/la {who}, {_date(e.get('signed_at'))}")
         self.text.setPlainText(e.get("text") or "")
         self.text.setVisible(True)
-        self.info = {**self.info, "_earlier": e["version"]}       # the next refresh shows the current report again
+        self.earlier = e                             # PP2: kept through the window's 20 s refresh
+        self._fill_menu(self.info)
 
     def copy(self) -> None:
         if not self.text.isHidden():

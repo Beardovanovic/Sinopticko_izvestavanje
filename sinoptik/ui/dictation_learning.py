@@ -89,6 +89,10 @@ def on_login(win) -> None:
         L.flush_local(db)
     except Exception:                                    # noqa: BLE001
         pass
+    try:
+        L.expire_unused(db)                              # DA1: recordings not used for training within 30 days
+    except Exception:                                    # noqa: BLE001 (share out of reach: next sign-in)
+        pass
     root = L.model_dir(db)
     models = dictation.shared_models()
     try:
@@ -199,7 +203,8 @@ def after_save(win) -> None:
 
 def leave_case(win) -> None:
     """Another case is opened: dictations of a case that was never saved went nowhere, so their audio is deleted
-    at once (nothing could ever label them); „Reprodukuj” forgets the last dictation."""
+    at once (nothing could ever label them); „Reprodukuj” forgets the last dictation. A form with a dictation still
+    running is never reused (form.reusable): it goes away, and its bar stops the dictation then (C62, _release)."""
     db, ids = _db(win), getattr(win, "_dict_pending", [])
     win._dict_pending = []
     if db is not None and ids:

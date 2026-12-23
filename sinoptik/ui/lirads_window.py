@@ -896,6 +896,8 @@ class ReportForm(QWidget):
 
 # ------------------------------------------------------------------------------------------------ the window
 class LiradsWindow(QMainWindow):
+    RESCUE_KIND = "lirads"           # U2: a draft that cannot be saved quietly is kept on this PC (update_ui.rescue)
+
     def __init__(self, db, user: User | None, parent=None):
         super().__init__(parent)
         if parent is not None:
@@ -1727,6 +1729,8 @@ class LiradsWindow(QMainWindow):
                     if mode == lockguard.QUIET_LOCK:   # the draft could not be saved: it stays, so does the lock
                         e.ignore()
                         return
+                    from . import update_ui        # U2: the forced update – kept on this PC, never dropped
+                    update_ui.rescue(self)
                     self.dirty = False
             elif not self._confirm_discard():
                 e.ignore()

@@ -52,7 +52,12 @@ class PackageError(Exception):
 def safe_name(username: str) -> str:
     if username == DEPARTMENT:
         return DEPARTMENT
-    return re.sub(r"[^A-Za-z0-9._-]", "_", username or "_") or "_"
+    name = re.sub(r"[^A-Za-z0-9._-]", "_", username or "_") or "_"
+    if name != (username or ""):
+        # DA2: „mića” and „miša” both gave „mi_a” and shared one folder; a name with letters replaced now carries a
+        # short fingerprint of the full user name (plain ASCII names keep the folder they have)
+        name += "-" + hashlib.sha256((username or "").encode("utf-8")).hexdigest()[:8]
+    return name
 
 
 def version_dir(root: Path, username: str, version: int) -> Path:

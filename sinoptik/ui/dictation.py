@@ -10,7 +10,7 @@ import time
 
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QTextCharFormat, QTextCursor
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QPlainTextEdit, QToolButton, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QMenu, QPlainTextEdit, QToolButton, QWidget
 
 from .. import dictation
 from . import theme
@@ -86,8 +86,25 @@ class DictationBar(QWidget):
         self.train_btn.clicked.connect(self.trainRequested.emit)
         self.train_btn.setVisible(self.TRAIN_VISIBLE)
         lay.addWidget(self.train_btn)
+        # C59: the learned corrections the last dictation got, each one can be undone (menu of this button)
+        self.fixes_btn = QToolButton(text="✎ Ispravke")
+        self.fixes_btn.setObjectName("fixesButton")
+        self.fixes_btn.setCursor(Qt.PointingHandCursor)
+        self.fixes_btn.setPopupMode(QToolButton.InstantPopup)
+        self.fixes_btn.setToolTip("Reči koje je program sam ispravio u poslednjem diktatu (naučene ispravke); "
+                                  "svaku možete da vratite")
+        self.fixes_btn.setMenu(QMenu(self.fixes_btn))
+        self.fixes_btn.setVisible(False)
+        lay.addWidget(self.fixes_btn)
+        self.applied: list[dict] = []
         self.last_audio = None
         self._play_timer = QTimer(self, interval=250, timeout=self._poll_play)
+        # C62: one dictation lasts at most dictation.MAX_SECONDS; it then ends as if the button was released
+        self._limit = QTimer(self, interval=1000, timeout=self._check_limit)
+        self._started_at = 0.0
+        # C62: whatever deletes this bar (its form goes away) releases the microphone of the open session
+        self._open = {"session": None}
+        self.destroyed.connect(lambda *_a, h=self._open: _release(h.get("session")))
         self.label = QLabel()
         self.label.setObjectName("hint")
         self.label.setWordWrap(True)
@@ -112,8 +129,33 @@ class DictationBar(QWidget):
         self._sync_play()
 
     def busy(self) -> bool:
-        """Recording, transcribing or playing back."""
+        """Recording, transcribing or playing back. The one question a window asks before it saves, signs or
+        leaves the case (C62): form.busy() is True while any of its bars is busy."""
         return self.state != "idle" or self._play_timer.isActive() or self._wait.isActive()
+
+    def abort(self, message: str = "") -> None:
+        """C62: the form goes away (another case is opened) while this bar is busy: the recording stops at once and
+        the microphone is released, a final pass still running is ignored, playback stops. No text is written
+        any more; the bar is idle again."""
+        s = self.session
+        if s is not None:
+            if self.state == "recording":
+                try:
+                    s.cancel()
+                except Exception:                # noqa: BLE001 (device already gone)
+                    pass
+            s.on_live = s.on_final = s.on_error = (lambda *_a: None)   # a final pass still running writes nothing
+        if self._play_timer.isActive():
+            dictation.stop_playback()
+            self._play_done()
+        if self.state != "idle":
+            if self._span:                       # the grey live text stays as ordinary text
+                cur = QTextCursor(self.edit.document())
+                cur.setPosition(min(self._anchor, len(self.edit.toPlainText())))
+                cur.setPosition(min(self._anchor + self._span, len(self.edit.toPlainText())), QTextCursor.KeepAnchor)
+                cur.setCharFormat(QTextCharFormat())
+            self._done(message or "Diktiranje je prekinuto.")
+        self._wait.stop()
 
     def reset(self) -> None:
         """As a newly built bar (its form is reused for another case, optimisation review finding 5): the last
@@ -121,6 +163,7 @@ class DictationBar(QWidget):
         self.last_audio = None
         self._anchor = self._span = 0
         self._prefix = ""
+        self._clear_fixes()
         self._toggle_mode = False
         self.button.setText("🎤 Diktiraj")
         self.button.setEnabled(self._status_ok)
@@ -216,6 +259,7 @@ class DictationBar(QWidget):
         self._anchor = cur.position()
         self._prefix = self.edit.toPlainText()[:self._anchor]
         self._span = 0
+        self._clear_fixes()
         self.edit.setReadOnly(True)
         self.state = "recording"
         self.button.setText("🔴 Snimam… (pustite za kraj)")
@@ -229,6 +273,9 @@ class DictationBar(QWidget):
         except Exception as e:                   # noqa: BLE001 (npr. mikrofon zauzet)
             self._on_error(f"Mikrofon nije dostupan: {e}")
             return
+        self._open["session"] = self.session
+        self._started_at = time.monotonic()
+        self._limit.start()
         if not self.models.ready.is_set():
             self.label.setText("Učitavam model za diktiranje (prvi put traje duže)… možete već govoriti.")
             self._wait.start()
@@ -252,9 +299,21 @@ class DictationBar(QWidget):
             return True
         return False
 
+    def _check_limit(self):
+        """C62: at dictation.MAX_SECONDS (10 min) the dictation ends by itself and is transcribed as usual."""
+        if self.state != "recording":
+            self._limit.stop()
+            return
+        s = self.session
+        if getattr(s, "too_long", False) or time.monotonic() - self._started_at >= dictation.MAX_SECONDS:
+            self.stop()
+            self.label.setText(f"Diktat je dostigao najviše {dictation.MAX_SECONDS // 60} minuta i završen je; "
+                               "tačniji model prepisuje snimak. Nastavite novim diktatom.")
+
     def stop(self):
         if self.state != "recording":
             return
+        self._limit.stop()
         self.state = "finishing"
         self.button.setText("⏳ Konačni prepis…")
         self.button.setEnabled(False)
@@ -300,6 +359,7 @@ class DictationBar(QWidget):
     def _on_final(self, text: str):
         self._replace(text, live=False)
         s = self.session
+        self._show_fixes(text, list(getattr(s, "applied_fixes", None) or []))
         audio = getattr(s, "final_audio", None)
         if audio is not None and len(audio):
             self.last_audio = audio
@@ -318,8 +378,59 @@ class DictationBar(QWidget):
             self.session.cancel()
         self._done(msg)
 
+    # ------------------------------------------------------------ learned corrections (C59)
+    def _clear_fixes(self):
+        self.applied = []
+        self.fixes_btn.menu().clear()
+        self.fixes_btn.setVisible(False)
+
+    def _show_fixes(self, text: str, applied: list[dict]):
+        """Each correction is held by a text cursor over the replaced word, so it follows the user's later edits;
+        undo puts back what Whisper wrote, if the word is still as the correction left it."""
+        self._clear_fixes()
+        if not applied or not text:
+            return
+        start = self._anchor + self._span - len(text)      # join_text may have put a space before the text
+        doc = self.edit.document()
+        for a in applied:
+            cur = QTextCursor(doc)
+            cur.setPosition(start + a["start"])
+            cur.setPosition(start + a["end"], QTextCursor.KeepAnchor)
+            if cur.selectedText() != a["replacement"]:
+                continue
+            item = dict(a, cursor=cur)
+            self.applied.append(item)
+            act = self.fixes_btn.menu().addAction(f"„{a['replacement']}” – vrati „{a['original']}”")
+            act.triggered.connect(lambda _c=False, it=item: self.undo_fix(it))
+            item["action"] = act
+        self._sync_fixes()
+
+    def _sync_fixes(self):
+        n = len(self.applied)
+        self.fixes_btn.setText(f"✎ Ispravke ({n})")
+        self.fixes_btn.setVisible(n > 0)
+
+    def undo_fix(self, item: dict) -> bool:
+        """Puts back what Whisper wrote in place of one learned correction. False when the word was changed since
+        (the user corrects it by hand then)."""
+        if item not in self.applied:
+            return False
+        cur = item["cursor"]
+        ok = cur.selectedText() == item["replacement"] and not self.edit.isReadOnly()
+        if ok:
+            cur.insertText(item["original"])
+            self.label.setText(f"Vraćeno „{item['original']}” umesto „{item['replacement']}”.")
+        else:
+            self.label.setText(f"Reč „{item['replacement']}” je u međuvremenu promenjena; ispravite je ručno.")
+        self.applied.remove(item)
+        self.fixes_btn.menu().removeAction(item["action"])
+        self._sync_fixes()
+        return ok
+
     def _done(self, msg: str):
         self._wait.stop()
+        self._limit.stop()
+        self._open["session"] = None
         self.state = "idle"
         self.session = None
         self.edit.setReadOnly(False)
@@ -329,3 +440,14 @@ class DictationBar(QWidget):
         self.button.style().polish(self.button)
         self.label.setText(msg)
         self._sync_play()
+
+
+def _release(session) -> None:
+    """C62: the bar was deleted with a session still open – the microphone is released (nothing is written)."""
+    if session is None:
+        return
+    try:
+        session.on_live = session.on_final = session.on_error = (lambda *_a: None)
+        session.cancel()
+    except Exception:                            # noqa: BLE001 (already stopped)
+        pass
