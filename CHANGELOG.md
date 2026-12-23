@@ -8,6 +8,70 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.155.0 — Ispravke iz pregleda celog koda, grupa 3: bezbedno ažuriranje, izvozi u Excel, čuvanje uputnica i izveštaja (2026-12-23)
+
+Treća grupa ispravki iz pregleda celog koda verzije 0.152.1 (`pregled-koda/pregled.md`). Nema nove šeme baze; nove
+tabele (zapisi objavljenih verzija) i jedinstveni indeks izdavanja arhive prave se sami pri pokretanju.
+
+**Važno pri prelasku:** verziju 0.155.0 jednom ručno raspakujte na računaru sa bazom i na jačem računaru (PILOT.md,
+odeljak 3b), pa Administrator ponovo objavi verziju („Objavi verziju…”): računari sa 0.155.0 instaliraju samo
+verziju zabeleženu u bazi.
+
+**Bezbedno ažuriranje i preuzimanja**
+- Računar instalira samo verziju čiju je kontrolnu sumu Administrator zabeležio u bazi slučajeva pri objavi („Objavi
+  verziju…”, „Vrati prethodnu verziju”); zamenjen zip ili `objava.json` u folderu za ažuriranje se ne instalira (C29).
+- Noćni zadaci rade samo iz foldera programa koji menjaju administratori: `server_task.bat` i obe „Zakazi obuku…”
+  skripte proveravaju dozvole i odbijaju sa porukom ako obični korisnici mogu da menjaju folder; „Provera i
+  dijagnostika” ima red „Dozvole foldera programa”; PILOT.md, odeljak 3b: program na računaru sa bazom i jačem računaru
+  ide u `C:\Program Files\BRPIS` (ST1).
+- Na zaštićenom folderu programa novu verziju instalira noćni zadatak ili Administrator; ostali rade u trenutnoj
+  verziji, bez poruke o grešci i bez prinudnog restarta u krug.
+- Duga prva instalacija se više ne smatra prekinutom posle 15 minuta (C30).
+- Provera mreže više ne proglašava server „OMEGA” ili sličan za sinhronizovani folder (C31).
+- Preuzimanje modela, llama.cpp i paketa za obuku: tačno određene verzije, provera SHA-256 posle preuzimanja,
+  pogrešna datoteka se briše; pored modela `IZVOR.txt` (DL1, DL2, PT1). Paketi za obuku nikad ne menjaju pakete
+  prenosive verzije.
+
+**Izvozi u Excel i dokumenti**
+- Svi izvozi u Excel pišu se preko jednog zajedničkog pisača ćelija: znak koji Excel ne prihvata (npr. prelom reda
+  iz Worda ili razdvajač iz skeniranog koda) više ne ruši izvoz – ni kod knjiga u koje se samo dopisuje (Saopštenja,
+  verifikacija lotova …), koje se sada ponovo izvoze sa svim redovima (C64).
+- Tekst koji počinje znakom „=” u izvozu ostaje tekst, nikad formula; u CSV-u takav tekst dobija apostrof (C40).
+- ID pacijenta, PH broj, lot i druge šifre ostaju tekst sa svim početnim nulama i ciframa; brojevi postaju brojevi
+  samo u kolonama brojnih promenljivih Pretrage (C39).
+- Izvoz za istraživanje više ne usporava sa kvadratom broja redova (C41).
+- Neuspeo izvoz kaže da datoteka nije sačuvana i zašto, umesto opšte poruke o grešci; datoteka se piše cela ili
+  nikako.
+- Poruka za Registar za rak nosi i imunohistohemiju, rezultate spoljnih laboratorija i ex tempore nalaz (C37).
+- Izvoz za registar: datoteka i oznaka „poslato” upisuju se zajedno ili nijedno – slučajevi se ne šalju dvaput, a
+  ni ne preskaču (RG1).
+- Dokumenti EQA kola i bezbednosni listovi hemikalija mogu biti samo PDF, DOCX, XLSX, PNG, JPG, TIFF ili TXT; druge
+  datoteke (npr. „.exe”, „.bat”) se odbijaju uz poruku. Dokument se otvara samo ako mu sadržaj odgovara vrsti, a
+  privremene kopije se brišu pri zatvaranju programa (E1).
+
+**Uputnice i izveštaji centara se čuvaju bezbedno**
+- Prijem uzorka po uputnici (BI-RADS, Nuklearna medicina, O-RADS, LI-RADS) upisuje se odjednom: prijem, veza sa
+  brojem slučaja i kartica za Citologiju ili sve ili ništa; greška baze se javlja porukom, ništa nije upisano (RO3).
+- „Poništi prijem” uklanja i vezu sa brojem slučaja i karticu koja još čeka u „Primljeno”; ako je citologija već
+  preuzela uzorak, prijem se ne poništava. Uputnica se ne poništava ako je laboratorija u istom trenutku primila
+  uzorak (ORD1).
+- Nacrt izveštaja i uputnica sačuvani u istom trenutku na drugom računaru više se ne prepisuju bez upozorenja; prozor
+  uputnice nudi „Učitaj noviju verziju” (C42).
+- Potpis BI-RADS izveštaja ili se upiše i zabeleži, ili se ne desi ništa; ponovno otvaranje potpisanog izveštaja na dva
+  računara beleži se jednom (C43).
+- Kratak rezultat na uputnici (LI-RADS, O-RADS) pokazuje dijagnozu samo potpisanog nalaza; dok se nalaz menja piše
+  „izveštaj se menja – dijagnoza će biti prikazana po potpisivanju” (C45).
+
+**RFZO, arhiva, uvoz baze, makroskopski opis**
+- „Uneto u BIRPIS” beleži tačno šifre koje je tehničar video ili nalepio; šifra dodata u međuvremenu na drugom
+  računaru pojavljuje se u „Ispravke” (RF1).
+- Isti kalup ili pločica ne može biti izdat dvaput u isto vreme; povraćaj skeniranjem zatvara sve otvorene stavke
+  (ARCH1).
+- Uvoz lokalne baze: slučaj sa greškom se prijavljuje i uvoz se nastavlja; veze ex tempore se prave i pri sledećem
+  uvozu (C26).
+- Zajednički makroskopski opis promenjen u povezanom slučaju preuzima se u otvoren slučaj sam, uz poruku, ako ga
+  korisnik nije menjao; ako jeste, ostaje obaveštenje i poruka o sukobu (C5).
+
 ## v0.154.0 — Ispravke iz pregleda celog koda, grupa 2: potpisan nalaz, brojevi slučajeva, diktat i nesačuvani nacrti (2026-12-23)
 
 Druga grupa ispravki iz pregleda celog koda verzije 0.152.1 (`pregled-koda/pregled.md`). Nema nove šeme baze; nova

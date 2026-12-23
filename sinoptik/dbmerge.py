@@ -87,7 +87,7 @@ _LABELS = {      # the order tables of the centres are labelled in order_sources
     "teach_entries": "nastavna zbirka", "teach_items": "nastavna zbirka",
     "track_stations": "praćenje uzoraka", "track_scans": "praćenje uzoraka", "track_log": "praćenje uzoraka",
     "lirads_reports": "nalazi LI-RADS", "lirads_log": "nalazi LI-RADS",
-    "label_reprints": "ponovna štampa nalepnica"}
+    "label_reprints": "ponovna štampa nalepnica", "update_releases": "zapisi objavljenih verzija"}
 
 
 
