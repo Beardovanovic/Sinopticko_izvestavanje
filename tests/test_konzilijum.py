@@ -390,3 +390,107 @@ def test_meeting_window_add_order_remove_open_pdf_and_boards(window, env, protoc
     dlg.toggle()
     assert [b["name"] for b in K.boards(db.conn)] == ["Digestivni"]
     dlg.close()
+
+
+# ---------------------------------------------------------------- TE3 (code review of v0.152.1)
+def test_long_texts_are_refused_not_cut(env, protocols):
+    db, u = env
+    d = K.add_board(db.conn, "Dojka", u["admin"])
+    case = _save(db, protocols, RES, res_answers(), "300/26", user=u["pat"])
+    with pytest.raises(K.KonzError, match=f"najviše {K.MAX_QUESTION} znakova"):
+        K.add_case(db.conn, case, d, DAY, "q" * (K.MAX_QUESTION + 1), u["pat"])
+    assert K.case_entries(db.conn, case) == []                          # nothing written
+    e = K.add_case(db.conn, case, d, DAY, "q" * K.MAX_QUESTION, u["pat"])   # exactly the limit is fine
+    with pytest.raises(K.KonzError, match="Pitanje za konzilijum"):
+        K.set_question(db.conn, e, "q" * (K.MAX_QUESTION + 1), u["pat"])
+    long = "z" * (K.MAX_CONCLUSION + 1)
+    with pytest.raises(K.KonzError, match=f"sada {K.MAX_CONCLUSION + 1}"):
+        K.set_conclusion(db.conn, e, long, u["pat"])
+    assert K.entry(db.conn, e)["conclusion"] is None and len(K.entry(db.conn, e)["question"]) == K.MAX_QUESTION
+    assert K.set_conclusion(db.conn, e, "z" * K.MAX_CONCLUSION, u["pat"]) is True
+
+
+def test_two_pathologists_never_overwrite_each_other(env, protocols):
+    db, u = env
+    d = K.add_board(db.conn, "Dojka", u["admin"])
+    case = _save(db, protocols, RES, res_answers(), "301/26", user=u["pat"])
+    e = K.add_case(db.conn, case, d, DAY, "", u["pat"])
+    # both open the empty conclusion; the first saves
+    assert K.set_conclusion(db.conn, e, "Operacija.", u["pat"], expected="") is True
+    with pytest.raises(K.KonzConflict) as err:
+        K.set_conclusion(db.conn, e, "Hemioterapija.", u["pat2"], expected="")
+    assert err.value.fresh == "Operacija." and err.value.by == u["pat"].display
+    assert "drugi korisnik" in str(err.value) and "nije sačuvan" in str(err.value)
+    assert K.entry(db.conn, e)["conclusion"] == "Operacija."             # the first one's text stays
+    # the second saw the fresh text and adds to it: it is saved
+    assert K.set_conclusion(db.conn, e, "Operacija.\nZatim hemioterapija.", u["pat2"], expected="Operacija.") is True
+    with pytest.raises(K.KonzConflict):                                  # clearing an old view is refused too
+        K.set_conclusion(db.conn, e, "", u["pat"], expected="Operacija.")
+    assert K.entry(db.conn, e)["concluded_by"] == "pat2"
+    # without `expected` (older callers) the write is as before
+    assert K.set_conclusion(db.conn, e, "Kraj.", u["admin"]) is True
+
+
+def test_conclusion_dialog_counts_refuses_and_shows_the_fresh_text(window, env, protocols, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+    from sinoptik.ui import konzilijum as UI
+    db, u = env
+    d = K.add_board(db.conn, "Dojka", u["admin"])
+    case = _save(db, protocols, RES, res_answers(), "302/26", user=u["pat"])
+    e = K.add_case(db.conn, case, d, DAY, "", u["pat"])
+    warned = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: warned.append(a[2]))
+    dlg = UI.TextDialog(K.CONCLUSION, "", "", K.MAX_CONCLUSION, what="Zaključak konzilijuma")
+    assert dlg.counter.text() == f"0 / {K.MAX_CONCLUSION} znakova"
+    dlg.edit.setPlainText("x" * (K.MAX_CONCLUSION + 5))
+    assert "5 više od dozvoljenog" in dlg.counter.text() and dlg.counter.property("tone") == "alarm"
+    dlg.accept()                                                         # refused: stays open, text kept
+    assert dlg.result() == 0 and "najviše" in warned[-1] and len(dlg.text()) == K.MAX_CONCLUSION + 5
+    dlg.edit.setPlainText("Kratko.")
+    assert dlg.counter.property("tone") == "muted"
+    # a colleague saves while this user has the dialog open: told, shown the fresh text, then saves on top of it
+    shown, boxes = [], []
+
+    def exec_(dlg):
+        shown.append(dlg.edit.toPlainText())
+        if len(shown) == 1:
+            K.set_conclusion(db.conn, e, "Operacija (kolega).", u["pat2"])     # meanwhile on another PC
+            dlg.edit.setPlainText("Moj zaključak.")
+        else:
+            dlg.edit.setPlainText(dlg.edit.toPlainText() + "\nDopuna.")
+        return 1
+    monkeypatch.setattr(UI.TextDialog, "exec", exec_)
+    monkeypatch.setattr(QMessageBox, "exec", lambda box: boxes.append((box.text(), box.detailedText())) or 0)
+    assert UI.edit_conclusion(None, db, u["pat"], e) is True
+    assert shown == ["", "Operacija (kolega)."]
+    assert "drugi korisnik" in boxes[0][0] and "Moj zaključak." in boxes[0][1]
+    assert K.entry(db.conn, e)["conclusion"] == "Operacija (kolega).\nDopuna."
+
+
+def test_question_dialog_refuses_too_long(env, monkeypatch, qapp):
+    from PySide6.QtWidgets import QMessageBox
+    from sinoptik.ui import konzilijum as UI
+    warned = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: warned.append(a[2]))
+    dlg = UI.ForCaseDialog([{"id": 1, "name": "Dojka"}], "303/26")
+    dlg.question.setPlainText("q" * (K.MAX_QUESTION + 1))
+    dlg.accept()
+    assert dlg.result() == 0 and "najviše 500" in warned[-1]
+    dlg.question.setPlainText("Terapija?")
+    dlg.accept()
+    assert dlg.result() == 1
+
+
+def test_meeting_window_date_and_board_name(window, env, protocols, monkeypatch):
+    from sinoptik.ui import konzilijum as UI
+    db, u = env
+    d = K.add_board(db.conn, "Dojka (ukinut)", u["admin"])               # a name that looks like the screen's mark
+    w = window(db, u["admin"])
+    kw = UI.show_window(w)
+    assert not kw.date.keyboardTracking()                               # typed digits do not reload each time
+    loads = []
+    monkeypatch.setattr(kw, "reload", lambda keep=False: loads.append(1))
+    kw.date.setDate(UI._qdate(DAY))                                     # a finished change reloads once
+    assert loads == [1]
+    assert kw.board_id() == d and kw.board_name() == "Dojka (ukinut)"   # from the data, not the combo's text
+    assert "Dojka (ukinut)" in K.print_html(kw.board_name(), DAY, [], "") and "Dojka (ukinut)" in kw.html()

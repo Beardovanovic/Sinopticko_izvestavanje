@@ -98,10 +98,30 @@ def _one_line(text, limit: int) -> str:
     return " ".join(str(text or "").split())[:limit]
 
 
-def _text(text, limit: int) -> str:
-    """A free text kept with its line breaks (trailing blanks off), at most `limit` characters."""
+def _text(text, limit: int | None = None) -> str:
+    """A free text kept with its line breaks (trailing blanks off); cut at `limit` only where a caller asks for it."""
     lines = [ln.rstrip() for ln in str(text or "").replace("\r\n", "\n").split("\n")]
-    return "\n".join(lines).strip()[:limit]
+    t = "\n".join(lines).strip()
+    return t[:limit] if limit is not None else t
+
+
+def _limited(text, limit: int, what: str) -> str:
+    """TE3 (code review of v0.152.1): a question or conclusion over its limit is refused with a message, never cut
+    silently (the window shows a counter and refuses before it gets here)."""
+    t = _text(text)
+    if len(t) > limit:
+        raise KonzError(f"{what} može imati najviše {limit} znakova (sada {len(t)}). Skratite tekst; ništa nije "
+                        "sačuvano.")
+    return t
+
+
+class KonzConflict(KonzError):
+    """TE3: someone else changed the conclusion after this user opened it. `fresh` is the conclusion as it is now
+    (the window shows it), `by` who wrote it."""
+
+    def __init__(self, message: str, fresh: str, by: str = ""):
+        super().__init__(message)
+        self.fresh, self.by = fresh, by
 
 
 # ---------------------------------------------------------------- who may
@@ -202,7 +222,7 @@ def add_case(conn, case_id: int, board_id: int, meeting_date, question: str = ""
     """Puts a saved case on a board's meeting (at the end of its list); returns the row id."""
     _need(may_edit(user), "Slučaj za konzilijum prijavljuje patolog ili administrator.")
     meeting_date = _check_date(meeting_date)
-    question = _text(question, MAX_QUESTION)
+    question = _limited(question, MAX_QUESTION, "Pitanje za konzilijum")
     with conn:
         if case_id is None or conn.execute("SELECT 1 FROM cases WHERE id=?", (case_id,)).fetchone() is None:
             raise KonzError("Slučaj ne postoji (sačuvajte ga pre prijave za konzilijum).")
@@ -268,7 +288,7 @@ def move(conn, entry_id: int, delta: int, user=None) -> bool:
 
 def set_question(conn, entry_id: int, question: str, user=None) -> bool:
     _need(may_edit(user), "Pitanje za konzilijum menja patolog ili administrator.")
-    question = _text(question, MAX_QUESTION)
+    question = _limited(question, MAX_QUESTION, "Pitanje za konzilijum")
     with conn:
         e = entry(conn, entry_id)
         if e is None:
@@ -280,27 +300,53 @@ def set_question(conn, entry_id: int, question: str, user=None) -> bool:
     return True
 
 
-def set_conclusion(conn, entry_id: int, text: str, user=None, host: str | None = None) -> bool:
-    """„Zaključak konzilijuma” of the case at that meeting (an empty text clears it). Never touches the report."""
+def set_conclusion(conn, entry_id: int, text: str, user=None, host: str | None = None,
+                   expected: str | None = None) -> bool:
+    """„Zaključak konzilijuma” of the case at that meeting (an empty text clears it). Never touches the report.
+
+    TE3: `expected` is the conclusion as the user saw it when the dialog opened. When it is given and the stored
+    conclusion is no longer that (a colleague saved in the meantime), nothing is written and KonzConflict carries
+    the fresh text, so two pathologists finishing the list at once never overwrite each other silently. The check
+    and the write are one UPDATE, so no other PC can slip in between."""
     _need(may_edit(user), "Zaključak konzilijuma upisuje patolog ili administrator.")
-    text = _text(text, MAX_CONCLUSION)
+    text = _limited(text, MAX_CONCLUSION, "Zaključak konzilijuma")
     with conn:
         e = entry(conn, entry_id)
         if e is None:
             raise KonzError("Slučaj više nije na ovom konzilijumu.")
-        if (e.get("conclusion") or "") == text:
+        now = e.get("conclusion") or ""
+        if expected is not None and now != _text(expected):
+            raise _conflict(e)
+        if now == text:
             return False
+        guard_sql, guard_args = " AND COALESCE(conclusion, '')=?", (now,)
         if text:
-            conn.execute("UPDATE konz_entries SET conclusion=?, concluded_by=?, concluded_name=?, concluded_at=?,"
-                         " host=? WHERE id=?",
-                         (text, user.username if user else None, user.display if user else None, _now(),
-                          host if host is not None else storage.hostname(), entry_id))
+            cur = conn.execute("UPDATE konz_entries SET conclusion=?, concluded_by=?, concluded_name=?, concluded_at=?,"
+                               " host=? WHERE id=?" + guard_sql,
+                               (text, user.username if user else None, user.display if user else None, _now(),
+                                host if host is not None else storage.hostname(), entry_id, *guard_args))
         else:
-            conn.execute("UPDATE konz_entries SET conclusion=NULL, concluded_by=NULL, concluded_name=NULL,"
-                         " concluded_at=NULL WHERE id=?", (entry_id,))
+            cur = conn.execute("UPDATE konz_entries SET conclusion=NULL, concluded_by=NULL, concluded_name=NULL,"
+                               " concluded_at=NULL WHERE id=?" + guard_sql, (entry_id, *guard_args))
+        if cur.rowcount != 1:                         # changed between the read and the write
+            raise _conflict(entry(conn, entry_id) or e)
         _audit(conn, e["case_id"], "zaključak konzilijuma" if text else "zaključak konzilijuma obrisan",
                f"{_where(e)}" + (f"\n{text}" if text else ""), user)
     return True
+
+
+def _conflict(e: dict) -> KonzConflict:
+    fresh = e.get("conclusion") or ""
+    by = e.get("concluded_name") or e.get("concluded_by") or ""
+    when = (e.get("concluded_at") or "")[:16].replace("T", " ")
+    if fresh:
+        who = f" ({by}{', ' + when if when else ''})" if by or when else ""
+        msg = (f"Zaključak je u međuvremenu promenio drugi korisnik{who}. Vaš tekst nije sačuvan; prikazan je "
+               "zaključak kakav je sada – dopunite ga i sačuvajte ponovo.")
+    else:
+        msg = ("Zaključak je u međuvremenu obrisao drugi korisnik. Vaš tekst nije sačuvan; proverite i sačuvajte "
+               "ponovo.")
+    return KonzConflict(msg, fresh, by)
 
 
 # ---------------------------------------------------------------- reading

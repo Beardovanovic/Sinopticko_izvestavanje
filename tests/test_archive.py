@@ -227,6 +227,76 @@ def test_loans_return_not_returning_overdue_and_receipt(lab):
     assert {"izdato", "vraćeno", "ne vraća se"} <= set(actions)
 
 
+def test_loan_to_the_patient_keeps_the_hospital_id_never_a_name(lab):
+    """C49 (v0.157.0): „Zahtev pacijenta” has no free-text recipient: the hospital patient ID of the case and the
+    required tick „identitet proveren”; the Revers prints the fixed text with the ID. Other reasons keep the field."""
+    db, u = lab
+    p = _places(db, u)
+    S.new_case(db, u["pat"], "1234/26", patient="0012345")
+    S.new_case(db, u["pat"], "1300/26", patient="777")
+    for e in (_blk(), _blk(mark="000003"), _blk("1300/26")):
+        A.file_item(db.conn, u["imu"], p["box"], e)
+    assert A.case_patient_ids(db.conn, [_blk(), _blk(mark="000003"), A.Entry("9/15", A.BLOCK, "A1", 0)]) == ["12345"]
+    with pytest.raises(A.ArchiveError, match="identitet"):
+        A.create_loan(db.conn, u["imu"], [_blk()], "", A.PATIENT_REASON)
+    with pytest.raises(A.ArchiveError, match="različitim pacijentima"):
+        A.create_loan(db.conn, u["imu"], [_blk(), _blk("1300/26")], "", A.PATIENT_REASON, identity_checked=True)
+    with pytest.raises(A.ArchiveError, match="nije ID pacijenta"):
+        A.create_loan(db.conn, u["imu"], [_blk()], "", A.PATIENT_REASON, patient_id="999", identity_checked=True)
+    # a name typed into the recipient is not kept: the loan holds the fixed text and the ID of the case
+    lid = A.create_loan(db.conn, u["imu"], [_blk(), _blk(mark="000003")], "Petar Petrović", A.PATIENT_REASON,
+                        identity_checked=True)
+    row = dict(db.conn.execute("SELECT * FROM archive_loans WHERE id=?", (lid,)).fetchone())
+    assert row["recipient"] == A.PATIENT_RECIPIENT and row["patient_id"] == "12345" and row["identity_checked"] == 1
+    d = A.loan(db.conn, lid)
+    assert d["recipient_text"] == "Pacijent (hospitalni ID 12345)" and [x["id"] for x in A.loans(db.conn, text="12345")]
+    page = A.revers_html(db.conn, lid)
+    assert "Petar" not in page and "hospitalni ID pacijenta: <b>12345</b>" in page and "proveren pri izdavanju" in page
+    logged = " ".join(r["text"] for r in A.log_rows(db.conn, "1234/26"))
+    assert "Petar" not in logged and "Pacijent (hospitalni ID 12345)" in logged and "identitet proveren" in logged
+    assert not db.conn.execute("SELECT 1 FROM archive_loans WHERE recipient LIKE '%Petar%'").fetchone()
+    assert A.case_items(db.conn, "1234/26")[0]["loan"]["recipient"] == "Pacijent (hospitalni ID 12345)"
+    # old material that is not a case in BRPIS: the ID is typed, by the hospital rule (a number, never a name)
+    old = A.Entry("9/15", A.BLOCK, "A1", 0)
+    with pytest.raises(A.ArchiveError, match="upišite hospitalni ID"):
+        A.create_loan(db.conn, u["imu"], [old], "", A.PATIENT_REASON, identity_checked=True)
+    with pytest.raises(A.ArchiveError, match="ID pacijenta je broj"):
+        A.create_loan(db.conn, u["imu"], [old], "", A.PATIENT_REASON, patient_id="Petar", identity_checked=True)
+    lid2 = A.create_loan(db.conn, u["imu"], [old], "", A.PATIENT_REASON, patient_id="0042", identity_checked=True)
+    assert A.loan(db.conn, lid2)["patient_id"] == "42"
+    # the other reasons keep the recipient (an institution or a staff member) and store no patient ID
+    lid3 = A.create_loan(db.conn, u["imu"], [_blk("1300/26")], "KC Srbija", "drugo_misljenje",
+                         patient_id="777", identity_checked=True)
+    d3 = A.loan(db.conn, lid3)
+    assert d3["patient_id"] is None and d3["identity_checked"] == 0 and d3["recipient_text"] == "KC Srbija"
+    assert "hospitalni ID" not in A.revers_html(db.conn, lid3)
+
+
+def test_loans_saved_before_c49_stay_as_they_were(tmp_path):
+    """A database from before v0.157.0 gets the two columns; its loans keep their recipient text."""
+    import sqlite3
+    conn = sqlite3.connect(tmp_path / "old.db")
+    conn.row_factory = sqlite3.Row
+    old_schema = A.SCHEMA.replace("    closed_at   TEXT,                            -- every item has its outcome\n"
+                                  "    patient_id  TEXT,                            -- C49: „Zahtev pacijenta” only: the"
+                                  " hospital patient ID\n"
+                                  "    identity_checked INTEGER NOT NULL DEFAULT 0  -- C49: „identitet proveren” ticked"
+                                  " at the issue\n", "    closed_at   TEXT\n")
+    assert old_schema != A.SCHEMA
+    conn.executescript(old_schema)
+    conn.execute("INSERT INTO archive_loans (recipient, reason, out_day, created_at) VALUES"
+                 " ('stari primalac', 'zahtev_pacijenta', '2026-12-01', '2026-12-01T10:00:00')")
+    conn.commit()
+    A.create(conn)
+    A.create(conn)                                           # every start: the columns are added once
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(archive_loans)")}
+    assert {"patient_id", "identity_checked"} <= cols
+    d = A.loan(conn, 1)
+    assert d["recipient"] == d["recipient_text"] == "stari primalac" and d["patient_id"] is None
+    assert "stari primalac" in A.revers_html(conn, 1)
+    conn.close()
+
+
 def test_rights_and_options(lab):
     db, u = lab
     assert all(A.may_view(u[n]) for n in ("admin", "pat", "rez", "imu", "his"))
@@ -415,3 +485,45 @@ def test_window_loans_return_and_receipt_pdf(lab, ui, tmp_path):
     assert AU.theme.TONE_ROLE and d.o_table.item(0, 7).data(AU.theme.TONE_ROLE) == "alarm"
     assert lid != A.loans(db.conn)[0]["id"]
     d.close()
+
+
+def test_window_loan_to_the_patient(lab, ui):
+    """C49: choosing „Zahtev pacijenta” hides the recipient and shows the case's hospital patient ID (read only) and
+    the tick „identitet proveren”; other reasons ask for an institution or a staff member."""
+    from sinoptik.ui import archive as AU
+    said, _reply = ui
+    db, u = lab
+    S.new_case(db, u["pat"], "1234/26", patient="0012345")
+    A.create_loan(db.conn, u["imu"], [_blk(mark="000009")], "Pera Perić", "ostalo")
+    ld = AU.LoanDialog(db, u["imu"], [_blk()])
+    assert "ne upisujte ime pacijenta" in ld.recipient.placeholderText()
+    assert ld.form.isRowVisible(ld.recipient) and not ld.form.isRowVisible(ld.patient_id)
+    ld.reason.setCurrentIndex(ld.reason.findData(A.PATIENT_REASON))
+    assert not ld.form.isRowVisible(ld.recipient) and ld.form.isRowVisible(ld.identity)
+    assert ld.patient_id.text() == "12345" and ld.patient_id.isReadOnly()
+    ld.recipient.setText("Ime Prezime")                       # hidden: never stored
+    ld.save()
+    assert ld.loan_id is None and "identitet" in said[-1][1]
+    ld.identity.setChecked(True)
+    ld.save()
+    d = A.loan(db.conn, ld.loan_id)
+    assert d["recipient"] == "Pacijent" and d["patient_id"] == "12345"
+    # names typed for „Zahtev pacijenta” before v0.157.0 are not offered again; the list shows the fixed text
+    db.conn.execute("INSERT INTO archive_loans (recipient, reason, out_day, created_at) VALUES"
+                    " ('Marko Marković', 'zahtev_pacijenta', '2026-12-01', '2026-12-01T10:00:00')")
+    db.conn.commit()
+    ld2 = AU.LoanDialog(db, u["imu"])
+    offered = ld2.recipient.completer().model()
+    names = {offered.index(i, 0).data() for i in range(offered.rowCount())}
+    assert "Pera Perić" in names and "Marko Marković" not in names and "Pacijent" not in names
+    # old material without a case: the ID field is free to type
+    ld2.reason.setCurrentIndex(ld2.reason.findData(A.PATIENT_REASON))
+    ld2.manual.case.setText("9/15")
+    ld2.manual.mark.setText("A1")
+    ld2._typed()
+    assert not ld2.patient_id.isReadOnly() and ld2.patient_id.text() == ""
+    d2 = AU.ArchiveDialog(db, u["imu"])
+    d2.tabs.setCurrentWidget(d2.loans_tab)
+    texts = {d2.o_table.item(i, 1).text() for i in range(d2.o_table.rowCount())}
+    assert "Pacijent (hospitalni ID 12345)" in texts
+    d2.close()

@@ -249,7 +249,7 @@ def _v(order: dict, key: str) -> str:
 
 
 def order_lines(order: dict, names: dict | None = None) -> list[str]:
-    """The lines of the printed order (A4, black on white; the patient ID bar code is drawn beside them)."""
+    """The lines of the printed order (A4, black on white; the order number bar code is drawn beside them)."""
     names = names or {}
     a = order.get("answers") or {}
     who = order.get("ordered_by") or ""
@@ -296,9 +296,11 @@ def order_lines(order: dict, names: dict | None = None) -> list[str]:
 
 
 def label_lines(order: dict) -> list[str]:
-    """Two short lines of the sticker (container) under the bar code."""
+    """Two short lines of the sticker (container) under the bar code. The order number
+    is printed beneath the code (it is what the code carries, RO5), so the first line begins with the patient ID."""
     n = order.get("obs_n")
-    first = [number_text(order), f"opservacija {n}" if n else "", "jetra"]
+    pid = f"ID {order['patient_id']}" if order.get("patient_id") else ""
+    first = [pid, f"opservacija {n}" if n else "", "jetra"]
     return [" · ".join(x for x in first if x), when(order.get("taken_at")) or "vreme: __________"]
 
 

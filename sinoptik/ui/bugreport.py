@@ -11,7 +11,8 @@
   (ticked; the user may untick it) and what the program adds by itself.
 - MyReportsDialog: the user's own reports, their status and the Administrator's note.
 - BugAdminDialog „Prijave grešaka”: filter by status, the report with its picture, status and note, and the export
-  for the developer (by default without pictures, after a warning that they can show patient data).
+  for the developer (by default without pictures, after a warning that they can show patient data; the text files
+  leave without PH numbers, patient IDs and file names that carry them – BR2, bugreport.scrub).
 No colours here: the windows use the theme of the program.
 """
 from __future__ import annotations
@@ -76,16 +77,14 @@ def _pixmap(data: bytes | None) -> QPixmap | None:
 
 
 def window_name(w) -> str:
-    """„Tabla laboratorije (LabWindow)” – the title of the open window and its kind, for the developer."""
+    """„LabWindow” – the kind of the open window, for the developer. BR2 (code review of v0.152.1): never its title,
+    which in the reporting window is the PH number of the open case."""
     if w is None:
         return ""
     try:
-        top = w.window()
-        title = (top.windowTitle() or "").strip()
-        kind = type(top).__name__
+        return B.window_kind(type(w.window()).__name__)
     except RuntimeError:
         return ""
-    return f"{title} ({kind})" if title else kind
 
 
 # ---------------------------------------------------------------- the report dialog
@@ -239,7 +238,8 @@ class MyReportsDialog(QDialog):
 
 # ---------------------------------------------------------------- the Administrator
 class ExportDialog(QDialog):
-    """Before the export: the warning about patient data, „Izvezi bez slika ekrana” (ticked), zip or folder."""
+    """Before the export: the warning about patient data, what the text files contain and that PH numbers, patient
+    IDs and file names carrying them are removed (BR2), „Izvezi bez slika ekrana” (ticked), zip or folder."""
 
     def __init__(self, count: int, parent=None):
         super().__init__(parent)
@@ -250,6 +250,11 @@ class ExportDialog(QDialog):
         warn.setWordWrap(True)
         theme.set_tone(warn, "alarm")
         lay.addWidget(warn)
+        texts = QLabel(B.EXPORT_TEXT_NOTE)             # BR2: what the text files hold, and what was removed
+        texts.setWordWrap(True)
+        theme.set_tone(texts, "info")
+        lay.addWidget(texts)
+        self.texts_note = texts
         self.no_shots = QCheckBox("Izvezi bez slika ekrana")
         self.no_shots.setChecked(True)
         lay.addWidget(self.no_shots)

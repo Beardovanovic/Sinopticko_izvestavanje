@@ -276,7 +276,7 @@ def test_paper_lines_and_sticker(db):
     assert "Primio u laboratoriji: ____" in text
     assert "%" not in text.replace("95 %", "") and "MKB" not in text
     first, second = N.label_lines(a)
-    assert first == f"{a['number']} · čvor 1 · 4 razm." and second == "vreme: __________"
+    assert first == "ID 104242 · čvor 1 · 4 razm." and second == "vreme: __________"
 
 
 def test_permissions_and_workplace():

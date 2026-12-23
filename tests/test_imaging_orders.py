@@ -117,7 +117,7 @@ def test_cold_ischaemia_and_times(db):
     assert "Uzeto: 29.11.2026. 09:38     U formalinu (10 % NBF): 29.11.2026. 09:40" in lines
     assert "Hladna ishemija: 2 min" in lines
     assert lines[-1].startswith("Primio u laboratoriji: ____")
-    assert O.label_lines(stored) == [f"{stored['number']} · D · nalaz 1 · 4 cil.", "29.11.2026. 09:40"]
+    assert O.label_lines(stored) == ["ID 104242 · D · nalaz 1 · 4 cil.", "29.11.2026. 09:40"]   # RO5: number in the code
     assert not any("Ivić" in x for x in O.label_lines(stored))          # the sticker: number and ID only
 
 
@@ -351,11 +351,14 @@ def test_receive_dialog_with_the_password(db, qapp, monkeypatch):
     d = OU.ReceiveDialog(db, u["teh"])
     try:
         assert d.who.currentData() == "teh" and [d.who.itemData(i) for i in range(d.who.count())] == ["teh", "admin"]
-        d.pid.setText("104242")
+        d.pid.setText("104242")                         # an older paper: the patient ID in the code
         d.find()
-        assert d.list.count() == 2 and d.current()["id"] == ready["id"] and d.count.value() == 4
-        assert "biopsirano 29.11. 09:38" in d.list.currentItem().text()
+        assert d.list.count() == 2 and d.current() is None and not d.ok.isEnabled()      # RO5: nothing preselected
+        assert "više uputnica" in d.result.text()
         assert "još nije upisano vreme biopsije" in d.list.item(0).text()        # the newest first
+        d.list.setCurrentRow(1)                         # the technician picks by the number on the container
+        assert d.current()["id"] == ready["id"] and d.count.value() == 4 and d.ok.isEnabled()
+        assert "biopsirano 29.11. 09:38" in d.list.currentItem().text()
         d.password.setText("pogresna")
         d.confirm()
         assert "Pogrešno" in d.result.text() and s.get(ready["id"])["stage"] == "biopsied"
@@ -369,7 +372,37 @@ def test_receive_dialog_with_the_password(db, qapp, monkeypatch):
         assert len(d.received) == 1
         d.pid.setText(f"IMG-0001/{date.today().year % 100:02d}")
         d.find()
-        assert d.list.count() == 0 and "Nema otvorene" in d.result.text()
+        assert d.list.count() == 0 and "ne čeka prijem ovde" in d.result.text()        # received already
+    finally:
+        d.deleteLater()
+
+
+def test_receive_by_the_order_code(db, qapp):
+    """RO5 (v0.157.0): the bar code of the sheet and of the sticker carries the order number, so a scan opens that one
+    order even when the patient has two open orders; the keyboard layout of the PC does not matter."""
+    from PySide6.QtGui import QValidator
+    from sinoptik.ui import imaging_orders as OU
+    u = _users(db)
+    r = _saved(db, u)
+    s = O.OrderStore(db.conn)
+    first = s.save(_core(s, r, taken_at="2026-11-29T09:38", formalin_at="2026-11-29T09:40"), u["rad"])
+    second = s.save(_core(s, r, 2, taken_at="2026-11-29T09:50", formalin_at="2026-11-29T09:52"), u["rad"])
+    yy = f"{date.today().year % 100:02d}"
+    d = OU.ReceiveDialog(db, u["teh"])
+    try:
+        for typed in (second["number"], f"img 2/{yy}", f"IMG'0002-{yy}", f"ИМГ-0002/{yy}"):
+            assert d.pid.validator().validate(typed, 0)[0] == QValidator.Acceptable, typed   # any keyboard layout
+            d.pid.setText(typed)
+            d.find()
+            assert d.list.count() == 1 and d.current()["id"] == second["id"] and d.ok.isEnabled(), typed
+            assert d.result.text() == ""
+        d.pid.setText("")
+        d.find()                                        # nothing typed: no list here, nothing picked
+        assert d.current() is None and not d.ok.isEnabled()
+        d.pid.setText(first["number"])
+        d.find()
+        assert d.current()["id"] == first["id"]
+        assert d.pid.validator().validate("Petar", 0)[0] == QValidator.Invalid     # never a name: 3 letters at most
     finally:
         d.deleteLater()
 

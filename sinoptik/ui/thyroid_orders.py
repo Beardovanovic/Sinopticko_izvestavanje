@@ -3,8 +3,9 @@
 - NmOrderDialog: „Uputnica za punkciju (FNA) – citologija” of one nodule of a saved thyroid report (a specialist of
   Nuklearna medicina or the Administrator). The cytology fields, the time of the aspiration, the clinical text taken
   over from the nodule; the pathology protocol is fixed (Bethesda thyroid cytology), not a choice.
-- paint_order / paint_label and the print functions: the A4 order with the patient ID as a Code 128 bar code at the
-  top right, and the 56 × 30 mm sticker for the smear box (paper: black on white, never themed).
+- paint_order / paint_label and the print functions: the A4 order with the order number as a Code 128 bar code at
+  the top right (the patient ID as text only, RO5), and the 56 × 30 mm sticker for the smear box
+  (paper: black on white, never themed).
 - NmReceiveDialog / show_receive: the cytology bench accepts the smears (only there), with the PH number; the order
   is linked to the case and the smears get their card on the Citologija board (thyroid_orders.NmOrderStore.receive).
 The dialog, the reception, the paper and the print rule are shared with the other order types (ui/order_base.py).
@@ -96,12 +97,12 @@ class NmOrderDialog(OrderDialogBase):
 
 # ---------------------------------------------------------------------------------------------- the paper
 def paint_order(p: QPainter, dpmm: float, order: dict, names: dict | None = None) -> None:
-    """The A4 order: the title, the lines (wrapped) and the patient ID bar code at the top right."""
+    """The A4 order: the title, the lines (wrapped) and the order number bar code at the top right."""
     paint_order_page(p, dpmm, order, "UPUTNICA ZA CITOLOŠKU ANALIZU", N.order_lines(order, names))
 
 
 def paint_label(p: QPainter, dpmm: float, order: dict, x: float = 0.0, y: float = 0.0) -> None:
-    """The 56 × 30 mm sticker at (x, y) device pixels: the patient ID bar code, the order number, the nodule and the
+    """The 56 × 30 mm sticker at (x, y) device pixels: the order number bar code, the patient ID, the nodule and the
     smears, the time of the aspiration."""
     paint_sticker(p, dpmm, order, N.label_lines(order), x, y)
 
@@ -144,8 +145,8 @@ def receive_line(o: dict) -> str:
 
 class NmReceiveDialog(ReceiveDialogBase):
     """The cytology bench accepts the smears of an FNA order of Nuklearna medicina (coordinator, 3 Dec 2026: only
-    there): patient ID (scanned or typed) or the order number NM-…, the order, how many smears came, the PH number
-    the sample gets, a note, who and the sign-in password. The order is linked to the PH number (only the Betezda
+    there): the order number NM-… (its code scanned, or typed) or the patient ID, the order, how many smears came,
+    the PH number the sample gets, a note, who and the sign-in password. The order is linked to the PH number (only the Betezda
     thyroid cytology template) and the smears get their card in „Primljeno” on the Citologija board."""
 
     TITLE = RECEIVE_TITLE
@@ -153,8 +154,7 @@ class NmReceiveDialog(ReceiveDialogBase):
     ERROR = T.ThyroidError
     WAITING = WAITING
     SOURCE = "nm"
-    PROMPT = "Skenirajte kod pacijenta ili upišite ID (ili broj uputnice NM-…):"
-    PATTERN = r"(\d{0,6}|[Nn][Mm][-\s\d/]{0,9})"
+    PROMPT = "Skenirajte kod uputnice ili upišite broj uputnice (NM-…) ili ID pacijenta:"
     COUNT_LABEL = "Broj razmaza primljeno:"
     UNIT = "razmaza"
     CASE_TIP = ("Uputnica se povezuje sa slučajem tog broja (samo Betezda citologija štitaste žlezde); ako slučaj još "

@@ -210,7 +210,7 @@ def _loan_line(loan: dict | None) -> str:
     if not loan:
         return ""
     due = f", rok {A.day_text(loan['due_day'])}" if loan.get("due_day") else ""
-    return f"{loan['recipient']} ({A.REASONS.get(loan['reason'], loan['reason'])}), {A.day_text(loan['out_day'])}{due}"
+    return f"{A.recipient_text(loan)} ({A.REASONS.get(loan['reason'], loan['reason'])}), {A.day_text(loan['out_day'])}{due}"
 
 
 class EntryRow(QWidget):
@@ -561,7 +561,7 @@ class ArchiveDialog(PlainDialog):
             else:
                 state, tone = "Izdato", None
             tones.append(tone)
-            data.append((r["id"], r["id"], r["recipient"], A.REASONS.get(r["reason"], r["reason"]),
+            data.append((r["id"], r["id"], r["recipient_text"], A.REASONS.get(r["reason"], r["reason"]),
                          ", ".join(r["cases"]), A.day_text(r["out_day"]), A.day_text(r["due_day"]) or "–",
                          f"{n - r['open_items']}/{n}", state))
         self.o_table.blockSignals(True)
@@ -802,7 +802,12 @@ class ArchiveDialog(PlainDialog):
 
 
 class LoanDialog(PlainDialog):
-    """„Novo izdavanje”: the blocks and slides (scanned, typed, or chosen in „Pretraga”), recipient, reason, dates."""
+    """„Novo izdavanje”: the blocks and slides (scanned, typed, or chosen in „Pretraga”), recipient, reason, dates.
+
+    C49 (v0.157.0): the reason comes first. „Zahtev pacijenta” hides the recipient field and shows the hospital patient
+    ID of the case (typed only for old material that is not a case in BRPIS) and the required tick „identitet
+    proveren”; every other reason asks for an institution or a staff member, with a hint that patient names are not
+    entered."""
 
     def __init__(self, db, user, entries: list[A.Entry] | None = None, parent=None):
         super().__init__(parent)
@@ -826,9 +831,21 @@ class LoanDialog(PlainDialog):
         b_drop.clicked.connect(self._drop)
         lay.addWidget(b_drop, 0, Qt.AlignLeft)
         form = QFormLayout()
-        self.recipient = QLineEdit(placeholderText="ustanova ili osoba")
+        self.form = form
+        self.reason = QComboBox()
+        self.reason.addItem("— izaberite —", None)
+        for k, label in A.REASONS.items():
+            self.reason.addItem(label, k)
+        form.addRow("Razlog:", self.reason)
+        self.recipient = QLineEdit(placeholderText=A.RECIPIENT_HINT)
+        self.recipient.setToolTip("Upišite ustanovu (npr. drugu patologiju, sud) ili člana osoblja. "
+                                  "Ime pacijenta se ne upisuje: za izdavanje pacijentu izaberite razlog "
+                                  "„Zahtev pacijenta”.")
         try:
-            used = [r[0] for r in db.conn.execute("SELECT DISTINCT recipient FROM archive_loans ORDER BY recipient")]
+            # C49: names typed before v0.157.0 for „Zahtev pacijenta” are not offered again
+            used = [r[0] for r in db.conn.execute(
+                "SELECT DISTINCT recipient FROM archive_loans WHERE reason<>? ORDER BY recipient",
+                (A.PATIENT_REASON,))]
         except storage.Errors:
             used = []
         comp = QCompleter(used, self.recipient)
@@ -836,11 +853,13 @@ class LoanDialog(PlainDialog):
         comp.setFilterMode(Qt.MatchContains)
         self.recipient.setCompleter(comp)
         form.addRow("Primalac:", self.recipient)
-        self.reason = QComboBox()
-        self.reason.addItem("— izaberite —", None)
-        for k, label in A.REASONS.items():
-            self.reason.addItem(label, k)
-        form.addRow("Razlog:", self.reason)
+        self.patient_id = QLineEdit(placeholderText="hospitalni ID pacijenta (broj)")
+        self.patient_id.setToolTip("Hospitalni ID pacijenta slučaja. Upisuje se samo za stari materijal koji nije "
+                                   "slučaj u BRPIS-u; ime pacijenta se ne upisuje nigde.")
+        form.addRow("Hospitalni ID pacijenta:", self.patient_id)
+        self.identity = QCheckBox("identitet proveren (lična isprava pacijenta ili ovlašćenog lica)")
+        form.addRow("Identitet:", self.identity)
+        self.reason.currentIndexChanged.connect(self._reason_changed)
         today = date.today()
         self.out_day = _date_edit(today)
         form.addRow("Datum izdavanja:", self.out_day)
@@ -864,6 +883,36 @@ class LoanDialog(PlainDialog):
         lay.addWidget(buttons)
         for e in entries or []:
             self.add(e)
+        self._reason_changed()
+
+    def to_patient(self) -> bool:
+        return self.reason.currentData() == A.PATIENT_REASON
+
+    def _reason_changed(self, _i=None):
+        patient = self.to_patient()
+        self.form.setRowVisible(self.recipient, not patient)
+        self.form.setRowVisible(self.patient_id, patient)
+        self.form.setRowVisible(self.identity, patient)
+        if patient:
+            self._fill_patient_id()
+
+    def _fill_patient_id(self):
+        """The hospital patient ID of the cases on the list (read only); empty and typed for old material."""
+        try:
+            known = A.case_patient_ids(self.db.conn, self.entries())
+        except storage.Errors:
+            known = []
+        if len(known) == 1:
+            self.patient_id.setText(known[0])
+            self.patient_id.setReadOnly(True)
+        else:
+            if self.patient_id.isReadOnly():
+                self.patient_id.clear()
+            self.patient_id.setReadOnly(False)
+            if len(known) > 1:
+                self._said("Materijal na spisku pripada različitim pacijentima (hospitalni ID "
+                           + ", ".join(known) + "): na zahtev pacijenta izdaje se materijal jednog pacijenta.",
+                           "warn")
 
     def entries(self) -> list[A.Entry]:
         return [self.list.item(i).data(Qt.UserRole) for i in range(self.list.count())]
@@ -894,6 +943,8 @@ class LoanDialog(PlainDialog):
         line.setData(Qt.UserRole, e)
         self.list.addItem(line)
         self._said(f"Dodato: {e.text()}.", "ok")
+        if self.to_patient():
+            self._fill_patient_id()
         return True
 
     def _scanned(self):
@@ -916,11 +967,14 @@ class LoanDialog(PlainDialog):
     def _drop(self):
         for it in self.list.selectedItems():
             self.list.takeItem(self.list.row(it))
+        if self.to_patient():
+            self._fill_patient_id()
 
     def save(self):
         ok, lid = guarded(self, "Izdavanje", A.create_loan, self.db.conn, self.user, self.entries(),
                           self.recipient.text(), self.reason.currentData(), _iso(self.out_day),
-                          _iso(self.due_day) if self.has_due.isChecked() else None, self.note.text())
+                          _iso(self.due_day) if self.has_due.isChecked() else None, self.note.text(),
+                          patient_id=self.patient_id.text(), identity_checked=self.identity.isChecked())
         if ok:
             self.loan_id = lid
             self.accept()

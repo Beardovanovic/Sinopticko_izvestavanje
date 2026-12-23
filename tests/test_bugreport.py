@@ -75,7 +75,7 @@ def test_a_report_keeps_what_the_program_adds(env, tmp_path):
     assert r["username"] == "pat" and r["user_name"] == "dr Petar Patolog" and r["level"] == "Patolog"
     from sinoptik import __version__, storage
     assert r["version"] == __version__ and r["host"] == storage.hostname()
-    assert r["window"] == "BRPIS (MainWindow)" and r["workplace"] is None        # a PC without a role
+    assert r["window"] == "MainWindow" and r["workplace"] is None                # BR2: the kind only; no role
     from datetime import datetime
     assert abs((datetime.fromisoformat(r["created_at"]) - datetime.now()).total_seconds()) < 60   # local time
     assert r["status"] == B.NEW and r["has_shot"] == 1 and r["admin_note"] is None
@@ -104,7 +104,7 @@ def test_the_description_is_required_and_sizes_are_limited(env):
     rid = B.add(db.conn, what="x" * 10_000, doing="y" * 10_000, user=u["pat"], window="w" * 500,
                 shot=b"z" * (B.MAX_SHOT_BYTES + 1), log="l" * 20_000)
     r = B.get(db.conn, rid)
-    assert len(r["what"]) == B.MAX_WHAT and len(r["doing"]) == B.MAX_DOING and len(r["window"]) == B.MAX_WINDOW
+    assert len(r["what"]) == B.MAX_WHAT and len(r["doing"]) == B.MAX_DOING and r["window"] is None   # not a kind
     assert len(r["log_tail"]) == B.LOG_MAX_CHARS and r["has_shot"] == 0       # a too large picture is not kept
     assert B.add(db.conn, what="a", shot=b"", user=None) and B.reports(db.conn)[0]["has_shot"] == 0
 
@@ -175,6 +175,70 @@ def test_export_without_and_with_pictures(env, tmp_path):
     assert "priložene" in (out2 / "pregled.txt").read_text(encoding="utf-8")
 
 
+# ---------------------------------------------------------------- BR2: what leaves the hospital
+def test_only_the_kind_of_window_is_stored(env):
+    db, u = env
+    for given, kept in (("160/26 – dr Petar Patolog (MainWindow)", "MainWindow"), ("LabWindow", "LabWindow"),
+                        ("Tabla laboratorije (LabWindow)", "LabWindow"), ("160/26", None), ("", None)):
+        rid = B.add(db.conn, what="x", user=u["pat"], window=given, log="")
+        assert B.get(db.conn, rid)["window"] == kept, given
+    assert B.context(u["pat"], "160/26 (MainWindow)")["window"] == "MainWindow"
+
+
+def test_scrub_removes_case_numbers_patient_ids_and_file_names():
+    log = ("2026-12-23 16:11:41  GREŠKA: otvaranje 160/26 nije uspelo; 2026-12-23T16:11\n"
+           '  File "C:\\BRPIS\\sinoptik\\ui\\form.py", line 1234, in load\n'
+           "  D:\\Foto\\2026\\160-26_2.jpg ne postoji; \\\\SERVER\\Preparati\\4521\\slide 7.mrxs\n"
+           "  slučaj 110-114/26, 1234/2026, PH 77_26 i 160 - 26; verzija 0.156.0, Python 3.14, "
+           "23/12/2026, 23.12.2026.\n"
+           "  ID pacijenta: 4521; patient_id=98765; pacijent 333; broj 98765, 12 i line 4521\n")
+    out = B.scrub(log, {"4521", "98765"})
+    R = B.REMOVED
+    for gone in ("160/26", "160-26", "110-114/26", "1234/2026", "77_26", "160 - 26", "4521\\", "98765", "333",
+                 "slide 7"):
+        assert gone not in out, gone
+    for kept in ("2026-12-23 16:11:41", "2026-12-23T16:11", "form.py", "line 1234", "verzija 0.156.0",
+                 "Python 3.14", "23/12/2026", "23.12.2026.", "line 4521", ", 12 i"):
+        assert kept in out, kept
+    assert f"{R}.jpg" in out and f"{R}.mrxs" in out and f"ID pacijenta: {R}" in out and f"patient_id={R}" in out
+    assert B.scrub("", {"1"}) == "" and B.scrub(None) == ""
+    assert B.scrub("broj 4521 i 98765") == "broj 4521 i 98765"            # bare numbers only when known IDs
+
+
+def _case_row(db, number: str, patient: str) -> None:
+    db.conn.execute("INSERT INTO cases (case_number, patient_id, protocol_id, protocol_version, status, answers, "
+                    "created_at, updated_at) VALUES (?, ?, 'x', '1', 'draft', '{}', '2026-12-23', '2026-12-23')",
+                    (number, patient))
+    db.conn.commit()
+
+
+def test_known_patient_ids_come_from_the_cases(env):
+    db, u = env
+    _case_row(db, "900/26", "004521")
+    _case_row(db, "901/26", "12")
+    assert B.known_patient_ids(db.conn) == {"4521"}                          # 12: too short to tell from a count
+
+
+def test_export_text_leaves_without_case_numbers(env, tmp_path):
+    db, u = env
+    _case_row(db, "900/26", "4521")
+    log = "2026-12-23 10:00:00  GREŠKA: D:\\Foto\\900-26_1.jpg (pacijent 4521)"
+    rid = B.add(db.conn, what="Slučaj 900/26 ne može da se potpiše.", doing="Otvorio 900/26, pacijent 4521.",
+                user=u["pat"], log=log)
+    # a report written before v0.157.0 still holds the window title with the PH number
+    db.conn.execute("UPDATE bug_reports SET window='900/26 – dr Petar Patolog (MainWindow)' WHERE id=?", (rid,))
+    db.conn.commit()
+    B.set_status(db.conn, rid, B.IN_WORK, "Vidi 900/26.", user=u["admin"])
+    out = B.export(db.conn, [rid], tmp_path / "p.zip", user=u["admin"])
+    with zipfile.ZipFile(out) as z:
+        text = "".join(z.read(n).decode("utf-8") for n in z.namelist())
+    assert "900" not in text and "4521" not in text
+    assert "Otvoren prozor: MainWindow" in text and f"Slučaj {B.REMOVED} ne može" in text
+    assert f"{B.REMOVED}.jpg" in text and f"Vidi {B.REMOVED}." in text and B.REMOVED in text
+    stored = B.get(db.conn, rid)                                             # the database is not rewritten
+    assert "900/26" in stored["window"] and "900/26" in stored["what"] and "900-26_1.jpg" in stored["log_tail"]
+
+
 # ---------------------------------------------------------------- the windows (Qt)
 @pytest.fixture(scope="module")
 def qapp():
@@ -221,7 +285,7 @@ def test_report_dialog_sends_with_and_without_picture(ui, env):
     d.doing.setPlainText("Štampao sam nalepnice.")
     d.send()
     r = B.get(db.conn, d.saved_id)
-    assert r["what"] == "Program se zamrzao." and r["window"] == "BRPIS (MainWindow)" and r["has_shot"] == 1
+    assert r["what"] == "Program se zamrzao." and r["window"] == "MainWindow" and r["has_shot"] == 1
     assert B.shot(db.conn, d.saved_id)[:2] == b"\xff\xd8" and f"br. {d.saved_id}" in ui.said[-1]
     d2 = ui.BugReportDialog(db.conn, u["pat"], "x", _picture())
     d2.shot_box.setChecked(False)                                           # the user unticks the picture
@@ -305,7 +369,7 @@ def test_shortcut_opens_the_report_with_a_picture_of_the_window(ui, env, protoco
         assert ui._state["filter"].eventFilter(w, ev) is True
         assert len(seen) == 1 and seen[0].picture is not None and seen[0].shot_box.isChecked()
         r = B.reports(db.conn)[0]
-        assert r["what"] == "Prečica radi." and r["username"] == "pat" and "MainWindow" in r["window"]
+        assert r["what"] == "Prečica radi." and r["username"] == "pat" and r["window"] == "MainWindow"   # BR2
         other = QKeyEvent(QEvent.KeyPress, Qt.Key_G, Qt.ControlModifier)
         assert ui._state["filter"].eventFilter(w, other) is False and len(seen) == 1
         w._locked = True                                                     # the screen lock: nothing opens
@@ -370,3 +434,13 @@ def test_admin_window_status_note_and_export(ui, env, monkeypatch, tmp_path):
     d._changed({live.BUGS})                                                  # a colleague's report appears
     assert d.table.rowCount() == 3
     d.close()
+
+
+def test_window_name_is_the_kind_and_export_dialog_says_what_the_text_holds(ui):
+    from PySide6.QtWidgets import QMainWindow
+    w = QMainWindow()
+    w.setWindowTitle("160/26 – dr Petar Patolog")
+    assert ui.window_name(w) == "QMainWindow" and ui.window_name(None) == ""     # BR2: never the title
+    d = ui.ExportDialog(2)
+    assert d.texts_note.text() == B.EXPORT_TEXT_NOTE and B.REMOVED in B.EXPORT_TEXT_NOTE
+    assert "PH brojevi" in B.EXPORT_TEXT_NOTE and d.no_shots.isChecked()

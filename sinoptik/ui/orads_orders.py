@@ -6,8 +6,9 @@
   fixative), the clinical text taken over from the report; the pathology templates the case may have are fixed by
   the kind (order_sources), not a choice. Number GIN-nnnn/yy on the Ginekolog workplace, IMG-nnnn/yy for the
   radiologist (the series of the Centar za imidžing dijagnostiku).
-- paint_order / paint_label and the print functions: the A4 order with the patient ID as a Code 128 bar code at the
-  top right, and the 56 × 30 mm sticker for the container or the tube (paper: black on white, never themed).
+- paint_order / paint_label and the print functions: the A4 order with the order number as a Code 128 bar code at
+  the top right (the patient ID as text only, RO5), and the 56 × 30 mm sticker for the container or the tube
+  (paper: black on white, never themed).
 - OradsReceiveDialog / show_receive: the laboratory accepts the sample with the PH number it gets – the biopsy at
   Histolab, the fluid at the Citologija bench (its card goes to „Primljeno” there); the order is linked to the case
   (orads_orders.OradsOrderStore.receive).
@@ -183,12 +184,12 @@ def order_title(order: dict) -> str:
 
 
 def paint_order(p: QPainter, dpmm: float, order: dict, names: dict | None = None) -> None:
-    """The A4 order: the title, the lines (wrapped) and the patient ID bar code at the top right."""
+    """The A4 order: the title, the lines (wrapped) and the order number bar code at the top right."""
     paint_order_page(p, dpmm, order, order_title(order), R.order_lines(order, names))
 
 
 def paint_label(p: QPainter, dpmm: float, order: dict, x: float = 0.0, y: float = 0.0) -> None:
-    """The 56 × 30 mm sticker at (x, y) device pixels: the patient ID bar code, the order number, the lesion and the
+    """The 56 × 30 mm sticker at (x, y) device pixels: the order number bar code, the patient ID, the lesion and the
     kind, the time the sample was taken."""
     paint_sticker(p, dpmm, order, R.label_lines(order), x, y)
 
@@ -242,17 +243,16 @@ def receive_line(o: dict) -> str:
 
 
 class OradsReceiveDialog(ReceiveDialogBase):
-    """The laboratory accepts the sample of an O-RADS order: patient ID (scanned or typed) or the order number
-    (GIN-… / IMG-…), the order, how many containers came, the PH number the sample gets, a note, who and the sign-in
-    password. Only the kinds the user's bench receives are listed (a biopsy at Histolab, the fluid at Citologija)."""
+    """The laboratory accepts the sample of an O-RADS order: the order number GIN-… / IMG-… (its code scanned, or
+    typed) or the patient ID, the order, how many containers came, the PH number the sample gets, a note, who and the
+    sign-in password. Only the kinds the user's bench receives are listed (a biopsy at Histolab, the fluid at Citologija)."""
 
     TITLE = RECEIVE_TITLE
     M = R
     ERROR = OR.OradsError
     WAITING = R.WAITING
     SOURCE = R.ORADS
-    PROMPT = "Skenirajte kod pacijenta ili upišite ID (ili broj uputnice GIN-… / IMG-…):"
-    PATTERN = r"(\d{0,6}|[GgIi][IiMm]?[NnGg]?[-\s\d/]{0,9})"
+    PROMPT = "Skenirajte kod uputnice ili upišite broj uputnice (GIN-… / IMG-…) ili ID pacijenta:"
     HINT = ("Prijem se beleži sa vremenom i imenom tehničara. Tečnost dobija karticu u „Primljeno” na tabli "
             "Citologije. Bez imena pacijenta – samo bolnički ID i broj slučaja.")
     NOT_FOUND = "Nema O-RADS uputnice koja čeka prijem za ovaj ID ili broj."

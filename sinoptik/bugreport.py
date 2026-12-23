@@ -4,10 +4,12 @@ design of the same day).
 Every user, in every window, opens the report with Pomoć ▾ → „Prijavi grešku…” or Ctrl+Shift+G. The report holds
 what happened (required), what the user was doing (optional) and, when the user leaves the tick on, a picture of the
 BRPIS window taken the moment the report was opened. The program adds by itself: program version, workplace role
-of the PC and the user's level, the user, the PC name, date and time (local time of the PC, Belgrade), the name of
-the open window and the last lines of the program log. The program writes no patient name or admission number into
-these fields; the picture may show patient data, so it stays in the department database like everything else:
-nothing is sent by e-mail or to any cloud.
+of the PC and the user's level, the user, the PC name, date and time (local time of the PC, Belgrade), the kind of
+the open window (never its title, which can be a PH number) and the last lines of the program log. The program
+writes no patient name or admission number into these fields; the picture may show patient data, so it stays in
+the department database like everything else: nothing is sent by e-mail or to any cloud. The export for the
+developer leaves the hospital, so its texts go out without PH numbers, patient IDs and file names that carry them
+(scrub(); BR2 of the code review of v0.152.1).
 
 bug_reports       one row per report (no picture, so lists stay light)
 bug_report_shots  the picture of a report, JPEG, as a BLOB – the pattern of scanner_orders.label: a picture the
@@ -25,6 +27,7 @@ Administrator's count of new reports up to date on every PC. No Qt here: the win
 """
 from __future__ import annotations
 
+import re
 import zipfile
 from datetime import datetime
 from pathlib import Path
@@ -109,6 +112,73 @@ def _text(value, limit: int) -> str:
     return str(value or "").replace("\r\n", "\n").strip()[:limit]
 
 
+# ---------------------------------------------------------------- what may leave the hospital (BR2)
+REMOVED = "[uklonjeno]"
+_KIND = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,79}")
+_KIND_AT_END = re.compile(r"\(([A-Za-z_][A-Za-z0-9_]{0,79})\)\s*$")
+
+
+def window_kind(text) -> str:
+    """BR2 (code review of v0.152.1): only the KIND of window is kept („MainWindow”), never its title, which can
+    be the PH number of the open case. A report written before v0.157.0 holds „160/26 – … (MainWindow)”: its kind is
+    the part in brackets at the end. Anything else that is not a plain class name gives ''."""
+    t = " ".join(str(text or "").split())
+    if _KIND.fullmatch(t):
+        return t
+    m = _KIND_AT_END.search(t)
+    return m.group(1) if m else ""
+
+
+# A PH number in any form: 160/26, 160-26, 160_26, 160/2026, a range 110-114/26, with or without a letter prefix
+# („PH 160/26”). Not a date (2026-12-23, 23/12/2026) nor a version (0.156.0): no digit or separator+digit may
+# touch it on either side.
+_PH = re.compile(r"(?<![\d/\-_.])\d{1,6}(?:\s*-\s*\d{1,6}\s*/\s*|\s*[/\-_]\s*)(?:\d{4}|\d{2})(?!\d)(?![/\-_.]\d)")
+# A number the text itself calls a patient ID („ID pacijenta: 4521”, „patient_id=4521”, „pacijent 4521”).
+_PID_LABEL = re.compile(r"(?i)(\b(?:id\s*pacijenta|pacijent(?:a|u)?|patient[\s_]*id|pid)\b\s*[:=#]?\s*['\"]?)"
+                        r"\d{1,6}(?!\d)")
+# A file name whose name part holds a digit („160-26_2.jpg”, „4521 rtg.png”); program files keep their names, so
+# a traceback still names the module.
+_FILE = re.compile(r"(?<![\w.-])([^\s\\/:*?\"<>|'(),;=]*\d[^\s\\/:*?\"<>|'(),;=]*)\.([A-Za-z][A-Za-z0-9]{0,4})\b")
+_PROGRAM_FILES = {"py", "pyc", "pyd", "pyw", "dll", "exe", "so", "bat", "ps1", "ini", "log", "db", "qm", "json"}
+# A folder of a path that is only digits („…\\Preparati\\4521\\…”).
+_DIGIT_FOLDER = re.compile(r"(?<=[^\d\s][\\/])\d{1,6}(?=[\\/])")
+_BARE_NUMBER = re.compile(r"(?<![\w.])(?<!line )(?<!linija )\d{3,6}(?![\w.]|[/\-_]\d)")
+
+
+def known_patient_ids(conn) -> set[str]:
+    """The hospital patient IDs of the department's cases (3 digits or more, without leading zeros); a bare number
+    in an exported text that is one of them is removed. An empty set when the table cannot be read."""
+    try:
+        rows = conn.execute("SELECT DISTINCT patient_id FROM cases WHERE patient_id IS NOT NULL").fetchall()
+    except storage.Errors:
+        return set()
+    out = set()
+    for r in rows:
+        s = str(r[0] or "").strip().lstrip("0")
+        if s.isdigit() and len(s) >= 3:
+            out.add(s)
+    return out
+
+
+def scrub(text, patient_ids=frozenset()) -> str:
+    """BR2: a text that leaves the hospital (the export for the developer) with PH numbers, patient IDs and the file
+    names carrying them replaced by REMOVED. Used on the log tail and on every other text of an exported report."""
+    t = str(text or "")
+    if not t:
+        return t
+
+    def file_sub(m: re.Match) -> str:
+        return m.group(0) if m.group(2).lower() in _PROGRAM_FILES else f"{REMOVED}.{m.group(2)}"
+
+    t = _FILE.sub(file_sub, t)
+    t = _PH.sub(REMOVED, t)
+    t = _PID_LABEL.sub(lambda m: m.group(1) + REMOVED, t)
+    t = _DIGIT_FOLDER.sub(REMOVED, t)
+    if patient_ids:
+        t = _BARE_NUMBER.sub(lambda m: REMOVED if m.group(0).lstrip("0") in patient_ids else m.group(0), t)
+    return t
+
+
 # ---------------------------------------------------------------- the program log
 def log_path() -> Path:
     """C:\\ProgramData\\Sinoptik\\sinoptik.log – where the program writes its errors (main._log)."""
@@ -141,7 +211,7 @@ def context(user=None, window: str = "") -> dict:
         "level": user.role_label if user else "",
         "workplace": workplace.current_label() if workplace.current_role() else "",
         "host": storage.hostname(),
-        "window": _text(window, MAX_WINDOW),
+        "window": window_kind(window),
     }
 
 
@@ -162,7 +232,7 @@ def add(conn, *, what: str, doing: str = "", user=None, window: str = "", shot: 
             "INSERT INTO bug_reports (created_at, username, user_name, level, workplace, host, version, window,"
             " what, doing, log_tail, has_shot, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (_now(), c.get("username"), c.get("user_name") or None, c.get("level") or None,
-             c.get("workplace") or None, c.get("host"), c.get("version"), _text(c.get("window"), MAX_WINDOW) or None,
+             c.get("workplace") or None, c.get("host"), c.get("version"), window_kind(c.get("window")) or None,
              what, doing or None, log or None, int(shot is not None), NEW))
         rid = cur.lastrowid
         if shot is not None:
@@ -227,6 +297,17 @@ def set_status(conn, report_id: int, status: str, note: str | None = None, user=
     return True
 
 
+def cleaned(rec: dict, patient_ids=frozenset()) -> dict:
+    """BR2: a report as it may leave the hospital: the window reduced to its kind, and what the user typed, the
+    Administrator's note and the log tail scrubbed. The stored report is not changed."""
+    out = dict(rec)
+    out["window"] = window_kind(rec.get("window"))
+    for key in ("what", "doing", "admin_note", "log_tail"):
+        if out.get(key):
+            out[key] = scrub(out[key], patient_ids)
+    return out
+
+
 def describe(rec: dict) -> str:
     """One report as readable text (the export, the detail pane)."""
     lines = [
@@ -255,6 +336,11 @@ def describe(rec: dict) -> str:
     return "\n".join(lines)
 
 
+EXPORT_TEXT_NOTE = ("Tekstualne datoteke sadrže: šta se dogodilo i šta je korisnik radio (kako je upisao), "
+                    "status i napomenu administratora, datum i vreme, ime korisnika i nivo naloga, radno mesto i ime "
+                    "računara, verziju programa, vrstu otvorenog prozora i poslednje redove dnevnika programa. "
+                    f"Brojevi slučajeva (PH brojevi), ID pacijenata i nazivi datoteka koji ih sadrže zamenjeni su "
+                    f"oznakom {REMOVED}. Pre slanja ipak pročitajte opis koji je korisnik upisao.")
 SHOTS_WARNING = ("Slike ekrana mogu da sadrže podatke o pacijentima (PH broj, ID pacijenta, tekst izveštaja). "
                  "Izvezite ih samo ako ostaju u bolničkoj mreži; ne šaljite ih elektronskom poštom ni u oblak.")
 
@@ -266,9 +352,13 @@ def export(conn, report_ids: list[int], target: Path, with_shots: bool = False, 
     recs = [r for r in (get(conn, i) for i in report_ids) if r is not None]
     if not recs:
         raise ValueError("Izaberite bar jednu prijavu.")
+    pids = known_patient_ids(conn)
+    recs = [cleaned(r, pids) for r in recs]          # BR2: the export leaves the hospital
     files: list[tuple[str, bytes]] = []
     overview = [f"BRPIS – prijave grešaka ({len(recs)}), izvezeno {when_text(_now())}",
-                "Slike ekrana: " + ("priložene" if with_shots else "nisu priložene"), ""]
+                "Slike ekrana: " + ("priložene" if with_shots else "nisu priložene"),
+                f"Brojevi slučajeva, ID pacijenata i nazivi datoteka koji ih sadrže zamenjeni su oznakom {REMOVED}.",
+                ""]
     for r in sorted(recs, key=lambda x: x["id"]):
         name = f"prijava-{r['id']:04d}"
         files.append((f"{name}.txt", describe(r).encode("utf-8")))
