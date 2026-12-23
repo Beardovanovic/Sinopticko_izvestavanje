@@ -1058,11 +1058,10 @@ class CaseDB:
         numbered |= self._number_ids(text)            # v0.40: 112/26 finds 110-114/26
         ids = set(numbered)
         if numbered:                                  # v0.48: ... and the ex tempore number its linked case
-            marks = ",".join("?" * len(numbered))
-            ids |= {r[0] for r in self.conn.execute(f"SELECT id FROM cases WHERE et_case IN ({marks})",
-                                                    sorted(numbered))}
+            marks, arg = id_list(numbered)
+            ids |= {r[0] for r in self.conn.execute(f"SELECT id FROM cases WHERE et_case IN {marks}", (arg,))}
             ids |= {r[0] for r in self.conn.execute(      # ... and the regular number its ex tempore case
-                f"SELECT et_case FROM cases WHERE et_case IS NOT NULL AND id IN ({marks})", sorted(numbered))}
+                f"SELECT et_case FROM cases WHERE et_case IS NOT NULL AND id IN {marks}", (arg,))}
         ids |= {r[0] for r in self.conn.execute("SELECT id FROM cases WHERE patient_id LIKE ?", (like,))}
         query = _fts_query(text)
         if query:
@@ -1073,9 +1072,9 @@ class CaseDB:
                 pass
         if not ids:
             return []
-        marks = ",".join("?" * len(ids))
-        rows = self.conn.execute(f"SELECT {cols} {base} WHERE c.id IN ({marks}) ORDER BY c.updated_at DESC LIMIT ?",
-                                 (*ids, limit))
+        marks, arg = id_list(ids)
+        rows = self.conn.execute(f"SELECT {cols} {base} WHERE c.id IN {marks} ORDER BY c.updated_at DESC LIMIT ?",
+                                 (arg, limit))
         return [dict(r) for r in rows]
 
     def quick_search(self, text: str = "", limit: int = 500, user=None) -> list[dict]:
@@ -1160,7 +1159,8 @@ class CaseDB:
             ids &= {r["id"] for r in self.search(text, limit=100000)}
         if not ids:
             return []
-        where, args = [f"id IN ({','.join('?' * len(ids))})"], list(ids)
+        marks, arg = id_list(ids)
+        where, args = [f"id IN {marks}"], [arg]
         for col, val, op in (("protocol_id", protocol_id, "="), ("status", status, "="),
                              ("COALESCE(finalized_by, updated_by, created_by)", pathologist, "="),
                              ("COALESCE(finalized_at, updated_at)", date_from, ">="),
@@ -1186,7 +1186,7 @@ class CaseDB:
             "SELECT c.id, c.case_number, c.patient_id, c.protocol_id, c.status, c.created_at, c.finalized_at,"
             " c.finalized_by, c.pathologist, c.et_stage, c.et_case, e.case_number AS et_number"
             " FROM cases c LEFT JOIN cases e ON e.id = c.et_case"
-            f" WHERE c.id IN ({','.join('?' * len(case_ids))})", case_ids)
+            f" WHERE c.id IN {id_list(case_ids)[0]}", (id_list(case_ids)[1],))
         by_id = {r["id"]: dict(r) for r in rows}
         return [by_id[i] for i in case_ids if i in by_id]
 
@@ -1196,9 +1196,10 @@ class CaseDB:
         if not case_ids or not variables:
             return {}
         out: dict[int, dict[str, str]] = {cid: {} for cid in case_ids}
-        q = (f"SELECT case_id, variable, text, num FROM case_values WHERE case_id IN ({','.join('?' * len(case_ids))})"
+        marks, arg = id_list(case_ids)
+        q = (f"SELECT case_id, variable, text, num FROM case_values WHERE case_id IN {marks}"
              f" AND variable IN ({','.join('?' * len(variables))}) ORDER BY case_id, variable, rep")
-        for cid, var, text, num in self.conn.execute(q, (*case_ids, *variables)):
+        for cid, var, text, num in self.conn.execute(q, (arg, *variables)):
             val = f"{num:g}".replace(".", ",") if num is not None else text
             prev = out[cid].get(var)
             out[cid][var] = f"{prev}; {val}" if prev else val
@@ -1213,6 +1214,12 @@ def compose_report(report_text: str, addenda: list[dict]) -> str:
         title = "DODATAK – BIOMARKERI" if a.get("kind") == "biomarker" else "DODATAK"
         parts.append(f"{title} {a['n']} ({when})\n{a['text'].rstrip()}\n{a['signature']}")
     return "\n\n".join(p for p in parts if p) + "\n"
+
+
+def id_list(ids) -> tuple[str, str]:
+    """C4 (v0.156.0): „IN {sql}” with one bound value for any number of ids – SQLite allows 32,766 variables in a
+    statement, and a search over years of work matches more cases than that."""
+    return "(SELECT value FROM json_each(?))", json.dumps(sorted(int(i) for i in ids))
 
 
 def _as_float(v):

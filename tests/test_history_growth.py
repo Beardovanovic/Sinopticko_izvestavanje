@@ -668,3 +668,40 @@ def test_slide_labels_are_worked_out_once_and_then_only_where_a_row_changed(tmp_
     calls[0] = 0
     SL.SlideIndex(conn)
     assert calls[0] == 0
+
+
+# ---------------------------------------------------------------- C4: „Pretraga” with any number of matches
+def test_search_works_for_more_matches_than_sqlite_variables(lab):
+    import sqlite3
+
+    from sinoptik import search_export  # noqa: F401 - the export of the result reads the same rows
+    db, _u = lab
+    conn = db.conn
+    n = 2400
+    if hasattr(conn, "setlimit"):
+        conn.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, 999)    # as after years of work: more cases than variables
+    else:                                                             # pragma: no cover - a driver without setlimit
+        n = 33_000
+    t0 = datetime(2025, 1, 1, 8, 0, 0)
+    rows = [(f"{i + 1}/25", f"P-{i}", "breast_invasive_res", "1", "{}", "final" if i % 3 else "draft", "tekst",
+             (t0 + timedelta(minutes=i)).isoformat(), (t0 + timedelta(minutes=i)).isoformat(),
+             (t0 + timedelta(minutes=i)).isoformat() if i % 3 else None) for i in range(n)]
+    with conn:
+        conn.executemany("INSERT INTO cases (case_number, patient_id, protocol_id, protocol_version, answers, status,"
+                         " report_text, created_at, updated_at, finalized_at) VALUES (?,?,?,?,?,?,?,?,?,?)", rows)
+        ids = [r[0] for r in conn.execute("SELECT id FROM cases WHERE patient_id LIKE 'P-%'")]
+        conn.executemany("INSERT INTO case_values (case_id, variable, protocol_id, item_id, code, text)"
+                         " VALUES (?, 'growth_var', 'breast_invasive_res', 'growth', 'a', 'A')", [(i,) for i in ids])
+    assert len(ids) == n
+    newest = [r[0] for r in conn.execute("SELECT id FROM cases WHERE patient_id LIKE 'P-%' ORDER BY updated_at DESC")]
+    got = db.search("P-")                                             # every case matches the patient ID
+    assert [r["id"] for r in got] == newest[:500]
+    assert db.search_values([], limit=100_000) == [r[0] for r in conn.execute(
+        "SELECT id FROM cases ORDER BY updated_at DESC")]
+    found = db.search_values([{"variable": "growth_var", "op": "=", "value": "a"}], text="P-", status="final",
+                             limit=100_000)
+    assert found == [i for i in newest if conn.execute("SELECT status FROM cases WHERE id=?", (i,)).fetchone()[0]
+                     == "final"]
+    assert [r["id"] for r in db.case_rows(found)] == found
+    vals = db.values(found, ["growth_var"])
+    assert len(vals) == len(found) and all(v == {"growth_var": "A"} for v in vals.values())
