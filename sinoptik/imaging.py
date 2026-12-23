@@ -474,11 +474,58 @@ BASIN_ZONES = {"Aksilarni, nivo I": "I", "Aksilarni, nivo II": "II", "Aksilarni,
                "Supraklavikularni": "SC", "Unutrašnji mamarni (parasternalni)": "IM", "Intramamarni": "intra"}
 
 
+_NUMBER_RE = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)")
+MAX_MM = 999.0                  # the longest length the size fields take (the same 999 their entry boxes allowed)
+SIZE_RULE = "upišite broj veći od 0, najviše 999 mm (npr. 12 ili 12,5)"
+
+
 def number(text) -> float | None:
-    try:
-        return float(str(text).replace(",", ".").strip())
-    except (TypeError, ValueError):
+    """A plain decimal number („12”, „12,5”, „-3”); None for anything else, „nan”, „inf”, „1e3” included (C44)."""
+    if text is None or isinstance(text, bool):
         return None
+    t = str(text).replace(",", ".").strip()
+    if not _NUMBER_RE.fullmatch(t):
+        return None
+    return float(t)
+
+
+def size_mm(text) -> float | None:
+    """A length in mm the rules may use: a plain number above 0 and at most MAX_MM; None otherwise (C44)."""
+    v = number(text)
+    return v if v is not None and 0 < v <= MAX_MM else None
+
+
+def bad_size(value) -> bool:
+    """True when something is typed in a size field (one value or the three diameters) that is not a size."""
+    parts = value if isinstance(value, (list, tuple)) else [value]
+    return any(p is not None and str(p).strip() != "" and size_mm(p) is None for p in parts)
+
+
+def mm_fields(*groups) -> dict[str, str]:
+    """{key: label} of the size fields (kind "mm" or "mm3") among field lists or {key: field} maps."""
+    out: dict[str, str] = {}
+    for g in groups:
+        for f in (g.values() if isinstance(g, dict) else g):
+            if getattr(f, "kind", "") in ("mm", "mm3"):
+                out.setdefault(f.key, f.label)
+    return out
+
+
+def size_gaps(report: dict, mm: dict[str, str], items: tuple = ()) -> list[tuple[str, str]]:
+    """C44: one gap per size field holding something that is not a size (zero, negative, „nan”, letters...).
+    items: (list key, key prefix, Serbian word) of the report's numbered items, e.g. ("findings", "f", "Nalaz")."""
+    out = []
+    a = report.get("answers") or {}
+    for k, label in mm.items():
+        if bad_size(a.get(k)):
+            out.append((k, f"{label}: {SIZE_RULE}"))
+    for list_key, prefix, word in items:
+        for it in report.get(list_key) or []:
+            v, n = it.get("values") or {}, it.get("n")
+            for k, label in mm.items():
+                if bad_size(v.get(k)):
+                    out.append((f"{prefix}{n}.{k}", f"{word} {n}: {label[:1].lower()}{label[1:]}: {SIZE_RULE}"))
+    return out
 
 
 def _filled(v) -> bool:
@@ -596,7 +643,8 @@ def missing(report: dict) -> list[tuple[str, str]]:
             out.append(("cat_final", "Bez značajnih nalaza: konačna kategorija je 1"))
     if not _filled(a.get("rec")):
         out.append(("rec", "Preporuka"))
-    return out
+    mm = mm_fields(*(g for kind in m.findings for g in finding_fields(m.key, kind)), fields)
+    return out + size_gaps(report, mm, (("findings", "f", "Nalaz"),))
 
 
 # Bojan 12 Dec 2026 (card): warn, never block, when the recommendation does not match the final category

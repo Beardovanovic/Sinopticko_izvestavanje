@@ -12,7 +12,7 @@ from __future__ import annotations
 from datetime import date
 
 from PySide6.QtCore import QDate, QRegularExpression, Qt, QTimer, Signal
-from PySide6.QtGui import (QAction, QCursor, QDoubleValidator, QFont, QGuiApplication, QKeySequence,
+from PySide6.QtGui import (QAction, QCursor, QFont, QGuiApplication, QKeySequence,
                            QRegularExpressionValidator)
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, QDateEdit, QDialog,
                                QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGridLayout, QGroupBox,
@@ -26,7 +26,7 @@ from .. import lirads_orders as LRO
 from .. import storage
 from .. import thyroid_lab as TL
 from ..auth import User, ui_visible
-from . import theme
+from . import mm_field, theme
 from .auth_dialogs import confirm_password
 from .lirads_map import LiverMap, obs_point
 from .thyroid_lab import _Row as LabRow
@@ -222,7 +222,7 @@ class FieldRow(QFrame):
             lay.addWidget(e)
         elif f.kind == "mm":
             e = QLineEdit(placeholderText="mm")
-            e.setValidator(QDoubleValidator(0, 999, 1))
+            mm_field.size_box(e)                                 # C44: a size above 0, digits only
             e.setFixedWidth(64)
             e.textEdited.connect(lambda _t: self.changed.emit())
             self.edits = [e]
