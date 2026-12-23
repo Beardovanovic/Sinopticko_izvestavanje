@@ -30,6 +30,7 @@ from pathlib import Path
 from . import storage
 from . import mrxs
 from .mrxs import SlideFormatError
+from . import casenum
 from .casenum import tidy
 from .photos import CaseKey, parse_case_number
 
@@ -923,6 +924,8 @@ def next_code(code: str | None, step: int) -> str | None:
 
 
 def normalise_case(text: str) -> str | None:
+    if casenum.order_number(text):            # RO5a: an order number (IMG-0042/26) is never a case number
+        return None
     k = parse_case_number(text)
     return f"{k.number}/{k.yy}" if k else None
 
