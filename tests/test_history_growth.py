@@ -570,3 +570,101 @@ def test_research_count_reads_the_period_along_an_index(lab, protocols):
     one = lambda: RS.count(conn, protocols, RS.Filters(d(10), d(10)))     # noqa: E731
     old = lambda: _old_select(conn, protocols, RS.Filters(d(10), d(10)))  # noqa: E731
     assert steps(conn, one, 1) * 5 < steps(conn, old, 1)
+
+
+# ---------------------------------------------------------------- C51: the local slide index at every opening
+def _slide_index_file(path, n: int):
+    """n read slides (all six readings and GLM-OCR done), 3 % not filed, as slides_timing.py of the review."""
+    import sqlite3
+
+    from sinoptik import slides as SL
+    conn = sqlite3.connect(str(path))
+    SL.SlideIndex(conn)
+    conn.execute("DELETE FROM slide_meta WHERE key = ?", (SL.PARSED_KEY,))   # as an index of an older version
+    t0 = datetime(2026, 1, 5, 7, 0, 0)
+    rnd = random.Random(1)
+    rows = []
+    for i in range(n):
+        t = t0 + timedelta(seconds=97 * i)
+        case, code = f"{1 + i // 5}/26", f"{1 + i % 5:06d}"
+        text = f"{case}\n{code}"
+        unread = rnd.random() < 0.03
+        c, k = (None, None) if unread else (case, code)
+        rows.append((f"slide-{t:%Y-%m-%dT%H-%M-%S}-R1-S{1 + i % 12}", t.isoformat(), c, k,
+                     "none" if unread else "ocr", "1O7 41" if unread else text, t.isoformat(), c, k, c, k,
+                     "x" if unread else text, 1, text, text, "done", text, text, c, k, c, k, c, k, c, k,
+                     1700000000.0 + i, "ok", 0))
+    with conn:
+        conn.executemany(
+            "INSERT INTO slide_index (folder, scanned, case_number, code, source, ocr_text, updated_at, case_a, code_a,"
+            " case_b, code_b, ocr_text_b, six, ocr_text_a_bw, ocr_text_bw, ocr3_state, ocr_text_c, ocr_text_c_bw,"
+            " case_a_bw, code_a_bw, case_b_bw, code_b_bw, case_c, code_c, case_c_bw, code_c_bw, mtime, state, angle)"
+            " VALUES (" + ",".join("?" * 29) + ")", rows)
+    return conn
+
+
+def _old_style(conn, folders) -> None:
+    """What an older build left: '10 926/26' read as 926/26, a cassette 0EXT2 (written straight, like an older
+    program on the indexing computer would)."""
+    for i, f in enumerate(folders):
+        if i % 2:
+            conn.execute("UPDATE slide_index SET code = '0EXT2' WHERE folder = ?", (f,))
+        else:
+            conn.execute("UPDATE slide_index SET case_number = '926/26', case_a = '926/26', ocr_text = '10 926/26\n"
+                         "000001', ocr_text_a_bw = '10 926/26\n000001' WHERE folder = ?", (f,))
+    conn.commit()
+
+
+def _slide_rows(conn):
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(slide_index)") if r[1] != "parsed"]
+    return conn.execute(f"SELECT {', '.join(cols)} FROM slide_index ORDER BY folder").fetchall()
+
+
+def test_slide_labels_are_worked_out_once_and_then_only_where_a_row_changed(tmp_path, monkeypatch):
+    import shutil
+    import sqlite3
+
+    from sinoptik import slides as SL
+    calls = [0]
+    real = SL.parse_label_text
+
+    def counted(lines):
+        calls[0] += 1
+        return real(lines)
+    monkeypatch.setattr(SL, "parse_label_text", counted)
+    n = 3000
+    conn = _slide_index_file(tmp_path / "a.db", n)
+    folders = [r[0] for r in conn.execute("SELECT folder FROM slide_index ORDER BY folder LIMIT 40")]
+    _old_style(conn, folders[:20])
+    idx = SL.SlideIndex(conn)                                   # a new version: the whole index once
+    assert calls[0] > n * 0.9
+    assert conn.execute("SELECT COUNT(*) FROM slide_index WHERE parsed = 0").fetchone()[0] == 0
+    assert conn.execute("SELECT COUNT(*) FROM slide_index WHERE case_number = '926/26'").fetchone()[0] == 0
+    assert conn.execute("SELECT COUNT(*) FROM slide_index WHERE code = '0EXT2'").fetchone()[0] == 0
+    calls[0] = 0
+    idx.reopen(conn)                                            # the next start, a newly published index: nothing
+    SL.SlideIndex(conn)
+    assert calls[0] == 0
+    # rows an older program changed: only those are worked out again, with the same result as a whole pass
+    _old_style(conn, folders[20:40])
+    conn.close()
+    shutil.copy(tmp_path / "a.db", tmp_path / "b.db")
+    conn = sqlite3.connect(str(tmp_path / "a.db"))
+    calls[0] = 0
+    SL.SlideIndex(conn)
+    assert 0 < calls[0] <= 20 * 8                               # up to 6 stored texts a slide, 20 slides
+    whole = sqlite3.connect(str(tmp_path / "b.db"))
+    whole.execute("DELETE FROM slide_meta WHERE key = ?", (SL.PARSED_KEY,))
+    whole.commit()
+    SL.SlideIndex(whole)
+    assert _slide_rows(conn) == _slide_rows(whole)
+    assert conn.execute("SELECT COUNT(*) FROM slide_index WHERE case_number = '926/26' OR code = '0EXT2'"
+                        ).fetchone()[0] == 0
+    # another program version: the whole index again, once
+    monkeypatch.setattr(SL.SlideIndex, "parse_rules", staticmethod(lambda: "other"))
+    calls[0] = 0
+    SL.SlideIndex(conn)
+    assert calls[0] > n * 0.9
+    calls[0] = 0
+    SL.SlideIndex(conn)
+    assert calls[0] == 0

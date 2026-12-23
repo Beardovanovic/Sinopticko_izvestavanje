@@ -441,6 +441,13 @@ _CASE_IN_TEXT = re.compile(r"(?<![0-9])([0-9Oo](?:\s*[0-9Oo]){0,9})\s*[/-]\s*([0
 _NO_SLASH = re.compile(r"^\s*((?:[0Oo]*E\s*X\s*T)?)\s*([0-9Oo](?:\s*[0-9Oo]){0,6})\s+([0-9Oo]{2})\s*$", re.I)
 _EXT_BEFORE = re.compile(r"[0Oo]*E\s*X\s*T\s*$", re.I)
 LABEL_RULES = "2"                        # v0.42.2: a change has labels without a case number read again
+# C51 (v0.156.0): the stored texts are worked out again (_normalise_old_rows, _reparse_stored_text) once per program
+# version on the whole index, and later only for the slides whose row changed since (column `parsed` = 0, set back
+# to 0 by a trigger at every change of a reading – by any program, also an older one on the indexing computer)
+PARSED_KEY = "parsed_rules"
+PARSE_COLS = ("case_number", "code", "source", "ocr_text", "ocr_text_b", "code_unsure", "za_proveru", "ocr3_state",
+              "case_c", "code_c", "ocr_text_c", "b_bw", "ocr_text_bw", "six", "ocr_text_a_bw", "ocr_text_c_bw",
+              "case_a", "code_a", "case_b", "code_b", "unoriented")
 CASE_MIN, CASE_MAX = 1, 15000            # every printed case number is in this range (Bojan, 26 Nov 2026)
 _CODE_IN_TEXT = re.compile(r"[A-Za-z0-9]{2,10}")
 
@@ -1097,9 +1104,14 @@ class SlideIndex:
             if "ocr3_state" not in cols:                  # every label read before v0.60 is read a third time
                 conn.execute("UPDATE slide_index SET ocr3_state = 'waiting' WHERE source != 'manual' "
                              "AND ocr_text IS NOT NULL")
+            storage.add_column(conn, "slide_index", "parsed", "INTEGER NOT NULL DEFAULT 0")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_slide_unparsed ON slide_index(folder) WHERE parsed = 0")
+            conn.execute("CREATE TRIGGER IF NOT EXISTS slide_index_changed AFTER UPDATE OF "
+                         + ", ".join(PARSE_COLS) + " ON slide_index WHEN OLD.parsed = 1 BEGIN "
+                         "UPDATE slide_index SET parsed = 0 WHERE folder = NEW.folder; END")
             if shared is not None:
                 self._fill_from_shared()
-            self._normalise_old_rows()
+            self._parse_stored()
             self._reread_unread()
         if shared is not None:
             self._shared_table()
@@ -1193,13 +1205,32 @@ class SlideIndex:
             "code=excluded.code, source='manual', updated_at=excluded.updated_at, updated_by=excluded.updated_by",
             (self.gkey(folder), scanned, case, code, at, by))
 
-    def _normalise_old_rows(self) -> None:
-        """Rows read by older builds: 0EXT2 -> EXT2, and OCR case numbers outside 1–15000 -> not read."""
+    @staticmethod
+    def parse_rules() -> str:
+        from . import __version__
+        return f"{LABEL_RULES}/{__version__}"
+
+    def _parse_stored(self) -> None:
+        """C51: the whole index when the program version is new to this index file (or the file came from a PC
+        with another version), else only the rows changed since the last time; then every row counts as worked
+        out under this version's rules."""
+        row = self.conn.execute("SELECT value FROM slide_meta WHERE key = ?", (PARSED_KEY,)).fetchone()
+        whole = not row or row[0] != self.parse_rules()
+        self._normalise_old_rows(only_changed=not whole)
+        self.conn.execute("UPDATE slide_index SET parsed = 1" + ("" if whole else " WHERE parsed = 0"))
+        if whole:
+            self.conn.execute("INSERT OR REPLACE INTO slide_meta VALUES (?, ?)", (PARSED_KEY, self.parse_rules()))
+
+    def _normalise_old_rows(self, only_changed: bool = False) -> None:
+        """Rows read by older builds: 0EXT2 -> EXT2, and OCR case numbers outside 1–15000 -> not read (C51: of
+        the rows changed since the last pass only, when only_changed)."""
+        changed = " AND parsed = 0" if only_changed else ""
         for folder, code in self.conn.execute(
-                "SELECT folder, code FROM slide_index WHERE code LIKE '%EXT%' AND code NOT LIKE 'EXT%'").fetchall():
+                "SELECT folder, code FROM slide_index WHERE code LIKE '%EXT%' AND code NOT LIKE 'EXT%'"
+                + changed).fetchall():
             self.conn.execute("UPDATE slide_index SET code = ? WHERE folder = ?", (clean_code(code), folder))
         for folder, case in self.conn.execute(
-                "SELECT folder, case_number FROM slide_index WHERE source = 'ocr'").fetchall():
+                "SELECT folder, case_number FROM slide_index WHERE source = 'ocr'" + changed).fetchall():
             try:
                 ok = CASE_MIN <= int(case.split("/")[0]) <= CASE_MAX
             except (AttributeError, ValueError):
@@ -1207,9 +1238,9 @@ class SlideIndex:
             if not ok:
                 self.conn.execute("UPDATE slide_index SET case_number = NULL, source = 'none' WHERE folder = ?",
                                   (folder,))
-        self._reparse_stored_text()
+        self._reparse_stored_text(only_changed)
 
-    def _reparse_stored_text(self) -> None:
+    def _reparse_stored_text(self, only_changed: bool = False) -> None:
         """v0.39.1: labels read before spaces stopped mattering ('10926 /26', '10 926/26' read as 926/26,
         'EXT 10926/26') are worked out again from the text both engines stored; only rows that change are
         written. A number the OCR split over two boxes was stored as two lines and needs the admin re-read."""
@@ -1217,7 +1248,8 @@ class SlideIndex:
             "SELECT folder, case_number, code, ocr_text, ocr_text_b, code_unsure, za_proveru, ocr3_state, "
             "case_c, code_c, b_bw, ocr_text_bw, six, ocr_text_a_bw, ocr_text_c, ocr_text_c_bw, "
             "case_a, code_a, case_b, code_b "
-            "FROM slide_index WHERE source != 'manual' AND ocr_text IS NOT NULL AND unoriented = 0").fetchall()
+            "FROM slide_index WHERE source != 'manual' AND ocr_text IS NOT NULL AND unoriented = 0"
+            + (" AND parsed = 0" if only_changed else "")).fetchall()
         for (folder, case, code, text, text_b, unsure, check, third, case_c, code_c, b_bw, text_bw, six, text_a_bw,
              text_c, text_c_bw, *old) in rows:
             ca, ka, _ = parse_label_text((text or "").split("\n"))
