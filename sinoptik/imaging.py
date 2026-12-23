@@ -868,7 +868,8 @@ class ConflictError(ImagingError):
 class ImagingStore:
     def __init__(self, conn):
         self.conn = conn
-        conn.executescript(SCHEMA)
+        from .order_reception import run_schema     # RO3: never commits a reception half-way
+        run_schema(conn, SCHEMA, "imaging_log")
 
     # ---------------------------------------------------------------- reading
     def _row(self, r) -> dict | None:
@@ -941,6 +942,16 @@ class ImagingStore:
             raise ImagingError("Unesite datum pregleda.") from None
         return pid, report["modality"], report["side"], day
 
+    def _changed(self, rid: int) -> str:
+        """Why a save over the version that was opened was refused (C42): signed, deleted or saved by someone else."""
+        old = self.get(rid)
+        if old is None:
+            return "Izveštaj više ne postoji."
+        if old["status"] == "final":
+            return "Izveštaj je u međuvremenu potpisan – izmene nisu sačuvane."
+        return (f"Izveštaj je u međuvremenu sačuvao {old.get('updated_by') or 'drugi korisnik'} "
+                f"({old.get('updated_at') or ''}) – vaše izmene nisu sačuvane.")
+
     def save(self, report: dict, user=None) -> dict:
         """A draft: new (id None) or over the version that was opened. Returns the stored report."""
         if not may_edit(user):
@@ -973,11 +984,14 @@ class ImagingStore:
                     if pair and (pair["patient_id"] != pid or pair["side"] == side):
                         raise ImagingError("Izveštaj za drugu dojku već postoji: ID pacijenta i strana moraju ostati "
                                            "u paru (desna i leva dojka istog pacijenta).")
-                self.conn.execute(
+                cur = self.conn.execute(
                     "UPDATE imaging_reports SET patient_id=?, modality=?, side=?, axilla=?, exam_date=?, radiologist=?,"
-                    " category=?, data=?, updated_by=?, updated_at=?, version=version+1 WHERE id=?",
+                    " category=?, data=?, updated_by=?, updated_at=?, version=version+1"
+                    " WHERE id=? AND version=? AND status='draft'",
                     (pid, modality, side, int(bool(report.get("axilla"))), day, report.get("radiologist") or who,
-                     cat, self._data(report), who, now, rid))
+                     cat, self._data(report), who, now, rid, report.get("version")))
+                if cur.rowcount != 1:            # C42: another PC saved or signed it at the same moment
+                    raise ConflictError(self._changed(rid))
                 self._log(rid, user, "saved")
         return self.get(rid)
 
@@ -994,9 +1008,13 @@ class ImagingStore:
         stored.update(status="final", finalized_by=who, finalized_at=now)
         text = report_text(stored, names)
         with self.conn:
-            self.conn.execute("UPDATE imaging_reports SET status='final', finalized_by=?, finalized_at=?, report_text=?,"
-                              " updated_by=?, updated_at=?, version=version+1 WHERE id=? AND version=?",
-                              (who, now, text, who, now, stored["id"], stored["version"]))
+            cur = self.conn.execute("UPDATE imaging_reports SET status='final', finalized_by=?, finalized_at=?,"
+                                    " report_text=?, updated_by=?, updated_at=?, version=version+1"
+                                    ""
+                    " WHERE id=? AND version=? AND status='draft'",
+                                    (who, now, text, who, now, stored["id"], stored["version"]))
+            if cur.rowcount != 1:      # C43: nothing signed – nothing logged as signed
+                raise ConflictError("Izveštaj je u međuvremenu promenjen – potpis nije sačuvan.")
             self._log(stored["id"], user, "finalized")
         return self.get(stored["id"])
 
@@ -1012,9 +1030,11 @@ class ImagingStore:
             raise ImagingError("Navedite razlog izmene potpisanog izveštaja.")
         who = getattr(user, "username", None)
         with self.conn:
-            self.conn.execute("UPDATE imaging_reports SET status='draft', finalized_by=NULL, finalized_at=NULL,"
-                              " report_text=NULL, updated_by=?, updated_at=?, version=version+1 WHERE id=?",
-                              (who, _now(), report_id))
+            cur = self.conn.execute("UPDATE imaging_reports SET status='draft', finalized_by=NULL, finalized_at=NULL,"
+                                    " report_text=NULL, updated_by=?, updated_at=?, version=version+1"
+                                    " WHERE id=? AND status='final'", (who, _now(), report_id))
+            if cur.rowcount != 1:      # another PC opened it for a change at the same moment
+                raise ConflictError("Izveštaj je u međuvremenu već otvoren za izmenu.")
             self._log(report_id, user, "reopened", reason.strip())
         return self.get(report_id)
 

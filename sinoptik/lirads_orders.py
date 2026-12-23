@@ -504,8 +504,14 @@ class LiradsOrderStore:
             raise OrderConflict(f"Uputnicu je u međuvremenu sačuvao {old.get('updated_by') or 'drugi korisnik'} "
                                 f"({old.get('updated_at') or ''}) – vaše izmene nisu sačuvane.")
         with self.conn:
-            self.conn.execute("UPDATE lirads_orders SET obs_n=?, data=?, taken_at=?, formalin_at=?, updated_by=?, "
-                              "updated_at=?, version=version+1 WHERE id=?", (n, data, taken, formalin, who, now, oid))
+            cur = self.conn.execute(
+                "UPDATE lirads_orders SET obs_n=?, data=?, taken_at=?, formalin_at=?, "
+                "updated_by=?, updated_at=?, version=version+1 "
+                "WHERE id=? AND version=? AND status='open' AND received_at IS NULL",
+                (n, data, taken, formalin, who, now, oid, order.get("version")))
+            if cur.rowcount != 1:              # C42: another PC saved, received or cancelled it at the same moment
+                from .order_reception import changed_text
+                raise OrderConflict(changed_text(self.get(oid)))
             self._log(oid, user, "saved")
         return self.get(oid)
 
@@ -538,17 +544,9 @@ class LiradsOrderStore:
             L.check_link(self.conn, LIRADS, order_id, number)
         except L.LinkError as e:
             raise OrderError(str(e)) from None
-        now = _now()
-        with self.conn:
-            cur = self.conn.execute("UPDATE lirads_orders SET received_by=?, received_at=?, received_count=?, "
-                                    "received_note=?, updated_by=?, updated_at=?, version=version+1 "
-                                    f"WHERE id=? AND {_WAITING}",
-                                    (tech.username, now, int(count), (note or "").strip() or None, tech.username,
-                                     now, order_id))
-            if cur.rowcount != 1:
-                raise OrderError("Uzorak je u međuvremenu primljen ili je uputnica poništena.")
-            self._log(order_id, tech, "received", (note or "").strip() or None)
-        L.link(self.conn, LIRADS, order_id, number, tech)
+        from . import order_reception as R
+        R.receive(self.conn, table="lirads_orders", order_id=order_id, tech=tech, count=count, note=note, log=self._log,
+                  error=OrderError, source=LIRADS, number=number, card=None)
         return self.get(order_id)
 
     def cancel(self, order_id: int, user=None, reason: str = "") -> dict:
@@ -564,12 +562,10 @@ class LiradsOrderStore:
             return o
         if not reason.strip():
             raise OrderError("Navedite razlog poništavanja.")
-        who, now = getattr(user, "username", None), _now()
-        with self.conn:
-            self.conn.execute("UPDATE lirads_orders SET status='cancelled', cancelled_by=?, cancelled_at=?, "
-                              "cancel_reason=?, updated_by=?, updated_at=?, version=version+1 WHERE id=?",
-                              (who, now, reason.strip(), who, now, order_id))
-            self._log(order_id, user, "cancelled", reason.strip())
+        from . import order_reception as R
+        R.cancel(self.conn, table="lirads_orders", order_id=order_id, user=user, reason=reason, log=self._log,
+                 error=OrderError,
+                 received="Laboratorija je u međuvremenu primila uzorak – uputnica se ne poništava.")
         return self.get(order_id)
 
     def set_hitno(self, order_id: int, user, on: bool) -> bool:
@@ -600,14 +596,9 @@ class LiradsOrderStore:
             raise OrderError("Uzorak po ovoj uputnici nije primljen.")
         if not reason.strip():
             raise OrderError("Navedite razlog.")
-        who, now = getattr(user, "username", None), _now()
-        with self.conn:
-            self.conn.execute("UPDATE lirads_orders SET received_by=NULL, received_at=NULL, received_count=NULL, "
-                              "received_note=NULL, updated_by=?, updated_at=?, version=version+1 WHERE id=?",
-                              (who, now, order_id))
-            self._log(order_id, user, "receipt_undone", reason.strip())
-        from . import order_links as L
-        L.unlink(self.conn, LIRADS, order_id, user, reason)
+        from . import order_reception as R
+        R.undo(self.conn, table="lirads_orders", source=LIRADS, order_id=order_id, user=user, reason=reason,
+               log=self._log, error=OrderError, order_ref=o.get("number") or "")
         return self.get(order_id)
 
 

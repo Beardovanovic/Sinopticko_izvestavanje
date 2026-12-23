@@ -29,7 +29,7 @@ from .. import imaging as I
 from .. import lirads_orders as R
 from . import theme
 from .casecode import paint_code
-from .imaging_orders import LABEL_MM, PAGE_MM, TimeField, _dpmm, _font, _printer, names_of
+from .imaging_orders import LABEL_MM, PAGE_MM, TimeField, _dpmm, _font, _printer, names_of, take_newer
 
 TITLE = R.TITLE
 DB_AWAY = "Baza trenutno nije dostupna, pa izmena nije sačuvana. Pokušajte ponovo za nekoliko trenutaka."
@@ -267,8 +267,7 @@ class LiradsOrderDialog(QDialog):
         try:
             stored = self.store.save(o, self.user, hitno=not self.hitno.isHidden() and self.hitno.isChecked())
         except R.OrderConflict as e:
-            QMessageBox.warning(self, TITLE, str(e))
-            fresh = self.store.get(o["id"]) if o.get("id") else None
+            fresh = take_newer(self, TITLE, str(e), self.store, o)
             if fresh is not None:
                 self.order = fresh
                 self._load(fresh)

@@ -2018,7 +2018,8 @@ def _stamped(report: dict) -> dict:
 class LiradsStore:
     def __init__(self, conn):
         self.conn = conn
-        conn.executescript(SCHEMA)
+        from .order_reception import run_schema     # RO3: never commits a reception half-way
+        run_schema(conn, SCHEMA, "lirads_log")
 
     # ---------------------------------------------------------------- reading
     def _row(self, r) -> dict | None:
@@ -2096,6 +2097,16 @@ class LiradsStore:
             raise LiradsError("Unesite datum pregleda.")
         return pid, day
 
+    def _changed(self, rid: int) -> str:
+        """Why a save over the version that was opened was refused (C42): signed, deleted or saved by someone else."""
+        old = self.get(rid)
+        if old is None:
+            return "Izveštaj više ne postoji."
+        if old["status"] == "final":
+            return "Izveštaj je u međuvremenu potpisan – izmene nisu sačuvane."
+        return (f"Izveštaj je u međuvremenu sačuvao {old.get('updated_by') or 'drugi korisnik'} "
+                f"({old.get('updated_at') or ''}) – vaše izmene nisu sačuvane.")
+
     def save(self, report: dict, user=None) -> dict:
         """A draft: new (id None) or over the version that was opened. Returns the stored report."""
         if not may_edit(user):
@@ -2127,10 +2138,13 @@ class LiradsStore:
                 if old["version"] != report.get("version"):
                     raise ConflictError(f"Izveštaj je u međuvremenu sačuvao {old.get('updated_by') or 'drugi korisnik'}"
                                         f" ({old.get('updated_at') or ''}) – vaše izmene nisu sačuvane.")
-                self.conn.execute(
+                cur = self.conn.execute(
                     "UPDATE lirads_reports SET patient_id=?, exam_date=?, doctor=?, lr_max=?, data=?, updated_by=?,"
-                    " updated_at=?, version=version+1 WHERE id=?",
-                    (pid, day, doctor, top, blob, who, now, rid))
+                    " updated_at=?, version=version+1"
+                    " WHERE id=? AND version=? AND status='draft'",
+                    (pid, day, doctor, top, blob, who, now, rid, report.get("version")))
+                if cur.rowcount != 1:            # C42: another PC saved or signed it at the same moment
+                    raise ConflictError(self._changed(rid))
                 self._log(rid, user, "saved")
         return self.get(rid)
 
@@ -2168,8 +2182,10 @@ class LiradsStore:
             raise LiradsError("Navedite razlog izmene potpisanog izveštaja.")
         who = getattr(user, "username", None)
         with self.conn:
-            self.conn.execute("UPDATE lirads_reports SET status='draft', finalized_by=NULL, finalized_at=NULL,"
-                              " report_text=NULL, updated_by=?, updated_at=?, version=version+1 WHERE id=?",
-                              (who, _now(), report_id))
+            cur = self.conn.execute("UPDATE lirads_reports SET status='draft', finalized_by=NULL, finalized_at=NULL,"
+                                    " report_text=NULL, updated_by=?, updated_at=?, version=version+1"
+                                    " WHERE id=? AND status='final'", (who, _now(), report_id))
+            if cur.rowcount != 1:      # another PC opened it for a change at the same moment
+                raise ConflictError("Izveštaj je u međuvremenu već otvoren za izmenu.")
             self._log(report_id, user, "reopened", reason.strip())
         return self.get(report_id)

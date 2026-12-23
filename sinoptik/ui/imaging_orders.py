@@ -40,6 +40,24 @@ LABEL_MM = (56.0, 30.0)
 PAGE_MM = (210.0, 297.0)
 
 
+def take_newer(parent, title: str, reason: str, store, order: dict) -> dict | None:
+    """C42: a save refused because the order changed on another PC. The stored order when the user chose to load it
+    (or must: it was received or cancelled meanwhile), None to keep their own entry on screen."""
+    fresh = store.get(order["id"]) if order.get("id") else None
+    if fresh is None:
+        QMessageBox.warning(parent, title, reason)
+        return None
+    if (fresh.get("stage") or "") in ("received", "cancelled"):
+        QMessageBox.warning(parent, title, reason + "\n\nPrikazuje se sačuvana uputnica.")
+        return fresh
+    box = QMessageBox(QMessageBox.Warning, title, reason, parent=parent)
+    box.setInformativeText("Učitati noviju verziju? Vaš unos se tada odbacuje.")
+    load = box.addButton("Učitaj noviju verziju", QMessageBox.AcceptRole)
+    box.addButton("Zadrži moj unos", QMessageBox.RejectRole)
+    box.exec()
+    return fresh if box.clickedButton() is load else None
+
+
 def names_of(db) -> dict:
     try:
         return {u.username: u.display for u in db.users.all()}
@@ -337,8 +355,7 @@ class OrderDialog(QDialog):
         try:
             stored = self.store.save(o, self.user)
         except O.OrderConflict as e:
-            QMessageBox.warning(self, TITLE, str(e))
-            fresh = self.store.get(o["id"]) if o.get("id") else None
+            fresh = take_newer(self, TITLE, str(e), self.store, o)
             if fresh is not None:
                 self.order = fresh
                 self._load(fresh)

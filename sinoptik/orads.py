@@ -1554,7 +1554,8 @@ def _stamped(report: dict) -> dict:
 class OradsStore:
     def __init__(self, conn):
         self.conn = conn
-        conn.executescript(SCHEMA)
+        from .order_reception import run_schema     # RO3: never commits a reception half-way
+        run_schema(conn, SCHEMA, "orads_log")
 
     def _row(self, r) -> dict | None:
         if r is None:
@@ -1635,6 +1636,16 @@ class OradsStore:
             raise OradsError("Unesite datum pregleda.") from None
         return pid, day
 
+    def _changed(self, rid: int) -> str:
+        """Why a save over the version that was opened was refused (C42): signed, deleted or saved by someone else."""
+        old = self.get(rid)
+        if old is None:
+            return "Nalaz više ne postoji."
+        if old["status"] == "final":
+            return "Nalaz je u međuvremenu potpisan – izmene nisu sačuvane."
+        return (f"Nalaz je u međuvremenu sačuvao {old.get('updated_by') or 'drugi korisnik'} "
+                f"({old.get('updated_at') or ''}) – vaše izmene nisu sačuvane.")
+
     def save(self, report: dict, user=None) -> dict:
         """A draft: new (id None) or over the version that was opened. Returns the stored report."""
         if not may_edit(user):
@@ -1665,9 +1676,13 @@ class OradsStore:
                 if old["version"] != report.get("version"):
                     raise ConflictError(f"Nalaz je u međuvremenu sačuvao {old.get('updated_by') or 'drugi korisnik'}"
                                         f" ({old.get('updated_at') or ''}) – vaše izmene nisu sačuvane.")
-                self.conn.execute(
+                cur = self.conn.execute(
                     "UPDATE orads_reports SET patient_id=?, exam_date=?, doctor=?, category=?, data=?, updated_by=?,"
-                    " updated_at=?, version=version+1 WHERE id=?", (pid, day, doctor, cat, blob, who, now, rid))
+                    " updated_at=?, version=version+1"
+                    " WHERE id=? AND version=? AND status='draft'",
+                    (pid, day, doctor, cat, blob, who, now, rid, report.get("version")))
+                if cur.rowcount != 1:            # C42: another PC saved or signed it at the same moment
+                    raise ConflictError(self._changed(rid))
                 self._log(rid, user, "saved")
         return self.get(rid)
 
@@ -1705,9 +1720,11 @@ class OradsStore:
             raise OradsError("Navedite razlog izmene potpisanog nalaza.")
         who = getattr(user, "username", None)
         with self.conn:
-            self.conn.execute("UPDATE orads_reports SET status='draft', finalized_by=NULL, finalized_at=NULL,"
-                              " report_text=NULL, updated_by=?, updated_at=?, version=version+1 WHERE id=?",
-                              (who, _now(), report_id))
+            cur = self.conn.execute("UPDATE orads_reports SET status='draft', finalized_by=NULL, finalized_at=NULL,"
+                                    " report_text=NULL, updated_by=?, updated_at=?, version=version+1"
+                                    " WHERE id=? AND status='final'", (who, _now(), report_id))
+            if cur.rowcount != 1:      # another PC opened it for a change at the same moment
+                raise ConflictError("Nalaz je u međuvremenu već otvoren za izmenu.")
             self._log(report_id, user, "reopened", reason.strip())
         return self.get(report_id)
 
