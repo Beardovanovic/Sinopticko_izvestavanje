@@ -190,6 +190,9 @@ Podešavanje se upisuje u `C:\ProgramData\Sinoptik\sinoptik.ini` i važi za sve 
 Za veći broj računara IT može unapred postaviti tu datoteku (primer: `sinoptik.ini.primer`) – kod ključa
 se i tada upisuje jednom na svakom računaru.
 
+**Važno:** posle koraka 3 svaki Windows korisnik koji može da se prijavi na taj računar može da dođe do cele baze,
+i bez BRPIS-a. Zato na računare sa BRPIS-om smeju da se prijavljuju samo zaposleni odeljenja – vidi tačku 7a.
+
 ## 5. Kako radi zajednički rad
 
 - **Zaključavanje slučaja**: ko otvori nacrt, taj ga uređuje. Drugi vide 🔒 u listi i slučaj samo za čitanje,
@@ -433,3 +436,31 @@ koju je laboratorija vratila („Vrati u naručene”) ili zatvorila kao „Nije
 - Bazu ne otvarati drugim programima dok BRPIS radi.
 - Nedeljni izvoz čitljivih izveštaja (`izvestaji\` u folderu kopija) **nije šifrovan** – namerno, da bi
   izveštaji bili čitljivi i bez programa. Zato folder kopija mora imati stroge dozvole (tačka 2.5).
+- Nalozi, uloge i revizioni trag u BRPIS-u štite **samo rad kroz BRPIS** (tačka 7a).
+
+## 7a. Šta štite nalozi u BRPIS-u, a šta ne (pročitati pre pilota)
+
+Nalozi, uloge (patolog, specijalizant, tehničar, administrator…) i revizioni trag („ko je šta i kada promenio”)
+**štite samo rad kroz program BRPIS**. Oni ne štite samu datoteku baze:
+
+- Svaki računar otvara bazu direktno, kao datoteku u deljenom folderu. Ključ za šifrovanje baze čuva se na
+  svakom računaru zaštićen **za ceo računar** (Windows DPAPI, nivo računara), ne za jednog korisnika.
+- Zato **svako ko može da se prijavi u Windows na računaru sa BRPIS-om** (ili na računaru sa bazom) može da dođe
+  do cele baze i bez BRPIS-a: da je pročita i da je izmeni bilo kojim SQLite alatom, mimo naloga i uloga
+  u programu.
+- Takva izmena **ne ostavlja trag** u revizionom tragu BRPIS-a. Revizioni trag nema potpis ni lanac kontrolnih
+  zbirova, pa izmena ili brisanje njegovih redova van programa ne može naknadno da se otkrije.
+
+Zato su **Windows nalozi na tim računarima deo zaštite podataka** i moraju biti ograničeni:
+
+1. Na računare sa BRPIS-om i na računar sa bazom smeju da se prijavljuju **samo zaposleni odeljenja** koji rade
+   u BRPIS-u (i IT). Bez zajedničkih naloga, bez naloga za goste, bez naloga studenata i spoljnih saradnika.
+2. Svako ima **svoj** Windows nalog sa lozinkom; ekran se zaključava posle kratkog nerada.
+3. Korisnici **nisu lokalni administratori**; programe na tim računarima instalira samo IT.
+4. Grupa `Sinoptik korisnici` (tačka 2.2) sadrži samo te iste ljude; kada neko ode sa odeljenja, IT ga uklanja
+   iz grupe istog dana, a administrator BRPIS-a isključuje njegov nalog u programu.
+5. Daljinski pristup (Remote Desktop, programi za pomoć na daljinu) tim računarima samo za IT, po pravilima
+   bolnice.
+
+Ovo važi dok baza ostaje datoteka u deljenom folderu. Potpuna zaštita mimo Windows naloga traži pravi server baze
+(vidi prvu tačku ograničenja).

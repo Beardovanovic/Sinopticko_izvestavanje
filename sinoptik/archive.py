@@ -9,8 +9,12 @@ of 10 Dec 2026).
                         of old material such as 'A1'), the slide number of that block (0 for a block), the place it is
                         kept at (NULL: not filed yet, e.g. lent straight from the bench), when and by whom it was filed,
                         and whether it comes back at all (status 'ne_vraca': used up or kept by the recipient).
-    archive_loans       one issue „Izdavanje”: recipient (institution or person, free text), reason (REASONS), day out,
-                        expected day of return (may be empty when nothing is expected back), note, who issued it.
+    archive_loans       one issue „Izdavanje”: recipient (an institution or a staff member, free text), reason
+                        (REASONS), day out, expected day of return (may be empty when nothing is expected back), note,
+                        who issued it. C49 (v0.157.0): for the reason „Zahtev pacijenta” nothing is typed as the
+                        recipient: the loan keeps the fixed text PATIENT_RECIPIENT, the hospital patient ID of the case
+                        (patient_id) and the required tick „identitet proveren” (identity_checked), and the Revers
+                        prints that fixed text with the ID, never a name. Loans saved before stay as they were.
     archive_loan_items  the blocks and slides of a loan; each comes back (or is marked „ne vraća se”) on its own, with
                         the day and the user. A loan is closed once every one of its items has an outcome.
     archive_log         append-only: every action (place added or renamed, filed, moved, removed, issued, returned,
@@ -23,7 +27,8 @@ of old material that has no BRPIS label. Filing an item that is already filed mo
 
 Rights: the laboratory technician and the Administrator file, issue and return (archive_work); pathologists and
 residents only look (archive_view); the Administrator alone edits the places (manage). Privacy: only the PH number
-(and nowhere a patient's name or admission number) is stored or printed.
+and, for a loan to the patient, the hospital patient ID (and nowhere a patient's name or admission number) is stored
+or printed.
 
 The tables are made at every start with CREATE TABLE IF NOT EXISTS (no schema number of their own); live.py bumps
 the laboratory's counter on every change, so the windows of other PCs refresh. No Qt here: the windows are in
@@ -37,7 +42,7 @@ import socket
 from dataclasses import dataclass
 from datetime import date, datetime
 
-from . import casenum, storage
+from . import casenum, imaging, storage
 
 TITLE = "Arhiva kalupa i pločica"
 BUTTON = "Arhiva kalupa i pločica…"
@@ -52,6 +57,10 @@ RETURNED = "vraceno"
 REASONS = {"drugo_misljenje": "Drugo mišljenje", "zahtev_pacijenta": "Zahtev pacijenta",
            "istrazivanje": "Istraživanje", "molekularna": "Molekularna analiza", "sudski": "Sudski zahtev",
            "ostalo": "Ostalo"}
+# C49 (v0.157.0): a loan to the patient has no free-text recipient (Bojan's rule: no patient names anywhere)
+PATIENT_REASON = "zahtev_pacijenta"
+PATIENT_RECIPIENT = "Pacijent"
+RECIPIENT_HINT = "ustanova ili član osoblja – ne upisujte ime pacijenta"
 
 # what the windows say about an item (state())
 S_IN, S_NO_PLACE, S_OUT, S_OVERDUE, S_GONE, S_NOT_FILED = (
@@ -101,7 +110,9 @@ CREATE TABLE IF NOT EXISTS archive_loans (
     created_at  TEXT NOT NULL,
     created_by  TEXT,
     created_name TEXT,
-    closed_at   TEXT                             -- every item has its outcome
+    closed_at   TEXT,                            -- every item has its outcome
+    patient_id  TEXT,                            -- C49: „Zahtev pacijenta” only: the hospital patient ID
+    identity_checked INTEGER NOT NULL DEFAULT 0  -- C49: „identitet proveren” ticked at the issue
 );
 CREATE TABLE IF NOT EXISTS archive_loan_items (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -150,6 +161,10 @@ OPEN_LOAN_RULE = ("CREATE UNIQUE INDEX IF NOT EXISTS uq_archive_loan_items_open 
 def create(conn) -> None:
     """The tables (CaseDB.upgrade, at every start, before live.create)."""
     conn.executescript(SCHEMA)
+    # C49: databases made before v0.157.0 get the two columns of a loan to the patient (old loans: NULL / 0)
+    storage.add_column(conn, "archive_loans", "patient_id", "TEXT")
+    storage.add_column(conn, "archive_loans", "identity_checked", "INTEGER NOT NULL DEFAULT 0")
+    conn.commit()
     try:
         with conn:
             conn.execute(OPEN_LOAN_RULE)
@@ -486,10 +501,15 @@ def item(conn, item_id: int) -> dict | None:
 
 
 def _open_loan_item(conn, item_id: int) -> dict | None:
-    r = conn.execute("SELECT li.*, l.recipient, l.reason, l.out_day, l.due_day FROM archive_loan_items li"
+    """The open loan line of the item; 'recipient' is the text to show (recipient_text)."""
+    r = conn.execute("SELECT li.*, l.recipient, l.reason, l.out_day, l.due_day, l.patient_id FROM archive_loan_items li"
                      " JOIN archive_loans l ON l.id = li.loan_id WHERE li.item_id=? AND li.outcome IS NULL"
                      " ORDER BY li.id DESC LIMIT 1", (item_id,)).fetchone()
-    return dict(r) if r else None
+    if r is None:
+        return None
+    d = dict(r)
+    d["recipient"] = recipient_text(d)
+    return d
 
 
 def _entry_of(it: dict) -> Entry:
@@ -616,14 +636,69 @@ def place_items(conn, place_id: int, today: date | None = None) -> list[dict]:
 
 
 # ---------------------------------------------------------------- loans
+def recipient_text(loan_row: dict) -> str:
+    """What the windows and the log show as the recipient: for a loan to the patient (C49) the fixed text with the
+    hospital patient ID; otherwise the stored recipient (also an older „Zahtev pacijenta” loan, as it was saved)."""
+    pid = loan_row.get("patient_id")
+    if pid:
+        return f"{PATIENT_RECIPIENT} (hospitalni ID {pid})"
+    return loan_row.get("recipient") or ""
+
+
+def _norm_pid(text) -> str:
+    s = str(text or "").strip()
+    return str(int(s)) if s.isdigit() and int(s) else s
+
+
+def case_patient_ids(conn, entries: list[Entry]) -> list[str]:
+    """The hospital patient IDs of the BRPIS cases the blocks and slides belong to (old material that is not a case
+    in BRPIS has none), each once, in order."""
+    out: list[str] = []
+    for case in dict.fromkeys(e.case for e in entries):
+        for cid in _case_ids(conn, case):
+            r = conn.execute("SELECT patient_id FROM cases WHERE id=?", (cid,)).fetchone()
+            pid = _norm_pid(r[0]) if r else ""
+            if pid and pid not in out:
+                out.append(pid)
+    return out
+
+
+def _patient_of_loan(conn, entries: list[Entry], typed) -> str:
+    """C49: the hospital patient ID a loan to the patient is issued to: the one of the cases; typed by hand only for
+    old material that is not a case in BRPIS. Raises ArchiveError."""
+    known = case_patient_ids(conn, entries)
+    if len(known) > 1:
+        raise ArchiveError("Materijal pripada različitim pacijentima (hospitalni ID " + ", ".join(known) + "): "
+                           "na zahtev pacijenta izdaje se materijal jednog pacijenta po reversu.")
+    t = str(typed or "").strip()
+    if known:
+        if t and _norm_pid(t) != known[0]:
+            raise ArchiveError(f"Upisani hospitalni ID ({t}) nije ID pacijenta ovog slučaja ({known[0]}).")
+        return known[0]
+    if not t:
+        raise ArchiveError("Slučaj nije u BRPIS-u: upišite hospitalni ID pacijenta.")
+    try:
+        return imaging.patient_id(t)
+    except imaging.ImagingError as e:
+        raise ArchiveError(str(e)) from None
+
+
 def create_loan(conn, user, entries: list[Entry], recipient: str, reason: str, out_day=None, due_day=None,
-                note: str = "") -> int:
+                note: str = "", patient_id: str = "", identity_checked: bool = False) -> int:
     """One issue with one or more blocks / slides. An item not filed yet is entered without a place. Refused when
-    an item is already out or marked „ne vraća se”."""
+    an item is already out or marked „ne vraća se”.
+
+    C49: for the reason „Zahtev pacijenta” the recipient text is not used: the loan keeps PATIENT_RECIPIENT, the
+    hospital patient ID of the case (patient_id: needed only for material that is not a case in BRPIS) and the
+    required identity_checked („identitet proveren”)."""
     _need_work(user)
-    recipient = _clean(recipient, 200)
-    if not recipient:
-        raise ArchiveError("Upišite primaoca (ustanova ili osoba).")
+    to_patient = reason == PATIENT_REASON
+    if to_patient:
+        recipient = PATIENT_RECIPIENT
+    else:
+        recipient = _clean(recipient, 200)
+        if not recipient:
+            raise ArchiveError("Upišite primaoca (ustanova ili član osoblja).")
     if reason not in REASONS:
         raise ArchiveError("Izaberite razlog izdavanja.")
     out = parse_day(out_day, "Datum izdavanja") or date.today().isoformat()
@@ -638,6 +713,12 @@ def create_loan(conn, user, entries: list[Entry], recipient: str, reason: str, o
         raise ArchiveError("Dodajte bar jedan kalup ili pločicu.")
     if len(uniq) > MAX_ITEMS:
         raise ArchiveError(f"Jedno izdavanje može imati najviše {MAX_ITEMS} stavki.")
+    pid = None
+    if to_patient:
+        pid = _patient_of_loan(conn, uniq, patient_id)
+        if not identity_checked:
+            raise ArchiveError("Potvrdite da je identitet pacijenta (ili lica koje je pacijent ovlastio) proveren.")
+    shown = recipient_text({"recipient": recipient, "patient_id": pid})
     for e in uniq:
         it = find_item(conn, e)
         if it is None:
@@ -651,8 +732,9 @@ def create_loan(conn, user, entries: list[Entry], recipient: str, reason: str, o
     try:
         with conn:
             lid = conn.execute("INSERT INTO archive_loans (recipient, reason, out_day, due_day, note, created_at,"
-                               " created_by, created_name) VALUES (?,?,?,?,?,?,?,?)",
-                               (recipient, reason, out, due, _clean(note) or None, _now(), username, name)).lastrowid
+                               " created_by, created_name, patient_id, identity_checked) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                               (recipient, reason, out, due, _clean(note) or None, _now(), username, name, pid,
+                                1 if to_patient else 0)).lastrowid
             for e in uniq:
                 # ARCH1: checked again after the first write, so a second PC issuing the same block waits for this
                 # transaction and then sees the loan (the check above only spares the typing)
@@ -664,7 +746,8 @@ def create_loan(conn, user, entries: list[Entry], recipient: str, reason: str, o
                 conn.execute("INSERT INTO archive_loan_items (loan_id, item_id) VALUES (?,?)", (lid, iid))
                 due_t = f", rok {day_text(due)}" if due else ""
                 _log(conn, user, "izdato", case_number=e.case, item_id=iid, loan_id=lid,
-                     text=f"{e.text()} → {recipient} ({REASONS[reason]}), izdato {day_text(out)}{due_t} – revers {lid}")
+                     text=f"{e.text()} → {shown} ({REASONS[reason]}), izdato {day_text(out)}{due_t} – revers {lid}"
+                          + (", identitet proveren" if to_patient else ""))
     except storage.IntegrityErrors:
         raise ArchiveError("Neki od izabranih kalupa ili pločica je upravo izdat na drugom računaru – pogledajte "
                            "spisak izdatog i pokušajte ponovo.") from None
@@ -677,6 +760,7 @@ def loan(conn, loan_id: int, today: date | None = None) -> dict | None:
         return None
     t = (today or date.today()).isoformat()
     d = dict(r)
+    d["recipient_text"] = recipient_text(d)
     items = [dict(x) for x in conn.execute(
         "SELECT li.*, i.case_number, i.kind, i.mark, i.slide, i.place_id FROM archive_loan_items li"
         " JOIN archive_items i ON i.id = li.item_id WHERE li.loan_id=? ORDER BY li.id", (loan_id,))]
@@ -696,14 +780,14 @@ def _case_sort(n: str):
 
 
 def loans(conn, open_only: bool = True, today: date | None = None, text: str = "") -> list[dict]:
-    """The issues, newest first; open_only: those with something still out. text: a PH number or part of the
-    recipient."""
+    """The issues, newest first; open_only: those with something still out. text: a PH number, part of the
+    recipient or a hospital patient ID."""
     sql = "SELECT id FROM archive_loans" + (" WHERE closed_at IS NULL" if open_only else "") + " ORDER BY id DESC"
     out = [loan(conn, r[0], today) for r in conn.execute(sql)]
     t = _clean(text).lower()
     if t:
         num = casenum.first_key(t)
-        out = [x for x in out if t in x["recipient"].lower() or (num and num in x["cases"])]
+        out = [x for x in out if t in x["recipient_text"].lower() or (num and num in x["cases"])]
     return out
 
 
@@ -724,15 +808,17 @@ def _resolve(conn, user, loan_item_ids: list[int], outcome: str, day=None, note:
     username, name = _uname(user)
     rows = []
     for lid in dict.fromkeys(loan_item_ids):
-        r = conn.execute("SELECT li.*, l.recipient, l.out_day FROM archive_loan_items li JOIN archive_loans l"
-                         " ON l.id = li.loan_id WHERE li.id=?", (lid,)).fetchone()
+        r = conn.execute("SELECT li.*, l.recipient, l.out_day, l.patient_id FROM archive_loan_items li"
+                         " JOIN archive_loans l ON l.id = li.loan_id WHERE li.id=?", (lid,)).fetchone()
         if r is None:
             raise ArchiveError("Stavka izdavanja ne postoji.")
         if r["outcome"] is not None:
             continue
         if d < r["out_day"]:
             raise ArchiveError("Datum povraćaja ne može biti pre datuma izdavanja.")
-        rows.append(dict(r))
+        r = dict(r)
+        r["recipient"] = recipient_text(r)
+        rows.append(r)
     if outcome == NOT_RETURNING and not _clean(note):
         raise ArchiveError("Upišite zašto se materijal ne vraća (npr. potrošen za molekularnu analizu, zadržan).")
     with conn:
@@ -785,17 +871,24 @@ def return_scanned(conn, user, e: Entry, day=None) -> dict:
 # ---------------------------------------------------------------- the receipt („Revers”)
 def revers_html(conn, loan_id: int, today: date | None = None) -> str:
     """The receipt of one issue for the printer: PH numbers, items, recipient, reason, dates, signature lines.
-    Only PH numbers: no patient data."""
+    Only PH numbers and, for a loan to the patient (C49), the fixed text with the hospital patient ID: no name."""
     d = loan(conn, loan_id, today)
     if d is None:
         raise ArchiveError("Izdavanje ne postoji.")
     e = html.escape
+    if d.get("patient_id"):
+        who = (f"<b>{PATIENT_RECIPIENT}</b>, hospitalni ID pacijenta: <b>{e(d['patient_id'])}</b> "
+               "(lično ili lice koje je pacijent ovlastio)")
+    else:
+        who = f"<b>{e(d['recipient'])}</b>"
     rows = [("Broj reversa", f"<b>{d['id']}</b>"),
-            ("Primalac", f"<b>{e(d['recipient'])}</b>"),
+            ("Primalac", who),
             ("Razlog", e(REASONS.get(d["reason"], d["reason"]))),
             ("Datum izdavanja", f"<b>{day_text(d['out_day'])}</b>"),
             ("Rok povraćaja", f"<b>{day_text(d['due_day'])}</b>" if d["due_day"] else "nije određen"),
             ("Izdao", e(d.get("created_name") or d.get("created_by") or ""))]
+    if d.get("patient_id"):
+        rows.append(("Identitet", "proveren pri izdavanju" if d.get("identity_checked") else "nije potvrđen"))
     if d.get("note"):
         rows.append(("Napomena", e(d["note"])))
     head = "".join(f"<tr><td width='26%' valign='top'>{k}:</td><td valign='top'>{v}</td></tr>" for k, v in rows)
