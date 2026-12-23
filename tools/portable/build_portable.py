@@ -52,7 +52,7 @@ EMBED_URL = "https://www.python.org/ftp/python/{v}/python-{v}-embed-amd64.zip"
 # Windows "embeddable" Python: verzija -> SHA-256 zip-a sa python.org. Nova verzija se dodaje svesno, uz CI
 # (PYTHON_VERSION u .github/workflows/*.yml mora biti na ovom spisku: proverava tests/test_ci_paketi.py).
 EMBED_SHA256 = {
-    "3.14.11": "EMBED_SHA_3_14_11",
+    "3.14.11": "52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964",   # 12663205 bajtova
 }
 # tessdata_best i licenca Tesseract-a: sa oznake izdanja (ne sa grane main), (url, sha256, veličina u bajtima)
 TESSDATA = ("https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/4.1.0/eng.traineddata",

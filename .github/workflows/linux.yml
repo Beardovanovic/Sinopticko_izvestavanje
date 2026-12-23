@@ -37,11 +37,6 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5
 
-      - name: PRIVREMENO v0.156.1 - SHA-256 embeddable Python-a (uklanja se pre spajanja)
-        run: |
-          curl -fsSL -o "$RUNNER_TEMP/e.zip" https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip
-          echo "EMBED $(sha256sum "$RUNNER_TEMP/e.zip" | cut -c1-64) $(stat -c %s "$RUNNER_TEMP/e.zip")"
-
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
