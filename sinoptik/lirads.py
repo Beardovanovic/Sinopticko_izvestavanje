@@ -51,6 +51,7 @@ from datetime import date, datetime, timedelta
 from html import escape
 
 from .imaging import PATIENT_ID_RULE, ImagingError, date_label, number, valid_patient_id  # noqa: F401
+from .imaging import mm_fields, size_gaps
 from .imaging import patient_id as _patient_id
 from . import thyroid_lab as TL
 
@@ -756,6 +757,12 @@ def observations_from(previous: dict, exam_date: str | None = None) -> list[dict
 
 def missing(report: dict) -> list[tuple[str, str]]:
     """What must be filled (or is contradictory) before signing: (key or 'o<n>.<key>', text)."""
+    mm = mm_fields(EXAM_FIELDS, OBS_FIELDS, US_EXAM_FIELDS, US_VIS_FIELDS, US_FINDING_FIELDS, US_OBS_FIELDS,
+                   TRA_EXAM_FIELDS, TRA_OBS_FIELDS)
+    return _missing(report) + size_gaps(report, mm, (("observations", "o", "Opservacija"),))
+
+
+def _missing(report: dict) -> list[tuple[str, str]]:
     if kind_of(report) == KIND_US:
         return us_missing(report)
     if kind_of(report) == KIND_TRA:

@@ -40,7 +40,17 @@ def line_warnings(conn, order: dict) -> dict[int, str]:
         states = C.line_states(conn, [order])
     except storage.Errors:
         return {}
-    return {n: C.warning_text(st, lot) for (_o, n), (st, lot) in states.items()}
+    return {n: LotLine(C.warning_text(st, lot), st) for (_o, n), (st, lot) in states.items()}
+
+
+class LotLine(str):
+    """The text of a lot warning that also carries its status (TH2: the colour is chosen by the status, never by
+    looking for words in the text)."""
+
+    def __new__(cls, text: str, status: str | None = None):
+        obj = super().__new__(cls, text)
+        obj.status = status
+        return obj
 
 
 def annotate(conn, data: dict) -> None:
@@ -80,7 +90,10 @@ def staining_line(box, text: str) -> None:
     label = QLabel(esc(text))
     label.setObjectName("labLotWarn")
     label.setContentsMargins(22, 0, 0, 2)
-    theme.set_tone(label, "alarm" if "ne koristiti" in text else "warn")
+    status = getattr(text, "status", None)
+    if status is None:                              # a plain text (older callers): the words decide, as before
+        status = C.BAD if C.warning_text(C.BAD, "").split(":", 1)[-1].strip() in text else C.PENDING
+    theme.set_tone(label, "alarm" if status == C.BAD else "warn")
     box.addWidget(label)
 
 
@@ -362,7 +375,7 @@ class LotChecksDialog(QDialog):
             for c, text in enumerate(cells):
                 it = QTableWidgetItem(text)
                 if c == 3 and r["status"] in TONE and (r["required"] or r["status"] in (C.BAD, C.OK)):
-                    theme.set_item_tone(it, TONE[r["status"]])
+                    theme.set_item_tone(it, TONE.get(r["status"]))
                 self.table.setItem(i, c, it)
         self._buttons()
 

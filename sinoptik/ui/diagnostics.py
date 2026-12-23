@@ -39,10 +39,11 @@ class DiagnosticsDialog(QDialog):
         self.setWindowTitle("Provera i dijagnostika")
         self.resize(760, 560)
         lay = QVBoxLayout(self)
+        state = report.state                         # TH2: a state this window does not know reads as a warning
         head = QLabel({netcheck.OK: "Sve provere su prošle.",
-                       netcheck.WARN: "Rad je moguć, ali pogledajte upozorenja.",
-                       netcheck.FAIL: "Folder baze nije bezbedan za zajednički rad – pogledajte greške."}[report.state])
-        theme.set_tone(head, {netcheck.OK: "ok", netcheck.WARN: "warn", netcheck.FAIL: "alarm"}[report.state])
+                       netcheck.FAIL: "Folder baze nije bezbedan za zajednički rad – pogledajte greške."}.get(
+                           state, "Rad je moguć, ali pogledajte upozorenja."))
+        theme.set_tone(head, {netcheck.OK: "ok", netcheck.FAIL: "alarm"}.get(state, "warn"))
         head.setStyleSheet("font-weight:bold")
         lay.addWidget(head)
         txt = QPlainTextEdit(report.text())

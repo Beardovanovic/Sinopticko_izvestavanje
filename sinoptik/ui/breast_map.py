@@ -220,7 +220,9 @@ class BreastMap(QWidget):
             if fd["kind"] == "ln":
                 pt = self._basin_pt.get(fd.get("basin"))
                 if pt is None:                       # intramammary node: on the breast, at its clock if it has one
-                    continue
+                    if fd.get("clock") is None:
+                        continue
+                    pt = self.point_for(fd["clock"], fd.get("mm", 40.0))
             else:
                 pt = self.point_for(fd["clock"], fd["mm"])
             self._marker(p, pt, fd)

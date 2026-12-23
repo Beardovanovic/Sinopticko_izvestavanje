@@ -53,7 +53,10 @@ class ThyroidMap(QWidget):
         self._hits: list[tuple[int, QPointF, float]] = []
         self.setMinimumSize(240, 250)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
-        theme.notifier().changed.connect(lambda _s: self.update())
+        theme.notifier().changed.connect(self._retheme)      # THEME1: a bound slot, dropped with the widget
+
+    def _retheme(self, _scheme: str = "") -> None:
+        self.update()
 
     def set_points(self, points: list[dict], selected: int | None = None) -> None:
         self.points = [p for p in points if p]
@@ -265,7 +268,10 @@ class TransverseView(QWidget):
         self.size_mm = None
         self.n = None
         self.setMinimumHeight(110)
-        theme.notifier().changed.connect(lambda _s: self.update())
+        theme.notifier().changed.connect(self._retheme)      # THEME1: a bound slot, dropped with the widget
+
+    def _retheme(self, _scheme: str = "") -> None:
+        self.update()
 
     def set_nodule(self, n: int | None, size_mm) -> None:
         self.n, self.size_mm = n, size_mm

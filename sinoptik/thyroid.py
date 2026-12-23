@@ -43,6 +43,7 @@ from datetime import date, datetime, timedelta
 from html import escape
 
 from .imaging import PATIENT_ID_RULE, ImagingError, date_label, number, valid_patient_id  # noqa: F401
+from .imaging import mm_fields, size_gaps
 from .imaging import patient_id as _patient_id
 from . import thyroid_lab
 
@@ -1534,6 +1535,11 @@ ANECHOIC_OK = ("pure_cyst", "almost_cystic", "spongiform_entire", "spongiform_mo
 
 def missing(report: dict) -> list[tuple[str, str]]:
     """What must be filled before signing: (key or 'n<n>.<key>' / 'l<n>.<key>', text)."""
+    return _missing(report) + size_gaps(report, mm_fields(ALL_FIELDS, NODULE_FIELDS, NODE_FIELDS),
+                                        (("nodules", "n", "Čvor"), ("nodes", "l", "Limfni čvor")))
+
+
+def _missing(report: dict) -> list[tuple[str, str]]:
     out = []
     a = report.get("answers") or {}
     if not valid_patient_id(report.get("patient_id")):

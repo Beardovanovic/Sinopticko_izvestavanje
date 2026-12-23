@@ -38,6 +38,7 @@ from html import escape
 from . import storage
 from . import thyroid_lab as TL
 from .imaging import PATIENT_ID_RULE, ImagingError, date_label, number, valid_patient_id  # noqa: F401
+from .imaging import mm_fields, size_gaps, size_mm
 from .imaging import patient_id as _patient_id
 
 RULES = "US v2022"                 # the edition every report is scored with (stored in data["rules"])
@@ -1141,6 +1142,10 @@ def renumber(lesions: list[dict]) -> list[dict]:
 
 def missing(report: dict) -> list[tuple[str, str]]:
     """[(key, Serbian text)] still needed before signing. Keys: field keys, 'l<n>.<key>' for a lesion."""
+    return _missing(report) + size_gaps(report, mm_fields(FIELDS), (("lesions", "l", "Promena"),))
+
+
+def _missing(report: dict) -> list[tuple[str, str]]:
     if is_mri(report):
         return mr_missing(report)
     gaps: list[tuple[str, str]] = []
@@ -1212,11 +1217,7 @@ SIDE_WORD = {"R": "desno", "L": "levo", "mid": "središnje / nejasne strane"}
 
 # ------------------------------------------------------------------------------------------------ size over time
 def _mm(x) -> float | None:
-    try:
-        f = float(str(x).replace(",", ".").strip())
-    except (TypeError, ValueError):
-        return None
-    return f if f > 0 else None
+    return size_mm(x)                            # C44: a plain number above 0 (never "inf" or "nan")
 
 
 def dims_of(values: dict) -> list[float | None]:
