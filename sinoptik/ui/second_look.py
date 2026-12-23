@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QButtonGroup, QCheckBox, QComb
 
 from .. import second_look as SL
 from .. import storage
+from .. import xlsx_out
 
 DB_AWAY = "Baza podataka trenutno nije dostupna. Pokušajte ponovo za trenutak."
 
@@ -836,8 +837,8 @@ class AdminDialog(QDialog):
             return False
         try:
             SL.to_xlsx(path, self.recs, passes)
-        except OSError as e:
-            QMessageBox.warning(self, "Izvoz u Excel", f"Datoteka nije sačuvana: {e}")
+        except Exception as e:  # noqa: BLE001 - C64: a failed export says so, never the general error box
+            QMessageBox.warning(self, "Izvoz u Excel", xlsx_out.failure(e))
             return False
         return True
 

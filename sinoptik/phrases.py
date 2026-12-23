@@ -32,6 +32,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
+from . import xlsx_out
 
 OWN, ORGAN, DEPT = "own", "organ", "dept"
 SCOPES = (OWN, ORGAN, DEPT)
@@ -506,22 +507,22 @@ def export_xlsx(conn, path, user=None) -> int:
     wb = Workbook()
     ws = wb.active
     ws.title = "Fraze"
-    ws.append(HEADER)
+    xlsx_out.append(ws, HEADER)
     for c in ws[1]:
         c.font = Font(bold=True)
     g = groups()
     rows = shared(conn)
     for p in rows:
-        ws.append([p.id, SCOPE_LABELS[p.scope], g.label(p.organ_group) if p.scope == ORGAN else "",
-                   p.protocol_id or "", FIELD_LABELS.get(p.field, ""), p.name, p.text, p.sort_order,
-                   "da" if p.retired else ""])
+        xlsx_out.append(ws, [p.id, SCOPE_LABELS[p.scope], g.label(p.organ_group) if p.scope == ORGAN else "",
+                             p.protocol_id or "", FIELD_LABELS.get(p.field, ""), p.name, p.text, p.sort_order,
+                             "da" if p.retired else ""])
     for col, width in zip("ABCDEFGHI", (7, 14, 22, 26, 20, 30, 80, 10, 10)):
         ws.column_dimensions[col].width = width
     for row in ws.iter_rows(min_row=2, min_col=7, max_col=7):
         for c in row:
             c.alignment = Alignment(wrap_text=True, vertical="top")
     ws.freeze_panes = "A2"
-    wb.save(path)
+    xlsx_out.save(wb, path)
     return len(rows)
 
 

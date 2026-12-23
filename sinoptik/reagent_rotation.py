@@ -26,6 +26,7 @@ Tables are made at every start with CREATE TABLE IF NOT EXISTS (no schema number
 from __future__ import annotations
 
 from datetime import date, datetime
+from . import xlsx_out
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS rot_stations (
@@ -509,15 +510,15 @@ def to_xlsx(path, conn, device_id: int) -> None:
               (wb.create_sheet(), "Stanje stanica", STATE_HEADER, state_rows(state(conn, device_id))))
     for ws, title, header, rows in sheets:
         ws.title = title
-        ws.append([f"{TITLE}: {d['name']}"])
+        xlsx_out.append(ws, [f"{TITLE}: {d['name']}"])
         ws["A1"].font = Font(bold=True)
-        ws.append(header)
+        xlsx_out.append(ws, header)
         for c in ws[2]:
             c.font = Font(bold=True)
         for r in rows:
-            ws.append(r)
+            xlsx_out.append(ws, r)
         ws.freeze_panes = "A3"
         for i, h in enumerate(header, 1):
             width = max([len(h)] + [len(str(r[i - 1])) for r in rows[:300]]) + 2
             ws.column_dimensions[get_column_letter(i)].width = min(width, 60)
-    wb.save(path)
+    xlsx_out.save(wb, path)

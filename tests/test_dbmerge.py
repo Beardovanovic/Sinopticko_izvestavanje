@@ -202,8 +202,9 @@ def test_a_failing_case_leaves_no_half_rows(dbs, monkeypatch):
             raise RuntimeError("prekid")
         return real(db, case_id, row)
     monkeypatch.setattr(dbmerge, "_index", boom)
-    with pytest.raises(RuntimeError):
-        _run(shared, su["admin"], path)
+    res = _run(shared, su["admin"], path)          # C26: the bad case is reported, the run does not stop
+    assert res.imported == 1 and [r.number for r in res.failed] == ["91/26"]
+    assert "prekid" in res.failed[0].reason and "91/26" in dbmerge.conflicts_text(res)
     assert shared.conn.execute("SELECT COUNT(*) FROM cases WHERE case_number='90/26'").fetchone()[0] == 1
     assert not shared.conn.execute("SELECT 1 FROM cases WHERE case_number='91/26'").fetchone()
     assert not shared.conn.execute("SELECT 1 FROM lab_orders WHERE case_number='91/26'").fetchone()

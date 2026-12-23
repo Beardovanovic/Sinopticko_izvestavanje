@@ -37,6 +37,7 @@ import re
 from datetime import date, datetime
 from html import escape as _esc
 from pathlib import Path
+from . import xlsx_out
 
 DATA_FILE = Path(__file__).resolve().parent / "data" / "rfzo_sifre.json"
 SEED_KEY = "rfzo_codes_seed"          # settings: the version of the data file loaded last
@@ -466,7 +467,8 @@ def entered(conn, workplace: str) -> dict:
 
 def sheet(conn, workplace: str, date_from: str, date_to: str) -> list[dict]:
     """The sheet of one workplace for the days date_from..date_to (YYYY-MM-DD): one row per PH number with its
-    codes [{case_number, patient_id, day, codes: [{code, name, count}], entered: {...} | None, changed: bool}]."""
+    codes [{case_number, patient_id, day, codes: [{code, name, count}], entered: {...} | None, changed: bool,
+    seen: {code: count}}] – seen: every code of the case at the workplace when the sheet was read (RF1)."""
     all_lines = [x for x in lines(conn) if x["workplace"] == workplace]
     names = code_names(conn)
     done = entered(conn, workplace)
@@ -487,13 +489,14 @@ def sheet(conn, workplace: str, date_from: str, date_to: str) -> list[dict]:
         e = done.get(c["case_number"])
         out.append(dict(case_number=c["case_number"], patient_id=c["patient_id"], day=c["day"], range=c["range"],
                         codes=[dict(code=k, name=names.get(k, ""), count=v) for k, v in sorted(t.items())],
-                        entered=e, changed=bool(e) and e["codes"] != _totals(totals_all[c["case_number"]])))
+                        entered=e, changed=bool(e) and e["codes"] != _totals(totals_all[c["case_number"]]),
+                        seen=_totals(totals_all[c["case_number"]])))     # RF1: what „Označi” stores
     return out
 
 
 def corrections(conn, workplace: str) -> list[dict]:
     """Cases marked „uneto u BIRPIS” whose codes changed since: [{case_number, patient_id, code, name, was, now,
-    entered_at, entered_name}]."""
+    entered_at, entered_name, seen}] (seen: all codes of the case as listed, what marking the correction stores)."""
     done = entered(conn, workplace)
     if not done:
         return []
@@ -509,15 +512,20 @@ def corrections(conn, workplace: str) -> list[dict]:
             was, cur = e["codes"].get(code, 0), now.get(code, 0)
             if was != cur:
                 out.append(dict(case_number=number, patient_id=e["patient_id"], code=code, name=names.get(code, ""),
-                                was=was, now=cur, entered_at=e["at"], entered_name=e["by_name"]))
+                                was=was, now=cur, entered_at=e["at"], entered_name=e["by_name"], seen=now))
     return out
 
 
 def mark_entered(conn, user, workplace: str, case_numbers) -> int:
-    """„Uneto u BIRPIS” for the cases (all of their codes at the workplace as they stand now); a correction is
-    marked the same way. Returns how many were marked."""
+    """„Uneto u BIRPIS” for the cases; a correction is marked the same way. Returns how many were marked.
+
+    RF1: case_numbers is {PH number: {code: count}} – exactly the codes the technician had on screen or pasted
+    (sheet rows' "seen", correction rows' "seen", the paste panel's CaseQueue.target), so a code another PC added
+    in the meantime is not stored as entered and comes up under „Ispravke”. A plain list of numbers stores the codes
+    as they stand at this moment (only for a caller that shows nothing)."""
     _require(user, "lab_work", "RFZO šifre u BIRPIS unosi laboratorijski tehničar (ili administrator).")
-    wanted = set(case_numbers)
+    seen = dict(case_numbers) if isinstance(case_numbers, dict) else None
+    wanted = set(seen if seen is not None else case_numbers)
     by_case: dict[str, list] = {}
     for x in lines(conn):
         if x["workplace"] == workplace and x["case_number"] in wanted:
@@ -527,9 +535,11 @@ def mark_entered(conn, user, workplace: str, case_numbers) -> int:
         for number in wanted:
             items = by_case.get(number, [])
             pid = items[0]["patient_id"] if items else None
+            codes = ({str(k): int(v) for k, v in (seen[number] or {}).items() if int(v)} if seen is not None
+                     else _totals(items))
             conn.execute("INSERT OR REPLACE INTO rfzo_entered (workplace, case_number, patient_id, codes, by_user,"
                          " by_name, at) VALUES (?,?,?,?,?,?,?)",
-                         (workplace, number, pid, json.dumps(_totals(items), sort_keys=True),
+                         (workplace, number, pid, json.dumps(codes, sort_keys=True),
                           user.username if user else None, user.display if user else None, now))
     return len(wanted)
 
@@ -570,24 +580,26 @@ def export_xlsx(conn, path, workplace: str, date_from: str, date_to: str) -> Non
     wb = Workbook()
     ws = wb.active
     ws.title = "RFZO usluge"
-    ws.append([f"RFZO usluge – {wp}, {_d(date_from)}" + (f" – {_d(date_to)}" if date_to != date_from else "")])
-    ws.append([since_text(conn)])
+    xlsx_out.append(ws, [f"RFZO usluge – {wp}, {_d(date_from)}"
+                         + (f" – {_d(date_to)}" if date_to != date_from else "")])
+    xlsx_out.append(ws, [since_text(conn)])
     ws["A1"].font = Font(bold=True)
-    ws.append(list(HEADER))
+    xlsx_out.append(ws, list(HEADER))
     for cell in ws[3]:
         cell.font = Font(bold=True)
     for row in flat(sheet(conn, workplace, date_from, date_to)):
-        ws.append(list(row))
+        xlsx_out.append(ws, list(row))
     for col, width in zip("ABCDEFG", (12, 14, 14, 10, 70, 10, 24)):
         ws.column_dimensions[col].width = width
     fix = corrections(conn, workplace)
     if fix:
         w2 = wb.create_sheet("Ispravke")
-        w2.append(["PH broj", "ID pacijenta", "Šifra", "Naziv usluge", "Uneto", "Sada", "Uneto kada", "Uneo/la"])
+        xlsx_out.append(w2, ["PH broj", "ID pacijenta", "Šifra", "Naziv usluge", "Uneto", "Sada", "Uneto kada",
+                             "Uneo/la"])
         for f in fix:
-            w2.append([f["case_number"], f["patient_id"], f["code"], f["name"], f["was"], f["now"],
-                       f["entered_at"].replace("T", " "), f["entered_name"]])
-    wb.save(path)
+            xlsx_out.append(w2, [f["case_number"], f["patient_id"], f["code"], f["name"], f["was"], f["now"],
+                                 f["entered_at"].replace("T", " "), f["entered_name"]])
+    xlsx_out.save(wb, path)
 
 
 def sheet_html(conn, workplace: str, date_from: str, date_to: str) -> str:

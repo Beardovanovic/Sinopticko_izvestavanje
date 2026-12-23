@@ -12,6 +12,9 @@ cd /d "%~dp0"
 set "PY=%~dp0python\python.exe"
 if not exist "%PY%" goto :nema_pythona
 if not exist "%~dp0main.py" goto :nema_pythona
+REM Zadatak radi sa punim pravima, pa folder programa smeju da menjaju samo administratori (v0.155).
+"%PY%" -m sinoptik.netcheck --dozvole "%~dp0."
+if errorlevel 2 goto :folder_nije_zasticen
 set "NALOG=/RU SYSTEM"
 if not "%~1"=="" set "NALOG=/RU "%~1" /RP *"
 schtasks /Create /F /TN "Sinoptik\Obuka provere organa" /TR "\"%PY%\" \"%~dp0main.py\" --obuka-organa --ako-treba" /SC DAILY /ST 23:30 %NALOG% /RL HIGHEST
@@ -25,6 +28,11 @@ pause
 exit /b 0
 :nema_pythona
 echo Prenosiva verzija nije cela: nema python\python.exe ili main.py u %~dp0
+pause
+exit /b 1
+:folder_nije_zasticen
+echo.
+echo Zadatak NIJE napravljen: folder programa nije zasticen (vidi poruku iznad).
 pause
 exit /b 1
 :nije_napravljen

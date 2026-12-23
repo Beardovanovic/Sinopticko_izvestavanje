@@ -25,7 +25,7 @@ from .. import thyroid as T
 from .. import thyroid_orders as N
 from . import theme
 from .casecode import paint_code
-from .imaging_orders import LABEL_MM, PAGE_MM, TimeField, _dpmm, _font, _printer, names_of
+from .imaging_orders import LABEL_MM, PAGE_MM, TimeField, _dpmm, _font, _printer, names_of, take_newer
 
 TITLE = N.TITLE
 DB_AWAY = "Baza trenutno nije dostupna, pa izmena nije sačuvana. Pokušajte ponovo za nekoliko trenutaka."
@@ -230,8 +230,7 @@ class NmOrderDialog(QDialog):
         try:
             stored = self.store.save(o, self.user, hitno=self.hitno.isVisible() and self.hitno.isChecked())
         except N.OrderConflict as e:
-            QMessageBox.warning(self, TITLE, str(e))
-            fresh = self.store.get(o["id"]) if o.get("id") else None
+            fresh = take_newer(self, TITLE, str(e), self.store, o)
             if fresh is not None:
                 self.order = fresh
                 self._load(fresh)

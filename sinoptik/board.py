@@ -24,6 +24,7 @@ from __future__ import annotations
 from datetime import date, datetime
 
 from . import storage
+from . import xlsx_out
 
 PERM = "board_post"
 TITLE = "Oglasna tabla"
@@ -376,7 +377,7 @@ def to_xlsx(path, notice: dict, rows: list[dict]) -> None:
                  ("Pročitalo", sum(1 for r in rows if r["read_at"])), ("Nije pročitalo",
                                                                       sum(1 for r in rows if not r["read_at"])),
                  ("Tekst", notice["body"])):
-        ws.append([k, v])
+        xlsx_out.append(ws, [k, v])
     ws.column_dimensions["A"].width = 20
     ws.column_dimensions["B"].width = 80
-    wb.save(path)
+    xlsx_out.save(wb, path)

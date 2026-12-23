@@ -815,7 +815,9 @@ def test_v18_search_and_export(tmp_path):
     assert header[-2] == "Veličina tumora (mm)" and rows[0][-2] == "45"
     assert [r[1] for r in rows] == ["P0001", "P0001", "P0002", "P0003"]   # same patient → same code
     assert rows[1][5] == "Petar Patolog" and rows[1][4].count(".") == 3
-    SE.to_xlsx(tmp_path / "r.xlsx", header, rows)
+    numeric = SE.numeric_columns(db, ["tumor_size", "lvi"])          # C39 (v0.155.0): only declared columns
+    assert numeric == [len(header) - 2]
+    SE.to_xlsx(tmp_path / "r.xlsx", header, rows, numeric=numeric)
     ws = openpyxl.load_workbook(tmp_path / "r.xlsx").active
     assert ws["A1"].value == "Broj slučaja" and ws.cell(2, len(header) - 1).value == 45
     SE.to_csv(tmp_path / "r.csv", header, rows)

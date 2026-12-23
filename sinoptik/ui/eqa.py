@@ -13,7 +13,6 @@ No colours here: the windows use the theme of the program (tone "warn").
 """
 from __future__ import annotations
 
-import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -27,6 +26,8 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QComplet
 
 from .. import eqa as E
 from .. import storage
+from .. import documents as D
+from .. import xlsx_out
 from . import theme
 from .lab_window import DB_AWAY, PlainDialog
 
@@ -464,9 +465,7 @@ class RoundDialog(QDialog):
     def add_document(self) -> None:
         if not self.round_id:
             return
-        path, _f = QFileDialog.getOpenFileName(self, "Dokument kola", "",
-                                               "Dokumenti (*.pdf *.png *.jpg *.jpeg *.tif *.tiff *.docx *.xlsx "
-                                               "*.txt);;Sve datoteke (*)")
+        path, _f = QFileDialog.getOpenFileName(self, "Dokument kola", "", D.FILTER)     # E1: the allowed kinds only
         if not path:
             return
         try:
@@ -494,9 +493,14 @@ class RoundDialog(QDialog):
         if d is None:
             return
         name, data = d
-        folder = Path(tempfile.mkdtemp(prefix="brpis-eqa-"))
-        path = folder / name
-        path.write_bytes(data)
+        try:                                              # E1: only an allowed document, opened by its type
+            path = D.open_copy(name, data)
+        except D.DocumentError as e:
+            QMessageBox.warning(self, E.ONE, f"{e}\n\nDokument se može sačuvati na disk („Sačuvaj kao…”).")
+            return
+        except OSError as e:
+            QMessageBox.warning(self, E.ONE, f"Dokument nije otvoren: {e}")
+            return
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
 
     def save_document(self) -> None:
@@ -998,10 +1002,10 @@ class EqaDialog(PlainDialog):
         except ImportError:
             QMessageBox.warning(self, "Izvoz", "Za Excel izvoz potreban je paket openpyxl.")
             return
-        except OSError as e:
-            QMessageBox.warning(self, "Izvoz", f"Datoteka nije sačuvana: {e}")
-            return
         except storage.Errors:
             QMessageBox.information(self, "Izvoz", DB_AWAY)
+            return
+        except Exception as e:  # noqa: BLE001 - C64: a failed export says so, never the general error box
+            QMessageBox.warning(self, "Izvoz", xlsx_out.failure(e))
             return
         QMessageBox.information(self, "Izvoz", f"Sačuvano: {path}")

@@ -29,6 +29,7 @@ from __future__ import annotations
 from datetime import date, datetime
 
 from . import audit_store
+from . import xlsx_out
 
 TITLE = "Drugo mišljenje"
 ASK = "Traži drugo mišljenje…"
@@ -571,10 +572,10 @@ def to_xlsx(path, recs: list[dict], pass_recs: list[dict] | None = None) -> None
     from openpyxl.styles import Font
     wb = load_workbook(path)
     ws = wb.create_sheet("Bez obaveznog čitanja")
-    ws.append(PASS_HEADER)
+    xlsx_out.append(ws, PASS_HEADER)
     for c in ws[1]:
         c.font = Font(bold=True)
     for row in pass_rows(pass_recs):
-        ws.append(row)
+        xlsx_out.append(ws, row)
     ws.freeze_panes = "A2"
-    wb.save(path)
+    xlsx_out.save(wb, path)

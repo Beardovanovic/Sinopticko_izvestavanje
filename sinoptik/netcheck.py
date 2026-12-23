@@ -9,13 +9,21 @@ Checks, without touching the case database:
 Run on several PCs at the same time (same --trajanje) to test simultaneous writing: each PC then also reports
 how many writes of the other PCs it saw, and checks that none of its own were lost.
 The report holds no patient data, so it can be sent with a problem report.
+
+Program folder permissions (ST1, v0.155): the nightly tasks run as SYSTEM from the program folder, so only
+Administrators and SYSTEM may change it. `python\\python.exe -m sinoptik.netcheck --dozvole <folder>` (called by
+server_task.bat and the two "Zakazi obuku" scripts before they make a task) reads the folder's Windows permissions
+and exits 0 (in order), 1 (warning) or 2 (ordinary users can change it: the script refuses). The same check is
+a line of --provera (an error on the database PC, a warning elsewhere).
 """
 from __future__ import annotations
 
 import os
 import platform
 import random
+import re
 import statistics
+import sys
 import time
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -24,7 +32,8 @@ from pathlib import Path
 from . import __version__, storage
 
 PROBE_DB = "sinoptik_proba.db"
-SYNC_MARKERS = ("onedrive", "dropbox", "google drive", "googledrive", "icloud", "box sync", "mega")
+SYNC_MARKERS = ("onedrive", "dropbox", "google drive", "googledrive", "icloud", "iclouddrive", "icloud drive",
+                "box sync", "mega", "megasync")
 OK, WARN, FAIL = "ok", "upozorenje", "greška"
 ICON = {OK: "✔", WARN: "⚠", FAIL: "✖"}
 
@@ -70,10 +79,20 @@ def _ms(t0: float) -> float:
     return (time.perf_counter() - t0) * 1000
 
 
+def sync_marker(path: str | Path) -> str | None:
+    """The sync service a folder lies in, by whole path components (C31): "OneDrive - IOV", "Dropbox (Lična)",
+    "Google Drive" or "MEGA" count, a server or folder named "OMEGA" or "Megaline" does not."""
+    for part in re.split(r"[\\/]+", str(path).lower()):
+        part = part.strip()
+        for m in SYNC_MARKERS:
+            if part == m or (part.startswith(m) and not part[len(m)].isalnum()):
+                return m
+    return None
+
+
 def _path_checks(r: Report) -> None:
     p = str(r.folder)
-    low = p.lower()
-    sync = next((m for m in SYNC_MARKERS if m in low), None)
+    sync = sync_marker(p)
     if sync:
         r.add("Putanja", FAIL, f"folder je u sinhronizovanom folderu ({sync}) – to oštećuje bazu; izabrati drugi")
     elif p.startswith(("\\\\", "//")):
@@ -199,6 +218,249 @@ def _sqlite_checks(r: Report, rounds: int, duration: float, progress) -> None:
         r.add("Privremena datoteka", WARN, f"{journal.name} je ostala – proveriti dozvolu brisanja i antivirus")
 
 
+# --- program folder permissions (ST1) ------------------------------------------------------------------------
+# The nightly tasks (backup 02:00, dictation 22:00, organ check 23:30) run as SYSTEM from the program folder: who can
+# change a file there runs code with full rights over the PC. Only Administrators and SYSTEM may write it.
+
+ALLOWED_ACE, DENIED_ACE = 0, 1
+INHERIT_ONLY = 0x08
+GENERIC_ALL, GENERIC_WRITE = 0x10000000, 0x40000000
+# write data / add file, append / add subfolder, delete child, DELETE, WRITE_DAC, WRITE_OWNER, generic all/write
+WRITE_BITS = 0x2 | 0x4 | 0x40 | 0x10000 | 0x40000 | 0x80000 | GENERIC_ALL | GENERIC_WRITE
+DELETE_CHILD_BITS = 0x40 | GENERIC_ALL | GENERIC_WRITE      # on the parent: the program folder can be replaced
+EVERY_USER = {"S-1-1-0": "Everyone (Svi)", "S-1-5-11": "Authenticated Users (Prijavljeni korisnici)",
+              "S-1-5-32-545": "Users (Korisnici)", "S-1-5-4": "INTERACTIVE"}
+OTHER_BROAD = {"S-1-5-32-546": "Guests (Gosti)", "S-1-5-7": "ANONYMOUS LOGON", "S-1-5-2": "NETWORK",
+               "S-1-5-32-547": "Power Users", "S-1-5-32-555": "Remote Desktop Users", "S-1-5-14": "REMOTE INTERACTIVE"}
+TRUSTED = {"S-1-5-18": "SYSTEM", "S-1-5-32-544": "Administrators (Administratori)", "S-1-3-0": "CREATOR OWNER",
+           "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464": "TrustedInstaller"}
+DOMAIN_BROAD = {513: "Domain Users", 514: "Domain Guests", 515: "Domain Computers"}
+DOMAIN_TRUSTED = {500: "Administrator", 512: "Domain Admins", 518: "Schema Admins", 519: "Enterprise Admins"}
+PROGRAM_PARTS = ("main.py", "python", "python/python.exe", "python/pythonw.exe", "sinoptik", "verzije")
+
+
+def _domain_rid(sid: str) -> int | None:
+    m = re.fullmatch(r"S-1-5-21-\d+-\d+-\d+-(\d+)", sid or "")
+    return int(m.group(1)) if m else None
+
+
+def sid_kind(sid: str | None) -> str:
+    """trusted (Administrators, SYSTEM…), broad (every user or a group of all users) or other (one account or a
+    group this check does not know)."""
+    if not sid or sid in TRUSTED:
+        return "trusted"
+    if sid in EVERY_USER or sid in OTHER_BROAD:
+        return "broad"
+    rid = _domain_rid(sid)
+    if rid in DOMAIN_BROAD:
+        return "broad"
+    if rid in DOMAIN_TRUSTED:
+        return "trusted"
+    return "other"
+
+
+def sid_name(sid: str, lookup=None) -> str:
+    rid = _domain_rid(sid)
+    known = (EVERY_USER.get(sid) or OTHER_BROAD.get(sid) or TRUSTED.get(sid) or DOMAIN_BROAD.get(rid)
+             or DOMAIN_TRUSTED.get(rid))
+    if known:
+        return known
+    try:
+        name = lookup(sid) if lookup else None
+    except OSError:
+        name = None
+    return f"{name} ({sid})" if name else sid
+
+
+def judge(owner: str | None, aces: list[tuple[int, int, int, str]] | None, bits: int = WRITE_BITS,
+          owner_counts: bool = True) -> tuple[list[str], list[str]]:
+    """Who other than Administrators and SYSTEM may change one file or folder: (broad SIDs, other SIDs).
+    aces = (type, flags, mask, sid) in the order of the list; None = no list at all (NULL DACL: everyone may do
+    everything). Inherit-only entries do not apply to the object itself; a deny for every user takes its rights away
+    from all ordinary users, a deny for one SID from that SID. The owner may always change the permissions."""
+    if aces is None:
+        return ["S-1-1-0"], []
+    allowed: dict[str, int] = {}
+    denied: dict[str, int] = {}
+    denied_all = 0
+    for typ, flags, mask, sid in aces:
+        if flags & INHERIT_ONLY or not mask & bits:
+            continue
+        if typ == ALLOWED_ACE:
+            allowed[sid] = allowed.get(sid, 0) | (mask & bits)
+        elif typ == DENIED_ACE:
+            denied[sid] = denied.get(sid, 0) | (mask & bits)
+            if sid in EVERY_USER or _domain_rid(sid) == 513:
+                denied_all |= mask & bits
+    broad, other = [], []
+    for sid, m in allowed.items():
+        if not m & ~(denied_all | denied.get(sid, 0)):
+            continue
+        kind = sid_kind(sid)
+        (broad if kind == "broad" else other if kind == "other" else []).append(sid)
+    if owner_counts and owner:
+        kind = sid_kind(owner)
+        target = broad if kind == "broad" else other if kind == "other" else None
+        if target is not None and owner not in target:
+            target.append(owner)
+    return broad, other
+
+
+def _in_profile(path: Path) -> bool:
+    users = Path((os.environ.get("SystemDrive") or "C:") + "\\Users")
+    p = str(path).lower().replace("/", "\\")
+    return p.startswith(str(users).lower() + "\\")
+
+
+def program_folder_access(root: str | Path, reader=None, lookup=None) -> tuple[str, list[str]]:
+    """(state, lines) for the program folder of the nightly tasks: FAIL when ordinary users can change it (or it
+    lies in a user profile or on the network), WARN when one named account other than an administrator can,
+    OK otherwise. reader(path) -> (owner SID, ACEs) is the Windows reader by default."""
+    root = Path(root)
+    s = str(root)
+    fails, warns = [], []
+    if s.startswith(("\\\\", "//")):
+        fails.append(f"program je u mrežnom folderu ({s}); noćni zadaci moraju da rade iz lokalnog foldera")
+    elif _in_profile(root):
+        fails.append(f"program je u korisničkom profilu ({s}: Radna površina, Preuzimanja…), koji menja taj "
+                     "korisnik; premestiti ga npr. u C:\\Program Files\\BRPIS")
+    if reader is None:
+        if os.name != "nt":
+            return (FAIL if fails else OK), fails + ["dozvole foldera se proveravaju samo na Windows-u"]
+        reader = _read_windows_acl
+        lookup = lookup or _lookup_windows_sid
+    seen_broad: dict[str, set[str]] = {}
+    seen_other: dict[str, set[str]] = {}
+    targets = [(root, WRITE_BITS, True, "folder programa")]
+    targets += [(root / part, WRITE_BITS, True, part.replace("/", "\\")) for part in PROGRAM_PARTS
+                if (root / part).exists()]
+    if root.parent != root:
+        targets.append((root.parent, DELETE_CHILD_BITS, False, f"nadređeni folder {root.parent}"))
+    for path, bits, owner_counts, label in targets:
+        try:
+            owner, aces = reader(path)
+        except OSError as e:
+            warns.append(f"dozvole za {label} nisu pročitane ({e})")
+            continue
+        broad, other = judge(owner, aces, bits, owner_counts)
+        for sid in broad:
+            seen_broad.setdefault(sid, set()).add(label)
+        for sid in other:
+            seen_other.setdefault(sid, set()).add(label)
+    for sid, labels in seen_broad.items():
+        fails.append(f"{sid_name(sid, lookup)} može da menja: {', '.join(sorted(labels))}")
+    for sid, labels in seen_other.items():
+        warns.append(f"nalog {sid_name(sid, lookup)} (nije administrator) može da menja: {', '.join(sorted(labels))}")
+    if fails:
+        return FAIL, fails + warns
+    return (WARN if warns else OK), warns
+
+
+def access_text(root: str | Path, state: str, lines: list[str]) -> str:
+    head = {OK: f"Folder programa {root} menjaju samo administratori i SYSTEM – u redu za noćne zadatke.",
+            WARN: f"Folder programa {root}: zadatak sme da se napravi, ali proverite:",
+            FAIL: f"GREŠKA: folder programa {root} mogu da menjaju obični korisnici. Noćni zadatak radi sa punim "
+                  "pravima nad računarom (SYSTEM), pa bi svako ko izmeni datoteku u ovom folderu mogao da preuzme "
+                  "računar. Zadatak NIJE napravljen."}[state]
+    tail = [] if state != FAIL else [
+        "", "Šta uraditi: raspakujte BRPIS u folder koji menjaju samo administratori, npr. C:\\Program Files\\BRPIS",
+        "(ili u postojećem folderu uklonite pravo Izmena/Pisanje za Users i Authenticated Users),",
+        "pa ponovo pokrenite ovu skriptu kao administrator. Uputstvo: docs\\PILOT.md, odeljak 3."]
+    return "\n".join([head] + [f"  - {t}" for t in lines] + tail) + "\n"
+
+
+def _read_windows_acl(path: Path):  # pragma: no cover - Windows only
+    """(owner SID, [(type, flags, mask, SID)]) of a file or folder, or (owner, None) for a NULL DACL."""
+    import ctypes
+    from ctypes import wintypes
+    advapi = ctypes.WinDLL("advapi32", use_last_error=True)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    PV = ctypes.c_void_p
+    advapi.GetNamedSecurityInfoW.argtypes = [wintypes.LPCWSTR, ctypes.c_int, wintypes.DWORD, ctypes.POINTER(PV),
+                                             ctypes.POINTER(PV), ctypes.POINTER(PV), ctypes.POINTER(PV),
+                                             ctypes.POINTER(PV)]
+    advapi.GetNamedSecurityInfoW.restype = wintypes.DWORD
+    advapi.GetAclInformation.argtypes = [PV, PV, wintypes.DWORD, ctypes.c_int]
+    advapi.GetAce.argtypes = [PV, wintypes.DWORD, ctypes.POINTER(PV)]
+    kernel32.LocalFree.argtypes = [PV]
+
+    class SizeInfo(ctypes.Structure):
+        _fields_ = [("AceCount", wintypes.DWORD), ("AclBytesInUse", wintypes.DWORD),
+                    ("AclBytesFree", wintypes.DWORD)]
+
+    owner, dacl, sd = PV(), PV(), PV()
+    rc = advapi.GetNamedSecurityInfoW(str(path), 1, 0x1 | 0x4, ctypes.byref(owner), None, ctypes.byref(dacl),
+                                      None, ctypes.byref(sd))
+    if rc:
+        raise OSError(rc, ctypes.FormatError(rc))
+    try:
+        owner_sid = _sid_string(owner) if owner.value else None
+        if not dacl.value:
+            return owner_sid, None
+        info = SizeInfo()
+        if not advapi.GetAclInformation(dacl, ctypes.byref(info), ctypes.sizeof(info), 2):
+            raise ctypes.WinError(ctypes.get_last_error())
+        aces = []
+        for i in range(info.AceCount):
+            ace = PV()
+            if not advapi.GetAce(dacl, i, ctypes.byref(ace)):
+                continue
+            head = ctypes.cast(ace, ctypes.POINTER(ctypes.c_ubyte))
+            typ, flags = head[0], head[1]
+            if typ not in (ALLOWED_ACE, DENIED_ACE):
+                continue
+            mask = ctypes.cast(PV(ace.value + 4), ctypes.POINTER(wintypes.DWORD))[0]
+            aces.append((typ, flags, mask, _sid_string(PV(ace.value + 8))))
+        return owner_sid, aces
+    finally:
+        kernel32.LocalFree(sd)
+
+
+def _sid_string(psid) -> str:  # pragma: no cover - Windows only
+    import ctypes
+    from ctypes import wintypes
+    advapi = ctypes.WinDLL("advapi32", use_last_error=True)
+    advapi.ConvertSidToStringSidW.argtypes = [ctypes.c_void_p, ctypes.POINTER(wintypes.LPWSTR)]
+    out = wintypes.LPWSTR()
+    if not advapi.ConvertSidToStringSidW(psid, ctypes.byref(out)):
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        return out.value
+    finally:
+        ctypes.WinDLL("kernel32").LocalFree(ctypes.cast(out, ctypes.c_void_p))
+
+
+def _lookup_windows_sid(sid: str) -> str | None:  # pragma: no cover - Windows only
+    import ctypes
+    from ctypes import wintypes
+    advapi = ctypes.WinDLL("advapi32", use_last_error=True)
+    psid = ctypes.c_void_p()
+    if not advapi.ConvertStringSidToSidW(wintypes.LPCWSTR(sid), ctypes.byref(psid)):
+        return None
+    try:
+        name, dom = ctypes.create_unicode_buffer(256), ctypes.create_unicode_buffer(256)
+        n, d, use = wintypes.DWORD(256), wintypes.DWORD(256), wintypes.DWORD()
+        if not advapi.LookupAccountSidW(None, psid, name, ctypes.byref(n), dom, ctypes.byref(d), ctypes.byref(use)):
+            return None
+        return f"{dom.value}\\{name.value}" if dom.value else name.value
+    finally:
+        ctypes.WinDLL("kernel32").LocalFree(psid)
+
+
+def _program_check(r: Report, server: bool, root: Path | None = None, reader=None) -> None:
+    """--provera line for the program folder: an error on the database PC (nightly backup as SYSTEM), else a
+    warning; not shown outside Windows unless a reader is given (tests)."""
+    if reader is None and os.name != "nt":
+        return
+    from . import update
+    root = root or update.install_root(update.code_dir())
+    state, lines = program_folder_access(root, reader=reader)
+    if state == FAIL and not server:
+        state = WARN
+    detail = "menjaju ga samo administratori i SYSTEM" if state == OK else "; ".join(lines)
+    r.add("Dozvole foldera programa", state, f"{root}: {detail}")
+
+
 def run(folder: str | Path, rounds: int = 50, duration: float = 0, progress=None, db=None, backups=None,
         log_path: Path | None = None) -> Report:
     r = Report(Path(folder), storage.hostname())
@@ -212,6 +474,10 @@ def run(folder: str | Path, rounds: int = 50, duration: float = 0, progress=None
         r.info += [("Baza", str(db.path)), ("Šifrovana", "da" if db.key is not None else "ne"),
                    ("Podešavanje", str(cfg.source) if cfg and cfg.source else "podrazumevano"),
                    ("Server za kopije", "da" if cfg and cfg.server else "ne")]
+        try:
+            _program_check(r, bool(cfg and cfg.server))
+        except Exception as e:                          # never let the report fail over the permission reader
+            r.add("Dozvole foldera programa", WARN, f"nisu pročitane ({e})")
         try:
             t0 = time.perf_counter()
             n = db.count()
@@ -241,3 +507,23 @@ def save(report: Report, folder: Path | None = None) -> Path:
     p = d / f"provera_{report.host}_{report.started:%Y-%m-%d_%H%M%S}.txt"
     p.write_text(report.text(), encoding="utf-8")
     return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    """`python -m sinoptik.netcheck --dozvole <folder>`: 0 in order, 1 warning, 2 ordinary users can change it."""
+    args = list(sys.argv[1:] if argv is None else argv)
+    if len(args) != 2 or args[0] != "--dozvole":
+        print("Upotreba: python -m sinoptik.netcheck --dozvole <folder programa>")
+        return 2
+    root = Path(args[1]).resolve()
+    try:
+        state, lines = program_folder_access(root)
+    except Exception as e:                              # the set-up script must not go on after a crash
+        print(f"GREŠKA: provera dozvola foldera {root} nije uspela ({e}). Zadatak NIJE napravljen.")
+        return 3
+    print(access_text(root, state, lines), end="")
+    return {OK: 0, WARN: 1, FAIL: 2}[state]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

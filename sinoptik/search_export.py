@@ -6,8 +6,10 @@ patient keeps the same code within one export); the mapping is not saved anywher
 from __future__ import annotations
 
 import csv
+import re
 from pathlib import Path
 
+from . import xlsx_out
 from .frozen import both_numbers
 
 BASE_COLUMNS = [("case_number", "Broj slučaja"), ("patient_id", "ID pacijenta"), ("protocol", "Protokol"),
@@ -48,36 +50,44 @@ def _date(iso: str | None) -> str:
 
 
 def to_csv(path: str | Path, header: list[str], rows: list[list[str]]) -> None:
+    """C40: a text starting with = + - @ gets an apostrophe, so Excel never runs it as a formula."""
     with open(path, "w", newline="", encoding="utf-8-sig") as fh:      # BOM: Excel reads the diacritics
         w = csv.writer(fh, delimiter=";")
-        w.writerow(header)
-        w.writerows(rows)
+        w.writerow([xlsx_out.csv_value(h) for h in header])
+        w.writerows([xlsx_out.csv_value(v) for v in r] for r in rows)
 
 
-def to_xlsx(path: str | Path, header: list[str], rows: list[list[str]], title: str = "Pretraga") -> None:
+def to_xlsx(path: str | Path, header: list[str], rows: list[list[str]], title: str = "Pretraga",
+            numeric=()) -> None:
+    """Through the shared cell writer (xlsx_out): every text stays text – a patient ID or a protocol number keeps
+    its leading zeros (C39), „=…” is never a formula (C40), control characters cannot break the file (C64).
+    `numeric`: indexes (from 0) of the columns whose plain numbers become Excel numbers (xlsx_out.number)."""
     from openpyxl import Workbook
     from openpyxl.styles import Font
     from openpyxl.utils import get_column_letter
+    numeric = set(numeric)
     wb = Workbook()
     ws = wb.active
-    ws.title = title[:31]
-    ws.append(header)
+    ws.title = _sheet_title(title)
+    xlsx_out.append(ws, header)
     for c in ws[1]:
         c.font = Font(bold=True)
     for r in rows:
-        ws.append([_num(v) for v in r])
+        xlsx_out.append(ws, [xlsx_out.number(v) if i in numeric else v for i, v in enumerate(r)])
     ws.freeze_panes = "A2"
     for i, h in enumerate(header, 1):
-        width = max([len(str(h))] + [len(str(r[i - 1])) for r in rows[:200]]) + 2
+        width = max([len(str(h))] + [len(str(r[i - 1])) for r in rows[:200] if i - 1 < len(r)]) + 2
         ws.column_dimensions[get_column_letter(i)].width = min(width, 60)
-    wb.save(path)
+    xlsx_out.save(wb, path)
 
 
-def _num(v: str):
-    """Numbers stay numbers in Excel (decimal comma accepted); everything else as text."""
-    try:
-        if v and v.replace(",", ".").replace(".", "", 1).lstrip("-").isdigit():
-            return float(v.replace(",", "."))
-    except (AttributeError, ValueError):
-        pass
-    return v
+def numeric_columns(db, variables: list[str]) -> list[int]:
+    """Indexes of the table's columns (build_table) that hold a number variable."""
+    return [len(BASE_COLUMNS) + i for i, v in enumerate(variables)
+            if getattr(db.variables.get(v), "vtype", None) == "number"]
+
+
+def _sheet_title(title: str) -> str:
+    """A sheet name Excel accepts: at most 31 characters, none of : \\ / ? * [ ]."""
+    t = re.sub(r"[:\\/?*\[\]]", "-", xlsx_out.text(title or "")).strip("'") or "List"
+    return t[:31]

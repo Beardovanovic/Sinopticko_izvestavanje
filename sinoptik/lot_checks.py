@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import json
 from datetime import datetime
+from . import xlsx_out
 
 PENDING = "pending"     # Nije verifikovan
 WAITING = "waiting"     # the record is in, a pathologist or the Administrator has not confirmed it yet
@@ -424,19 +425,19 @@ def export_xlsx(conn, path, date_from: str | None = None, date_to: str | None = 
     ws = wb.active
     ws.title = "Verifikacija lotova"
     period = (f"Period: {_d(date_from) or '…'} – {_d(date_to) or '…'}" if date_from or date_to else "Svi lotovi")
-    ws.append([f"Verifikacija lotova antitela · {period}"])
+    xlsx_out.append(ws, [f"Verifikacija lotova antitela · {period}"])
     ws.cell(1, 1).font = Font(bold=True, size=12)
-    ws.append(HEADER)
+    xlsx_out.append(ws, HEADER)
     for c in range(1, len(HEADER) + 1):
         cell = ws.cell(2, c)
         cell.font = Font(bold=True)
         cell.alignment = Alignment(wrap_text=True, vertical="top")
     for row in rows:
-        ws.append(row)
-        ws.cell(ws.max_row, 4).number_format = "@"      # a lot keeps its leading zeros
+        n = xlsx_out.append(ws, row)
+        ws.cell(n, 4).number_format = "@"      # a lot keeps its leading zeros
     widths = [18, 14, 16, 14, 12, 12, 16, 12, 24, 12, 14, 14, 24, 20, 20, 12, 30, 10, 12, 10]
     for i, w in enumerate(widths, 1):
         ws.column_dimensions[get_column_letter(i)].width = w
     ws.freeze_panes = "B3"
-    wb.save(path)
+    xlsx_out.save(wb, path)
     return len(rows)

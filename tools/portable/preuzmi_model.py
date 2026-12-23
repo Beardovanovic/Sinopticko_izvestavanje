@@ -20,6 +20,8 @@ CTranslate2 (float16). Za to su jednom potrebni paketi transformers i torch (~1 
     python\\python.exe -m pip install transformers
     python\\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 Folder modeli/ se može kopirati na druge računare (npr. bez interneta).
+Svaki model je zakucan na tačnu reviziju repozitorijuma i kontrolni zbir svake datoteke (preuzimanje.py); posle
+preuzimanja zbir se proverava, a u folder modela se upisuje IZVOR.txt (repozitorijum, revizija, zbirovi).
 """
 import argparse
 import sys
@@ -31,7 +33,11 @@ for base in (HERE, *HERE.parents[:2]):          # prenosiva verzija (skripta u k
         sys.path.insert(0, str(base))
         break
 
+sys.path.insert(0, str(HERE))
+
+import preuzimanje  # noqa: E402
 from sinoptik import dictation  # noqa: E402
+
 
 def use_proxy(proxy: str | None = None) -> str | None:
     """Postavlja HTTP(S)_PROXY za preuzimanje (huggingface_hub, pip) i vraća proxy koji se koristi."""
@@ -60,9 +66,14 @@ CONVERT_HELP = ("Za pretvaranje su potrebni transformers i torch:\n"
                 "    python\\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu")
 
 
+def pinned_files(repo: str, patterns: list[str]) -> list[str]:
+    """The pinned files of repo that match the patterns (DL1: never "whatever the repository has today")."""
+    import fnmatch
+    return [n for n in preuzimanje.hf_pin(repo)["files"] if any(fnmatch.fnmatch(n, p) for p in patterns)]
+
+
 def convert(name: str, dest_root: Path) -> Path:
     """Preuzima model u formatu transformers u modeli/_izvor/<ime> i pretvara ga u modeli/<ime> (CTranslate2)."""
-    from huggingface_hub import snapshot_download
     dest = dest_root / name
     try:
         import torch  # noqa: F401
@@ -73,28 +84,46 @@ def convert(name: str, dest_root: Path) -> Path:
     src = dest_root / "_izvor" / name
     repo = dictation.MODEL_REPOS[name]
     print(f"{name}: preuzimam {repo} -> {src} (može potrajati)", flush=True)
-    snapshot_download(repo, local_dir=str(src), allow_patterns=SOURCE_FILES)
+    preuzimanje.hf_download(repo, src, pinned_files(repo, SOURCE_FILES))
     print(f"{name}: pretvaram u CTranslate2 -> {dest}", flush=True)
     copy = [f for f in ("tokenizer.json", "preprocessor_config.json") if (src / f).is_file()]
     TransformersConverter(str(src), copy_files=copy, load_as_float16=True).convert(
         str(dest), quantization="float16", force=True)
     if not dictation.model_path(name, dest_root):
         raise SystemExit(f"{name}: pretvaranje nije uspelo (nema model.bin / config.json)")
+    pin = preuzimanje.hf_pin(repo)
+    preuzimanje.write_source(dest, f"{repo} (pretvoren u CTranslate2 iz modeli/_izvor/{name})", pin["revision"],
+                             {n: pin["files"][n] for n in pinned_files(repo, SOURCE_FILES)})
     print(f"{name}: gotovo. Izvorni fajlovi u {src} mogu da se obrišu.")
     return dest
 
 
+def existing(name: str, dest: Path) -> str:
+    """A model folder that is already there: from this pinned revision (IZVOR.txt), checked now against the pins,
+    or different (e.g. copied from another source) – then only a warning, nothing is deleted."""
+    repo = dictation.MODEL_REPOS[name]
+    pin = preuzimanje.hf_pin(repo)
+    if preuzimanje.source_matches(dest, repo, pin["revision"]) or name in dictation.CONVERT:
+        return f"{name}: već postoji ({dest})"
+    bad = preuzimanje.check_folder(repo, dest, pinned_files(repo, FILES))
+    if not bad:
+        preuzimanje.write_source(dest, repo, pin["revision"],
+                                 {n: pin["files"][n] for n in pinned_files(repo, FILES)})
+        return f"{name}: već postoji i odgovara zakucanoj verziji ({dest})"
+    return (f"{name}: već postoji, ali se NE slaže sa zakucanom verzijom ({', '.join(bad)}). Ako ga niste namerno "
+            f"doneli odnekud drugde, obrišite folder {dest} i pokrenite preuzimanje ponovo.")
+
+
 def download(name: str, dest_root: Path) -> Path:
-    from huggingface_hub import snapshot_download
     dest = dest_root / name
     if dictation.model_path(name, dest_root):
-        print(f"{name}: već postoji ({dest})")
+        print(existing(name, dest))
         return dest
     if name in dictation.CONVERT:
         return convert(name, dest_root)
     repo = dictation.MODEL_REPOS[name]
     print(f"{name}: preuzimam {repo} -> {dest} (može potrajati)", flush=True)
-    snapshot_download(repo, local_dir=str(dest), allow_patterns=FILES)
+    preuzimanje.hf_download(repo, dest, pinned_files(repo, FILES))
     if not dictation.model_path(name, dest_root):
         raise SystemExit(f"{name}: preuzimanje nije potpuno (nema model.bin / config.json)")
     return dest

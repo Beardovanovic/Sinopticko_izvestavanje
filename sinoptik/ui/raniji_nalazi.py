@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDateEdit, QDialog,
 from ..auth import AuthError
 from .. import raniji_nalazi as R
 from .. import storage
+from .. import xlsx_out
 
 STRIP_MAX = 4                 # cases listed in the strip; the rest are in the tab „Pacijent”
 
@@ -295,8 +296,8 @@ class PriorAdminDialog(QDialog):
             return
         try:
             R.to_xlsx(path, self.recs)
-        except OSError as e:
-            QMessageBox.warning(self, "Izvoz u Excel", f"Datoteka nije sačuvana: {e}")
+        except Exception as e:  # noqa: BLE001 - C64: a failed export says so, never the general error box
+            QMessageBox.warning(self, "Izvoz u Excel", xlsx_out.failure(e))
             return
         QMessageBox.information(self, "Izvoz u Excel", f"Sačuvano: {path}")
 

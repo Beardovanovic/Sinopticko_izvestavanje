@@ -32,6 +32,7 @@ It never blocks anything.
 from __future__ import annotations
 
 import re
+from . import xlsx_out
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS lab_runs (
@@ -495,7 +496,7 @@ def export_xlsx(conn, path, date_from: str, date_to: str, lab: str = IMUNO) -> N
     from openpyxl import load_workbook
     wb = load_workbook(path)
     wb.worksheets[0].title = "Kontrole bojenja"
-    wb.save(path)
+    xlsx_out.save(wb, path)
 
 
 # ---------------------------------------------------------------- 3b: Histolab special stains

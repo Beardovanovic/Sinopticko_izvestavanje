@@ -69,6 +69,14 @@ def _no_ini(monkeypatch):
     monkeypatch.setattr(storage, "ini_value", lambda section, key: None)
 
 
+@pytest.fixture(autouse=True)
+def _recorded(monkeypatch):
+    """C29 (v0.155) has its own tests in test_update_trust.py; here every publication counts as recorded by the
+    Administrator."""
+    monkeypatch.setattr(update, "default_verifier", lambda cfg: (lambda m: None))
+    monkeypatch.setattr(update, "release_problem", lambda conn, m: None)
+
+
 def _quiet(_line):
     pass
 
@@ -381,8 +389,14 @@ def test_program_folder_that_cannot_be_written(pc, monkeypatch):
         return real(self, *a, **kw)
 
     monkeypatch.setattr(Path, "mkdir", denied)
-    res = update.prepare(pc["cfg"], "0.54.0", pc["root"], log=_quiet)
-    assert res.target is None and "Program Files" in res.error
+    lines = []
+    res = update.prepare(pc["cfg"], "0.54.0", pc["root"], log=lines.append)
+    # ST1 (v0.155): a protected program folder is normal on the PCs with nightly tasks – no error box at every start,
+    # the version in use runs and the log says who installs there
+    assert res.target is None and res.error is None
+    assert any("noćni zadatak ili Administrator" in t for t in lines)
+    with pytest.raises(UpdateError, match="namerno zaštićen"):
+        update.install(update.read_manifest(pc["folder"]), pc["folder"], pc["root"])
 
 
 def test_nightly_run_updates_and_runs_the_new_version(pc, monkeypatch):

@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 from .. import live
 from .. import phrases as P
 from ..auth import AuthError, ui_visible
+from .. import xlsx_out
 
 _ROLE = Qt.UserRole
 
@@ -694,6 +695,9 @@ class LibraryWindow(QDialog):
             n = P.export_xlsx(self.db.conn, path, self.user)
         except (OSError, AuthError) as e:
             _warn(self, "Izvoz fraza", e)
+            return
+        except Exception as e:  # noqa: BLE001 - C64: a failed export says so, never the general error box
+            QMessageBox.warning(self, "Izvoz fraza", xlsx_out.failure(e))
             return
         QMessageBox.information(self, "Izvoz fraza", f"Izvezeno zajedničkih fraza: {n}.")
 

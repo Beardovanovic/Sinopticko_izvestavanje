@@ -34,6 +34,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from . import storage
+from . import xlsx_out
 
 PERM = "sop_manage"
 TITLE = "Procedure"
@@ -537,11 +538,11 @@ def missing_rows(rows: list[dict]) -> list[list[str]]:
 def _sheet(wb, title: str, header: list[str], rows: list[list]) -> None:
     from openpyxl.styles import Font
     ws = wb.create_sheet(title[:31])
-    ws.append(header)
+    xlsx_out.append(ws, header)
     for c in ws[1]:
         c.font = Font(bold=True)
     for r in rows:
-        ws.append(r)
+        xlsx_out.append(ws, r)
     ws.freeze_panes = "A2"
     for i, h in enumerate(header):
         width = max([len(str(h))] + [len(str(r[i])) for r in rows if i < len(r)]) + 2
@@ -562,7 +563,7 @@ def version_to_xlsx(path, v: dict, rows: list[dict]) -> None:
         ["Dodato", when_text(v["created_at"])], ["Šta je novo", v.get("whats_new") or ""],
         ["Potpisalo", sum(1 for r in rows if r["signed_at"])],
         ["Nije potpisalo", sum(1 for r in rows if not r["signed_at"])]])
-    wb.save(path)
+    xlsx_out.save(wb, path)
 
 
 def all_to_xlsx(path, conn, user=None, users=None) -> None:
@@ -573,4 +574,4 @@ def all_to_xlsx(path, conn, user=None, users=None) -> None:
     wb.remove(wb.active)
     _sheet(wb, "Pregled", OVERVIEW_HEADER, overview_rows(overview(conn, user, users)))
     _sheet(wb, "Nepotpisano", MISSING_HEADER, missing_rows(by_user(conn, user, users)))
-    wb.save(path)
+    xlsx_out.save(wb, path)

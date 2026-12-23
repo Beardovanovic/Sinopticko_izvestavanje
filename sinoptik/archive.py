@@ -37,7 +37,7 @@ import socket
 from dataclasses import dataclass
 from datetime import date, datetime
 
-from . import casenum
+from . import casenum, storage
 
 TITLE = "Arhiva kalupa i pločica"
 BUTTON = "Arhiva kalupa i pločica…"
@@ -141,9 +141,20 @@ class ArchiveError(Exception):
     """What the window must tell the user (a field to fill, a right missing, material that is out)."""
 
 
+# ARCH1: one block or slide is out on at most one loan line at a time (a database that already holds two keeps
+# working without the rule; create_loan checks inside its transaction either way)
+OPEN_LOAN_RULE = ("CREATE UNIQUE INDEX IF NOT EXISTS uq_archive_loan_items_open ON archive_loan_items(item_id)"
+                  " WHERE outcome IS NULL")
+
+
 def create(conn) -> None:
     """The tables (CaseDB.upgrade, at every start, before live.create)."""
     conn.executescript(SCHEMA)
+    try:
+        with conn:
+            conn.execute(OPEN_LOAN_RULE)
+    except storage.IntegrityErrors:
+        pass                                   # an older double loan: returned by scan line by line (return_scanned)
 
 
 def _now() -> str:
@@ -637,17 +648,26 @@ def create_loan(conn, user, entries: list[Entry], recipient: str, reason: str, o
         if it["status"] == NOT_RETURNING:
             raise ArchiveError(f"{e.text()} je označen(a) kao „ne vraća se”.")
     username, name = _uname(user)
-    with conn:
-        lid = conn.execute("INSERT INTO archive_loans (recipient, reason, out_day, due_day, note, created_at,"
-                           " created_by, created_name) VALUES (?,?,?,?,?,?,?,?)",
-                           (recipient, reason, out, due, _clean(note) or None, _now(), username, name)).lastrowid
-        for e in uniq:
-            it = find_item(conn, e)
-            iid = it["id"] if it else _insert_item(conn, user, e, None)
-            conn.execute("INSERT INTO archive_loan_items (loan_id, item_id) VALUES (?,?)", (lid, iid))
-            due_t = f", rok {day_text(due)}" if due else ""
-            _log(conn, user, "izdato", case_number=e.case, item_id=iid, loan_id=lid,
-                 text=f"{e.text()} → {recipient} ({REASONS[reason]}), izdato {day_text(out)}{due_t} – revers {lid}")
+    try:
+        with conn:
+            lid = conn.execute("INSERT INTO archive_loans (recipient, reason, out_day, due_day, note, created_at,"
+                               " created_by, created_name) VALUES (?,?,?,?,?,?,?,?)",
+                               (recipient, reason, out, due, _clean(note) or None, _now(), username, name)).lastrowid
+            for e in uniq:
+                # ARCH1: checked again after the first write, so a second PC issuing the same block waits for this
+                # transaction and then sees the loan (the check above only spares the typing)
+                it = find_item(conn, e)
+                if it is not None and (o := _open_loan_item(conn, it["id"])) is not None:
+                    raise ArchiveError(f"{e.text()} je upravo izdat(a) na drugom računaru ({o['recipient']}, "
+                                       f"{day_text(o['out_day'])}).")
+                iid = it["id"] if it else _insert_item(conn, user, e, None)
+                conn.execute("INSERT INTO archive_loan_items (loan_id, item_id) VALUES (?,?)", (lid, iid))
+                due_t = f", rok {day_text(due)}" if due else ""
+                _log(conn, user, "izdato", case_number=e.case, item_id=iid, loan_id=lid,
+                     text=f"{e.text()} → {recipient} ({REASONS[reason]}), izdato {day_text(out)}{due_t} – revers {lid}")
+    except storage.IntegrityErrors:
+        raise ArchiveError("Neki od izabranih kalupa ili pločica je upravo izdat na drugom računaru – pogledajte "
+                           "spisak izdatog i pokušajte ponovo.") from None
     return lid
 
 
@@ -719,9 +739,11 @@ def _resolve(conn, user, loan_item_ids: list[int], outcome: str, day=None, note:
         for r in rows:
             it = item(conn, r["item_id"])
             e = _entry_of(it)
-            conn.execute("UPDATE archive_loan_items SET outcome=?, outcome_day=?, outcome_at=?, outcome_by=?,"
-                         " outcome_name=?, note=? WHERE id=?",
-                         (outcome, d, _now(), username, name, _clean(note) or None, r["id"]))
+            cur = conn.execute("UPDATE archive_loan_items SET outcome=?, outcome_day=?, outcome_at=?, outcome_by=?,"
+                               " outcome_name=?, note=? WHERE id=? AND outcome IS NULL",
+                               (outcome, d, _now(), username, name, _clean(note) or None, r["id"]))
+            if cur.rowcount != 1:
+                continue                       # recorded on another PC at the same moment: logged there
             if outcome == NOT_RETURNING:
                 conn.execute("UPDATE archive_items SET status=? WHERE id=?", (NOT_RETURNING, it["id"]))
                 _log(conn, user, "ne vraća se", case_number=e.case, item_id=it["id"], loan_id=r["loan_id"],
@@ -753,7 +775,10 @@ def return_scanned(conn, user, e: Entry, day=None) -> dict:
     out = _open_loan_item(conn, it["id"]) if it else None
     if out is None:
         raise ArchiveError(f"{e.text()} nije izdat(a).")
-    return_items(conn, user, [out["id"]], day)
+    # ARCH1: a block lent twice before the rule existed comes back on every open line at once
+    lines = [r[0] for r in conn.execute("SELECT id FROM archive_loan_items WHERE item_id=? AND outcome IS NULL",
+                                        (it["id"],))]
+    return_items(conn, user, lines, day)
     return out
 
 

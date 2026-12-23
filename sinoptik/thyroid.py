@@ -2008,7 +2008,8 @@ def _stamped(report: dict) -> dict:
 class NmStore:
     def __init__(self, conn):
         self.conn = conn
-        conn.executescript(SCHEMA)
+        from .order_reception import run_schema     # RO3: never commits a reception half-way
+        run_schema(conn, SCHEMA, "nm_log")
 
     # ---------------------------------------------------------------- reading
     def _row(self, r) -> dict | None:
@@ -2082,6 +2083,16 @@ class NmStore:
             raise ThyroidError("Izaberite sistem: EU-TIRADS, ACR TI-RADS ili oba.")
         return pid, day, systems
 
+    def _changed(self, rid: int) -> str:
+        """Why a save over the version that was opened was refused (C42): signed, deleted or saved by someone else."""
+        old = self.get(rid)
+        if old is None:
+            return "Nalaz više ne postoji."
+        if old["status"] == "final":
+            return "Nalaz je u međuvremenu potpisan – izmene nisu sačuvane."
+        return (f"Nalaz je u međuvremenu sačuvao {old.get('updated_by') or 'drugi korisnik'} "
+                f"({old.get('updated_at') or ''}) – vaše izmene nisu sačuvane.")
+
     def save(self, report: dict, user=None) -> dict:
         """A draft: new (id None) or over the version that was opened. Returns the stored report."""
         if not may_edit(user):
@@ -2111,10 +2122,14 @@ class NmStore:
                 if old["version"] != report.get("version"):
                     raise ConflictError(f"Nalaz je u međuvremenu sačuvao {old.get('updated_by') or 'drugi korisnik'}"
                                         f" ({old.get('updated_at') or ''}) – vaše izmene nisu sačuvane.")
-                self.conn.execute(
+                cur = self.conn.execute(
                     "UPDATE nm_reports SET patient_id=?, exam_date=?, doctor=?, systems=?, eu_max=?, acr_max=?,"
-                    " data=?, updated_by=?, updated_at=?, version=version+1 WHERE id=?",
-                    (pid, day, doctor, systems, ev["eu_max"], ev["acr_max"], blob, who, now, rid))
+                    " data=?, updated_by=?, updated_at=?, version=version+1"
+                    " WHERE id=? AND version=? AND status='draft'",
+                    (pid, day, doctor, systems, ev["eu_max"], ev["acr_max"], blob, who, now, rid,
+                     report.get("version")))
+                if cur.rowcount != 1:            # C42: another PC saved or signed it at the same moment
+                    raise ConflictError(self._changed(rid))
                 self._log(rid, user, "saved")
         return self.get(rid)
 
@@ -2153,8 +2168,10 @@ class NmStore:
             raise ThyroidError("Navedite razlog izmene potpisanog nalaza.")
         who = getattr(user, "username", None)
         with self.conn:
-            self.conn.execute("UPDATE nm_reports SET status='draft', finalized_by=NULL, finalized_at=NULL,"
-                              " report_text=NULL, updated_by=?, updated_at=?, version=version+1 WHERE id=?",
-                              (who, _now(), report_id))
+            cur = self.conn.execute("UPDATE nm_reports SET status='draft', finalized_by=NULL, finalized_at=NULL,"
+                                    " report_text=NULL, updated_by=?, updated_at=?, version=version+1"
+                                    " WHERE id=? AND status='final'", (who, _now(), report_id))
+            if cur.rowcount != 1:      # another PC opened it for a change at the same moment
+                raise ConflictError("Nalaz je u međuvremenu već otvoren za izmenu.")
             self._log(report_id, user, "reopened", reason.strip())
         return self.get(report_id)

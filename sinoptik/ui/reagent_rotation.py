@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDateEdi
 from .. import lab as L
 from .. import reagent_rotation as R
 from .. import storage
+from .. import xlsx_out
 from . import theme
 
 ENTRY = "Rotacija reagenasa"
@@ -648,7 +649,7 @@ class RotationDialog(QDialog):
             return
         try:
             R.to_xlsx(path, self.db.conn, did)
-        except (OSError, *storage.Errors) as e:
-            QMessageBox.warning(self, "Izvoz u Excel", f"Datoteka nije sačuvana: {e}")
+        except Exception as e:  # noqa: BLE001 - C64: a failed export says so, never the general error box
+            QMessageBox.warning(self, "Izvoz u Excel", xlsx_out.failure(e))
             return
         QMessageBox.information(self, "Izvoz u Excel", f"Sačuvano: {path}")

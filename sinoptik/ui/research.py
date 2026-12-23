@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDateEdit, QDialog, QDialog
 
 from .. import research as R
 from .. import storage
+from .. import xlsx_out
 
 ACTION = R.TITLE + "…"
 ACTION_TIP = ("Anonimni strukturisani podaci potpisanih slučajeva u Excel (po organu, periodu i markeru), bez "
@@ -29,7 +30,7 @@ DB_AWAY = "Baza trenutno nije dostupna. Pokušajte ponovo za nekoliko sekundi."
 ANY = "— bez uslova —"
 
 
-def _guarded(parent, fn, *args, **kw):
+def _guarded(parent, fn, *args, _export: bool = False, **kw):
     try:
         return True, fn(*args, **kw)
     except R.ResearchError as e:
@@ -37,7 +38,11 @@ def _guarded(parent, fn, *args, **kw):
     except storage.Errors:
         QMessageBox.information(parent, R.TITLE, DB_AWAY)
     except OSError as e:
-        QMessageBox.warning(parent, R.TITLE, f"Datoteka nije sačuvana: {e}")
+        QMessageBox.warning(parent, R.TITLE, xlsx_out.failure(e))
+    except Exception as e:  # noqa: BLE001 - C64: a failed export says so, never the general error box
+        if not _export:
+            raise
+        QMessageBox.warning(parent, R.TITLE, xlsx_out.failure(e))
     return False, None
 
 
@@ -264,7 +269,7 @@ class ResearchDialog(QDialog):
                                                       "Excel (*.xlsx)")
             if not key_path:
                 return
-        ok, exp = _guarded(self, R.run, self.db.conn, self.protocols, self.user, f, path, key_path)
+        ok, exp = _guarded(self, R.run, self.db.conn, self.protocols, self.user, f, path, key_path, _export=True)
         if not ok:
             return
         self.last = exp

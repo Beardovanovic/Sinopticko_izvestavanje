@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
 from .. import lab as L
 from .. import storage
 from .. import supplies as S
+from .. import xlsx_out
 from . import theme
 from .lab_window import DB_AWAY, PlainDialog
 
@@ -542,8 +543,8 @@ class SuppliesDialog(PlainDialog):
         except storage.Errors:
             QMessageBox.information(self, TITLE, DB_AWAY)
             return None
-        except OSError as e:
-            QMessageBox.warning(self, TITLE, f"Datoteka nije sačuvana: {e}")
+        except Exception as e:  # noqa: BLE001 - C64: a failed export says so, never the general error box
+            QMessageBox.warning(self, TITLE, xlsx_out.failure(e))
             return None
         self.status.setText(f"Sačuvano ({n} {'stavka' if n % 10 == 1 and n % 100 != 11 else 'stavki'}): {path}")
         return path

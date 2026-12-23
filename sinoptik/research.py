@@ -36,6 +36,7 @@ from pathlib import Path
 
 from . import calculators, engine
 from . import ihc as IHC
+from . import xlsx_out
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS research_exports (
@@ -484,16 +485,10 @@ def build(conn, protocols: dict, f: Filters) -> Export:
 
 
 # ---------------------------------------------------------------- files
-def _cell(ws, row: int, col: int, value) -> None:
-    c = ws.cell(row=row, column=col, value=value)
-    if isinstance(value, str) and value.startswith("="):
-        c.data_type = "s"                       # text, never a formula
-
-
-def _append(ws, values) -> None:
-    r = ws.max_row + 1 if ws.max_row > 1 or ws.cell(1, 1).value is not None else 1
-    for i, v in enumerate(values, 1):
-        _cell(ws, r, i, v)
+def _append(ws, values) -> int:
+    """One row through the shared cell writer: never a formula, no control character (C40, C64), and no
+    `ws.max_row` per row, which made a big export slow down with the square of its rows (C41)."""
+    return xlsx_out.append(ws, values)
 
 
 def filters_lines(protocols: dict, f: Filters) -> list[tuple[str, str]]:
@@ -550,8 +545,7 @@ def write_xlsx(path, exp: Export, protocols: dict) -> None:
     _append(ws, ["Kolone „IHC: …”: rezultati imunohistohemije izveštaja i potpisanih dodataka; kolone "
                  "„<šablon>: …”: potpisani dodaci sa biomarkerima. Prazna ćelija: nije odgovoreno."])
     _append(ws, [])
-    head = ws.max_row + 1
-    _append(ws, ["List", "Protokol", "Redova", "Verzije protokola (broj slučajeva)"])
+    head = _append(ws, ["List", "Protokol", "Redova", "Verzije protokola (broj slučajeva)"])
     for c in ws[head]:
         c.font = Font(bold=True)
     for s in exp.sheets:
@@ -559,7 +553,7 @@ def write_xlsx(path, exp: Export, protocols: dict) -> None:
                      ", ".join(f"{v or '?'} ({n})" for v, n in sorted(s.versions.items()))])
     for col, w in (("A", 34), ("B", 60), ("C", 10), ("D", 40)):
         ws.column_dimensions[col].width = w
-    wb.save(path)
+    xlsx_out.save(wb, path)
 
 
 def write_key(path, exp: Export) -> None:
@@ -578,7 +572,7 @@ def write_key(path, exp: Export) -> None:
                  "koristiti samo uz odobrenje etičkog odbora."])
     ws.column_dimensions["A"].width = 16
     ws.column_dimensions["B"].width = 22
-    wb.save(path)
+    xlsx_out.save(wb, path)
 
 
 def record(conn, user, exp: Export, file_name: str = "") -> int:

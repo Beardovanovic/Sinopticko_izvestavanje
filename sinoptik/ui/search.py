@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QButtonGroup, QCheckBox, QComb
                                QWidget)
 
 from .. import search_export as SE
+from .. import xlsx_out
 
 OPS = {"number": [("=", "="), ("≠", "!="), (">", ">"), ("≥", ">="), ("<", "<"), ("≤", "<="), ("odgovoreno", "answered")],
        "category": [("=", "="), ("≠", "!="), ("sadrži", "contains"), ("odgovoreno", "answered")],
@@ -272,9 +273,15 @@ class SearchWindow(QDialog):
         if not path:
             return
         try:
-            (SE.to_xlsx if kind == "xlsx" else SE.to_csv)(path, header, rows)
+            if kind == "xlsx":           # C39: only the number variables become Excel numbers, codes stay text
+                SE.to_xlsx(path, header, rows, numeric=SE.numeric_columns(self.db, self.columns()))
+            else:
+                SE.to_csv(path, header, rows)
         except ImportError:
             QMessageBox.warning(self, "Izvoz", "Za Excel izvoz potreban je paket openpyxl – koristite CSV.")
+            return
+        except Exception as e:  # noqa: BLE001 - C64: a failed export says so, never the general error box
+            QMessageBox.warning(self, "Izvoz", xlsx_out.failure(e))
             return
         self.settings.setValue("export_dir", str(Path(path).parent))
         QMessageBox.information(self, "Izvoz", f"Sačuvano {len(rows)} slučajeva:\n{path}")
