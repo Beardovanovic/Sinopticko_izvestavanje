@@ -323,6 +323,36 @@ class NewerSchemaError(storage.StorageError):
                          " Instalirajte najnoviji BRPIS na ovom računaru.")
 
 
+
+def _learn_wording(conn, protocols, case_id: int) -> bool:
+    """v0.50 learning of wording from a signed text, inside the sign-out transaction (DA2S, fix group 6): in a
+    savepoint of its own, so an error in it is rolled back alone and never stops a signature (the suggestions then
+    simply do not learn from this case). True when it ran."""
+    try:
+        conn.execute("SAVEPOINT wording_learn")
+    except Exception:  # noqa: BLE001 - never block signing
+        return False
+    try:
+        from . import wording
+        wording.learn_case(conn, protocols, case_id)
+        conn.execute("RELEASE SAVEPOINT wording_learn")
+        return True
+    except Exception as e:  # noqa: BLE001 - never block signing
+        try:
+            conn.execute("ROLLBACK TO SAVEPOINT wording_learn")
+            conn.execute("RELEASE SAVEPOINT wording_learn")
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            p = storage.machine_dir() / "sinoptik.log"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            with open(p, "a", encoding="utf-8") as fh:
+                fh.write(f"{datetime.now():%Y-%m-%d %H:%M:%S}  Učenje formulacija preskočeno za slučaj {case_id}: "
+                         f"{type(e).__name__}\n")
+        except Exception:  # noqa: BLE001 - only a log line
+            pass
+        return False
+
 class CaseDB:
     def __init__(self, path: str | Path, protocols: dict | None = None, data_dir: str | Path | None = None,
                  key: bytes | None = None, create: bool = True):
@@ -747,8 +777,7 @@ class CaseDB:
             order_links.resolve(self.conn, case_id, data["case_number"])     # links waiting for this PH number
             self._share_gross(case_id, protocol, answers, uname, now)     # v0.48: ex tempore + regular case
             if status == "final":                  # v0.50: what the signed text teaches the suggestions
-                from . import wording
-                wording.learn_case(self.conn, self.protocols, case_id)
+                _learn_wording(self.conn, self.protocols, case_id)
                 from . import dictation_learn       # v0.51: the signed text labels the case's dictations
                 dictation_learn.on_signed(self.conn, case_id, answers)
                 tx = InTransaction(self.conn)

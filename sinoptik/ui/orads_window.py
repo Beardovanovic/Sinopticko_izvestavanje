@@ -1477,14 +1477,10 @@ class OradsWindow(QMainWindow):
     def closeEvent(self, e):
         mode = lockguard.quiet_mode(self)
         if self.dirty and self.report.get("status") != "final":
-            if mode:
-                if not self._save_for_close():
-                    if mode == lockguard.QUIET_LOCK:      # nothing is thrown away: the window stays, locked
-                        e.ignore()
-                        return
-                    from . import update_ui          # U2: the forced update – kept on this PC, never dropped
-                    update_ui.rescue(self)
-                    self.dirty = False
+            if mode:                        # lock, close or forced update: saved, or kept on this PC (fix group 6)
+                if not lockguard.keep_or_refuse(self, mode, self._save_for_close):
+                    e.ignore()              # kept nowhere: nothing is thrown away, the window stays (locked)
+                    return
             elif not self._confirm_discard():
                 e.ignore()
                 return

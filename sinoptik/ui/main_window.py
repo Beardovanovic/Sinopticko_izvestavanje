@@ -2592,17 +2592,22 @@ class MainWindow(QMainWindow):
         self.settings.setValue("export_dir", str(Path(path).parent))
         self.statusBar().showMessage(f"Sačuvano: {path}", 4000)
 
+    def export_meta(self) -> dict:
+        """What an export of the open case carries: meta(), and for a signed report the text it was signed with, so
+        the exported text is the signed one and is never rendered again with today's settings (C38, SG1)."""
+        meta = self.meta()
+        signed = tv_ui.signed_text(self)
+        if signed:
+            meta["signed_text"] = signed
+        return meta
+
     def export_json(self):
         if self.can("export"):
-            meta = self.meta()
-            signed = tv_ui.signed_text(self)          # C38: a signed report is exported as it was signed
-            if signed:
-                meta["signed_text"] = signed
-            self._export(".json", export.to_json(self.protocol, self.answers, meta))
+            self._export(".json", export.to_json(self.protocol, self.answers, self.export_meta()))
 
     def export_hl7(self):
-        if self.can("export"):
-            self._export(".hl7", export.to_hl7(self.protocol, self.answers, self.meta()))
+        if self.can("export"):                        # SG1: the HL7 message of a signed report = the signed text
+            self._export(".hl7", export.to_hl7(self.protocol, self.answers, self.export_meta()))
 
     def export_naaccr(self):
         from .. import naaccr
@@ -2734,35 +2739,88 @@ class MainWindow(QMainWindow):
         self._lab_refresh(reset=not same_case)
         self._gross_shown(c["case_number"])            # v0.63: the case at the grossing table
 
+    def _register_children(self) -> None:
+        """LK1, LK2 (fix group 6): every window this reporting window opened is registered with it (lockguard), so
+        it locks in place and closes with it. The attributes are the ones the show_… functions keep."""
+        for name in ("_imaging_win", "_gyn_win", "_nuclear_win", "_lab_board", "_scanner_board", "_imaging_board",
+                     "_search_win"):
+            w = getattr(self, name, None)
+            if w is not None and lockguard._alive(w):
+                lockguard.register(w, self)
+        lockguard.adopt(self)
+
+    def _is_program_window(self) -> bool:
+        return lockguard.owner_of(self) is None and not getattr(self, "grossing", False)
+
+    def _save_quietly(self) -> bool:
+        """The open case goes to the database as a draft without a question; True when nothing is left unsaved."""
+        if not (self.dirty and self.status != "final"):
+            return True
+        if not (self.f_case.text().strip() and self.can("edit")):
+            return False
+        was, self._locked = self._locked, False
+        try:
+            return bool(self.save("draft", quiet=True)) and not self.dirty
+        except Exception:  # noqa: BLE001 - the database away: the draft is kept on this PC instead
+            return False
+        finally:
+            self._locked = was
+
+    def _keep_for_close(self, mode: str) -> bool:
+        """A quiet close (lock, a locked owner, forced update): the open case is saved, or else kept on this PC and
+        offered back at the next sign-in (update_ui.keep_report_draft). False only when it could be kept nowhere
+        and this is not a forced restart (then nothing typed is thrown away: the window stays)."""
+        if self._save_quietly():
+            return True
+        if update_ui.keep_report_draft(self, last_resort=mode == lockguard.QUIET_RESTART):
+            return True
+        if mode == lockguard.QUIET_RESTART:
+            self.dirty = False
+            return True
+        return False
+
     def closeEvent(self, e):
-        mode = lockguard.quiet_mode(self)                    # locked or restarting: the children ask nothing (LOCK1)
-        for name in ("_imaging_win", "_gyn_win"):            # an unsaved BI-RADS / O-RADS report of the administrator
-            if not lockguard.close_child(getattr(self, name, None), mode):
-                e.ignore()                                   # its draft could not be saved: it stays (and the lock)
+        mode = lockguard.quiet_mode(self)     # locked, closing with a locked owner, or restarting: nobody is asked
+        self._register_children()
+        if not lockguard.close_owned(self, mode):   # LK1, LK2: every child window first, quietly when there is a mode
+            e.ignore()                              # a child refused (asked and stayed, or its draft kept nowhere)
+            return
+        if mode:
+            if not self._keep_for_close(mode):
+                e.ignore()                          # its own draft could be kept nowhere: it stays (and the lock)
                 return
-        if not self._locked and not self._leave_ok("zatvorite prozor"):
+            self._locked = True                     # no question and no photo duty below: closed for the program
+        elif not self._leave_ok("zatvorite prozor"):
             e.ignore()                           # v0.63: photos to give to cases first
             return
         if self._locked or self._confirm_discard():
+            program = self._is_program_window()
+            if program:
+                lockguard.set_program_state(lockguard.program_state() or lockguard.QUIET_CLOSE)
             try:
-                self._drop_lock()
-            except Exception:  # noqa: BLE001 - network gone: the lock expires by itself
-                pass
-            if self.user is not None and self.backups.active and self.backups.folder and self.backups.needed():
-                try:
-                    self.backups.run("auto")
-                except BackupError:
-                    pass
-            board = getattr(self, "_lab_board", None)
-            if board is not None:                # the administrator's board never outlives the reporting window
-                board.close()
-            self._gross_shown("")                # v0.63: nothing is open at the grossing table any more
-            for f in self._spare_forms:          # finding 5: the forms kept for later cases go with the window
-                f.deleteLater()
-            self._spare_forms = []
+                self._close_cleanup()
+            finally:
+                if program and lockguard.program_state() == lockguard.QUIET_CLOSE:
+                    lockguard.set_program_state(None)       # "closing" lasts while the window closes
             e.accept()
         else:
             e.ignore()
+
+    def _close_cleanup(self) -> None:
+        """What every accepted close does: the edit lock let go, the day's copy, the grossing table cleared."""
+        try:
+            self._drop_lock()
+        except Exception:  # noqa: BLE001 - network gone: the lock expires by itself
+            pass
+        if self.user is not None and self.backups.active and self.backups.folder and self.backups.needed():
+            try:
+                self.backups.run("auto")
+            except BackupError:
+                pass
+        self._gross_shown("")                # v0.63: nothing is open at the grossing table any more
+        for f in self._spare_forms:          # finding 5: the forms kept for later cases go with the window
+            f.deleteLater()
+        self._spare_forms = []
 
     # ------------------------------------------------------------ results of the laboratory in the report (v0.38)
     def report_editable(self) -> bool:
@@ -2890,6 +2948,7 @@ class MainWindow(QMainWindow):
         board = getattr(self, "_lab_board", None)
         if board is None:
             board = self._lab_board = LabWindow(self.db, self.user, standalone=False, parent=self)
+        lockguard.register(board, self)                  # LK2: the board and its windows close with this one
         board.reload(force=True)
         board.show()
         board.raise_()
@@ -2904,6 +2963,7 @@ class MainWindow(QMainWindow):
         if board is None:
             board = self._scanner_board = ScannerBoard(self.db, self.user, standalone=False, parent=self,
                                                        index=self.slide_index)
+        lockguard.register(board, self)
         board.reload()
         board.show()
         board.raise_()
@@ -2917,6 +2977,7 @@ class MainWindow(QMainWindow):
         win = getattr(self, "_imaging_win", None)
         if win is None:
             win = self._imaging_win = ImagingWindow(self.db, self.user, standalone=False, parent=self)
+        lockguard.register(win, self)
         win.refresh_list()
         win.show()
         win.raise_()
@@ -2930,6 +2991,7 @@ class MainWindow(QMainWindow):
         win = getattr(self, "_nuclear_win", None)
         if win is None:
             win = self._nuclear_win = ThyroidWindow(self.db, self.user, standalone=False, parent=self)
+        lockguard.register(win, self)                    # LK1: it locks and closes with the reporting window
         win.refresh_list()
         win.show()
         win.raise_()
@@ -2943,6 +3005,7 @@ class MainWindow(QMainWindow):
         win = getattr(self, "_gyn_win", None)
         if win is None:
             win = self._gyn_win = GynWindow(self.db, self.user, standalone=False, parent=self)
+        lockguard.register(win, self)
         win.refresh_list()
         win.show()
         win.raise_()
@@ -2956,6 +3019,7 @@ class MainWindow(QMainWindow):
         board = getattr(self, "_imaging_board", None)
         if board is None:
             board = self._imaging_board = ImagingBoard(self.db, self.user, parent=self)
+        lockguard.register(board, self)
         board.reload(force=True)
         board.show()
         board.raise_()
@@ -3110,6 +3174,8 @@ class MainWindow(QMainWindow):
         if self._locked or self.user is None:
             return
         self._locked = True
+        self._register_children()
+        lockguard.lock_owned(self)            # LK1, LK2: every child window stays as it is, unusable, until unlocked
         note = ""
         while True:
             d = LoginDialog(self.db.users, self, "Zaključano", locked_user=self.user, note=note)
@@ -3117,6 +3183,7 @@ class MainWindow(QMainWindow):
             self.last_activity = datetime.now()
             if ok:
                 self._locked = False
+                lockguard.unlock_owned(self)
                 live_ui.replay(self)          # L3: what other PCs changed during the lock is shown now
                 return
             if self._close_from_lock():
@@ -3126,16 +3193,9 @@ class MainWindow(QMainWindow):
             note = LOCK_CLOSE_REFUSED
 
     def _close_from_lock(self) -> bool:
-        """„Zatvori program” on the lock screen: the open case is saved as a draft (do not lose work), then the
-        window closes without questions. False when something could not be saved and the window stays."""
-        if self.dirty and self.status != "final" and self.f_case.text().strip() and self.can("edit"):
-            self._locked = False
-            try:
-                saved = self.save("draft", quiet=True)     # never a question here: saved quietly or kept on screen
-            finally:
-                self._locked = True
-            if not saved and self.dirty:
-                return False
+        """„Zatvori program” on the lock screen: every child window and the open case are saved as drafts or kept on
+        this PC (offered back at the next sign-in), then everything closes without questions (closeEvent in the
+        QUIET_LOCK mode). False only when a draft could be kept nowhere and its window stays (LK1, fix group 6)."""
         self.close()
         return not self.isVisible()
 

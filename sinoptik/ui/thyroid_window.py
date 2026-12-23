@@ -1875,19 +1875,21 @@ class ThyroidWindow(QMainWindow):
             self._locked = True
             self.close()
 
+    def _save_for_close(self) -> bool:
+        was, self._locked = self._locked, False      # save() refuses while locked – this is the program's own
+        try:
+            return self.save(quiet=True)
+        finally:
+            self._locked = was
+
     def closeEvent(self, e):
-        watcher = getattr(self, "_update_watcher", None)
+        from . import lockguard
+        mode = lockguard.quiet_mode(self)    # LK1: locked, closed by the locked reporting window, or restarting
         if self.dirty and self.report.get("status") != "final":
-            if watcher is not None and watcher.restarting or self._locked:
-                was, self._locked = self._locked, False      # save() refuses while locked
-                try:
-                    saved = self.save(quiet=True)
-                finally:
-                    self._locked = was
-                if not saved:
-                    from . import update_ui          # U2: the forced update – kept on this PC, never dropped
-                    update_ui.rescue(self)
-                    self.dirty = False
+            if mode:                         # no question to whoever is at the PC; saved, or kept on this PC
+                if not lockguard.keep_or_refuse(self, mode, self._save_for_close):
+                    e.ignore()               # kept nowhere: nothing is thrown away, the window stays (locked)
+                    return
             elif not self._confirm_discard():
                 e.ignore()
                 return

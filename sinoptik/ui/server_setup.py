@@ -241,6 +241,10 @@ class ImportDialog(QDialog):
                                 f"Uvesti {len(self.plan.new)} novih slučajeva u bazu odeljenja?\n"
                                 "Baza odeljenja se prvo čuva kao rezervna kopija.") != QMessageBox.Yes:
             return
+        from .auth_dialogs import confirm_admin       # SD2 (fix group 6): it writes into the shared database
+        if not confirm_admin(self, self.db.users, self.user,
+                             f"Uvoz {len(self.plan.new)} slučajeva iz lokalne baze u bazu odeljenja."):
+            return
         self.b_import.setEnabled(False)
         try:
             res = dbmerge.run(self.db, self.src, self.user, self.backups, progress=self._progress)
@@ -391,8 +395,8 @@ class ServerSetupDialog(QDialog):
         if self.db.key is None:
             QMessageBox.information(self, "Kod za oporavak", "Baza nije šifrovana – kod postoji tek posle šifrovanja.")
             return
-        from .auth_dialogs import confirm_password
-        if not confirm_password(self, self.db.users, self.user, "Štampa koda za oporavak ključa."):
+        from .auth_dialogs import confirm_admin       # PW1: the Administrator's form, as every database action
+        if not confirm_admin(self, self.db.users, self.user, "Štampa koda za oporavak ključa."):
             return
         print_code(self, storage.recovery_code(self.db.key))
         if QMessageBox.question(self, "Kod za oporavak",

@@ -338,6 +338,14 @@ def test_import_window_dry_run_then_import(qapp, dbs, tmp_path, monkeypatch):
         monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.Yes)
         shown = []
         monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: shown.append(a[2]))
+        from sinoptik.ui import auth_dialogs
+        asked = []                                     # SD2: the Administrator's password first, as restore asks
+        monkeypatch.setattr(auth_dialogs, "confirm_admin", lambda parent, users, user, purpose: asked.append(
+            (user.username, purpose)) or False)
+        w._import()                                    # the password was not given: nothing is written
+        assert asked == [("admin", "Uvoz 1 slučajeva iz lokalne baze u bazu odeljenja.")] and w.result is None
+        assert not shared.conn.execute("SELECT 1 FROM cases WHERE case_number='150/26'").fetchone()
+        monkeypatch.setattr(auth_dialogs, "confirm_admin", lambda *a, **k: True)
         w._import()
         assert w.result.imported == 1 and "Uvezeno slučajeva: 1" in shown[0]
         assert shared.conn.execute("SELECT 1 FROM cases WHERE case_number='150/26'").fetchone()

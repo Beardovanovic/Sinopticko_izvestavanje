@@ -2578,6 +2578,7 @@ class LabWindow(QMainWindow):
             win.setAttribute(Qt.WA_DeleteOnClose)
             win.destroyed.connect(lambda *_: setattr(self, "_external_win", None))
             self._external_win = win
+        lockguard.register(win, self)                # LK2: it locks and closes with the board (and its owner)
         win.show()
         win.raise_()
         win.activateWindow()
@@ -2675,8 +2676,15 @@ class LabWindow(QMainWindow):
             self.statusBar().showMessage("Lozinka je promenjena.", 4000)
 
     def closeEvent(self, e):
-        win = getattr(self, "_gross_win", None)
-        if win is not None and not win.close():      # unsaved Makroskopski opis: the technician decided to stay
+        # LK2 (fix group 6): „Makroskopija”, „Spoljašnji materijal” and whatever else the board opened close with it;
+        # quietly, drafts kept, when the board is locked or its owner (the reporting window) locks, closes or
+        # restarts; otherwise with their own questions, and a window that stays keeps the board open too
+        mode = lockguard.quiet_mode(self)
+        for name in ("_gross_win", "_external_win"):
+            w = getattr(self, name, None)
+            if w is not None and lockguard._alive(w):
+                lockguard.register(w, self)
+        if not lockguard.close_owned(self, mode):    # unsaved Makroskopski opis: the technician decided to stay
             e.ignore()
             return
         if win is not None and lockguard._alive(win):

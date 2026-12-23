@@ -123,6 +123,8 @@ def test_a_child_that_cannot_save_keeps_the_lock_up_until_the_password(db, qapp,
     u = _users(db)
     win, child, lock = _imaging(db, u["rad"], monkeypatch, [0, 0, 1])
     monkeypatch.setattr(child, "save", lambda quiet=False: False)          # e.g. the database is away
+    from sinoptik.ui import update_ui
+    monkeypatch.setattr(update_ui, "_DRAFT_DIR", None)   # fix group 6: and it cannot be kept on this PC either
     win.lock()
     assert lock.shown == 3                            # „Zatvori program” twice: the lock came back each time
     assert lock.notes[1] and lock.notes[2] and "nije zatvoren" in lock.notes[1]
@@ -155,6 +157,8 @@ def test_reporting_window_lock_with_an_unsaved_bi_rads_child(db, qapp, quiet, mo
     child._changed()
     saves = []
     monkeypatch.setattr(child, "save", lambda quiet=False: saves.append(quiet) and False)   # cannot be saved
+    from sinoptik.ui import update_ui
+    monkeypatch.setattr(update_ui, "_DRAFT_DIR", None)   # fix group 6: nor kept on this PC (no drafts folder)
     win.lock()
     assert lock.shown == 2 and lock.notes[1]          # „Zatvori program” refused: the lock came back
     assert win.isVisible() and child.isVisible() and not win._locked and child.dirty

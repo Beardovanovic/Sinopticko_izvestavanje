@@ -1726,14 +1726,10 @@ class LiradsWindow(QMainWindow):
         from . import lockguard
         mode = lockguard.quiet_mode(self)          # its imaging window locks or restarts: no questions (LOCK1)
         if self.dirty and self.report.get("status") != "final":
-            if mode:
-                if not self.save(quiet=True):
-                    if mode == lockguard.QUIET_LOCK:   # the draft could not be saved: it stays, so does the lock
-                        e.ignore()
-                        return
-                    from . import update_ui        # U2: the forced update – kept on this PC, never dropped
-                    update_ui.rescue(self)
-                    self.dirty = False
+            if mode:                        # lock, close or forced update: saved, or kept on this PC (fix group 6)
+                if not lockguard.keep_or_refuse(self, mode, lambda: self.save(quiet=True)):
+                    e.ignore()              # kept nowhere: nothing is thrown away, the window stays (locked)
+                    return
             elif not self._confirm_discard():
                 e.ignore()
                 return

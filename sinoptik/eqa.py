@@ -451,13 +451,25 @@ def _round_values(conn, fields: dict, old: dict | None) -> dict:
     return v
 
 
-def save_round(conn, user, round_id: int | None = None, **fields) -> int:
+_STAMP = (*ROUND_FIELDS, "status", "updated_by", "updated_at")
+
+
+def _conflict(old: dict) -> EqaError:
+    return EqaError(f"Kolo je u međuvremenu izmenio {old.get('updated_by') or 'drugi korisnik'} "
+                    f"({(old.get('updated_at') or '').replace('T', ' ')}) – vaše izmene nisu sačuvane. Zatvorite ga i "
+                    "otvorite ponovo.")
+
+
+def save_round(conn, user, round_id: int | None = None, opened: dict | None = None, **fields) -> int:
     """Adds a round (round_id None) or changes one; returns its id. Every change of a TRACKED field writes a row of
-    eqa_history. A closed round must be reopened first."""
+    eqa_history. A closed round must be reopened first. opened: the round as the user opened it (get_round); a
+    change saved on another PC since then is refused with a message, never overwritten silently (C42S)."""
     _need_manage(conn, user)
     old = get_round(conn, round_id) if round_id else None
     if round_id and old is None:
         raise EqaError("Kolo više ne postoji (obrisano na drugom računaru).")
+    if old is not None and opened is not None and any(old.get(k) != opened.get(k) for k in _STAMP):
+        raise _conflict(old)
     if old and old["status"] == "zatvoreno":
         raise EqaError("Kolo je zatvoreno – za izmenu ga prvo ponovo otvorite.")
     v = _round_values(conn, fields, old)
@@ -477,8 +489,12 @@ def save_round(conn, user, round_id: int | None = None, **fields) -> int:
         changed = [k for k in ROUND_FIELDS if (old.get(k) or None) != (v[k] or None)]
         if not changed and status == old["status"]:
             return round_id
-        conn.execute(f"UPDATE eqa_rounds SET {', '.join(f'{k}=?' for k in ROUND_FIELDS)}, status=?, updated_by=?, "
-                     "updated_at=? WHERE id=?", (*(v[k] for k in ROUND_FIELDS), status, username, _now(), round_id))
+        cur = conn.execute(f"UPDATE eqa_rounds SET {', '.join(f'{k}=?' for k in ROUND_FIELDS)}, status=?, "
+                           "updated_by=?, updated_at=? WHERE id=? AND updated_at IS ? AND updated_by IS ?",
+                           (*(v[k] for k in ROUND_FIELDS), status, username, _now(), round_id,
+                            old.get("updated_at"), old.get("updated_by")))
+        if cur.rowcount != 1:                         # saved on another PC between the read and this write
+            raise _conflict(get_round(conn, round_id) or old)
         for k in changed:
             if k in TRACKED:
                 _log(conn, round_id, user, k, old.get(k), v[k])

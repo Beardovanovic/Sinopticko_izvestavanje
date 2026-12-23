@@ -421,7 +421,8 @@ class RoundDialog(QDialog):
 
     # ------------------------------------------------------------ actions
     def save(self) -> bool:
-        ok, rid = guarded(self, E.ONE, E.save_round, self.db.conn, self.user, self.round_id, **self._texts())
+        ok, rid = guarded(self, E.ONE, E.save_round, self.db.conn, self.user, self.round_id,
+                          opened=self.r if self.round_id else None, **self._texts())   # C42S: as it was opened
         if not ok:
             return False
         self.round_id, self.changed = rid, True

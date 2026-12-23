@@ -384,7 +384,8 @@ class ItemDialog(QDialog):
     def save(self) -> bool:
         vals = self._values()
         active = vals.pop("active")
-        ok, new_id = guarded(self, C.ONE, C.save_item, self.db.conn, self.user, self.item_id, active=active, **vals)
+        ok, new_id = guarded(self, C.ONE, C.save_item, self.db.conn, self.user, self.item_id, active=active,
+                             opened=self.it if self.item_id else None, **vals)      # C42S: as it was opened
         if not ok:
             return False
         self.item_id = new_id

@@ -457,12 +457,31 @@ def _unique(conn, name: str, but: int | None = None) -> None:
             raise ChemError(f"Hemikalija „{name}” već postoji u registru.")
 
 
-def save_item(conn, user, item_id: int | None = None, active: bool | None = None, **fields) -> int:
-    """Adds a chemical (item_id None; in use at once) or changes one; every changed field writes chem_item_log."""
+_STAMP = (*ITEM_FIELDS, "active", "updated_by", "updated_at")
+
+
+def _changed_since(old: dict, opened: dict | None) -> bool:
+    """C42S (fix group 6): the row is no longer as the user opened it (another PC saved it in between)."""
+    return opened is not None and any(old.get(k) != opened.get(k) for k in _STAMP)
+
+
+def _conflict(old: dict) -> ChemError:
+    return ChemError(f"Hemikaliju je u međuvremenu izmenio {old.get('updated_by') or 'drugi korisnik'} "
+                     f"({(old.get('updated_at') or '').replace('T', ' ')}) – vaše izmene nisu sačuvane. Zatvorite je i "
+                     "otvorite ponovo.")
+
+
+def save_item(conn, user, item_id: int | None = None, active: bool | None = None, opened: dict | None = None,
+              **fields) -> int:
+    """Adds a chemical (item_id None; in use at once) or changes one; every changed field writes chem_item_log.
+    opened: the row as the user opened it (item()); a change saved on another PC since then is refused with a
+    message, never overwritten silently (C42S)."""
     _need_manage(conn, user)
     old = item(conn, item_id) if item_id else None
     if item_id and old is None:
         raise ChemError("Hemikalija više ne postoji.")
+    if old is not None and _changed_since(old, opened):
+        raise _conflict(old)
     v = _item_values(fields, old)
     _unique(conn, v["name"], but=item_id)
     username, _ = _uname(user)
@@ -479,8 +498,12 @@ def save_item(conn, user, item_id: int | None = None, active: bool | None = None
         new_active = old["active"] if active is None else int(bool(active))
         if not changed and new_active == old["active"]:
             return item_id
-        conn.execute(f"UPDATE chem_items SET {', '.join(f'{k}=?' for k in ITEM_FIELDS)}, active=?, updated_by=?, "
-                     "updated_at=? WHERE id=?", (*(v[k] for k in ITEM_FIELDS), new_active, username, _now(), item_id))
+        cur = conn.execute(f"UPDATE chem_items SET {', '.join(f'{k}=?' for k in ITEM_FIELDS)}, active=?, "
+                           "updated_by=?, updated_at=? WHERE id=? AND updated_at IS ? AND updated_by IS ?",
+                           (*(v[k] for k in ITEM_FIELDS), new_active, username, _now(), item_id,
+                            old.get("updated_at"), old.get("updated_by")))
+        if cur.rowcount != 1:                         # saved on another PC between the read and this write
+            raise _conflict(item(conn, item_id) or old)
         for k in changed:
             _log(conn, item_id, user, k, old.get(k), v[k])
         if new_active != old["active"]:

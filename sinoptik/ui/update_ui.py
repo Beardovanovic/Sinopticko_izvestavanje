@@ -21,7 +21,7 @@ import os
 import subprocess
 import sys
 import threading
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QSettings, Qt, QTimer
@@ -33,7 +33,7 @@ from .. import __version__, storage, update
 from . import theme
 
 DRAFT_FILE = "nacrt_pre_azuriranja.json"
-DRAFT_DAYS = 7
+DRAFT_DAYS = 7          # UR1b: a kept draft never expires; one older than this is offered back with a note of its age
 CHECK_MS = 15_000
 COUNTDOWN_S = 60
 # modal windows that hold no typed input: closed before the restart (the lock screen: the case under it is drafted)
@@ -268,15 +268,40 @@ def keep_drafts(ddir: Path, windows: list | None = None) -> int:
     return len(drafts)
 
 
-def load_drafts(ddir: Path) -> list[dict]:
-    p = Path(ddir) / DRAFT_FILE
+def _read_drafts(p: Path) -> list[dict]:
     try:
-        data = json.loads(p.read_text(encoding="utf-8"))
-        drafts = [d for d in data.get("drafts", []) if isinstance(d, dict)]
+        data = json.loads(Path(p).read_text(encoding="utf-8"))
+        return [d for d in data.get("drafts", []) if isinstance(d, dict)]
     except (OSError, ValueError, AttributeError):
         return []
-    limit = datetime.now() - timedelta(days=DRAFT_DAYS)
-    return [d for d in drafts if _date(d.get("saved")) >= limit]
+
+
+def fallback_file() -> Path:
+    """The last place a draft goes at a forced restart when neither the database nor the drafts folder takes it
+    (fix group 6): a file in the user's temporary folder; the next start reads it with the others and empties it."""
+    import tempfile
+    return Path(tempfile.gettempdir()) / "BRPIS" / DRAFT_FILE
+
+
+def load_drafts(ddir: Path) -> list[dict]:
+    """All kept drafts of this PC: the drafts file and the last-resort file of a forced restart. None expires
+    (UR1b, fix group 6): an old one is offered back with a note of its age (draft_age_note)."""
+    drafts = _read_drafts(Path(ddir) / DRAFT_FILE)
+    for d in _read_drafts(fallback_file()):
+        if d not in drafts:
+            drafts.append(d)
+    return drafts
+
+
+def draft_age_note(d: dict) -> str:
+    """„ Nacrt je star N dana.” for a draft kept longer than DRAFT_DAYS, else ""."""
+    saved = _date(d.get("saved"))
+    if saved == datetime.min:
+        return ""
+    days = (datetime.now() - saved).days
+    if days < DRAFT_DAYS:
+        return ""
+    return f" Nacrt je sačuvan pre {days} dana ({saved:%d.%m.%Y.}) – proverite da li je još potreban."
 
 
 def _date(s) -> datetime:
@@ -290,9 +315,14 @@ def _store_drafts(ddir: Path, drafts: list[dict]) -> None:
     p = Path(ddir) / DRAFT_FILE
     try:
         if drafts:
+            p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(json.dumps({"drafts": drafts}, ensure_ascii=False, default=str), encoding="utf-8")
         else:
             p.unlink(missing_ok=True)
+    except OSError:
+        return                                           # the last-resort file stays until it can be moved
+    try:
+        fallback_file().unlink(missing_ok=True)          # its drafts are in the list just written (load_drafts)
     except OSError:
         pass
 
@@ -313,14 +343,24 @@ def set_draft_dir(ddir: Path | None) -> None:
     _DRAFT_DIR = Path(ddir) if ddir else None
 
 
-def rescue(win, kind: str | None = None, ddir: Path | None = None) -> bool:
+def _write_draft_file(p: Path, entry: dict, same) -> None:
+    drafts = [d for d in _read_drafts(p) if not same(d)]
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"drafts": drafts + [entry]}, ensure_ascii=False, default=str), encoding="utf-8")
+    os.replace(tmp, p)
+
+
+def rescue(win, kind: str | None = None, ddir: Path | None = None, last_resort: bool = False) -> bool:
     """The window's unsaved report could not be saved quietly: it is kept in the drafts file of this PC and offered
-    back after the next sign-in of the same user. True when it was written (the window may then close)."""
+    back after the next sign-in of the same user. True when it was written (the window may then close).
+    last_resort (a forced restart, fix group 6): when the drafts folder is unknown or cannot be written, the draft
+    goes to the user's temporary folder (fallback_file), which the next start reads too."""
     kind = kind or getattr(win, "RESCUE_KIND", None)
     watcher = getattr(win, "_update_watcher", None)
     ddir = ddir or _DRAFT_DIR or getattr(watcher, "ddir", None)
-    if kind not in RESCUE_KINDS or ddir is None:
-        _log(f"Nacrt ({kind}) nije sačuvan lokalno: nema foldera za nacrte")
+    if kind not in RESCUE_KINDS:
+        _log(f"Nacrt ({kind}) nije sačuvan lokalno: nepoznata vrsta prozora")
         return False
     try:
         report = win.collect()
@@ -331,24 +371,61 @@ def rescue(win, kind: str | None = None, ddir: Path | None = None) -> bool:
              "saved": datetime.now().isoformat(timespec="seconds"), "version": __version__,
              "report": json.loads(json.dumps(dict(report or {}), ensure_ascii=False, default=str))}
     rid = entry["report"].get("id")
-    drafts = [d for d in load_drafts(ddir)
-              if not (d.get("kind") == kind and d.get("user") == entry["user"] and rid is not None
-                      and (d.get("report") or {}).get("id") == rid)]
-    try:
-        p = Path(ddir) / DRAFT_FILE
-        p.parent.mkdir(parents=True, exist_ok=True)
-        tmp = p.with_suffix(".tmp")
-        tmp.write_text(json.dumps({"drafts": drafts + [entry]}, ensure_ascii=False, default=str), encoding="utf-8")
-        os.replace(tmp, p)
-    except OSError as e:
-        _log(f"Nacrt ({kind}) nije sačuvan lokalno: {e}")
-        return False
-    _log(f"Nacrt ({kind}) nije mogao u bazu; sačuvan na ovom računaru do sledeće prijave")
-    return True
+
+    def same(d):
+        return (d.get("kind") == kind and d.get("user") == entry["user"] and rid is not None
+                and (d.get("report") or {}).get("id") == rid)
+    why = "nema foldera za nacrte"
+    if ddir is not None:
+        try:
+            _write_draft_file(Path(ddir) / DRAFT_FILE, entry, same)
+            _log(f"Nacrt ({kind}) nije mogao u bazu; sačuvan na ovom računaru do sledeće prijave")
+            return True
+        except OSError as e:
+            why = str(e)
+    if last_resort:
+        try:
+            _write_draft_file(fallback_file(), entry, same)
+            _log(f"Nacrt ({kind}) nije mogao u bazu ni u folder nacrta ({why}); sačuvan u privremenom folderu "
+                 f"{fallback_file()} do sledeće prijave")
+            return True
+        except OSError as e:
+            why = f"{why}; privremeni folder: {e}"
+    _log(f"Nacrt ({kind}) nije sačuvan lokalno: {why}")
+    return False
+
+
+def keep_report_draft(win, last_resort: bool = False) -> bool:
+    """A reporting window (or the technician's Makroskopija) closes quietly and its open case could not be saved:
+    the case goes into the drafts file as at a forced update and comes back at the next sign-in (fix group 6)."""
+    d = window_draft(win)
+    if d is None:
+        return True
+    ddir = _DRAFT_DIR or getattr(getattr(win, "_update_watcher", None), "ddir", None)
+    places = ([Path(ddir) / DRAFT_FILE] if ddir is not None else []) + ([fallback_file()] if last_resort else [])
+    for p in places:
+        try:
+            _write_draft_file(p, d, lambda x: (x.get("kind") == d["kind"] and x.get("user") == d["user"]
+                                               and x.get("case_id") == d.get("case_id")))
+            _log(f"Nacrt slučaja {d.get('case_number') or 'bez broja'} sačuvan na ovom računaru do sledeće prijave")
+            win.dirty = False
+            return True
+        except OSError as e:
+            _log(f"Nacrt slučaja nije sačuvan u {p}: {e}")
+    return False
+
+
+# UR1b: the Administrator's reporting window opens the window a kept draft belongs to (its method, the attribute)
+_ADMIN_OPENS = {"imaging": ("show_imaging", "_imaging_win"), "gyn": ("show_gynecology", "_gyn_win"),
+                "thyroid": ("show_nuclear", "_nuclear_win"), "orads": ("show_imaging", "_imaging_win"),
+                "lirads": ("show_imaging", "_imaging_win")}
 
 
 def _rescue_target(win, kind: str):
-    """The window that takes back a draft of this kind: the window itself, or the LI-RADS / O-RADS window it opens."""
+    """The window that takes back a draft of this kind: the window itself, the LI-RADS / O-RADS window it opens, or,
+    for an Administrator whose program is the reporting window, the child window it opens (UR1b)."""
+    if win is None:
+        return None
     if getattr(win, "RESCUE_KIND", None) == kind:
         return win
     if kind == "lirads" and hasattr(win, "open_lirads"):
@@ -356,6 +433,13 @@ def _rescue_target(win, kind: str):
     if kind == "orads" and hasattr(win, "show_orads"):
         win.show_orads()
         return getattr(win, "_orads_win", None)
+    opens = _ADMIN_OPENS.get(kind)
+    if opens is not None and hasattr(win, opens[0]) and not hasattr(win, "RESCUE_KIND"):
+        getattr(win, opens[0])()                         # does nothing when the account may not open it
+        child = getattr(win, opens[1], None)
+        if child is None or not child.isVisible():
+            return None
+        return child if getattr(child, "RESCUE_KIND", None) == kind else _rescue_target(child, kind)
     return None
 
 
@@ -370,7 +454,7 @@ def restore_rescued(win, d: dict) -> str | None:
     what = RESCUE_TITLES.get(d.get("kind"), "nalaz")
     pid = report.get("patient_id") or "bez ID pacijenta"
     return (f"Vraćen je nesačuvan {what} ({pid}) koji se pri zatvaranju nije mogao sačuvati u bazu. "
-            "Proverite ga i sačuvajte.")
+            f"Proverite ga i sačuvajte.{draft_age_note(d)}")
 
 
 def restore_into(win, d: dict) -> str:
@@ -402,7 +486,8 @@ def restore_into(win, d: dict) -> str:
     win.dirty = True
     win._update_title()
     number = d.get("case_number") or "novi slučaj"
-    return f"Vraćen je nesačuvan rad iz pre ažuriranja ({number}). Proverite ga i sačuvajte.{note}"
+    return (f"Vraćen je nesačuvan rad iz pre ažuriranja ({number}). Proverite ga i sačuvajte.{note}"
+            f"{draft_age_note(d)}")
 
 
 def restore_drafts(win, ddir: Path) -> list[str]:
@@ -740,6 +825,8 @@ class UpdateWatcher(QObject):
     def restart(self, spawn=restart_program) -> bool:
         """Drafts, a new start through the starter, then this program ends (no window may ask questions)."""
         self.restarting = True
+        from . import lockguard                   # UR1: every window of the program closes quietly from now on
+        lockguard.set_program_state(lockguard.QUIET_RESTART)
         self.stop_ahead()
         self._state(f"ponovo se pokreće za verziju {self.notice.version}" if self.notice and self.notice.version
                     else "ponovo se pokreće")
@@ -750,11 +837,13 @@ class UpdateWatcher(QObject):
                 _log(f"Ažuriranje: sačuvano {n} nacrta pre ponovnog pokretanja")
         except OSError as e:
             self.restarting = False
+            lockguard.set_program_state(None)
             QMessageBox.warning(self.window, "Ažuriranje", f"Nacrt nije sačuvan ({e}); sačuvajte slučaj ručno.")
             return False
         app.setQuitOnLastWindowClosed(False)
         if not spawn():
             self.restarting = False
+            lockguard.set_program_state(None)
             app.setQuitOnLastWindowClosed(True)
             return False
         _close_harmless_modals()
@@ -762,11 +851,23 @@ class UpdateWatcher(QObject):
         return True
 
     def _finish(self):
+        """UR1: the new program was started – this one ends whatever its windows say. The program's own window closes
+        first (it closes the windows it owns, quietly, drafts kept), then every other window; a window that still
+        refuses is hidden. The old program never stays open after the new one was started."""
+        from . import lockguard
+        lockguard.set_program_state(lockguard.QUIET_RESTART)
         if self.forced_dialog is not None:
             self.forced_dialog.timer.stop()
             self.forced_dialog.hide()
-        QApplication.closeAllWindows()
+        for w in [self.window] + list(QApplication.topLevelWidgets()):
+            try:
+                if not lockguard.close_child(w, lockguard.QUIET_RESTART):
+                    _log(f"Ažuriranje: prozor „{w.windowTitle()}” se nije zatvorio; program se ipak završava")
+                    w.hide()
+            except RuntimeError:
+                pass
         QApplication.instance().quit()
+        lockguard.set_program_state(None)         # every window is closed; the event loop ends at the next return
 
 
 def after_start(win, db, user, cfg, ddir: Path) -> UpdateWatcher:
