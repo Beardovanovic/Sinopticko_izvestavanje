@@ -67,7 +67,8 @@ prijavu problema.
 
 ## 3. Administrator: računar sa bazom
 
-1. Raspakovati BRPIS (npr. `C:\Sinoptik`) i pokrenuti `Sinoptik.exe`.
+1. Kao administrator raspakovati BRPIS u **`C:\Program Files\BRPIS`** (ne na Radnu površinu, u Preuzimanja ni u
+   novi folder direktno na `C:\` – vidi 3b) i pokrenuti `Sinoptik.exe`.
 2. Prvo pokretanje → „Nova baza samo na ovom računaru” → napraviti nalog administratora.
    *Ako već postoji baza iz probnog rada* (npr. starija verzija programa na računaru patologa): zatvoriti stari
    program, kopirati njegovu `sinoptik.db` (`%APPDATA%\IOV\Sinoptik\`) na računar sa bazom, u
@@ -87,7 +88,8 @@ prijavu problema.
 6. **Podešavanja → Rezervne kopije… →** folder `E:\SinoptikKopije` (podešava se na ovom računaru).
 7. Desni klik na `server_task.bat` (pored `Sinoptik.exe`) → *Run as administrator*. Pravi Windows zadatak
    „Sinoptik\Rezervna kopija” (svaki dan u 02:00, i kada niko nije prijavljen) i odmah probnu kopiju.
-   Rezultat svake kopije: `C:\ProgramData\Sinoptik\sinoptik.log`.
+   Rezultat svake kopije: `C:\ProgramData\Sinoptik\sinoptik.log`. Od v0.155 skripta prvo proverava dozvole
+   foldera programa i **odbija** da napravi zadatak ako obični korisnici mogu da ga menjaju (vidi 3b).
 8. **Podešavanja → Korisnici…**: dodati korisnike i nivo naloga (patolog ili lekar na specijalizaciji;
    administrator za onoga ko vodi program). Patolog i lekar na specijalizaciji vide samo svoje slučajeve, a u
    kartici „Pacijent” i potpisane ranije nalaze kolega za istog pacijenta (samo čitanje); tabela prava je u
@@ -137,6 +139,42 @@ za taj korak.
 **Nadogradnje baze (pravilo za razvoj):** promene šeme su samo dodavanje (nove tabele, nove kolone sa podrazumevanom
 vrednošću), bez brisanja i preimenovanja. Računar koji još radi staru verziju dok drugi nadograđuje bazu i dalje piše u
 nju do prinudnog restarta (v0.54), pa stara verzija mora da radi i sa novom šemom.
+
+## 3b. Folder programa i nadogradnje (v0.155)
+
+Noćni zadaci (rezervna kopija u 02:00 na računaru sa bazom, obuka diktata u 22:00 i obuka provere organa u 23:30 na
+jačem računaru) rade kao **SYSTEM**, sa punim pravima nad računarom, i pokreću program iz njegovog foldera. Ko može da
+izmeni datoteku u tom folderu, može da preuzme računar. Zato:
+
+- **Folder programa na računaru sa bazom i na jačem računaru menjaju samo administratori i SYSTEM.** Preporuka:
+  `C:\Program Files\BRPIS` (raspakuje administrator; Windows tom folderu sam daje prava samo za čitanje običnim
+  korisnicima). Nije dozvoljeno: Radna površina, Preuzimanja ili drugi folder u `C:\Users\…` (menja ga taj korisnik),
+  mrežni folder, niti novi folder direktno na `C:\` (npr. `C:\BRPIS`), jer Windows tu svim prijavljenim korisnicima
+  daje pravo izmene – osim ako IT ukloni pravo *Izmena/Pisanje* za *Users* i *Authenticated Users*.
+- `server_task.bat`, `Zakazi obuku diktata.bat` i `Zakazi obuku provere organa.bat` pre pravljenja zadatka čitaju
+  dozvole foldera (`python\python.exe -m sinoptik.netcheck --dozvole <folder>`) i **odbijaju** sa porukom na srpskom
+  ako obični korisnici mogu da menjaju folder, njegove datoteke (`main.py`, `python\`, `sinoptik\`, `verzije\`) ili
+  da ga zamene (pravo brisanja u nadređenom folderu). Upozorenje (zadatak se ipak pravi): pravo izmene ima jedan
+  imenovani nalog koji nije administrator – proveriti da li je to potrebno.
+- **Provera i dijagnostika** (--provera) ima red „Dozvole foldera programa”: greška na računaru sa bazom, upozorenje
+  na ostalim računarima. Noćna kopija upisuje `UPOZORENJE` u `sinoptik.log` ako folder nije zaštićen.
+- **Nadogradnje na zaštićenim računarima:** obični korisnik tu ne može da instalira novu verziju. Novu verziju
+  instalira noćni zadatak (02:00) ili administrator kada pokrene BRPIS; ostali korisnici do tada rade u trenutnoj
+  verziji (bez prinudnog restarta, uz poruku). Na računaru bez noćnog zadatka folder programa može ostati gde jeste.
+- **Samo objave koje je zabeležio Administrator:** od v0.155 računar instalira samo verziju čija je kontrolna suma
+  (SHA-256) upisana u bazu slučajeva pri objavi („Objavi verziju…” i „Vrati prethodnu verziju”, uz lozinku
+  administratora). Zip i `objava.json` u folderu `azuriranje\` više nisu dovoljni: ko ih zameni bez zapisa u bazi, ne
+  dobija ništa (red u `sinoptik.log`). Objavljivati samo iz BRPIS 0.155 ili novijeg; objava iz starije verzije nema
+  zapis, pa je noviji računari ne instaliraju (prozor „Objavi verziju…” to prikazuje kao „PAŽNJA”) – objaviti je
+  ponovo. Pun efekat ima tek kada je i **osnovni folder programa** (onaj koji je raspakovan, sa `Sinoptik.exe`) iz
+  v0.155 ili novije: starija osnovna verzija jutarnju instalaciju radi po starom. Zato v0.155 jednom ručno raspakovati
+  preko starog foldera (prenos: `modeli\`, `sinoptik.ini`, `diktiranje_recnik.txt`) na računaru sa bazom i jačem
+  računaru, a preporučljivo i na ostalim.
+- **Preuzimanja modela i alata** (`Preuzmi model …bat`, `Pripremi racunar za obuku diktata.bat`) preuzimaju samo
+  javne alate i modele, svaki u tačno određenoj verziji (revizija na Hugging Face-u, izdanje llama.cpp, verzija
+  paketa) i proveravaju SHA-256 svake datoteke posle preuzimanja; ako se ne slaže, datoteka se briše i preuzimanje
+  staje sa porukom. Pored modela ostaje `IZVOR.txt` (izvor i revizija). Nikakvi podaci o pacijentima ne idu napolje,
+  a program za rad i dalje ne treba internet.
 
 ## 4. Radne stanice
 

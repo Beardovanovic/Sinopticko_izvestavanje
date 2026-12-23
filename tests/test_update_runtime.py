@@ -61,6 +61,14 @@ def _no_ini(monkeypatch):
     monkeypatch.setattr(storage, "ini_value", lambda section, key: None)
 
 
+@pytest.fixture(autouse=True)
+def _recorded(monkeypatch):
+    """C29 (v0.155) has its own tests in test_update_trust.py; here every publication counts as recorded by the
+    Administrator."""
+    monkeypatch.setattr(update, "default_verifier", lambda cfg: (lambda m: None))
+    monkeypatch.setattr(update, "release_problem", lambda conn, m: None)
+
+
 @pytest.fixture
 def pc(tmp_path):
     root = make_tree(tmp_path / "Desktop" / "Sinoptik", "0.54.0")
@@ -402,7 +410,7 @@ def test_the_watcher_installs_ahead_once_per_version_and_never_while_forced(pc, 
     watcher = update_ui.UpdateWatcher(win, None, pc["cfg"], pc["tmp"], start=False)
     runs = []
 
-    def fake_run(folder, running, schema, m=None, cancel=None, log=None):
+    def fake_run(folder, running, schema, m=None, cancel=None, log=None, verify=None):
         runs.append((folder, running, m.version if m else None, cancel()))
 
     monkeypatch.setattr(update_ui.update, "install_ahead", fake_run)

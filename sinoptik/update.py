@@ -49,6 +49,16 @@ version looks exactly like a complete folder. Cleanup removes a runtime only whe
 
 A running version also installs a newly published (not forced) version ahead, in the background at low priority,
 so the next start only switches (install_ahead; sinoptik/ui/update_ui.py starts it).
+
+Trust (C29 of the code review of v0.152.1): the check sum in objava.json only shows that a copy is whole – whoever
+can write the update folder could replace the zip and its sum together. So publishing also writes a record into
+the shared database (table update_releases: sha256, version, step back or not, who, which PC, when), after the
+Administrator's password was asked and the zip was copied, and before objava.json is replaced. A PC installs or
+switches to a published version only when the database holds a record of that sha256 with that version; a step
+back (back = true) must moreover be the newest record. Someone who can only write the update folder therefore
+publishes nothing, also no downgrade. No internet and no outside signing service are involved. The check is made
+by the code that installs: the starter in the program folder of the PC (a base folder of v0.155.0 or newer) and a
+running v0.155.0 or newer (install ahead, the 15 s check).
 """
 from __future__ import annotations
 
@@ -81,7 +91,9 @@ RUNTIME_DIR = "_runtime"                       # verzije\\_runtime\\<key>\\ – 
 RUNTIME_TOPS = ("python", "tesseract")
 RUNTIME_MARK = ".runtime_ok"
 CHUNK = 1 << 20
-LOCK_STALE_S = 15 * 60
+LOCK_STALE_S = 15 * 60                         # a lock not refreshed for this long is left over (other PC, old format)
+LOCK_ALIVE_MAX_S = 3 * 60 * 60                 # C30: a live installer on this PC counts up to this age
+LOCK_TOUCH_S = 30                              # the installer refreshes its lock this often
 NO_HOP = "SINOPTIK_POKRENUTA_VERZIJA"          # set for a program the starter started: it does not start another
 ZIP_NAME = "Sinoptik-{v}-portable-win64.zip"
 ZIP_FOLDER = "BRPIS/"       # folder inside the zip (Sinoptik/ in older zips); found by content, so any name works
@@ -438,10 +450,16 @@ def _prune_published(folder: Path, keep: set[str]) -> None:
                 pass
 
 
+Record = Callable[[Release, bool], None]          # (release, back): writes the Administrator's record (C29)
+
+
 def publish(src_zip: Path, folder: Path, *, by: str = "", host: str = "", forced: bool = False,
-            db_schema: int | None = None, allow_older: bool = False, progress: Progress = _noop) -> Manifest:
+            db_schema: int | None = None, allow_older: bool = False, progress: Progress = _noop,
+            record: Record | None = None) -> Manifest:
     """Puts a version into the update folder and replaces the manifest. Newer versions only, unless allow_older
-    (going back); a version that does not know the database's schema is refused."""
+    (going back); a version that does not know the database's schema is refused. record(release, back) writes the
+    Administrator's record into the database after the copy is checked and before the manifest changes (C29);
+    when it fails, nothing is published."""
     folder = Path(folder)
     info = inspect_zip(src_zip, full_check=True)
     try:
@@ -483,6 +501,7 @@ def publish(src_zip: Path, folder: Path, *, by: str = "", host: str = "", forced
         previous = cur.previous
     m = Manifest(info.version, info.schema, name, sha, info.size, forced=forced, back=back,
                  date=datetime.now().isoformat(timespec="seconds"), by=by, host=host, previous=previous)
+    _record(record, m.release(), back)
     try:
         write_manifest(folder, m, host)
     except OSError as e:
@@ -491,8 +510,23 @@ def publish(src_zip: Path, folder: Path, *, by: str = "", host: str = "", forced
     return m
 
 
-def go_back(folder: Path, *, by: str = "", host: str = "", db_schema: int | None = None) -> Manifest:
-    """Republishes the previous version (forced: every PC goes back to it)."""
+def _record(record: Record | None, r: Release, back: bool) -> None:
+    if record is None:
+        return
+    try:
+        record(r, back)
+    except UpdateError:
+        raise
+    except Exception as e:  # noqa: BLE001 - sqlite3 or SQLCipher: the database could not be written
+        raise UpdateError(f"Objava nije zabeležena u bazi slučajeva ({e}), pa verzija nije objavljena. "
+                          "Proverite vezu sa bazom i pokušajte ponovo.") from None
+
+
+def go_back(folder: Path, *, by: str = "", host: str = "", db_schema: int | None = None,
+            record: Record | None = None, known: Callable[[Release], bool] | None = None) -> Manifest:
+    """Republishes the previous version (forced: every PC goes back to it). known(release) tells whether the
+    Administrator published that zip earlier (its record in the database, C29): objava.json names the previous
+    version, and a changed file must not turn into a trusted record. record writes the new record (back)."""
     folder = Path(folder)
     cur = read_manifest(folder)
     if cur is None or cur.previous is None:
@@ -508,14 +542,127 @@ def go_back(folder: Path, *, by: str = "", host: str = "", db_schema: int | None
         ok = False
     if not ok:
         raise UpdateError(f"Zip prethodne verzije ({prev.file}) nije u folderu za ažuriranje ili nije ceo.")
+    if known is not None and not known(prev):
+        raise UpdateError(f"Prethodna verzija {prev.version} nije zabeležena u bazi kao objava Administratora "
+                          "(objavljena je starijim programom ili je objava menjana). Za povratak je objavite ponovo "
+                          "izborom njenog zip-a („Zip prenosive verzije”).")
     m = Manifest(prev.version, prev.schema, prev.file, prev.sha256, prev.size, forced=True, back=True,
                  date=datetime.now().isoformat(timespec="seconds"), by=by, host=host, previous=cur.release())
+    _record(record, m.release(), True)
     write_manifest(folder, m, host)
     return m
 
 
 def can_go_back(m: Manifest | None, db_schema: int | None) -> bool:
     return bool(m and m.previous and (db_schema is None or m.previous.schema >= db_schema))
+
+
+# ----------------------------------------------------- trust: the Administrator's record in the database (C29)
+RELEASES = "update_releases"
+RELEASES_SQL = f"""CREATE TABLE IF NOT EXISTS {RELEASES} (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sha256 TEXT NOT NULL,
+    version TEXT NOT NULL,
+    file TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    back INTEGER NOT NULL DEFAULT 0,
+    by_user TEXT NOT NULL DEFAULT '',
+    host TEXT NOT NULL DEFAULT '',
+    at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS {RELEASES}_sha ON {RELEASES}(sha256);"""
+Verify = Callable[["Manifest"], "str | None"]          # None = trusted, else the reason (Serbian, for the log/user)
+
+
+def record_release(conn, r: Release, *, back: bool = False, by: str = "", host: str = "") -> None:
+    """The Administrator published r (called by publish/go_back after the password was asked): one row, in its own
+    transaction. The table is made on first use (no schema number of its own)."""
+    if conn.in_transaction:
+        conn.commit()
+    conn.executescript(RELEASES_SQL)
+    conn.execute(f"INSERT INTO {RELEASES} (sha256, version, file, size, back, by_user, host, at) "
+                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                 (r.sha256.lower(), r.version, r.file, int(r.size), 1 if back else 0, by or "", host or "",
+                  datetime.now().isoformat(timespec="seconds")))
+    conn.commit()
+
+
+def _rows(conn, sql: str, args=()) -> list:
+    try:
+        return conn.execute(sql, args).fetchall()
+    except Exception as e:  # noqa: BLE001 - sqlite3 or SQLCipher error: no table = nothing recorded yet
+        if "no such table" in str(e).lower():
+            return []
+        raise UpdateError(f"Zapis objavljenih verzija u bazi nije čitljiv ({e}).") from None
+
+
+def recorded(conn, sha256: str, version: str) -> bool:
+    """The Administrator published exactly this zip (check sum) as this version."""
+    return any(str(r[0]) == version for r in _rows(
+        conn, f"SELECT version FROM {RELEASES} WHERE sha256 = ?", (str(sha256).lower(),)))
+
+
+def release_problem(conn, m: Manifest) -> str | None:
+    """None when objava.json names a version the Administrator published from BRPIS (its record in the database);
+    otherwise why it is not trusted. A step back must be the newest record (no downgrade by a changed file)."""
+    if not recorded(conn, m.sha256, m.version):
+        return (f"Objava verzije {m.version} nije zabeležena u bazi slučajeva (kontrolni zbir {m.sha256[:12]}…): "
+                "Administrator je nije objavio iz programa BRPIS, pa se ne instalira. Ako ju je Administrator "
+                "objavio, neka je objavi ponovo iz BRPIS-a (Podešavanja → Objavi verziju…).")
+    if m.back:
+        last = _rows(conn, f"SELECT sha256, version, back FROM {RELEASES} ORDER BY id DESC LIMIT 1")
+        if not last or str(last[0][0]) != m.sha256 or str(last[0][1]) != m.version or not last[0][2]:
+            return (f"Povratak na verziju {m.version} nije poslednja objava Administratora u bazi slučajeva, pa se ne "
+                    "prelazi na nju.")
+    return None
+
+
+def _db_key(cfg):
+    from . import storage
+    if not getattr(cfg, "encrypted", False):
+        return None
+    key = storage.read_key(storage.default_key_path(cfg))
+    if key is None:
+        raise UpdateError("Ključ šifrovane baze nije na ovom računaru, pa objava ne može da se proveri.")
+    return key
+
+
+def release_problem_at(db_path: Path, key: bytes | None, m: Manifest) -> str | None:
+    """release_problem through a read-only connection of its own (the starter before the database is opened, a
+    background thread). A database that cannot be read means: not trusted (nothing is installed)."""
+    from . import storage
+    try:
+        conn = storage.connect(db_path, key, readonly=True)
+    except storage.StorageError as e:
+        return f"Objava verzije {m.version} ne može da se proveri u bazi slučajeva ({e}), pa se ne instalira."
+    try:
+        return release_problem(conn, m)
+    except UpdateError as e:
+        return str(e)
+    finally:
+        conn.close()
+
+
+def record_release_at(db_path: Path, key: bytes | None, r: Release, **kw) -> None:
+    """record_release through a connection of its own (publishing runs in a background thread)."""
+    from . import storage
+    conn = storage.connect(db_path, key)
+    try:
+        record_release(conn, r, **kw)
+    finally:
+        conn.close()
+
+
+def default_verifier(cfg) -> Verify:
+    """The check of this PC's starter: the shared database named in its settings."""
+    def verify(m: Manifest) -> str | None:
+        if cfg is None:
+            return f"Objava verzije {m.version} ne može da se proveri (baza nije podešena), pa se ne instalira."
+        try:
+            key = _db_key(cfg)
+        except Exception as e:  # noqa: BLE001 - a key file that cannot be read: not trusted
+            return f"Objava verzije {m.version} ne može da se proveri: {e}"
+        return release_problem_at(Path(cfg.db_path), key, m)
+    return verify
 
 
 # ---------------------------------------------------------------- the shared runtime (python\, tesseract\)
@@ -804,23 +951,25 @@ def _this_pc() -> str:
 
 
 def lock_active(root: Path) -> bool:
-    """An installation runs in this program folder: the lock is younger than LOCK_STALE_S and, when it was taken on
-    this PC, the program that took it still runs (a program that ended or restarted in the middle leaves a lock
-    nobody holds). A lock from another PC (program folder on a share) or from an older version, which wrote no PC
-    name, keeps the 15-minute rule: its process number means nothing here."""
+    """An installation runs in this program folder. A lock taken on this PC counts while the program that took it
+    still runs (C30: also past LOCK_STALE_S – a long first installation is not taken for dead; a hard limit of
+    LOCK_ALIVE_MAX_S guards against a reused process number), and not at all once it ended (a program that ended or
+    restarted in the middle leaves a lock nobody holds). A lock from another PC (program folder on a share) or from
+    an older version, which wrote no PC name, counts while it is younger than LOCK_STALE_S: the installer refreshes
+    it every LOCK_TOUCH_S, so only a lock nobody refreshes gets old."""
     p = versions_dir(root) / LOCK
     try:
         age = time.time() - p.stat().st_mtime
         text = p.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return False
-    if age >= LOCK_STALE_S:
-        return False
     parts = text.split()
     if len(parts) < 4 or not parts[0].isdigit() or parts[3].lower() != _this_pc():
-        return True
+        return age < LOCK_STALE_S
     pid = int(parts[0])
-    return pid == os.getpid() or _pid_alive(pid)
+    if pid == os.getpid():
+        return True
+    return age < LOCK_ALIVE_MAX_S and _pid_alive(pid)
 
 
 class InstallLock:
@@ -829,6 +978,19 @@ class InstallLock:
     def __init__(self, root: Path):
         self.path = versions_dir(root) / LOCK
         self.fd: int | None = None
+        self._touched = 0.0
+
+    def touch(self, now: float | None = None) -> None:
+        """C30: a long installation refreshes its lock, so another PC (or an older starter) never takes it for
+        left over; at most every LOCK_TOUCH_S."""
+        now = time.time() if now is None else now
+        if self.fd is None or now - self._touched < LOCK_TOUCH_S:
+            return
+        self._touched = now
+        try:
+            os.utime(self.path, None)
+        except OSError:
+            pass
 
     def __enter__(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -836,6 +998,7 @@ class InstallLock:
             try:
                 self.fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
                 os.write(self.fd, f"{os.getpid()} {datetime.now():%Y-%m-%d %H:%M:%S} {_this_pc()}".encode())
+                self._touched = time.time()
                 return self
             except FileExistsError:
                 if lock_active(self.path.parent.parent):
@@ -872,19 +1035,20 @@ def install(m: Manifest, folder: Path, root: Path, progress: Progress = _noop,
     this PC can, see the top of this file); the pointer is not changed here. cancel() true stops it (UpdateCancelled)
     and leaves only .part names, which the next start throws away."""
     root, folder = Path(root), Path(folder)
+    lock = InstallLock(root)
 
     def prog(done: int, total: int, what: str) -> None:
         if cancel is not None and cancel():
             raise UpdateCancelled("Instalacija je prekinuta.")
+        lock.touch()
         progress(done, total, what)
 
     vd = versions_dir(root)
     try:
         vd.mkdir(parents=True, exist_ok=True)
     except OSError as e:
-        raise UpdateError(f"U folder programa {root} se ne može upisivati ({e}). Program treba da bude u folderu "
-                          "korisnika (npr. Radna površina), ne u Program Files.") from None
-    with InstallLock(root):
+        raise UpdateError(protected_message(root, e)) from None
+    with lock:
         hit = installed(root, m.version)
         if hit:
             return hit
@@ -934,7 +1098,32 @@ def install(m: Manifest, folder: Path, root: Path, progress: Progress = _noop,
         return target
 
 
+def protected_message(root: Path, err: Exception | str = "") -> str:
+    """ST1: the program folder of a PC with nightly tasks is protected – ordinary users may not change it, so a
+    program they start cannot install there either."""
+    return (f"U folder programa {root} ovaj korisnik ne može da upisuje{f' ({err})' if err else ''}. Na računaru "
+            "sa noćnim zadacima (računar sa bazom, Jak računar) folder programa je namerno zaštićen: novu verziju "
+            "tamo instalira noćni zadatak ili Administrator kada pokrene BRPIS na tom računaru.")
+
+
+def can_write(root: Path) -> bool:
+    """This user can install into the program folder (verzije\\ can be made and written)."""
+    vd = versions_dir(root)
+    try:
+        vd.mkdir(parents=True, exist_ok=True)
+        probe = vd / f".proba_{os.getpid()}"
+        probe.write_bytes(b"")
+        probe.unlink()
+        return True
+    except OSError:
+        return False
+
+
 def switch(root: Path, version: str, previous: str | None) -> None:
+    """The pointer names version (and prethodna.txt the one before). Nothing is written when the pointer already
+    names it: a start from the base folder of a protected program folder (ST1) only follows the pointer."""
+    if read_pointer(root) == version:
+        return
     if previous and previous != version:
         write_pointer(root, previous, PREVIOUS)
     write_pointer(root, version)
@@ -1015,8 +1204,9 @@ class Notice:
 
 
 def check(folder: Path | None, running: str, running_schema: int, db_schema: int | None = None,
-          m: Manifest | None = None) -> Notice | None:
-    """For a running program (every live refresh): is a different version to be started?"""
+          m: Manifest | None = None, verify: Verify | None = None) -> Notice | None:
+    """For a running program (every live refresh): is a different version to be started? verify (C29): a
+    published version without the Administrator's record gives no notice (it would not be installed anyway)."""
     if db_schema is not None and db_schema > running_schema:
         return Notice(m.version if m else None, True,
                       f"Baza je nadograđena novijom verzijom programa (šema {db_schema}).")
@@ -1028,6 +1218,8 @@ def check(folder: Path | None, running: str, running_schema: int, db_schema: int
     if m is None or m.version == running:
         return None
     if not (newer(m.version, running) or m.back):
+        return None
+    if verify is not None and verify(m) is not None:
         return None
     if m.schema != running_schema:
         return Notice(m.version, True, "Nova verzija menja bazu, pa svi računari prelaze odmah.")
@@ -1063,7 +1255,7 @@ def outdated(cfg=None, running: str | None = None, code: Path | None = None) -> 
 
 def install_ahead(folder: Path | None, running: str, running_schema: int, code: Path | None = None,
                   m: Manifest | None = None, cancel: Callable[[], bool] | None = None,
-                  log: Callable[[str], None] = print) -> Path | None:
+                  log: Callable[[str], None] = print, verify: Verify | None = None) -> Path | None:
     """For a running program: a newly published version that is not forced (same database schema, newer, not a
     step back) is installed now, never switched to, so the next start only switches. None when there is nothing to
     do or it did not work (logged only; the next start installs it the usual way)."""
@@ -1079,6 +1271,12 @@ def install_ahead(folder: Path | None, running: str, running_schema: int, code: 
     root = install_root(code)
     if installed(root, m.version):
         return None
+    problem = (verify or default_verifier(_last_cfg))(m)
+    if problem:
+        log(f"Ažuriranje unapred na {m.version}: {problem}")
+        return None
+    if not can_write(root):
+        return None                               # ST1: a protected program folder – the nightly task installs it
     try:
         target = install(m, folder, root, cancel=cancel, log=log)
     except UpdateCancelled:
@@ -1104,9 +1302,11 @@ class Prepared:
 
 
 def prepare(cfg, running: str, code: Path, progress: Progress = _noop, log: Callable[[str], None] = print,
-            manifest_reader=read_manifest, on_install: Callable[[str], None] | None = None) -> Prepared:
+            manifest_reader=read_manifest, on_install: Callable[[str], None] | None = None,
+            verify: Verify | None = None) -> Prepared:
     """Decides, installs if needed and switches. Never raises: a problem is logged, reported in .error, and the
-    local version runs."""
+    local version runs. A move to the published version needs the Administrator's record in the database (C29;
+    verify, by default the database of cfg)."""
     code = Path(code)
     res = Prepared()
     if not is_portable(code):
@@ -1119,6 +1319,13 @@ def prepare(cfg, running: str, code: Path, progress: Progress = _noop, log: Call
         log(f"Ažuriranje: {e}")
         m = None
     p = plan(root, running, m)
+    if p.action != "run" and m is not None and p.version == m.version:
+        problem = (verify or default_verifier(cfg))(m)
+        if not problem and p.action == "install" and not can_write(root):
+            problem = protected_message(root)                 # ST1: the nightly task or the Administrator installs
+        if problem:                                           # C29: not trusted – as if nothing were published
+            log(f"Ažuriranje na {p.version}: {problem}")
+            p = plan(root, running, None)
     res.version = p.version
     if p.action == "run":
         settle(root, running, code)
@@ -1147,6 +1354,18 @@ def prepare(cfg, running: str, code: Path, progress: Progress = _noop, log: Call
     return res
 
 
+def _warn_open_folder(root: Path, log: Callable[[str], None]) -> None:
+    from . import netcheck
+    try:
+        state, lines = netcheck.program_folder_access(root)
+    except (OSError, ValueError) as e:
+        log(f"Dozvole foldera programa nisu pročitane: {e}")
+        return
+    if state == netcheck.FAIL:
+        log("UPOZORENJE: folder programa mogu da menjaju obični korisnici, a noćni zadatak radi kao SYSTEM: "
+            + "; ".join(lines) + " (docs\\PILOT.md, odeljak 3)")
+
+
 def headless(cfg, args: list[str], log: Callable[[str], None] = print, running: str | None = None,
              code: Path | None = None, popen=subprocess.Popen, wait: bool = True) -> int | None:
     """The starter for runs without a window (--backup at night on the database PC, --provera, --indeksiranje):
@@ -1157,7 +1376,10 @@ def headless(cfg, args: list[str], log: Callable[[str], None] = print, running: 
     _last_cfg = cfg
     if hop_guard():
         return None
-    res = prepare(cfg, running or __version__, Path(code) if code else code_dir(), log=log)
+    code = Path(code) if code else code_dir()
+    if os.name == "nt":                                 # ST1: the nightly tasks run as SYSTEM from this folder
+        _warn_open_folder(install_root(code), log)
+    res = prepare(cfg, running or __version__, code, log=log)
     if res.target is None:
         return None
     log(f"Ažuriranje: pokreće se verzija {res.version}")
