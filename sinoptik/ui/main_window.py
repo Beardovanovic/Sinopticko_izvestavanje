@@ -86,6 +86,11 @@ def dictation_busy(win, quiet: bool = False) -> bool:
     form = getattr(win, "form", None)
     try:
         busy = bool(form is not None and form.busy())
+        if busy and quiet:                     # the quiet save (lock screen, update): the dictation stops, the text so
+            for bar in form.dictation_bars():  # far stays and is saved, rather than the draft being kept unsaved
+                if bar.busy():
+                    bar.abort()
+            busy = form.busy()
     except RuntimeError:                       # a form that is being replaced
         busy = False
     if busy and not quiet:

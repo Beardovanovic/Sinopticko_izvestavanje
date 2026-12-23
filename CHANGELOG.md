@@ -8,6 +8,63 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.154.0 — Ispravke iz pregleda celog koda, grupa 2: potpisan nalaz, brojevi slučajeva, diktat i nesačuvani nacrti (2026-12-23)
+
+Druga grupa ispravki iz pregleda celog koda verzije 0.152.1 (`pregled-koda/pregled.md`). Nema nove šeme baze; nova
+tabela `label_reprints` pravi se sama pri prvoj ponovnoj štampi.
+
+**Potpisan nalaz ostaje kako je potpisan**
+- Potpisan nalaz se uvek prikazuje, kopira i izvozi tačno onako kako je potpisan; ne računa se ponovo iz šablona (C38).
+- Odbijena „Finalizuj” ne ostavlja liniju potpisa; nepotpisan nalaz kopiran iz prozora počinje oznakom „NACRT” (C60).
+- Administrator: novi meni „Citologija – rizik maligniteta i MKB-10…”; oba su isključena dok ih ne uključi, a važe samo
+  za nalaze potpisane posle toga (CY1).
+- Zapisi uz potpis (vremena fiksacije, saglasnost ex tempore, raniji nalazi, vrsta izmene, citologija–histologija,
+  drugi patolog) čuvaju se zajedno sa potpisom ili se ne čuvaju uopšte (SO1); greška u savetodavnoj proveri više ne
+  zaustavlja potpisivanje, a obavezna provera koja ne može da se uradi kaže to jasno (SC1).
+- Za vreme pitanja pred potpis i unosa lozinke prozor se ne osvežava sam; vremena fiksacije čitaju se ponovo neposredno
+  pre potpisa (C63, C65, L3).
+- Promena faze ex tempore nije više „izmena slučaja”; zajednički makroskopski opis sa drugog računara preuzima se sam
+  kada korisnik svoj makroskopski deo nije menjao (L4).
+- Sačuvan LI-RADS / O-RADS obrazac pokazuje potpisanu kategoriju, uz malu napomenu ako bi današnja bila drugačija (OW5).
+- „Učitaj sačuvanu verziju” pita pre odbacivanja nesačuvanog teksta i kopira ga u clipboard; slučaj obrisan na drugom
+  računaru ostaje samo za čitanje (L5).
+- „Sačuvaj” i „Finalizuj” čekaju dok diktat snima ili prepisuje; tiho čuvanje sa zaključanog ekrana ne postavlja
+  pitanja i zaustavlja diktat koji je u toku (C62).
+
+**Brojevi slučajeva, nalepnice i preparati**
+- Kod na fotografiji makroskopije razvrstava fotografiju samo ako ga je odštampao BRPIS (oblik 1234/26 ili
+  nalepnica kalupa/pločice) i ako taj slučaj postoji; bar-kodovi klinika, lotovi i datumi isteka se više ne čitaju
+  kao broj slučaja, a kod nepostojećeg slučaja ide u „Predlozi” sa napomenom.
+- Broj slučaja upisan ili skeniran pri dodeli preparata (Skener, Preparati), fotografija i pri štampi nalepnica
+  mora da pripada postojećem slučaju; prikazuje se kako je broj shvaćen („Razumljeno kao slučaj: …”) pre dodele.
+- Skener: narudžbenica se zatvara tek kada je preparat zaista dodeljen.
+- Brojevi pločica jednog kalupa nastavljaju se od poslednje odštampane pločice iz ranijih štampi; nova opcija
+  „Ponovna štampa…” ponavlja isti broj i beleži se kao ponovna štampa (ne računa se u RFZO).
+- „MOŽDA pripada slučaju” nudi samo nerazvrstane preparate sa nesigurnim čitanjem tog broja, nikad preparate
+  susednih slučajeva.
+- Nuklearna medicina: na šemi je označen čvor uputnice povezane sa otvorenim slučajem.
+- Makroskopija: vreme neaktivnosti tačno i posle više od 25 dana rada Windows-a.
+- Pretraga: redovi i otvoreni slučajevi ostaju upareni i kad je nađeni slučaj u međuvremenu obrisan.
+- „Predlozi” fotografija: spisak koji nije mogao da se pročita to i kaže (crveno), a „Nastavi” ostaje isključeno.
+
+**Diktat i nesačuvani nacrti**
+- Naučene ispravke diktata više nikad ne menjaju reči strane i smera (levi/desni, gornji/donji, prednji/zadnji),
+  negacije i potvrde (nije/jeste, ne/da, bez/sa, negativan/pozitivan), brojeve, jedinice, gradus ni stadijum; takve
+  stare ispravke se zanemaruju.
+- Dugme „✎ Ispravke” na traci diktata pokazuje koje su naučene ispravke primenjene na diktat i vraća svaku pojedinačno.
+- Diktat koji još snima kad se obrazac zatvori ili slučaj napusti se zaustavlja i mikrofon oslobađa; jedan diktat traje
+  najviše 10 minuta.
+- Snimak diktata koji se ne iskoristi za obuku briše se posle 30 dana; obaveštenje to kaže tačno tako.
+- Greška u učenju diktata više ne može da spreči potpisivanje; jedan nečitljiv snimak više ne zaustavlja obuku; dva
+  korisnika sa sličnim imenima više ne dele fasciklu modela; program ne pokušava da pristupi internetu za modele.
+- Prozori imidžinga, O-RADS, LI-RADS, Ginekologije i štitaste žlezde više ne gube nesačuvan nalaz pri prinudnom
+  ažuriranju, zatvaranju sa zaključanog ekrana ili promeni naloga: nacrt se čuva i nudi pri sledećem pokretanju.
+- Čuvanje na drugom računaru više ne vraća na početak kartice „Pacijent” i „Radiologija”: izabrani nalaz i mesto
+  čitanja ostaju.
+- Ranija verzija patološkog nalaza u centru za imidžing ostaje prikazana posle osvežavanja; „Trenutna verzija” vraća
+  na važeću.
+- Administratorov započet odgovor na prijavu greške ostaje kad neko prijavi novu grešku.
+
 ## v0.153.0 — Ispravke iz pregleda celog koda, grupa 1: zajednička šifrovana baza, pozadinski poslovi, prijava i zaključavanje (2026-12-22)
 
 Prva grupa ispravki iz pregleda celog koda verzije 0.152.1 (`pregled-koda/pregled.md`): ono što mora biti ispravljeno

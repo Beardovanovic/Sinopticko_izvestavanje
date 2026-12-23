@@ -383,6 +383,28 @@ def test_no_save_or_signature_while_a_dictation_runs(window, env, monkeypatch):
     assert db.get(w.case_id)["status"] == "final"
 
 
+def test_quiet_save_stops_a_running_dictation_and_saves(window, env, monkeypatch):
+    db, u = env
+    w = window(db, u["pat"])
+    _new(w, "581/26")
+
+    class Bar:                                   # Third C's DictationBar: busy() and abort()
+        running = True
+
+        def busy(self):
+            return self.running
+
+        def abort(self, message=""):
+            self.running = False
+
+    bar = Bar()
+    monkeypatch.setattr(w.form, "dictation_bars", lambda: [bar])
+    monkeypatch.setattr(w.form, "busy", lambda: bar.busy())
+    asked = len(w.asked)
+    assert w.save("draft", quiet=True)           # lock screen: the dictation stops, the draft is saved, no question
+    assert not bar.running and len(w.asked) == asked and db.get(w.case_id)["status"] == "draft"
+
+
 # ---------------------------------------------------------------- C65
 def test_fixation_times_are_read_again_before_signing(window, env, protocols):
     from sinoptik import fixation as F
