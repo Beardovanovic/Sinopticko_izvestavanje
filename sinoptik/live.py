@@ -91,6 +91,7 @@ _TRIGGERS = (
     ("teach_items", TEACHING, ("INSERT", "UPDATE", "DELETE")),
     ("track_stations", LAB, ("INSERT", "UPDATE", "DELETE")),          # „Praćenje uzoraka” (track.py)
     ("track_scans", LAB, ("INSERT",)),
+    ("track_checked", LAB, ("INSERT",)),                               # v0.156.0: „Provereno” (track.py)
 )
 # a running PC's first row (no role yet) is no change for the others
 _WHEN = {("workplaces", "INSERT"): "NEW.role IS NOT NULL"}

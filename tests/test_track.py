@@ -263,3 +263,185 @@ def test_doctors_see_the_timeline_in_the_archive_lookup(lab, ui):
     assert d.lookup("1234/26")
     assert d.l_timeline.topLevelItemCount() == 1 and d.l_timeline.topLevelItem(0).text(1) == "Bojenje"
     d.close()
+
+
+# ---------------------------------------------------------------- v0.156.0 (TR1): „Provereno” and a bounded list
+def _old_unseen(conn, now, hours):
+    """The list as v0.155.0 computed it (GROUP BY over every scan, look-ups per row): the reference."""
+    limit = (now - timedelta(hours=hours)).isoformat(timespec="seconds")
+    final = T.final_station(conn)
+    out = []
+    for r in conn.execute("SELECT s.* FROM track_scans s JOIN (SELECT case_number, kind, mark, slide, MAX(id) AS last"
+                          " FROM track_scans GROUP BY case_number, kind, mark, slide) m ON m.last = s.id"
+                          " WHERE s.at < ? ORDER BY s.at, s.id", (limit,)):
+        if final is not None and r["station_id"] == final["id"]:
+            continue
+        it = T.Item(r["case_number"], r["kind"], r["mark"] or "", r["slide"] or 0)
+        if it.kind != T.CASE:
+            row = A.find_item(conn, A.Entry(it.case, it.kind, it.mark, it.slide))
+            if row is not None and ((row["filed_at"] or "") >= r["at"] or A._open_loan_item(conn, row["id"])):
+                continue
+        out.append((it, r["station"], r["at"]))
+    return out
+
+
+def _statements(conn, fn):
+    n = [0]
+    conn.set_trace_callback(lambda _s: n.__setitem__(0, n[0] + 1))
+    try:
+        fn()
+    finally:
+        conn.set_trace_callback(None)
+    return n[0]
+
+
+def _bulk_scans(db, cases, start=1, seed=7):
+    import random
+    rnd = random.Random(seed + start)
+    st = T.stations(db.conn)
+    now = datetime.now()
+    rows = []
+    for case in range(start, start + cases):
+        at = now - timedelta(hours=rnd.randint(1, 24 * 60))
+        for b in range(1, 4):
+            last = len(st) if rnd.random() > 0.33 else rnd.randint(1, len(st) - 1)
+            for i, s in enumerate(st[:last]):
+                rows.append((f"{case}/26", A.SLIDE, f"{b:06d}", 1, s["id"], s["name"],
+                             (at + timedelta(minutes=30 * i)).isoformat(timespec="seconds"), "imu", "imu", "pc"))
+    with db.conn:
+        db.conn.executemany("INSERT INTO track_scans (case_number, kind, mark, slide, station_id, station, at,"
+                            " username, user_name, host) VALUES (?,?,?,?,?,?,?,?,?,?)", rows)
+    return now
+
+
+def test_checked_takes_an_item_off_the_list_until_it_is_scanned_again(lab):
+    db, u = lab
+    S.new_case(db, u["pat"], "1234/26")
+    b1, b2 = T.Item("1234/26", A.BLOCK, "000001"), T.Item("1234/26", A.SLIDE, "000002", 1)
+    _old_scan(db, b1, "Sečenje", 60)
+    _old_scan(db, b2, "Bojenje", 70)
+    assert [r["item"] for r in T.unseen(db.conn)] == [b2, b1] and T.unseen_count(db.conn) == 2
+    with pytest.raises(T.TrackError, match="napomenu"):
+        T.mark_checked(db.conn, u["imu"], b1, "   ")
+    with pytest.raises(T.TrackError, match="tehničar"):
+        T.mark_checked(db.conn, u["pat"], b1, "nađen")
+    with pytest.raises(T.TrackError, match="nije skenirano"):
+        T.mark_checked(db.conn, u["imu"], T.Item("1234/26", A.BLOCK, "000009"), "nađen")
+    before = live.counters(db.conn)[live.LAB]
+    row = T.mark_checked(db.conn, u["imu"], b1, "  nađen   u fioci ", host="PC-1")
+    assert row["note"] == "nađen u fioci" and row["user_name"] == "Mara Marković" and row["host"] == "PC-1"
+    assert row["at"] and live.counters(db.conn)[live.LAB] > before        # the other boards see it
+    assert [r["item"] for r in T.unseen(db.conn)] == [b2] and T.unseen_count(db.conn) == 1
+    with pytest.raises(Exception, match="append-only"):
+        db.conn.execute("DELETE FROM track_checked")
+    ev = [e for r in T.timeline(db.conn, "1234/26") for e in r["events"] if e["kind"] == T.EV_CHECK]
+    assert len(ev) == 1 and ev[0]["text"] == "Provereno (nije viđeno): nađen u fioci" and ev[0]["who"]
+    _old_scan(db, b1, "Bojenje", 50)                     # scanned again and then lost again: back on the list
+    assert [r["item"] for r in T.unseen(db.conn)] == [b2, b1]
+    T.mark_checked(db.conn, u["admin"], b2, "uništeno")  # the Administrator may check too
+    assert [r["item"] for r in T.unseen(db.conn)] == [b1]
+
+
+def test_latest_scans_filled_once_from_the_history_and_kept_by_the_trigger(lab):
+    db, u = lab
+    _bulk_scans(db, 40)
+    want = db.conn.execute("SELECT case_number, kind, mark, slide, MAX(id) FROM track_scans"
+                           " GROUP BY 1, 2, 3, 4 ORDER BY 1, 2, 3, 4").fetchall()
+    have = db.conn.execute("SELECT case_number, kind, mark, slide, scan_id FROM track_latest ORDER BY 1, 2, 3, 4")
+    assert [tuple(r) for r in have] == [tuple(r) for r in want]
+    # a database from before v0.156.0: no track_latest yet – filled once at the next start
+    db.conn.executescript("DROP TABLE track_latest; DROP TRIGGER track_scans_latest;"
+                          f" DELETE FROM settings WHERE key = '{T.LATEST_KEY}';")
+    T.create(db.conn)
+    have = db.conn.execute("SELECT case_number, kind, mark, slide, scan_id FROM track_latest ORDER BY 1, 2, 3, 4")
+    assert [tuple(r) for r in have] == [tuple(r) for r in want]
+    db.conn.execute("DELETE FROM track_latest")          # filled only once (a flag), never again at each start
+    db.conn.commit()
+    T.create(db.conn)
+    assert db.conn.execute("SELECT COUNT(*) FROM track_latest").fetchone()[0] == 0
+
+
+def test_not_seen_list_is_the_same_as_before_and_does_not_grow_with_history(lab):
+    db, u = lab
+    place = A.add_place(db.conn, u["admin"], "Arhiva 1")
+    now = _bulk_scans(db, 200)
+    for case in (3, 5, 8):                               # some filed in the archive since, one lent
+        S.new_case(db, u["pat"], f"{case}/26")
+        A.file_item(db.conn, u["imu"], place, A.Entry(f"{case}/26", A.SLIDE, "000001", 1))
+    for hours in (1, 48, 24 * 20):
+        new = [(r["item"], r["station"], r["at"]) for r in T.unseen(db.conn, now=now, hours=hours)]
+        assert new == _old_unseen(db.conn, now, hours) and T.unseen_count(db.conn, now, hours) == len(new)
+    T.add_station(db.conn, u["admin"], "Kontrola")      # another last station: the list follows it
+    assert [(r["item"], r["station"], r["at"]) for r in T.unseen(db.conn, now=now)] == _old_unseen(db.conn, now, 48)
+    one_month = _statements(db.conn, lambda: T.unseen(db.conn, now=now))
+    _bulk_scans(db, 2000, start=1000)                    # ten times the history
+    assert _statements(db.conn, lambda: T.unseen(db.conn, now=now)) == one_month <= 4      # v0.155.0: 7,131 a year
+    assert _statements(db.conn, lambda: T.unseen_count(db.conn, now=now)) <= 4
+    plan = " ".join(r[3] for r in db.conn.execute("EXPLAIN QUERY PLAN SELECT COUNT(*) " + T._OPEN_SQL.format(cmp="<"),
+                                                  T._open_args(db.conn, now, 48)))
+    assert "idx_track_latest_station_at" in plan and "SCAN track_scans" not in plan
+
+
+def test_next_due_and_state(lab):
+    db, u = lab
+    S.new_case(db, u["pat"], "1234/26")
+    assert T.next_due(db.conn) is None
+    _old_scan(db, T.Item("1234/26", A.BLOCK, "000001"), "Sečenje", 10)
+    due = T.next_due(db.conn)
+    assert due is not None and abs((due - datetime.now()).total_seconds() - 38 * 3600) < 120
+    s1 = T.unseen_state(db.conn)
+    assert T.unseen_state(db.conn) == s1
+    T.set_unseen_hours(db.conn, u["admin"], 12)
+    assert T.unseen_state(db.conn) != s1
+
+
+def test_board_counter_reads_only_a_fingerprint_until_something_changes(lab, ui, monkeypatch):
+    from sinoptik.ui import track as TU
+    from sinoptik.ui.lab_window import LabWindow
+    db, u = lab
+    S.new_case(db, u["pat"], "1234/26")
+    w = LabWindow(db, u["imu"], standalone=False)
+    counted = []
+    real = T.unseen_count
+    monkeypatch.setattr(T, "unseen_count", lambda *a, **k: counted.append(1) or real(*a, **k))
+    try:
+        _old_scan(db, T.Item("1234/26", A.BLOCK, "000001"), "Sečenje", 60)
+        TU.update_board(w)
+        assert w.a_track.text() == "Praćenje uzoraka (1)…" and len(counted) == 1
+        for _ in range(5):                               # the minute ticks: nothing changed, nothing counted
+            TU.update_board(w)
+        assert len(counted) == 1
+        _old_scan(db, T.Item("1234/26", A.BLOCK, "000002"), "Sečenje", 47)     # not yet on the list
+        TU.update_board(w)
+        assert len(counted) == 2 and w.a_track.text() == "Praćenje uzoraka (1)…"
+        w.track_cache["due"] = datetime.now() - timedelta(seconds=1)          # its hour has come
+        TU.update_board(w)
+        assert len(counted) == 3
+        T.mark_checked(db.conn, u["imu"], T.Item("1234/26", A.BLOCK, "000001"), "nađen")
+        TU.update_board(w)
+        assert len(counted) == 4
+    finally:
+        w.close()
+
+
+def test_window_checked_button(lab, ui):
+    from sinoptik.ui import track as TU
+    said, reply = ui
+    db, u = lab
+    S.new_case(db, u["pat"], "1234/26")
+    b1 = T.Item("1234/26", A.BLOCK, "000001")
+    _old_scan(db, b1, "Sečenje", 60)
+    d = TU.TrackDialog(db, u["imu"])
+    assert d.u_table.rowCount() == 1 and not d.u_check.isEnabled() and not d.u_check.isHidden()
+    d.u_table.selectRow(0)
+    assert d.u_check.isEnabled()
+    reply["text"] = ("", True)                           # no note: refused, still listed
+    d._check_unseen()
+    assert said and "napomenu" in said[-1][1] and d.u_table.rowCount() == 1
+    reply["text"] = ("nađen na stolu za sečenje", True)
+    d.u_table.selectRow(0)
+    d._check_unseen()
+    assert d.u_table.rowCount() == 0 and "Skenirano, a nije viđeno" in d.u_info.text()
+    r = db.conn.execute("SELECT * FROM track_checked").fetchone()
+    assert r["note"] == "nađen na stolu za sečenje" and r["username"] == u["imu"].username
+    d.close()
