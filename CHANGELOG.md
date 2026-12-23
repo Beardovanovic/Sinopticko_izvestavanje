@@ -8,6 +8,34 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.156.1 — GitHub provere: testovi na istim paketima kao zip, ponovljiv zip, zaštita Release-a (2026-12-23)
+
+Ispravke CI1, CI3, TS1 i BP1 iz pregleda celog koda (`pregled-koda/pregled.md`); menja se samo način testiranja i
+pravljenja zip-a, ne program.
+
+- **Isti paketi u testovima i u zip-u (CI1).** Novi `tools/portable/requirements-lock.txt` je pun spisak paketa zip-a
+  i njihovih zavisnosti, svaki sa tačnom verzijom i kontrolnim zbirom SHA-256. Iz njega instaliraju testovi na
+  Linux-u i Windows-u (do sada su testovi imali najnovije verzije i pun PySide6, a zip zakucane i PySide6-Essentials);
+  `tools/ci/check_lock.py` proverava da su posle alata za testove verzije i dalje iste. Testovi rade na istom
+  Python-u kao zip (3.14.11). `requirements.txt` za razvoj na računaru upućuje na isti spisak.
+- **Qt u zip-u: 6.12.0 → 6.12.1 (PySide6-Essentials).** Testovi su od 6. decembra radili na 6.12.1, a zip je
+  nosio 6.12.0, koji nije bio testiran; na 6.12.0 jedan Windows test je jednom pao (pad u niti učitavanja rečnika
+  pravopisa). Sada zip i testovi imaju isti, proveren Qt.
+- **Ponovljiv zip (BP1).** Paketi se u zip instaliraju sa `pip --require-hashes`; embeddable Python, model
+  `eng.traineddata` i licenca Tesseract-a su zakucani na verziju i kontrolni zbir (zamenjeno preuzimanje zaustavlja
+  build); Tesseract je zakucane verzije (Chocolatey 5.5.3.20260724).
+- **Zaštita Release-a i najmanja prava (CI3).** Ako Release te verzije već postoji sa drugog commit-a (verzija nije
+  podignuta), zip se ne prepisuje i provera pada. Samo posao koji pravi Release sme da piše; akcije su zakucane na
+  commit. Linux proverava da je svaki prikupljeni test pokrenut tačno jednom (ranije samo „bar 97 testova”).
+  Provera zip-a sada proverava svaki fajl koji build stavlja u zip i bazu kao na serveru: šifrovanu bazu slučajeva,
+  nalog table „Skener” i otvaranje samo za čitanje (i kroz mrežnu putanju `\\localhost\X$`, gde je ima).
+- **Testovi ne diraju podešavanja računara (TS1).** Svaki test ima svoje `%APPDATA%`, `%LOCALAPPDATA%`,
+  `%PROGRAMDATA%` i podešavanja programa (QSettings, na Windows-u inače u registru), u privremenom folderu.
+- **Čišćenje posle testa.** Pozivi koje prozor testa zakaže „odmah posle” (`QTimer.singleShot(0, …)`, npr.
+  brojač rotacije reagenasa novog glavnog prozora) izvršavaju se u čišćenju posle tog testa, dok prozor još postoji,
+  a ne u nekom kasnijem testu. Novi raspored testova po delovima na Windows-u je otkrio da su ranije, posle fajla
+  koji odmah briše sve prozore, padali na već obrisanoj akciji („QAction already deleted”).
+
 ## v0.156.0 — Ispravke iz pregleda celog koda, grupa 4: spiskovi koji rastu sa istorijom, prozori koji se ne zamrzavaju, izgled i uputnice (2026-12-23)
 
 Četvrta (poslednja) grupa ispravki iz pregleda celog koda verzije 0.152.1 (`pregled-koda/pregled.md`). Nema nove šeme

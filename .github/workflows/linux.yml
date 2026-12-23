@@ -2,6 +2,10 @@
 # Linux minuti se računaju 1x, Windows 2x, a ovde nema pravljenja prenosive verzije (~300 MB),
 # pa je ovo glavna provera dok se radi. Windows testovi idu kada PR izađe iz nacrta (windows.yml).
 #
+# Paketi (CI1, v0.156.1): tačno verzije iz zip-a (tools/portable/requirements-lock.txt, sa kontrolnim zbirovima), i
+# isti Python kao embeddable Python u zip-u (build_portable.py EMBED_SHA256); tools/ci/check_lock.py to proverava.
+# Akcije su zakucane na commit (CI3); oznaka verzije je u komentaru.
+#
 # Na Linux-u proces ponekad padne (segfault, izlaz 139) PRI IZLASKU, posle uspešnih testova (Qt pri gašenju).
 # Zato se ne sudi po izlaznom kodu nego po test-results.xml: 0 palih, 0 grešaka, 0 preskočenih.
 name: Linux
@@ -24,20 +28,20 @@ permissions:
 env:
   PYTHONUTF8: "1"
   QT_QPA_PLATFORM: offscreen
-  PYTHON_VERSION: "3.14"     # isto kao windows.yml
+  PYTHON_VERSION: "3.14.11"  # isto kao windows.yml i embeddable Python u zip-u (build_portable.py EMBED_SHA256)
 
 jobs:
   tests-linux:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: requirements.txt
+          cache-dependency-path: tools/portable/requirements-lock.txt
 
       - name: Sistemske biblioteke (Qt offscreen, PortAudio, Tesseract)
         run: |
@@ -49,13 +53,12 @@ jobs:
       - name: Instalacija paketa
         run: |
           python -m pip install --upgrade pip
-          # pyinstaller treba samo za prenosivu verziju na Windows-u
-          grep -iv '^pyinstaller' requirements.txt > "$RUNNER_TEMP/requirements-linux.txt"
-          python -m pip install --only-binary sqlcipher3-wheels -r "$RUNNER_TEMP/requirements-linux.txt"
-          # samo za testove (v0.42): nezavisan čitač QR i Code 128 kodova
-          python -m pip install --only-binary :all: zxing-cpp numpy
-          # testovi paralelno na svim jezgrima runner-a (pytest-xdist); samo za CI, nije u prenosivoj verziji
-          python -m pip install pytest-xdist
+          # CI1: paketi zip-a, tačne verzije sa kontrolnim zbirovima (i zxing-cpp, numpy: nezavisan čitač kodova, v0.42)
+          python -m pip install --only-binary :all: --require-hashes -r tools/portable/requirements-lock.txt
+          # samo za testove, nisu u prenosivoj verziji: pytest i pytest-xdist (paralelno na svim jezgrima runner-a)
+          python -m pip install pytest pytest-xdist
+          # posle alata za testove: i dalje tačno verzije iz zip-a
+          python tools/ci/check_lock.py
 
       - name: Šifrovanje dostupno
         run: python -c "from sinoptik import storage; assert storage.cipher_available(), 'sqlcipher3 nije dostupan'; print('sqlcipher3 OK')"
@@ -75,8 +78,13 @@ jobs:
           # da opterećenje ostalih radnika ne izgleda kao spor folder
           python -m pytest -q -rfEs -m serial --junitxml=test-results-serial.xml
           code2=$?
+          # CI3: spisak svih testova, da check_shards.py proveri da je svaki pokrenut tačno jednom (ranije samo
+          # "bar 97 testova" iz prvih dana)
+          python -m pytest --collect-only -q -p no:cacheprovider > prikupljeni-testovi.txt
+          code3=$?
           set -e
           echo "pytest izlazni kod: $code, $code2"
+          if [ "$code3" -ne 0 ]; then tail -30 prikupljeni-testovi.txt; echo "::error::prikupljanje testova nije uspelo"; exit 1; fi
           # 0 = sve u redu; 1 = pali testovi (vidi se i u xml-u); >=128 = signal pri izlasku (segfault posle testova)
           for c in $code $code2; do
             if [ "$c" -ne 0 ] && [ "$c" -ne 1 ] && [ "$c" -lt 128 ]; then
@@ -84,13 +92,16 @@ jobs:
               exit 1
             fi
           done
-          python tools/ci/check_results.py test-results.xml:97 test-results-serial.xml:1
+          python tools/ci/check_results.py test-results.xml:1 test-results-serial.xml:1
+          python tools/ci/check_shards.py prikupljeni-testovi.txt test-results.xml test-results-serial.xml
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4  # v5
         if: failure()
         continue-on-error: true
         with:
           name: test-results-linux
-          path: test-results*.xml
+          path: |
+            test-results*.xml
+            prikupljeni-testovi.txt
           retention-days: 1
           if-no-files-found: ignore

@@ -42,7 +42,7 @@ KOMPONENTE = (
     Komponenta("Qt 6 (PySide6-Essentials i shiboken6)", "PySide6-Essentials",
                "LGPL-3.0 (Qt nudi i GPL-2.0 i GPL-3.0). Qt DLL-ovi su neizmenjeni, u python\\Lib\\site-packages"
                "\\PySide6, i mogu se zameniti drugom verzijom. Izvorni kod: https://code.qt.io",
-               _GPL, "https://github.com/qt/qtbase/tree/v6.12.0/LICENSES",
+               _GPL, "https://github.com/qt/qtbase/tree/v6.12.1/LICENSES",
                covers=("pyside6-essentials", "shiboken6")),
     Komponenta("Mesa llvmpipe (opengl32sw.dll, u PySide6)", "PySide6-Essentials", "MIT i Boost 1.0",
                ("Mesa-llvmpipe.txt",), "https://doc.qt.io/qt-6/qt-attribution-llvmpipe.html"),
