@@ -328,6 +328,8 @@ def test_label_dialog_books_only_printed_labels(lab, qapp, tmp_path):
     parent.db = db
     from PySide6.QtCore import QSettings
     settings = QSettings(str(tmp_path / "labels.ini"), QSettings.IniFormat)
+    from numcases import add_cases
+    add_cases(db.conn, "12/26")                                          # SB2 (v0.154.0): labels of a real case
     dlg = LU.LabelDialog(parent, "12/26", ["1-4"], None, LB.CASSETTE, settings=settings, user=u["imu"])
     try:
         out = dlg.current_output()

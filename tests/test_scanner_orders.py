@@ -8,6 +8,7 @@ import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from numcases import add_cases
 from sinoptik import live, ocr3, workplace
 from sinoptik import scanner_orders as O
 from sinoptik import slides as S
@@ -33,6 +34,7 @@ def setup(tmp_path):
     idx = S.SlideIndex(sqlite3.connect(str(tmp_path / "preparati.db")), shared=shared)
     workplace.set_role(shared, "SKENER-PC", workplace.SCANNER)
     workplace.set_current(None, "STORAGE-PC")
+    add_cases(shared, "10/26", "12/26", "555/26", "10741/26")   # SB2 (v0.154.0): numbers given by hand must exist
     # switched on before the slides of the test were scanned
     shared.execute("INSERT INTO settings VALUES (?, ?)", (O.SINCE_KEY, "2026-11-29T00:00:00Z"))
     shared.commit()

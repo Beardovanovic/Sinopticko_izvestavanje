@@ -514,6 +514,8 @@ class _Activity(QObject):
 
 
 class ImagingWindow(QMainWindow):
+    RESCUE_KIND = "imaging"           # U2: a draft that cannot be saved quietly is kept on this PC (update_ui.rescue)
+
     def __init__(self, db, user: User | None, standalone: bool = True, parent=None, backups=None):
         super().__init__(parent)
         if parent is not None:
@@ -1397,8 +1399,9 @@ class ImagingWindow(QMainWindow):
         except storage.Errors:
             return
         if now is None or not now.active or now.role != self.user.role:
-            if self.dirty:
-                self.save(quiet=True)
+            if self.dirty and not self.save(quiet=True):
+                from . import update_ui              # U2: kept on this PC, offered back at the next start
+                update_ui.rescue(self)
             QMessageBox.information(self, TITLE, "Nalog pod kojim je prozor otvoren je isključen ili izmenjen. "
                                                  "Program se zatvara.")
             self.dirty = False
@@ -1451,6 +1454,8 @@ class ImagingWindow(QMainWindow):
                     if mode == lockguard.QUIET_LOCK:      # nothing is thrown away: the window stays, locked
                         e.ignore()
                         return
+                    from . import update_ui          # U2: the forced update – kept on this PC, never dropped
+                    update_ui.rescue(self)
                     self.dirty = False
             elif not self._confirm_discard():
                 e.ignore()

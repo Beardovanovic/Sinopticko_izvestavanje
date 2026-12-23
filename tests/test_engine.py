@@ -735,7 +735,8 @@ def test_v17_users_roles_signature(protocols, tmp_path):
     assert pat.can("delete") and not pat.can("delete_final") and not res.can("delete") and admin.can("delete_final")
     p = protocols["anus"]
     cid = db.save(None, {"case_number": "5/26"}, p, {}, "nacrt", "draft", user=res)
-    meta = {"case_number": "5/26", "prepared": prepared_line(res), "signature": signature_line(pat)}
+    meta = {"case_number": "5/26", "prepared": prepared_line(res), "signature": signature_line(pat),
+            "status": "final"}                           # C60: the signature line only on a signed report
     text = p.render_text({}, meta)
     assert "Pripremio: dr Rade Rezident (lekar na specijalizaciji)" in text and "Elektronski potpisao: prof. dr Petar" in text
     db.save(cid, meta, p, {}, text, "final", user=pat)

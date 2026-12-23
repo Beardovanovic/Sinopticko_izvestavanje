@@ -26,6 +26,24 @@ LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is aband
 class ConflictError(Exception):
     """Someone else changed or locked the case since it was opened."""
 
+
+class InTransaction:
+    """The connection as the records that belong to a signature see it inside CaseDB.save (code review SO1): every
+    call goes to the real connection, but „with conn:” neither commits nor rolls back, so what they write commits or
+    fails together with the signature."""
+
+    def __init__(self, conn):
+        self._conn = conn
+
+    def __getattr__(self, name):
+        return getattr(self._conn, name)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc) -> bool:
+        return False
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS cases (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -549,12 +567,15 @@ class CaseDB:
 
     # ---------------------------------------------------------------- cases
     def save(self, case_id: int | None, meta: dict, protocol, answers: dict,
-             report_text: str, status: str = "draft", user=None, expected_rev: int | None = None) -> int:
+             report_text: str, status: str = "draft", user=None, expected_rev: int | None = None,
+             signing=()) -> int:
         """user: auth.User of whoever saves; a resident's save marks the case as prepared by them,
         a final save records who signed it. meta["assigned_to"] (when given) is the username of the
         pathologist the case is assigned to – together with whoever entered it, he sees the case.
         expected_rev: revision the editor loaded – if someone else saved the case in the meantime, or holds
-        its lock, nothing is written and ConflictError is raised (shared database)."""
+        its lock, nothing is written and ConflictError is raised (shared database).
+        signing: for a final save, the records that belong to the signature (code review SO1), each a callable
+        (conn, case_id) run inside the same transaction as the signature: when one raises, nothing is signed."""
         from .auth import UNASSIGNED, AuthError, gross_change_error, require
         why = gross_change_error(user, protocol, self.get(case_id) if case_id is not None else None, meta, answers,
                                  status)
@@ -614,6 +635,9 @@ class CaseDB:
                 wording.learn_case(self.conn, self.protocols, case_id)
                 from . import dictation_learn       # v0.51: the signed text labels the case's dictations
                 dictation_learn.on_signed(self.conn, case_id, answers)
+                tx = InTransaction(self.conn)
+                for record in signing or ():
+                    record(tx, case_id)
             self.conn.execute("INSERT INTO audit (case_id, at, action, snapshot, user) VALUES (?,?,?,?,?)",
                               (case_id, now, "finalize" if status == "final" else "save", audit_store.pack(blob),
                                uname))
@@ -736,8 +760,9 @@ class CaseDB:
     def set_et_stage(self, case_id: int, stage: str | None, user=None) -> None:
         """Moves an ex tempore case to its stage (the macroscopy „Završeno” -> 'finding')."""
         with self.conn:
-            self.conn.execute("UPDATE cases SET et_stage=?, updated_at=?, rev=rev+1 WHERE id=?",
-                              (stage, _now(), case_id))
+            # code review L4 (coordinator's decision 8): the stage is no change of the case's content, so the
+            # revision stays and a pathologist typing in the case is not refused at the next save
+            self.conn.execute("UPDATE cases SET et_stage=?, updated_at=? WHERE id=?", (stage, _now(), case_id))
             self.conn.execute("INSERT INTO audit (case_id, at, action, user) VALUES (?,?,?,?)",
                               (case_id, _now(), f"et_stage:{stage}", user.username if user else None))
 

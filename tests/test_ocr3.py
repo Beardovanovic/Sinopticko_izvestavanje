@@ -73,6 +73,8 @@ NAMES = [f"slide-2026-11-26T08-0{i}-00-R1-S{i}" for i in range(1, 6)]
 def _index(tmp_path):
     shared = sqlite3.connect(str(tmp_path / "baza.db"))
     shared.execute("CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT)")
+    from numcases import add_cases
+    add_cases(shared, "555/26", "556/26", "565/26")   # SB2 (v0.154.0): a number given by hand must exist
     return S.SlideIndex(sqlite3.connect(str(tmp_path / "preparati.db")), shared=shared), shared
 
 

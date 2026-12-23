@@ -363,8 +363,8 @@ class SlidePanel(QWidget):
                               + (f"Kalup NESIGURAN:\n{sl.readings}\n" if sl.code_unsure else "")
                               + "Dvoklik: otvara u SlideViewer-u · razmak: pregled")
             elif is_maybe:
-                read = f"pročitano „{sl.case_number}”" if sl.case_number else "broj nije pročitan, skeniran uz ovaj slučaj"
-                li.setToolTip(f"{sl.folder}\nMOŽDA pripada slučaju {case} ({read}).\n"
+                read = "nesigurno čitanje: " + ", ".join(f"„{r}”" for r in S.readings_of(sl))   # C52
+                li.setToolTip(f"{sl.folder}\nMOŽDA pripada slučaju {case} ({read}); nije razvrstan ni u jedan slučaj.\n"
                               f"Desni klik → „Dodeli slučaju {case}” ako je tako.")
                 theme.set_item_tone(li, "inactive")
                 if sl.readings:
@@ -613,6 +613,8 @@ class UnassignedDialog(QDialog):
 
     def _assign_best(self, sl) -> None:
         """v0.76: a person confirms the best candidate of a nesigurno slide (nothing is filed without a person)."""
+        if not known_case(self, self.index, sl.best, self.windowTitle()):  # SB2: the best reading may be no case
+            return
         self.index.assign(sl.folder, sl.best, next((k for k in sl.codes if k), None), self.user)
         self.reload()
 
@@ -624,6 +626,8 @@ class UnassignedDialog(QDialog):
         case = S.normalise_case(self.case.text())
         if case is None:
             QMessageBox.warning(self, self.windowTitle(), "Broj slučaja treba da bude u obliku 10741/26.")
+            return 0
+        if not known_case(self, self.index, case, self.windowTitle()):     # SB2: never a number no case has
             return 0
         first = self.cassette.text().strip() or None
         for i, li in enumerate(items):
@@ -792,15 +796,46 @@ class OrientDialog(UnassignedDialog):
         return case
 
 
+def known_case(parent, index, case: str, title: str):
+    """SB2 (v0.154.0): the case a number given by hand belongs to (case_lookup.Found), or None after telling the
+    person that no case has it (nothing is assigned). Without the department database (a viewer with no shared
+    database) there is nothing to check against: True."""
+    from .. import case_lookup
+    conn = getattr(index, "shared", None)
+    if conn is None:
+        return True
+    try:
+        found = case_lookup.find(conn, case)
+    except Exception as e:                        # noqa: BLE001 – the network, an older database
+        QMessageBox.warning(parent, title, f"Broj slučaja nije mogao da se proveri u bazi, preparat nije "
+                                           f"dodeljen: {e}")
+        return None
+    if found is None:
+        QMessageBox.warning(parent, title, case_lookup.not_found(case))
+    return found
+
+
 def ask_reassign(parent, index: S.SlideIndex, folder: str, user: str | None = None) -> bool:
     text, ok = QInputDialog.getText(parent, "Dodela preparata", f"{folder}\nBroj slučaja (prazno = nerazvrstan):")
     if not ok:
         return False
     text = text.strip()
-    if text and S.normalise_case(text) is None:
+    case = S.normalise_case(text) if text else None
+    if text and case is None:
         QMessageBox.warning(parent, "Dodela preparata", "Broj slučaja treba da bude u obliku 10741/26.")
         return False
-    index.assign(folder, text or None, None, user)
+    if case:
+        found = known_case(parent, index, case, "Dodela preparata")
+        if not found:
+            return False
+        if found is not True:                     # SB2: what the number was understood as, before it is final
+            protocols = getattr(getattr(parent, "db", None), "protocols", None)
+            if QMessageBox.question(parent, "Dodela preparata",
+                                    f"Upisano: „{text}”\nRazumljeno kao slučaj: {found.understood(protocols)}\n\n"
+                                    "Dodeliti preparat ovom slučaju?",
+                                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+                return False
+    index.assign(folder, case, None, user)
     return True
 
 

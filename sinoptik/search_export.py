@@ -16,8 +16,12 @@ STATUS = {"draft": "nacrt", "final": "finalizovan"}
 
 
 def build_table(db, case_ids: list[int], variables: list[str], protocols: dict,
-                pseudonymize: bool = False) -> tuple[list[str], list[list[str]]]:
+                pseudonymize: bool = False, kept: list | None = None) -> tuple[list[str], list[list[str]]]:
+    """`kept` (SR2, v0.154.0): filled with the id of each row, in the order of the rows – a case deleted since the
+    search has no row, so the ids given and the rows no longer pair up by position."""
     rows = db.case_rows(case_ids)
+    if kept is not None:
+        kept[:] = [r["id"] for r in rows]
     vals = db.values([r["id"] for r in rows], variables)
     labels = {}
     for v in variables:

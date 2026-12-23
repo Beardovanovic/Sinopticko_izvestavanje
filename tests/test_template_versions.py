@@ -320,7 +320,8 @@ def test_signed_case_previews_and_copies_its_stored_text(window, env, protocols)
     current = dict(protocols)
     w = window(db, u["pat"], current)
     w.open_case(cid)
-    assert "TEKST" not in w.report_text()                    # unchanged template: rendered as before
+    # code review C38 (decision 1 of fix group 2): a signed case always shows its stored text, template changed or not
+    assert w.report_text().startswith("TEKST")
     current[PID] = changed(protocols[PID])
     w.open_case(cid)
     assert w.report_text().startswith("TEKST") and w.tv_box.isHidden()

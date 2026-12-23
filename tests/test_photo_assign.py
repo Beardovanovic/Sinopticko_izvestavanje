@@ -6,6 +6,8 @@ from datetime import datetime
 
 import pytest
 
+from numcases import add_cases
+
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from sinoptik import photo_assign as A
@@ -62,7 +64,7 @@ def test_capture_time_exif_else_file(tmp_path):
 
 
 @pytest.mark.parametrize("text,keys", [
-    ("1234/26", K(1234)), ("1234/26-000002", K(1234)), ("1234/26-EXT1-2", K(1234)), ("01234 / 26", K(1234)),
+    ("1234/26", K(1234)), ("1234/26-000002", K(1234)), ("1234/26-EXT1-2", K(1234)), ("01234 / 26", ()),
     ("20000/26", ()), ("0/26", ()), ("hello", ()), ("", ()),
 ])
 def test_code_payload_must_be_a_case_number(text, keys):
@@ -360,6 +362,7 @@ def test_schema_18_tables_and_activity(tmp_path):
 def test_decisions_are_kept_and_bump_live_photos(tmp_path):
     from sinoptik import live, photo_store as S
     db = _db(tmp_path)
+    add_cases(db.conn, "100/26")
     before = live.counters(db.conn)["photos"]
     S.decide(db.conn, ["2026/a.jpg", "2026/b.jpg"], S.CONFIRMED, "100/26", "dr")
     S.decide(db.conn, ["2026/c.jpg"], S.REJECTED, None, "dr")
@@ -368,6 +371,9 @@ def test_decisions_are_kept_and_bump_live_photos(tmp_path):
                                     "2026/c.jpg": ("rejected", ())}
     with pytest.raises(ValueError):
         S.decide(db.conn, ["x"], S.CHANGED, "nope", "dr")
+    with pytest.raises(ValueError, match="ne postoji"):                 # SB2 (v0.154.0): no such case
+        S.decide(db.conn, ["x"], S.CHANGED, "999/26", "dr")
+    assert "x" not in S.decisions(db.conn)
     S.undo(db.conn, ["2026/c.jpg"])
     assert "2026/c.jpg" not in S.decisions(db.conn)
 
@@ -398,6 +404,7 @@ def _exif_photo(path, when: datetime, qapp=None, painter=None):
 def test_index_files_by_active_case_and_offers_the_rest(qapp, tmp_path, monkeypatch):
     from sinoptik import photo_store as S, photos as P
     db = _db(tmp_path)
+    add_cases(db.conn, *[f"{100 + i}/26" for i in range(6)])
     root = tmp_path / "Makroskopija"
     now = time.time()
     day = datetime.fromtimestamp(now - 3600).replace(hour=9, minute=0, second=0, microsecond=0)
@@ -434,6 +441,7 @@ def test_index_files_by_active_case_and_offers_the_rest(qapp, tmp_path, monkeypa
 def test_index_offers_without_filing_and_lists_suggestions(qapp, tmp_path):
     from sinoptik import photo_store as S, photos as P
     db = _db(tmp_path)
+    add_cases(db.conn, "200/26", "201/26", "202/26")
     root = tmp_path / "Makroskopija"
     t0 = datetime.fromtimestamp(time.time() - 7200).replace(hour=8, minute=0, second=0, microsecond=0).timestamp()
     _exif_photo(root / "200-26" / "a.jpg", datetime.fromtimestamp(t0))
@@ -471,12 +479,16 @@ def test_code_in_a_photo_files_it_and_its_burst(qapp, tmp_path):
         U.paint_code(p, 120, 120, 8.0, "321/26", "qr")
     _exif_photo(root / "IMG_10.jpg", datetime.fromtimestamp(t0), painter=code)
     _exif_photo(root / "IMG_11.jpg", datetime.fromtimestamp(t0 + 40))
+    db = _db(tmp_path)
+    add_cases(db.conn, "321/26")                       # C57 (v0.154.0): a code files only an existing case
+    P.use_shared_db(db)
     P.FolderIndex._by_root.clear()
     try:
         idx = P.FolderIndex.for_root(root)
         idx.build()
         assert sorted(p.path.name for p in P.find_photos(root, "321/26")[1]) == ["IMG_10.jpg", "IMG_11.jpg"]
     finally:
+        P.use_shared_db(None)
         P.FolderIndex._by_root.clear()
 
 
@@ -485,6 +497,7 @@ def test_suggestions_window_confirms_a_whole_burst(qapp, tmp_path):
     from sinoptik import photo_store as S, photos as P
     from sinoptik.ui.photo_suggestions import SuggestionsWidget, describe
     db = _db(tmp_path)
+    add_cases(db.conn, "200/26", "201/26", "202/26")
     root = tmp_path / "Makroskopija"
     t0 = datetime.fromtimestamp(time.time() - 7200).replace(hour=8, minute=0, second=0, microsecond=0).timestamp()
     _exif_photo(root / "200-26" / "a.jpg", datetime.fromtimestamp(t0))

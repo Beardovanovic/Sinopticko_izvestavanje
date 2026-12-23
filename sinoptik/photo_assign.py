@@ -183,9 +183,10 @@ def capture_time(path: str, created: float | None = None) -> tuple[float, str]:
 # the photo tag beside the specimen, cassette and slide labels.
 
 def code_case(text: str) -> Keys:
-    """The case a decoded code stands for (casecode.case_of_code); () when it holds no valid case number."""
-    from .casecode import case_of_code
-    return case_keys(case_of_code(text))
+    """The case a decoded code stands for when BRPIS itself printed the code (casecode.own_code_case, C57);
+    () for any other code."""
+    from .casecode import own_code_case
+    return case_keys(own_code_case(text))
 
 
 def decoder_available() -> bool:
@@ -219,7 +220,8 @@ class Item:
     rel: str
     capture: float
     name: Keys = ()                       # A
-    codes: list = field(default_factory=list)   # C: every case decoded in the photo
+    codes: list = field(default_factory=list)   # C: every case decoded in the photo (that case exists)
+    unknown: list = field(default_factory=list)  # C57: a BRPIS code whose case does not exist: never files
     ocr: Keys = ()                        # C: label text both (or two of three) readers agree on
     person: tuple | None = None           # E: ('confirmed' | 'changed', keys) or ('rejected', ())
 
@@ -360,6 +362,11 @@ def assign(items: list[Item], intervals: list[Interval], et_cases: list[tuple[Ke
             r.suggest = ivs[-1].keys
             names = ", ".join(f"{show(iv.keys)} ({iv.host}, od {_hm(iv.start)})" for iv in ivs)
             r.reason = f"aktivan slučaj u vreme snimanja: {names}; {weak}"
+        if it.unknown and r.status in (NONE, SUGGESTED):   # C57: our code, but no such case: a person looks at it
+            note = (f"na fotografiji je kod slučaja {', '.join(show(k) for k in it.unknown)}, ali takav slučaj "
+                    "ne postoji – proverite broj")
+            r.reason = f"{note}; {r.reason}" if r.reason else note
+            r.source = r.source or SRC_CODE
 
     if not timed:
         return res, info
@@ -370,7 +377,8 @@ def assign(items: list[Item], intervals: list[Interval], et_cases: list[tuple[Ke
             res[it.rel].burst = n
         codes = {k for it in group for k in map(tuple, it.codes)}
         labels = {res[it.rel].keys for it in group if res[it.rel].status in (FILED, CONFLICT) and res[it.rel].keys}
-        empty = [it for it in group if res[it.rel].status in (NONE, SUGGESTED)]
+        # C57: a photo with a code of a case that does not exist is never filed by its neighbours' code
+        empty = [it for it in group if res[it.rel].status in (NONE, SUGGESTED) and not it.unknown]
         if not empty:
             continue
         if len(codes) == 1 and labels <= codes:

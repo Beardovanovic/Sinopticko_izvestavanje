@@ -120,20 +120,34 @@ def sign_check(win) -> bool:
     return True
 
 
+def signing_record(win):
+    """SO1: the answer of sign_check, written by CaseDB.save in the transaction of the signature, or None."""
+    answer, user = getattr(win, "_amend_answer", None), win.user
+    if not answer or answer.get("case_id") != win.case_id:
+        return None
+
+    def record(conn, case_id: int) -> None:
+        A.record(conn, case_id, answer["to_version"], answer["kind"], answer["reason"], answer["sections"],
+                 answer["previous"], user=user, at=answer["at"])
+    return record
+
+
 def after_signed(win) -> None:
-    """The case is signed: the answer of sign_check is written."""
+    """The case is signed (the kind of change went in with it): the window takes the confirmed reason."""
     answer = getattr(win, "_amend_answer", None)
     win._amend_answer = None
     if not answer or answer.get("case_id") != win.case_id:
         return
     try:
-        A.record(win.db.conn, win.case_id, answer["to_version"], answer["kind"], answer["reason"],
-                 answer["sections"], answer["previous"], user=win.user, at=answer["at"])
         c = win.db.get(win.case_id) or {}
         win.case_row.update(amend_reason=c.get("amend_reason"), rev=c.get("rev", win.case_row.get("rev")))
-    except (ValueError, *storage.Errors) as e:
-        QMessageBox.warning(win, A.TITLE, f"Vrsta izmene nije upisana: {e}")
+    except storage.Errors:
+        pass
     win.update_preview()
+
+
+def signing_cancelled(win) -> None:
+    win._amend_answer = None
 
 
 def amended_line(win, line: str) -> str:

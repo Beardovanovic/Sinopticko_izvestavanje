@@ -150,7 +150,8 @@ def test_a_case_held_by_a_colleague_follows_his_saves(two_pcs, protocols, window
     assert w.lock_holder is None and w.has_lock       # the colleague finished: now it can be edited here
 
 
-def test_typing_is_never_overwritten(two_pcs, protocols, window):
+def test_typing_is_never_overwritten(two_pcs, protocols, window, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
     a, b, admin, pat = two_pcs
     p = _proto(protocols)
     cid = b.save(None, _meta(), p, {"gross_description": "Prvi opis."}, "t", user=pat)
@@ -175,7 +176,12 @@ def test_typing_is_never_overwritten(two_pcs, protocols, window):
     b.conn.commit()
     w.live.tick()                                     # a newer change asks again
     assert w.live_notice.isVisible()
-    w.live_notice.load_btn.click()                    # „Učitaj sačuvanu verziju”
+    asked = []
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: asked.append(a[2]) or QMessageBox.No)
+    w.live_notice.load_btn.click()                    # „Učitaj sačuvanu verziju”, answered No (code review L5)
+    assert asked and w.dirty and w.answers["gross_description"] == "Moj tekst u kucanju."
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.Yes)
+    w.live_notice.load_btn.click()                    # answered Yes
     assert not w.dirty and not w.live_notice.isVisible()
     assert w.answers["gross_description"] == "Prvi opis." and w.case_row["rev"] == 2
 

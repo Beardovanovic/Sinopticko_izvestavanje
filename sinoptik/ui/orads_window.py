@@ -69,6 +69,12 @@ def _clear(layout) -> None:
             old.deleteLater()
 
 
+
+def signed_note(now: str) -> str:
+    """OW5: the note on the card of a signed report whose category would be calculated differently today."""
+    return (f"Po današnjim pravilima bi bilo izračunato: {now}. Potpisan nalaz se ne menja – važi kategorija iz "
+            "potpisanog teksta.")
+
 class RecLines(QWidget):
     """Advice lines to tick (all ticked when first offered); the ticked texts are what prints."""
     changed = Signal()
@@ -250,6 +256,14 @@ class LesionCard(QGroupBox):
         child = O.is_child(report)
         calc, why = O.category(v, report)
         final = O.final_category(x, report)
+        if report.get("status") == "final" and "calc" in x and not child:
+            # OW5 (decision 7): a signed report shows the category it was signed with (calculated at its last
+            # save); today's calculation is only a note when it differs – nothing is changed
+            now, calc = calc, x.get("calc")
+            f = x.get("final")
+            final = f if isinstance(f, int) and 0 <= f <= 5 else calc
+            if now != calc:
+                why = signed_note(O.cat_text(now, risk, report) if now is not None else "–")
         set_badge(self.badge, final, report)
         prior = "" if self.kind == O.MR else O.growth_text(report, x)
         self.prior_line.setText(prior)
@@ -266,7 +280,7 @@ class LesionCard(QGroupBox):
         self.pick.setEnabled(not child and self._editable)
         self.reason.setVisible(isinstance(x.get("final"), int) and x.get("final") != calc)
         offered = O.offered(report, x)
-        if x.get("rec_auto", True):
+        if x.get("rec_auto", True) and report.get("status") != "final":     # a signed report keeps its advice
             x["rec"] = O.default_rec(offered)
         self.recs.fill(offered, list(x.get("rec") or []))
         self.recs.set_read_only(not self._editable)
@@ -562,6 +576,8 @@ class _Activity(QObject):
 
 # ------------------------------------------------------------------------------------------------ the window
 class OradsWindow(QMainWindow):
+    RESCUE_KIND = "orads"           # U2: a draft that cannot be saved quietly is kept on this PC (update_ui.rescue)
+
     def __init__(self, db, user: User | None, standalone: bool = True, parent=None, backups=None):
         super().__init__(parent)
         if parent is not None:
@@ -1203,8 +1219,9 @@ class OradsWindow(QMainWindow):
         self.form.refresh(r, self.risk)
         self.form.collect(r)                          # the advice lines ticked just now
         self._refresh_map(r)
-        set_badge(self.total, O.report_category(r), r)
-        self.total.setToolTip(O.cat_text(O.report_category(r), self.risk, r))
+        total = r.get("category") if r.get("status") == "final" and "category" in r else O.report_category(r)
+        set_badge(self.total, total, r)                  # OW5: a signed report – the category it was signed with
+        self.total.setToolTip(O.cat_text(total, self.risk, r))
         names = self._names()
         shown = r.get("report_text") if r.get("status") == "final" and r.get("report_text") else O.report_text(r, names)
         if self.text.toPlainText() != shown:
@@ -1420,8 +1437,9 @@ class OradsWindow(QMainWindow):
         except storage.Errors:
             return
         if now is None or not now.active or now.role != self.user.role:
-            if self.dirty:
-                self.save(quiet=True)
+            if self.dirty and not self.save(quiet=True):
+                from . import update_ui              # U2: kept on this PC, offered back at the next start
+                update_ui.rescue(self)
             QMessageBox.information(self, TITLE, "Nalog pod kojim je prozor otvoren je isključen ili izmenjen. "
                                                  "Program se zatvara.")
             self.dirty = False
@@ -1463,6 +1481,8 @@ class OradsWindow(QMainWindow):
                     if mode == lockguard.QUIET_LOCK:      # nothing is thrown away: the window stays, locked
                         e.ignore()
                         return
+                    from . import update_ui          # U2: the forced update – kept on this PC, never dropped
+                    update_ui.rescue(self)
                     self.dirty = False
             elif not self._confirm_discard():
                 e.ignore()

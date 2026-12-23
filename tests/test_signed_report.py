@@ -172,7 +172,9 @@ def test_imaging_window_shows_the_signed_report_under_the_order(db, protocols, q
         assert not p.earlier_btn.isHidden() and len(p.earlier_menu.actions()) == 1
         p.earlier_menu.actions()[0].trigger()
         assert p.text.toPlainText().startswith("KONACAN NALAZ: invazivni") and "RANIJA VERZIJA 1" in p.note.text()
-        p.refresh()
+        p.refresh()                    # PP2 (code review 22 Dec 2026): the chosen earlier version stays
+        assert p.text.toPlainText().startswith("KONACAN NALAZ: invazivni")
+        p.show_current()
         assert p.text.toPlainText().startswith("KONACAN NALAZ v2")
     finally:
         w.dirty = False

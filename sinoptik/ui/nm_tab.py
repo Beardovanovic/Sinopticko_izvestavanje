@@ -39,6 +39,13 @@ def order_summary(o: dict) -> str:
     return first + "\n" + (o.get("link") or "")
 
 
+def linked_nodule(orders: list[dict], links: list[dict]):
+    """NT2: nodule_n of the Nuklearna medicina order among `orders` that one of `links` (order_links rows of the
+    open case) points to; None when none does."""
+    ids = {r.get("order_id") for r in links if r.get("source") == L.NM}
+    return next((o.get("nodule_n") for o in orders if o.get("id") in ids), None)
+
+
 class NuclearPanel(QWidget):
     """set_patient(pid) shows the signed thyroid reports of that patient; returns how many (the tab title)."""
     linked = Signal()                          # an order was linked to the open case (the window re-checks protocols)
@@ -166,12 +173,27 @@ class NuclearPanel(QWidget):
             self._orders = C.orders_for_case(self.db.conn, r["id"])
         except storage.Errors:
             self._orders = []
-        mark = next((o.get("nodule_n") for o in self._orders), None)
+        mark = self._linked_nodule()
         self.map.set_points([gland_point(r, f) for f in r.get("nodules") or []], mark)
         self.text.setPlainText(r.get("report_text") or T.report_text(r, self.names))
         self.orders.setText("\n".join(order_summary(o) for o in self._orders))
         self.orders.setVisible(bool(self._orders))
         self._menus()
+
+    def _linked_nodule(self):
+        """NT2 (v0.154.0): the nodule framed as „čvor uputnice” is the one of the order linked to the case open in
+        the window (by its id, or by its number while the link waits for the case); none when the case is not
+        linked to an order of this report. With no case open (only the patient) the nodule is framed only when the
+        report has a single order, so it is never a guess. Before, the first order's nodule was framed in every
+        case."""
+        case_id, number = self.case_ref[0], (self.case_ref[1] or "").strip()
+        if case_id is None and not number:
+            return self._orders[0].get("nodule_n") if len(self._orders) == 1 else None
+        try:
+            links = L.links_of_case(self.db.conn, case_id, number or None)
+        except (storage.Errors, ValueError):
+            return None
+        return linked_nodule(self._orders, links)
 
     def _menus(self) -> None:
         """The orders without a case: „Poveži sa ovim slučajem ▾” (once the open case has a number) and „Novi slučaj

@@ -146,17 +146,23 @@ def sign_check(win) -> bool:
     return True
 
 
+def signing_record(win):
+    """SO1: the answers of sign_check (the pairs left out stay „Čeka”), written by CaseDB.save in the transaction of
+    the signature, or None."""
+    answer, user = getattr(win, "_ch_answer", None), win.user
+    if answer is None:
+        return None
+    return lambda conn, case_id: X.record(conn, case_id, answer, user=user)
+
+
 def after_signed(win) -> None:
-    """The case is signed: the answers of sign_check are written; the pairs left out stay „Čeka”."""
-    answer = getattr(win, "_ch_answer", None)
+    """The case is signed (the answers went in with the signature): the line is drawn again."""
     win._ch_answer = None
-    if answer is None or win.case_id is None:
-        return
-    try:
-        X.record(win.db.conn, win.case_id, answer, user=win.user)
-    except (ValueError, *storage.Errors) as e:
-        QMessageBox.warning(win, X.TITLE, f"Ocena korelacije nije upisana: {e}")
     refresh(win)
+
+
+def signing_cancelled(win) -> None:
+    win._ch_answer = None
 
 
 def build(win, meta) -> None:

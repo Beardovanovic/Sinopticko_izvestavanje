@@ -184,16 +184,52 @@ def reminder(win) -> str:
 
 
 def after_save(win, status: str, meta: dict) -> None:
-    """CaseDB.save went through: the times written before the first save, and the sentence as signed."""
+    """CaseDB.save went through: the times written before the first save of a draft (a signature wrote them, and
+    its sentence, inside its own transaction: signing_record)."""
     st = getattr(win, "_fix", None)
     if st is None or win.case_id is None:
         return
+    if status == "final":
+        st["pending"] = {}
     try:
         if st["pending"]:
             F.save_times(win.db.conn, win.case_id, st["pending"], win.user)
             st["pending"] = {}
-        if status == "final":
-            F.keep_signed_line(win.db.conn, win.case_id, meta.get("fixation") or "")
     except (ValueError, storage.StorageError, *storage.Errors) as e:
         win.statusBar().showMessage(f"Vremena fiksacije nisu sačuvana ({e}).", 8000)
     st["key"] = None                     # reloaded at the next update_preview
+
+
+def signing_record(win):
+    """SO1: what the signature writes of the fixation, inside its transaction – the times typed before the first
+    save and the sentence the signed text holds – or None."""
+    st = getattr(win, "_fix", None)
+    if st is None or not _active(win):
+        return None
+    pending, user, line_now = dict(st["pending"]), win.user, line(win)
+
+    def record(conn, case_id: int) -> None:
+        if pending:
+            F.save_times(conn, case_id, pending, user)
+        F.keep_signed_line(conn, case_id, line_now)
+    return record
+
+
+def reload(win) -> bool:
+    """C65 (decision 4): the times read again from the database – just before signing, and on a live change of the
+    open case – because the technician may have written one at the grossing PC meanwhile. True when they changed
+    (the box and the preview are then redrawn)."""
+    st = getattr(win, "_fix", None)
+    box = getattr(win, "fixation_box", None)
+    if st is None or box is None or win.case_id is None or win.status == "final" or not _active(win):
+        return False
+    before = st["times"]
+    try:
+        _load(win, st)
+    except (storage.StorageError, *storage.Errors):
+        return False
+    if st["times"] == before:
+        return False
+    box.fill(st, editable(win))
+    win.update_preview()
+    return True

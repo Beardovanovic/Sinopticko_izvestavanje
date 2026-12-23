@@ -1,6 +1,7 @@
 """Main application window."""
 from __future__ import annotations
 
+import copy
 import re
 from pathlib import Path
 
@@ -68,9 +69,60 @@ from . import logbook as logbook_ui
 from . import server_setup as server_ui
 from . import nonconformance as nc_ui
 from . import fixation as fix_ui
+from . import cyto_settings as cyto_settings_ui
 
 STATUS_LABEL = {"draft": "nacrt", "final": "finalizovan"}
+DRAFT_MARK = "NACRT – izveštaj nije potpisan"     # code review C60: as on the drafts of the imaging windows
 SEARCH_PAUSE_MS = 300          # the case list is read again this long after the last key typed in its search
+
+
+DICTATION_BUSY = ("Diktat je u toku (snimanje, prepis ili reprodukcija). Sačekajte da se završi ili ga zaustavite, "
+                  "pa onda sačuvajte ili potpišite izveštaj.")
+
+
+def dictation_busy(win, quiet: bool = False) -> bool:
+    """C62: „Sačuvaj” and „Finalizuj” wait while a dictation of the form records or transcribes (otherwise the fast
+    draft text would be saved or signed and the accurate one land in the case afterwards)."""
+    form = getattr(win, "form", None)
+    try:
+        busy = bool(form is not None and form.busy())
+        if busy and quiet:                     # the quiet save (lock screen, update): the dictation stops, the text so
+            for bar in form.dictation_bars():  # far stays and is saved, rather than the draft being kept unsaved
+                if bar.busy():
+                    bar.abort()
+            busy = form.busy()
+    except RuntimeError:                       # a form that is being replaced
+        busy = False
+    if busy and not quiet:
+        QMessageBox.information(win, "Diktat", DICTATION_BUSY)
+    return busy
+
+
+def _log_error(what: str) -> None:
+    """An unexpected error of a check or a record around the signature, with its traceback, in the program's log."""
+    import traceback
+    from .. import opening
+    opening.log(f"GREŠKA ({what}): " + traceback.format_exc()[-1500:])
+
+
+def _advisory(win, what: str, check) -> bool:
+    """SC1 (decision 6): a check documented as advisory never blocks the signature, not even by its own error."""
+    try:
+        return check(win)
+    except Exception:  # noqa: BLE001 - logged; an advisory check never stops the sign-out
+        _log_error(f"provera pre potpisa: {what}")
+        return True
+
+
+def _required(win, what: str, check) -> bool:
+    """SC1: a required choice stays strict – its own error stops the signature with a message."""
+    try:
+        return check(win)
+    except Exception:  # noqa: BLE001 - logged and shown; the user tries again
+        _log_error(f"obavezna provera pre potpisa: {what}")
+        QMessageBox.warning(win, "Finalizacija", f"Provera „{what}” nije uspela, izveštaj nije potpisan. Pokušajte "
+                            "ponovo; ako se ponovi, javite administratoru (detalji su u dnevniku programa).")
+        return False
 
 
 def _local_hm(utc_iso: str | None) -> str:
@@ -325,6 +377,7 @@ class MainWindow(QMainWindow):
         smenu.addAction(wl_ui.SETTINGS_ACTION, lambda: wl_ui.show_reasons(self))  # reasons of „Na čekanju”
         smenu.addAction("Ex tempore – saglasnost…", lambda: et_ui.show_admin(self))   # 1b: counts, Excel
         smenu.addAction("Citologija – histologija…", lambda: ch_ui.show_admin(self))   # correlation, Excel
+        smenu.addAction(cyto_settings_ui.MENU_TEXT, lambda: cyto_settings_ui.show(self))  # CY1: ROM and MKB-10
         smenu.addAction("Podsetnici…", lambda: rem_ui.show_admin(self))   # 2: rules on/off, antibody panels
         smenu.addAction(spell_ui.ADMIN_ACTION, lambda: spell_ui.show_admin(self))   # P16: department's word list
         smenu.addAction("Raniji nalazi – provereno…", lambda: prior_ui.show_admin(self))   # P12: Excel, rules
@@ -742,11 +795,15 @@ class MainWindow(QMainWindow):
             m["second_look"] = second
         return m
 
-    def report_text(self, meta: dict | None = None) -> str:
-        """The report as released: protocol text plus signed addenda."""
+    def report_text(self, meta: dict | None = None, draft_mark: bool = False) -> str:
+        """The report as released: protocol text plus signed addenda. draft_mark: a report that is not signed starts
+        with DRAFT_MARK (the text copied out of the window, code review C60)."""
         meta = meta or self.meta()
-        body = tv_ui.signed_text(self) or self._with_pair(self.protocol.render_text(self.answers, meta))  # P14
+        # code review C38 (decision 1 of fix group 2): a signed report is always the text as it was signed
+        body = tv_ui.signed_text(self) or self._with_pair(self.protocol.render_text(self.answers, meta))
         text = compose_report(body, meta.get("addenda") or [])
+        if draft_mark and self.status != "final":  # C60 (decision 3): a draft copied out reads as a draft
+            text = f"{DRAFT_MARK}\n\n{text}"
         return comm.with_report_line(text, self.db.conn, self.case_id)     # „Nalaz saopšten: …” (not stored)
 
     # ---------------------------------------------------- ex tempore: stage and the linked regular case (v0.48)
@@ -1001,7 +1058,8 @@ class MainWindow(QMainWindow):
     def _editable(self) -> bool:
         final = self.status == "final"
         locked = self.lock_holder is not None and not final
-        return not final and not locked and self.can("edit")
+        gone = getattr(self, "_deleted_elsewhere", False)       # L5: deleted on another PC
+        return not final and not locked and not gone and self.can("edit")
 
     def _spare_form(self, shape) -> ProtocolForm | None:
         """The form of the same protocol and shape, if one is kept and free: the open one or one put away."""
@@ -1222,7 +1280,8 @@ class MainWindow(QMainWindow):
         self.f_protocol.setEnabled(meta_editable)
         self.f_search.setEnabled(meta_editable)
         self.a_save.setEnabled(editable)
-        self.a_final.setEnabled(not final and self.can("finalize"))
+        gone = getattr(self, "_deleted_elsewhere", False)
+        self.a_final.setEnabled(not final and not gone and self.can("finalize"))
         self.a_final.setToolTip("" if self.can("finalize") else "Finalizuje (potpisuje) patolog")
         self.a_suggest.setEnabled(editable)
         self.report_btn.setEnabled(editable)
@@ -1236,8 +1295,11 @@ class MainWindow(QMainWindow):
         self.a_delete.setToolTip("" if self.case_id is None or self.can("delete") else
                                  "Potpisan izveštaj briše samo administrator" if self.user.can("delete") else
                                  "Slučaj briše patolog (dok nije potpisan) ili administrator")
-        self.banner.set_warning(locked)
-        if locked:
+        self.banner.set_warning(locked or gone)
+        if gone:
+            self.banner.setText("⚠ " + live_ui.DELETED)
+            self.banner.show()
+        elif locked:
             h = self.lock_holder
             since = _local_hm(h.get("since"))
             self.banner.setText(f"🔒 Slučaj trenutno uređuje {h.get('display') or h.get('username')} "
@@ -1394,6 +1456,7 @@ class MainWindow(QMainWindow):
         dictation_ui.leave_case(self)                  # v0.51: dictations of a case that was never saved
         live_ui.case_opened(self)
         self.case_id, self.status, self.answers = None, "draft", self._default_answers()
+        self._loaded_answers, self._loaded_row = None, {}
         self.case_row = {}
         self._gross_shown("")
         if self.user is not None:          # a pathologist's new case is his own; a resident picks the pathologist
@@ -1435,9 +1498,30 @@ class MainWindow(QMainWindow):
         self.dirty = has_data or (self.dirty and bool(kept))
         return True
 
-    def save(self, status="draft") -> bool:
+    def save(self, status="draft", quiet: bool = False, signing=()) -> bool:
+        """Sačuvaj (draft) or the signature (final). quiet: the save from the lock screen (code review, the point
+        left by fix group 1): no question and no message at all – whatever would ask leaves the draft unsaved on
+        the screen (False). signing: the records that belong to the signature (SO1), written by CaseDB.save in the
+        same transaction. On every refusal of a signature the signature line goes away again (C60)."""
+        ok = False
+        try:
+            ok = self._save(status, quiet, signing)
+        finally:
+            if status == "final" and not ok:
+                self.case_row.pop("signature", None)
+        return ok
+
+    def _say(self, quiet: bool, kind: str, title: str, text: str) -> None:
+        if not quiet:
+            getattr(QMessageBox, kind)(self, title, text)
+
+    def _save(self, status: str, quiet: bool, signing) -> bool:
+        if dictation_busy(self, quiet):                  # C62: the fast draft text must not be saved or signed
+            return False
         meta = self.meta()
         if not meta["case_number"]:
+            if quiet:
+                return False
             QMessageBox.warning(self, "Broj slučaja", "Unesite broj slučaja pre čuvanja.")
             self.f_case.setFocus()
             return False
@@ -1445,7 +1529,7 @@ class MainWindow(QMainWindow):
             return False
         number, why = casenum.check(meta["case_number"])        # v0.40: nnnnn/yy or nnnnn-nnnnn/yy
         if number is None:
-            QMessageBox.warning(self, "Broj slučaja", why)
+            self._say(quiet, "warning", "Broj slučaja", why)
             self.f_case.setFocus()
             return False
         if number.is_range and meta["case_number"] != number.text():   # a range is kept as 110-114/26
@@ -1456,7 +1540,7 @@ class MainWindow(QMainWindow):
         from .. import gross                    # a number left out of the range must not take its gross text along
         why = gross.parts_error(self.answers, number.keys(), meta["case_number"])
         if why:
-            QMessageBox.warning(self, "Broj slučaja", why)
+            self._say(quiet, "warning", "Broj slučaja", why)
             self.f_case.setFocus()
             return False
         gross.trim_parts(self.answers, number.keys())
@@ -1465,11 +1549,14 @@ class MainWindow(QMainWindow):
         if partial:                     # no two cases share a number, unless it is exactly the same number
             names = ", ".join(r["case_number"] if sees_case(self.user, r) else f"{r['case_number']} (kod drugog "
                               "korisnika)" for r in partial[:5])
-            QMessageBox.warning(self, "Broj slučaja",
-                                f"Broj {meta['case_number']} se preklapa sa postojećim slučajem: {names}.\n"
-                                "Otvorite postojeći slučaj (upišite njegov broj) ili ispravite broj.")
+            self._say(quiet, "warning", "Broj slučaja",
+                      f"Broj {meta['case_number']} se preklapa sa postojećim slučajem: {names}.\n"
+                      "Otvorite postojeći slučaj (upišite njegov broj) ili ispravite broj.")
             self.f_case.setFocus()
             return False
+        handed_over = status != "final" and not self._keeps_case(meta.get("assigned_to"))
+        if quiet and (handed_over or (self.case_id is None and any(r["exact"] for r in matches))):
+            return False                    # these ask a question: the draft stays on the screen, unsaved
         self.settings.setValue("pathologist", meta["pathologist"])
         self.status = status
         meta["status"] = status
@@ -1499,7 +1586,6 @@ class MainWindow(QMainWindow):
             if same and QMessageBox.question(self, "Broj slučaja već postoji", question) != QMessageBox.Yes:
                 self.status = self.case_row.get("status", "draft")
                 return False
-        handed_over = status != "final" and not self._keeps_case(meta.get("assigned_to"))
         given_to = self.f_assign.currentText() if meta.get("assigned_to") else None
         if handed_over and QMessageBox.question(
                 self, "Dodela slučaja",
@@ -1512,20 +1598,24 @@ class MainWindow(QMainWindow):
             meta["et_stage"] = stage
         text = self._with_pair(self.protocol.render_text(self.answers, meta))
         new = self.case_id is None
-        if not self._order_link_ok(meta["case_number"]):
+        if not self._order_link_ok(meta["case_number"], quiet):
             self.status = self.case_row.get("status", "draft")
             return False
         try:
-            self.case_id = self.db.save(self.case_id, meta, self.protocol, self.answers, text, status,
-                                        user=self.user, expected_rev=self.case_row.get("rev"))
+            self.case_id = self._db_save(meta, text, status, signing)
         except ConflictError as e:
             self.status = "draft"
             self.case_row.pop("signature", None)
-            self._save_conflict(str(e), text)
+            if not quiet:
+                self._save_conflict(str(e), text)
             return False
         except AuthError as e:             # v0.43: what this level may not change (CaseDB.save checks it)
             self.status = self.case_row.get("status", "draft")
-            QMessageBox.warning(self, "Čuvanje", str(e))
+            self._say(quiet, "warning", "Čuvanje", str(e))
+            return False
+        except ValueError as e:            # SO1: a record of the signature was refused – nothing was signed
+            self.status = self.case_row.get("status", "draft")
+            self._say(quiet, "warning", "Potpis nije sačuvan", f"Izveštaj nije potpisan: {e}")
             return False
         except (storage.StorageError, *storage.Errors) as e:
             self.status = self.case_row.get("status", "draft")
@@ -1534,17 +1624,20 @@ class MainWindow(QMainWindow):
                 self.db.reconnect()
             except storage.StorageError:
                 pass
-            QMessageBox.critical(self, "Čuvanje nije uspelo",
-                                 f"Baza trenutno nije dostupna ({e}).\n\nIzmene su i dalje na ekranu – proverite "
-                                 "mrežu i pokušajte ponovo (Ctrl+S). Za svaki slučaj možete kopirati izveštaj.")
+            self._say(quiet, "critical", "Čuvanje nije uspelo",
+                      f"Baza trenutno nije dostupna ({e}).\n\nIzmene su i dalje na ekranu – proverite "
+                      "mrežu i pokušajte ponovo (Ctrl+S). Za svaki slučaj možete kopirati izveštaj.")
             return False
-        self.case_row.update({k: v for k, v in (self.db.get(self.case_id) or {}).items()
+        row = self.db.get(self.case_id) or {}
+        self.case_row.update({k: v for k, v in row.items()
                               if k in ("created_by", "prepared_by", "finalized_by", "finalized_at", "assigned_to",
                                        "rev", "version", "amend_reason", "et_stage")})
+        self._loaded_row = {k: row.get(k) for k in self.LOADED_FIELDS}
         if self.user is not None and self.case_row.get("assigned_to") != self.f_assign.currentData():
             self._set_assigned(self.case_row.get("assigned_to"))   # a technician's new case: „nedodeljen” (v0.48)
         self._link_from_order()
-        fix_ui.after_save(self, status, meta)          # P6: times written before the first save; the signed sentence
+        self._loaded_answers = copy.deepcopy(self.answers)    # L4: what the store now holds (the merge below)
+        fix_ui.after_save(self, status, meta)          # P6: times written before the first save (a draft)
         if new and status != "final":
             self._take_lock()
         elif status == "final":
@@ -1607,7 +1700,65 @@ class MainWindow(QMainWindow):
                                      8000)
         return True
 
-    def _order_link_ok(self, case_number: str) -> bool:
+    def _db_save(self, meta: dict, text: str, status: str, signing) -> int:
+        """CaseDB.save of the open case. L4 (coordinator's decision 8): when a draft save is refused only because
+        the Makroskopski opis shared with the linked ex tempore case changed meanwhile (or someone changed only that
+        section) and the user did not touch their own copy of it, the new text is taken over and the draft is saved
+        again without the conflict message. A signature is never put on a text the user has not seen: a final save
+        keeps the conflict."""
+        kw = {"user": self.user, "expected_rev": self.case_row.get("rev")}
+        if signing:
+            kw["signing"] = signing
+        try:
+            return self.db.save(self.case_id, meta, self.protocol, self.answers, text, status, **kw)
+        except ConflictError:
+            if status == "final" or (rev := self._take_shared_gross()) is None:
+                raise
+        kw["expected_rev"] = rev
+        text = self._with_pair(self.protocol.render_text(self.answers, meta))
+        cid = self.db.save(self.case_id, meta, self.protocol, self.answers, text, status, **kw)
+        self._set_form()
+        self.statusBar().showMessage("Makroskopski opis je u međuvremenu promenjen na drugom računaru (zajednički "
+                                     "tekst sa povezanim slučajem) – preuzet je i slučaj je sačuvan.", 10_000)
+        return cid
+
+    def _take_shared_gross(self) -> int | None:
+        """The stored revision when the only change since the case was loaded is in its Makroskopski opis and the
+        user left that section as loaded (its answers are then taken from the store); None otherwise."""
+        from .. import gross
+        loaded = getattr(self, "_loaded_answers", None)
+        if self.case_id is None or loaded is None:
+            return None
+        try:
+            if self.db.lock_holder(self.case_id, self.user):
+                return None                        # a colleague holds the case: that conflict stays
+            c = self.db.get(self.case_id)
+        except storage.Errors:
+            return None
+        if not c or c["status"] == "final" or c["protocol_id"] != self.protocol.id:
+            return None
+        if any(c.get(k) != self._loaded_row.get(k) for k in self._loaded_row):
+            return None                            # number, patient, pathologist … changed too
+        ids = {it.id for sec in self.protocol.sections if sec.id == gross.SECTION_ID for it in sec.items}
+        ids.add(gross.PARTS_KEY)
+        stored = c["answers"] or {}
+        changed = {k for k in set(stored) | set(loaded) if stored.get(k) != loaded.get(k)}
+        if not changed or not changed <= ids:
+            return None
+        if any(self.answers.get(k) != loaded.get(k) for k in ids):
+            return None                            # the user typed in the gross section too: they choose
+        for k in ids:
+            if k in stored:
+                self.answers[k] = copy.deepcopy(stored[k])
+            else:
+                self.answers.pop(k, None)
+        self._loaded_answers = copy.deepcopy(stored)
+        return c["rev"]
+
+    _loaded_row: dict = {}
+    LOADED_FIELDS = ("case_number", "patient_id", "pathologist", "assigned_to", "status", "version")
+
+    def _order_link_ok(self, case_number: str, quiet: bool = False) -> bool:
         """Before the save of a case started from an order: the order may still be linked to that number, with this
         protocol (the save is refused otherwise, with the reason)."""
         from .. import order_links
@@ -1628,7 +1779,7 @@ class MainWindow(QMainWindow):
             except (storage.StorageError, *storage.Errors):
                 why = None                             # the save itself says the database is away
         if why:
-            QMessageBox.warning(self, "Uputnica", why)
+            self._say(quiet, "warning", "Uputnica", why)
             return False
         return True
 
@@ -1768,8 +1919,24 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage("Podrazumevano su svi parametri uključeni u izveštaj (za nove slučajeve).", 4000)
 
     def finalize(self):
+        """Finalizuj: the checks, the password, then the signature. No live reload of the case runs while this goes
+        on (C63, decision 4: ui/live.py waits for _signing); the fixation times are read again from the database
+        before anything is shown or signed (C65); what belongs to the signature is written in its transaction (SO1)."""
+        if getattr(self, "_signing", False):
+            return
+        self._signing = True
+        try:
+            self._finalize()
+        finally:
+            self._signing = False
+            live_ui.replay(self)                     # what changed meanwhile on other PCs is shown now
+
+    def _finalize(self):
+        if dictation_busy(self):                     # C62
+            return
         if not ihc_ready(self):                      # v0.38: rows of the immunohistochemistry without a result
             return
+        fix_ui.reload(self)                          # C65: times written meanwhile at the grossing PC
         if case_sections.frozen_active(self.answers) and not case_sections.frozen_text(self.answers):
             if QMessageBox.warning(self, "Ex tempore", "EX TEMPORE NALAZ je prazan. Finalizovati ipak?",
                                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
@@ -1798,20 +1965,19 @@ class MainWindow(QMainWindow):
             if r != QMessageBox.Yes:
                 self.right_tabs.setCurrentIndex(1)
                 return
-        if (self.user is None or self.can("finalize")) and not comm_ui.sign_reminder(self):
-            return                                   # a flagged case with no record: reminds, never blocks
-        if (self.user is None or self.can("finalize")) and not et_ui.sign_check(self):
-            return                                   # 1b: the agreement of the ex tempore, a required choice
-        if (self.user is None or self.can("finalize")) and not rem_ui.sign_warning(self):
-            return                                   # 2: unanswered reminders – a warning, never a block
-        if (self.user is None or self.can("finalize")) and not prior_ui.sign_check(self):
-            return                                   # P12: disagreements with earlier results, never blocking
-        if (self.user is None or self.can("finalize")) and not amend_ui.sign_check(self):
-            return                                   # P4: the kind of change of an amended report, a required choice
-        if (self.user is None or self.can("finalize")) and not ch_ui.sign_check(self):
-            return                                   # cytology versus histology: „Kasnije” never blocks
-        if (self.user is None or self.can("finalize")) and not sl_ui.sign_check(self):
-            return                                   # Drugo mišljenje: required second reading, warning (or block)
+        if self.user is None or self.can("finalize"):
+            # SC1: the advisory checks (they remind, never block) cannot block by their own error; the required
+            # choices (ex tempore agreement, kind of change, second reading) stay strict
+            for kind, what, check in (
+                    (_advisory, "saopštenje nalaza", comm_ui.sign_reminder),
+                    (_required, "saglasnost ex tempore", et_ui.sign_check),
+                    (_advisory, "podsetnici", rem_ui.sign_warning),
+                    (_advisory, "raniji nalazi", prior_ui.sign_check),
+                    (_required, "vrsta izmene", amend_ui.sign_check),
+                    (_advisory, "citologija – histologija", ch_ui.sign_check),
+                    (_required, "obavezno drugo čitanje", sl_ui.sign_check)):
+                if not kind(self, what, check):
+                    return
         if self.user is not None:
             if not self.can("finalize"):
                 QMessageBox.information(self, "Finalizacija", "Izveštaj finalizuje (potpisuje) patolog.")
@@ -1823,17 +1989,33 @@ class MainWindow(QMainWindow):
             self.f_path.setText(self.user.display)
             self.f_path.blockSignals(False)
             self._set_assigned(self.user.username)
-            self.case_row["signature"] = signature_line(self.user)
+            self.case_row["signature"] = signature_line(self.user)    # save() removes it again on any refusal
         was_frozen = case_sections.frozen_active(self.answers)
-        if self.save("final"):
+        signing = [r for r in (fix_ui.signing_record(self),          # P6: the sentence as signed
+                               et_ui.signing_record(self),           # 1b: the agreement judged before the signature
+                               prior_ui.signing_record(self),        # P12: „Provereno” marks of a new case
+                               amend_ui.signing_record(self),        # P4: the kind of change
+                               ch_ui.signing_record(self),           # cytology versus histology
+                               sl_ui.signing_record(self)) if r is not None]   # Drugo mišljenje
+        if self.save("final", signing=signing):
             self.copy_report(silent=True)
             self.statusBar().showMessage("Finalizovano i potpisano. Izveštaj je kopiran u clipboard.", 5000)
-            et_ui.after_signed(self)                 # 1b: the agreement judged before the signature
-            prior_ui.after_signed(self)              # P12: „Provereno” marks of a case saved by the signature
-            amend_ui.after_signed(self)              # P4: the kind of change chosen before the signature
-            ch_ui.after_signed(self)                 # cytology versus histology, judged before the signature
-            sl_ui.after_signed(self)                 # Drugo mišljenje: the reason of a signature without it
-            comm_ui.after_signed(self, was_frozen)   # ex tempore: offer the record of who was told
+            for what, after in (("saglasnost ex tempore", et_ui.after_signed),     # each in its own try (SC1)
+                                ("raniji nalazi", prior_ui.after_signed),
+                                ("vrsta izmene", amend_ui.after_signed),
+                                ("citologija – histologija", ch_ui.after_signed),
+                                ("drugo mišljenje", sl_ui.after_signed),
+                                ("saopštenje nalaza", lambda w: comm_ui.after_signed(w, was_frozen))):
+                try:
+                    after(self)
+                except Exception:  # noqa: BLE001 - the report is signed; the next step must still run
+                    _log_error(f"posle potpisa: {what}")
+        else:
+            for clear in (et_ui, prior_ui, amend_ui, ch_ui, sl_ui):     # answers of a signature that did not happen
+                try:
+                    clear.signing_cancelled(self)
+                except Exception:  # noqa: BLE001
+                    _log_error("posle odbijenog potpisa")
 
     def apply_suggestions(self):
         applied, conflicts = self.form.apply_all_suggestions()
@@ -1965,11 +2147,14 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------ patient's earlier cases
     def refresh_patient_cases(self):
+        """The patient's earlier cases. RT7 (code review 22 Dec 2026): the live refresh calls this at every save on
+        any PC; the list is rebuilt only when its rows changed, the chosen earlier report stays chosen with its text
+        and scroll position, and its text is read again only when that case itself changed. Another case or another
+        patient ID starts the list afresh, as before."""
         pid = self.f_pid.text().strip()
-        self.patient_list.clear()
-        self.patient_view.clear()
         # own cases, and the signed reports of colleagues for the same patient – those are only read (v0.33)
         rows = self.db.patient_cases(pid, self.case_id, user=self.user) if pid else []
+        entries = []
         for r in rows:
             p = self.protocols.get(r["protocol_id"])
             at = r["finalized_at"] or r["created_at"] or ""
@@ -1978,18 +2163,53 @@ class MainWindow(QMainWindow):
             if not r["own"]:
                 signer = self.db.users.get(r["finalized_by"]) if r["finalized_by"] else None
                 who = f"  ·  {signer.display if signer else r['pathologist'] or 'kolega'} – samo čitanje"
-            li = QListWidgetItem(f"{r['case_number']}  ·  {at[8:10]}.{at[5:7]}.{at[:4]}.  ·  "
-                                 f"{STATUS_LABEL.get(r['status'], r['status'])}{extra}{who}\n    "
-                                 f"{p.title if p else r['protocol_id']}")
-            li.setData(Qt.UserRole, r["id"])
-            li.setData(Qt.UserRole + 1, bool(r["own"]))
-            if not r["own"]:
-                li.setToolTip("Potpisan nalaz kolege za istog pacijenta. Tekst nalaza možete da pročitate ispod, "
-                              "a slučaj se ne otvara i ne menja.")
-            self.patient_list.addItem(li)
+            text = (f"{r['case_number']}  ·  {at[8:10]}.{at[5:7]}.{at[:4]}.  ·  "
+                    f"{STATUS_LABEL.get(r['status'], r['status'])}{extra}{who}\n    "
+                    f"{p.title if p else r['protocol_id']}")
+            entries.append((r["id"], text, bool(r["own"]), r.get("report_text")))
+        key = (pid, self.case_id)
+        same_case = getattr(self, "_patient_key", None) == key
+        old = getattr(self, "_patient_rows", None)
+        if not same_case or entries != old:
+            self._fill_patient_list(entries, old if same_case else None)
+        self._patient_key, self._patient_rows = key, entries
         self.right_tabs.setTabText(2, f"Pacijent ({len(rows)})" if rows else "Pacijent")
         prior_ui.refresh(self)                         # P12: the strip of earlier signed cases
         self.refresh_radiology()
+
+    def _fill_patient_list(self, entries: list, old: list | None) -> None:
+        lst, view = self.patient_list, self.patient_view
+        keep = old is not None
+        cur = lst.currentItem() if keep else None
+        chosen = cur.data(Qt.UserRole) if cur is not None else None
+        before = next((e for e in old or [] if e[0] == chosen), None)
+        now = next((e for e in entries if e[0] == chosen), None)
+        list_pos, view_pos = lst.verticalScrollBar().value(), view.verticalScrollBar().value()
+        lst.blockSignals(True)                         # no _patient_pick while the rows are put back
+        try:
+            lst.clear()
+            again = None
+            for rid, text, own, _report in entries:
+                li = QListWidgetItem(text)
+                li.setData(Qt.UserRole, rid)
+                li.setData(Qt.UserRole + 1, own)
+                if not own:
+                    li.setToolTip("Potpisan nalaz kolege za istog pacijenta. Tekst nalaza možete da pročitate "
+                                  "ispod, a slučaj se ne otvara i ne menja.")
+                lst.addItem(li)
+                if chosen is not None and rid == chosen:
+                    again = li
+            if again is not None:
+                lst.setCurrentItem(again)
+        finally:
+            lst.blockSignals(False)
+        if keep:
+            lst.verticalScrollBar().setValue(list_pos)
+        if again is None:
+            view.clear()
+        elif now != before:                            # the chosen case itself changed: its text again, same place
+            view.setPlainText(self.db.full_report(chosen))
+            view.verticalScrollBar().setValue(view_pos)
 
     def refresh_radiology(self):
         """„Radiologija (n)”: the signed BI-RADS reports of the case's patient ID (read only); NM-4: the same for
@@ -2344,7 +2564,7 @@ class MainWindow(QMainWindow):
         self.new_case(ask=False)
 
     def copy_report(self, silent=False):
-        QGuiApplication.clipboard().setText(self.report_text())
+        QGuiApplication.clipboard().setText(self.report_text(draft_mark=True))
         if not silent:
             self.statusBar().showMessage("Izveštaj kopiran u clipboard.", 3000)
 
@@ -2360,7 +2580,11 @@ class MainWindow(QMainWindow):
 
     def export_json(self):
         if self.can("export"):
-            self._export(".json", export.to_json(self.protocol, self.answers, self.meta()))
+            meta = self.meta()
+            signed = tv_ui.signed_text(self)          # C38: a signed report is exported as it was signed
+            if signed:
+                meta["signed_text"] = signed
+            self._export(".json", export.to_json(self.protocol, self.answers, meta))
 
     def export_hl7(self):
         if self.can("export"):
@@ -2465,6 +2689,8 @@ class MainWindow(QMainWindow):
         if not same_case:
             dictation_ui.leave_case(self)              # v0.51
         self.case_id, self.status, self.answers = cid, c["status"], c["answers"]
+        self._loaded_answers = copy.deepcopy(c["answers"])     # L4: what the store held when the case was loaded
+        self._loaded_row = {k: c.get(k) for k in self.LOADED_FIELDS}
         self.case_row = {k: c.get(k) for k in ("created_by", "prepared_by", "finalized_by", "finalized_at",
                                                "assigned_to", "rev", "status", "version", "amend_reason",
                                                "et_stage")}
@@ -2867,6 +3093,7 @@ class MainWindow(QMainWindow):
             self.last_activity = datetime.now()
             if ok:
                 self._locked = False
+                live_ui.replay(self)          # L3: what other PCs changed during the lock is shown now
                 return
             if self._close_from_lock():
                 return
@@ -2880,7 +3107,7 @@ class MainWindow(QMainWindow):
         if self.dirty and self.status != "final" and self.f_case.text().strip() and self.can("edit"):
             self._locked = False
             try:
-                saved = self.save("draft")
+                saved = self.save("draft", quiet=True)     # never a question here: saved quietly or kept on screen
             finally:
                 self._locked = True
             if not saved and self.dirty:

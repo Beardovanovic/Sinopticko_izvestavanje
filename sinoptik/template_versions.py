@@ -293,6 +293,18 @@ def signed_text_needed(conn, case_id: int | None, protocol) -> str | None:
     return c["report_text"]
 
 
+def stored_signed_text(conn, case_id: int | None) -> str | None:
+    """The text as it was signed (cases.report_text) of a signed case, or None (not signed, or signed before the text
+    was kept). Coordinator's decision 1 of fix group 2 (code review C38): a final report is always shown, copied and
+    exported from this text, never computed again, so a later template, rule or setting never changes it."""
+    if case_id is None:
+        return None
+    r = conn.execute("SELECT status, report_text FROM cases WHERE id=?", (case_id,)).fetchone()
+    if r is None or r[0] != "final" or not r[1]:
+        return None
+    return r[1]
+
+
 def unsigned_on_older(conn, protocols: dict) -> dict[str, int]:
     """Per template: how many unsigned cases still run on an older version than the current one."""
     out: dict[str, int] = {}
