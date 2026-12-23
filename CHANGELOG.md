@@ -31,6 +31,10 @@ pravljenja zip-a, ne program.
   nalog table „Skener” i otvaranje samo za čitanje (i kroz mrežnu putanju `\\localhost\X$`, gde je ima).
 - **Testovi ne diraju podešavanja računara (TS1).** Svaki test ima svoje `%APPDATA%`, `%LOCALAPPDATA%`,
   `%PROGRAMDATA%` i podešavanja programa (QSettings, na Windows-u inače u registru), u privremenom folderu.
+- **Čišćenje posle testa.** Pozivi koje prozor testa zakaže „odmah posle” (`QTimer.singleShot(0, …)`, npr.
+  brojač rotacije reagenasa novog glavnog prozora) izvršavaju se u čišćenju posle tog testa, dok prozor još postoji,
+  a ne u nekom kasnijem testu. Novi raspored testova po delovima na Windows-u je otkrio da su ranije, posle fajla
+  koji odmah briše sve prozore, padali na već obrisanoj akciji („QAction already deleted”).
 
 ## v0.156.0 — Ispravke iz pregleda celog koda, grupa 4: spiskovi koji rastu sa istorijom, prozori koji se ne zamrzavaju, izgled i uputnice (2026-12-23)
 

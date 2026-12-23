@@ -159,6 +159,12 @@ def _delete_windows_left_open(app):
     import time
     from PySide6.QtCore import QCoreApplication, QEvent
     from PySide6.QtWidgets import QApplication
+    # v0.156.1: the calls a test's windows queued for "right after" (QTimer.singleShot(0, …) without a context
+    # object, e.g. the reagent-rotation counter of a new main window) run now, while those windows still exist.
+    # Before, they ran only if some window was already WINDOW_AGE_S old; otherwise they waited for the next
+    # test, and a test module that deletes all earlier windows at once (test_look_and_order_panels' app fixture)
+    # made them fire on a deleted QAction there („Internal C++ object (PySide6.QtGui.QAction) already deleted”).
+    app.processEvents()
     now = time.monotonic()
     for w in app.topLevelWidgets():
         try:

@@ -185,3 +185,21 @@ def test_each_test_starts_with_empty_settings():
     from PySide6.QtCore import QSettings
     assert QSettings("IOV", "Sinoptik").value("proba") is None       # not left by the test above
     assert QSettings("IOV", "Sinoptik").allKeys() == []
+
+
+# ---------------------------------------------------------------- the cleanup after a test (Windows part 3, v0.156.1)
+def test_a_windows_queued_calls_run_before_it_is_put_away():
+    """A call a window queued with QTimer.singleShot(0, …) runs in the cleanup after its test, while the window
+    exists, also when no window is old enough to be deleted yet; it never waits for a later test."""
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    import conftest
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication, QWidget
+    app = QApplication.instance() or QApplication([])
+    win = QWidget()
+    win.show()
+    ran = []
+    QTimer.singleShot(0, lambda: ran.append(win.isVisible()))
+    conftest._delete_windows_left_open(app)
+    assert ran == [True]                              # ran, and before the window was hidden
+    assert win.isHidden()
