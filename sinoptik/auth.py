@@ -45,6 +45,7 @@ from . import storage
 MIN_PASSWORD = 10
 MAX_ATTEMPTS = 5
 LOCK_MINUTES = 5
+EMPTY_PASSWORD = "Upišite lozinku."          # RC1: an empty password is never a failed attempt
 AUTO_LOCK_MINUTES = 15
 
 ROLES = {"admin": "Administrator", "pathologist": "Patolog", "resident": "Lekar na specijalizaciji",
@@ -629,7 +630,11 @@ class Users:
                               " WHERE id=?", (hash_password(password), int(must_change), user_id))
 
     def authenticate(self, username: str, password: str) -> User:
-        """Raises AuthError with a message for the user; counts failed attempts and locks."""
+        """Raises AuthError with a message for the user; counts failed attempts and locks. An empty password is no
+        attempt (RC1, code review 2): a scan ending in Enter, or Enter pressed too early, is never counted and never
+        locks an account."""
+        if not (password or ""):
+            raise AuthError(EMPTY_PASSWORD)
         r = self.conn.execute("SELECT * FROM users WHERE username=?", (username.strip(),)).fetchone()
         if r is None or not r["active"]:
             raise AuthError("Pogrešno korisničko ime ili lozinka.")

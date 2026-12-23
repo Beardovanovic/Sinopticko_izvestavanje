@@ -24,7 +24,6 @@ No patient name and no admission number anywhere: the hospital patient ID and th
 """
 from __future__ import annotations
 
-import re
 from datetime import datetime
 
 from PySide6.QtCore import QDateTime, QRectF, QRegularExpression, QSizeF, Qt, QTimer
@@ -33,11 +32,12 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDateTimeEdit, QDialog, QGr
                                QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox,
                                QPlainTextEdit, QPushButton, QScrollArea, QSpinBox, QToolButton, QVBoxLayout, QWidget)
 
-from .. import casecode, storage
+from .. import casecode, casenum, storage
 from .. import hitno as H
 from . import theme
 from .casecode import paint_code
 
+EMPTY_PASSWORD = "Upišite lozinku za prijavu da biste potvrdili prijem."
 DB_AWAY = "Baza trenutno nije dostupna, pa izmena nije sačuvana. Pokušajte ponovo za nekoliko trenutaka."
 LABEL_MM = (56.0, 30.0)
 PAGE_MM = (210.0, 297.0)
@@ -51,20 +51,13 @@ LOG_ACTIONS = {"created": "napisana", "saved": "izmenjena", "received": "uzorak 
 # ---------------------------------------------------------------------------------------------- shared helpers
 # The reception field. A USB scanner in keyboard mode types the order number through the PC's keyboard layout: on
 # the Serbian Latin layout its "-" and "/" arrive as other characters ('IMG'0042-26'), on the Serbian Cyrillic layout
-# the letters arrive in Cyrillic ('ИМГ…'). As with the case code (casecode.parse_scan: any one separator), the
-# separators do not matter; the order stores' own parse_number then reads the number.
-_CYRILLIC = str.maketrans("ИМГНимгн", "IMGNimgn")
-_SCANNED_NUMBER = re.compile(r"\s*([A-Za-z]{2,3})[^0-9A-Za-z]*([0-9]{1,4})[^0-9A-Za-z]+([0-9]{2})\s*")
-
-
+# the letters arrive in Cyrillic ('ИМГ…'). The program's one reader of order numbers (casenum.order_number, RO5a)
+# knows these forms; the order stores' own parse_number then reads the normalised number.
 def typed_text(text: str | None) -> str:
     """The reception field's text as the order stores read it: an order number scanned or typed with any
     separators ('IMG'0042-26', 'имг 42/26', 'nm-7-26') -> 'IMG-0042/26' style; anything else only stripped."""
-    t = (text or "").strip().translate(_CYRILLIC)
-    m = _SCANNED_NUMBER.fullmatch(t)
-    if m:
-        return f"{m.group(1).upper()}-{m.group(2)}/{m.group(3)}"
-    return t
+    t = (text or "").strip()
+    return casenum.order_number(t) or t
 
 
 def may_print_order(user, may_order) -> bool:
@@ -654,7 +647,7 @@ class ReceiveDialogBase(QDialog):
         g2.addWidget(QLabel("Lozinka za prijavu:"), 4, 0)
         self.password = QLineEdit(echoMode=QLineEdit.Password)
         self.password.setFixedWidth(200)
-        self.password.returnPressed.connect(self.confirm)
+        self.password.textChanged.connect(self._password_typed)   # RC1: Enter confirms only with a password
         g2.addWidget(self.password, 4, 1, Qt.AlignLeft)
         self.result = QLabel()
         self.result.setWordWrap(True)
@@ -666,11 +659,15 @@ class ReceiveDialogBase(QDialog):
         v.addWidget(hint)
         bb = QHBoxLayout()
         bb.addStretch(1)
+        # RC1 (code review 2): no button is the default while the password is empty, so the Enter that ends a scan
+        # in the field above only finds the order; once a password is typed, Enter („Potvrdi prijem”) confirms once.
         self.ok = QPushButton("Potvrdi prijem")
-        self.ok.setDefault(True)
+        self.ok.setAutoDefault(False)
+        self.ok.setDefault(False)
         self.ok.clicked.connect(self.confirm)
         bb.addWidget(self.ok)
         close = QPushButton("Zatvori")
+        close.setAutoDefault(False)
         close.clicked.connect(self.accept)
         bb.addWidget(close)
         v.addLayout(bb)
@@ -754,6 +751,17 @@ class ReceiveDialogBase(QDialog):
         it = self.list.currentItem()
         return it.data(Qt.UserRole) if it is not None and it.isSelected() else None
 
+    def _password_typed(self, text: str):
+        self.ok.setDefault(bool(text))
+
+    def keyPressEvent(self, e):
+        """RC1: Enter that reached the dialog presses „Potvrdi prijem” only when it is the default (a password is
+        typed); otherwise it is swallowed, as in PlainDialog, so no other button is pressed by a scan."""
+        if e.key() in (Qt.Key_Return, Qt.Key_Enter) and not self.ok.isDefault():
+            e.accept()
+            return
+        super().keyPressEvent(e)
+
     def _picked(self):
         o = self.current()
         self.ok.setEnabled(o is not None)
@@ -767,6 +775,10 @@ class ReceiveDialogBase(QDialog):
     def confirm(self) -> bool:
         o = self.current()
         if o is None:
+            return False
+        if not self.password.text():                  # RC1: no attempt without a password (never counted)
+            self._say(EMPTY_PASSWORD, "warn")
+            self.password.setFocus()
             return False
         if not o.get("taken_at") and QMessageBox.question(
                 self, self.TITLE, self.NOT_TAKEN.format(number=o["number"])) != QMessageBox.Yes:

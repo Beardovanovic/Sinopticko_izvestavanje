@@ -88,8 +88,13 @@ def deliver(win, text: str, ask: bool = False, typed: bool = False) -> None:
         return
     if QApplication.activeModalWidget() is not None:
         return
-    target = SO.parse(text)
     kind = getattr(win, "scan_kind", "main" if hasattr(win, "open_scanned") else "")
+    refused = SO.refusal(text)                            # RO5a: an order's code never opens or marks a case
+    if refused:
+        if kind:
+            _say(win, refused)
+        return
+    target = SO.parse(text)
     if target is None:
         if kind:
             not_found(win, text)

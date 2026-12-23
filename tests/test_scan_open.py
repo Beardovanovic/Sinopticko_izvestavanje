@@ -90,6 +90,8 @@ def _burst(det, text, t0=100.0, gap=0.004):
         t += gap
         eaten.append(det.feed(ch, t))
         det.back += det.released
+        if not eaten[-1]:                     # passed straight through (RO5a: a digit right after another key)
+            det.back.append(C.Key(ch, t))
     t += gap
     eaten.append(det.feed("", t, enter=True))
     det.back += det.released
@@ -187,6 +189,27 @@ def test_typed_number_opens_without_asking_and_never_offers_a_new_case(win):
     w.scan_field.setText("999/26")
     w.scan_field.go()
     assert asked == [] and w.f_case.text() == "1234/26" and _status(w).startswith("Nije pronađen")
+
+
+@pytest.mark.parametrize("code", ["IMG-1234/26", "IMG'1234-26", "ИМГ'1234-26", "GIN-1234/26", "NM-1234/26"])
+def test_an_order_code_never_opens_its_ph_twin(win, monkeypatch, code):
+    """RO5a (code review 2): the order sheet's code IMG-1234/26 is not PH 1234/26 (another patient's case)."""
+    from sinoptik import casenum
+    from sinoptik.ui import scan_open as U
+    w, db, asked = win
+    count = len(db.search())
+    w.scan_field.setText(code)                                    # typed, or scanned into the field
+    w.scan_field.go()
+    U.deliver(w, code, ask=False)                                 # or delivered as a scan
+    assert w.case_id is None and w.f_case.text() == "" and asked == [] and len(db.search()) == count
+    assert _status(w) == casenum.ORDER_REFUSED.format(number=casenum.order_number(code))
+    marked = []                                                   # the lab and Skener boards mark nothing either
+    monkeypatch.setattr(U, "find_on_board", lambda *a: marked.append(a))
+    monkeypatch.setattr(U, "find_on_scanner", lambda *a: marked.append(a))
+    for kind in ("lab", "skener"):
+        monkeypatch.setattr(w, "scan_kind", kind)
+        U.deliver(w, code, ask=False, typed=True)
+    assert marked == []
 
 
 def test_case_code_scan_keeps_v042(win):

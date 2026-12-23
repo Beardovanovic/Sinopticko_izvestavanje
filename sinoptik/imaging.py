@@ -474,13 +474,14 @@ BASIN_ZONES = {"Aksilarni, nivo I": "I", "Aksilarni, nivo II": "II", "Aksilarni,
                "Supraklavikularni": "SC", "Unutrašnji mamarni (parasternalni)": "IM", "Intramamarni": "intra"}
 
 
-_NUMBER_RE = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)")
+_NUMBER_RE = re.compile(r"[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)")      # NUM1: ASCII digits only, never „١٢” or „１２”
 MAX_MM = 999.0                  # the longest length the size fields take (the same 999 their entry boxes allowed)
 SIZE_RULE = "upišite broj veći od 0, najviše 999 mm (npr. 12 ili 12,5)"
 
 
 def number(text) -> float | None:
-    """A plain decimal number („12”, „12,5”, „-3”); None for anything else, „nan”, „inf”, „1e3” included (C44)."""
+    """A plain decimal number („12”, „12,5”, „-3”); None for anything else, „nan”, „inf”, „1e3” and digits of other
+    scripts included (C44, NUM1)."""
     if text is None or isinstance(text, bool):
         return None
     t = str(text).replace(",", ".").strip()

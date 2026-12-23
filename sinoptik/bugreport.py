@@ -32,7 +32,7 @@ import zipfile
 from datetime import datetime
 from pathlib import Path
 
-from . import storage
+from . import casenum, storage
 
 NEW, IN_WORK, SOLVED, REJECTED = "nova", "u_radu", "reseno", "odbijeno"
 STATUSES = {NEW: "Nova", IN_WORK: "U radu", SOLVED: "Rešeno", REJECTED: "Odbijeno"}
@@ -130,12 +130,15 @@ def window_kind(text) -> str:
 
 
 # A PH number in any form: 160/26, 160-26, 160_26, 160/2026, a range 110-114/26, with or without a letter prefix
-# („PH 160/26”). Not a date (2026-12-23, 23/12/2026) nor a version (0.156.0): no digit or separator+digit may
-# touch it on either side.
-_PH = re.compile(r"(?<![\d/\-_.])\d{1,6}(?:\s*-\s*\d{1,6}\s*/\s*|\s*[/\-_]\s*)(?:\d{4}|\d{2})(?!\d)(?![/\-_.]\d)")
+# („PH 160/26”, „PH-160/26”, BR2S). Not a date (2026-12-23, 23/12/2026) nor a version (0.156.0): no digit, no
+# point and no digit or point with a separator may touch it on either side.
+_PH = re.compile(r"(?<![\d.])(?<![\d.][/\-_])\d{1,6}(?:\s*-\s*\d{1,6}\s*/\s*|\s*[/\-_]\s*)(?:\d{4}|\d{2})(?!\d)"
+                 r"(?![/\-_.]\d)")
+# BR2S: a case folder in a path, with either slash (Qt writes paths with „/”): …/160-26/…, …\\11123-11128_26\\…
+_CASE_FOLDER = re.compile(r"(?<=[\\/])\d{1,6}(?:-\d{1,6})?[-_]\d{2}(?:\d{2})?(?=[\\/]|$)")
 # A number the text itself calls a patient ID („ID pacijenta: 4521”, „patient_id=4521”, „pacijent 4521”).
 _PID_LABEL = re.compile(r"(?i)(\b(?:id\s*pacijenta|pacijent(?:a|u)?|patient[\s_]*id|pid)\b\s*[:=#]?\s*['\"]?)"
-                        r"\d{1,6}(?!\d)")
+                        r"\d+")                                   # BR2S: also a longer number after the label
 # A file name whose name part holds a digit („160-26_2.jpg”, „4521 rtg.png”); program files keep their names, so
 # a traceback still names the module.
 _FILE = re.compile(r"(?<![\w.-])([^\s\\/:*?\"<>|'(),;=]*\d[^\s\\/:*?\"<>|'(),;=]*)\.([A-Za-z][A-Za-z0-9]{0,4})\b")
@@ -161,8 +164,9 @@ def known_patient_ids(conn) -> set[str]:
 
 
 def scrub(text, patient_ids=frozenset()) -> str:
-    """BR2: a text that leaves the hospital (the export for the developer) with PH numbers, patient IDs and the file
-    names carrying them replaced by REMOVED. Used on the log tail and on every other text of an exported report."""
+    """BR2: a text that leaves the hospital (the export for the developer) with PH numbers, order numbers, patient IDs
+    and the file names carrying them replaced by REMOVED. Used on the log tail and on every other text of an exported
+    report."""
     t = str(text or "")
     if not t:
         return t
@@ -171,6 +175,8 @@ def scrub(text, patient_ids=frozenset()) -> str:
         return m.group(0) if m.group(2).lower() in _PROGRAM_FILES else f"{REMOVED}.{m.group(2)}"
 
     t = _FILE.sub(file_sub, t)
+    t = casenum.order_search_re().sub(REMOVED, t)    # BR2S: order numbers (IMG-, GIN-, NM-, every registry prefix)
+    t = _CASE_FOLDER.sub(REMOVED, t)
     t = _PH.sub(REMOVED, t)
     t = _PID_LABEL.sub(lambda m: m.group(1) + REMOVED, t)
     t = _DIGIT_FOLDER.sub(REMOVED, t)

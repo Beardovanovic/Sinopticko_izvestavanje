@@ -315,7 +315,9 @@ def set_conclusion(conn, entry_id: int, text: str, user=None, host: str | None =
         if e is None:
             raise KonzError("Slučaj više nije na ovom konzilijumu.")
         now = e.get("conclusion") or ""
-        if expected is not None and now != _text(expected):
+        # KZ1 (code review 2): a conclusion cut at 2,000 characters before v0.157.0 can end in a blank; compare the
+        # cleaned form of both, as the user saw it, or such a conclusion could never be changed again
+        if expected is not None and _text(now) != _text(expected):
             raise _conflict(e)
         if now == text:
             return False

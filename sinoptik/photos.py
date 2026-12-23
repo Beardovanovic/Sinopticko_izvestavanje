@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+from . import casenum
 from .casenum import tidy
 
 SETTING_KEY = "photo_root"            # shared database (all computers); QSettings key of the same name overrides
@@ -48,9 +49,11 @@ class CaseKey:
 
 
 def parse_case_number(text: str) -> CaseKey | None:
-    """'1234/26', '01234/26', '1234/2026', 'C-1234/26' (prefix ignored) -> CaseKey; anything else -> None."""
+    """'1234/26', '01234/26', '1234/2026', 'C-1234/26' (prefix ignored) -> CaseKey; anything else -> None. An order
+    number ('IMG-0042/26', casenum.order_number) is never a case (RO5a); the letters allowed before a PH number are
+    casenum.PH_LETTER_PREFIXES."""
     m = _CASE_RE.match(tidy(text))
-    if not m:
+    if not m or not casenum.ph_letters_ok(m.group(1)) or (m.group(1) and casenum.order_number(text)):
         return None
     num, year = int(m.group(2)), m.group(3)
     y = int(year)

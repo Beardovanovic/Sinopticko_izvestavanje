@@ -101,7 +101,8 @@ class SearchWindow(QDialog):
 
         self.text = QLineEdit(placeholderText="Tekst u izveštaju, broj slučaja ili ID pacijenta "
                                               "(bez obzira na dijakritike; „adeno” nalazi „adenokarcinom”)")
-        self.text.returnPressed.connect(self.run)
+        # ENT1 (code review 2): Enter here reaches the default button „Traži” – connecting returnPressed as well ran
+        # every search twice
         lay.addWidget(self.text)
 
         # conditions

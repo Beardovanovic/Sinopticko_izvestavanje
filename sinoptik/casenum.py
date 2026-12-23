@@ -41,7 +41,72 @@ def tidy(text: str, ocr: bool = False) -> str:
 
 
 _RANGE_RE = re.compile(r"^\s*0*(\d{1,6})\s*-\s*0*(\d{1,6})\s*/\s*(\d{4}|\d{2})\s*$")
-_SINGLE_RE = re.compile(r"^\s*(?:[A-Za-z]{1,3}\s*[-_ ]?\s*)?0*(\d{1,6})\s*[/\-_. ]\s*(\d{4}|\d{2})\s*$")
+_SINGLE_RE = re.compile(r"^\s*(?:([A-Za-z]{1,3})\s*[-_ ]?\s*)?0*(\d{1,6})\s*[/\-_. ]\s*(\d{4}|\d{2})\s*$")
+
+# The letters a PH number may carry before it („C-1234/26”). None: any one to three letters, as until now. Bojan is
+# asked whether PH numbers in his department are ever written with letters, and which; the answer tightens this ONE
+# set (for example frozenset({"C"}) or frozenset()), and every reader of case numbers follows (casenum, photos).
+PH_LETTER_PREFIXES: frozenset[str] | None = None
+
+
+def ph_letters_ok(letters: str | None) -> bool:
+    """Whether letters standing before a PH number are allowed there ('' / None: no letters, always allowed)."""
+    if not letters:
+        return True
+    return PH_LETTER_PREFIXES is None or letters.upper() in PH_LETTER_PREFIXES
+
+
+# ---------------------------------------------------------------- order numbers are never case numbers (RO5a)
+# Since v0.157.0 the bar code of an order sheet and its container sticker holds the ORDER number (IMG-0042/26,
+# GIN-0007/26, NM-0012/26). Order numbers are small running numbers per year like PH numbers, so nearly every one has
+# a PH twin: read as a case number, „IMG-0042/26” would open PH 42/26 of another patient. Every place that reads a
+# case number asks order_number() first. The letters come from the order-source registry (order_sources.prefixes),
+# so a future order type is covered without a change here.
+# A keyboard-mode scanner types through the PC's keyboard layout: on the Serbian Cyrillic layout the letter keys give
+# Cyrillic letters (the key of I gives И), on the Serbian Latin layout (QWERTZ) Y and Z swap, and on both the
+# separators arrive as other characters ('IMG'0042-26'). The reception dialogs read the same forms (ui/order_base).
+_CYRILLIC_KEYS = str.maketrans("ЉЊЕРТЗУИОПАСДФГХЈКЛЅЏЦВБНМљњертзуиопасдфгхјклѕџцвбнм",
+                               "QWERTYUIOPASDFGHJKLZXCVBNMqwertyuiopasdfghjklzxcvbnm")
+_QWERTZ = str.maketrans("YZyz", "ZYzy")
+_ORDER_RE = re.compile(r"([A-Za-z]{1,4})[^0-9A-Za-z]*([0-9]{1,6})[^0-9A-Za-z]+([0-9]{4}|[0-9]{2})")
+ORDER_REFUSED = ("„{number}” je broj uputnice, a ne broj slučaja (PH). Uzorak po uputnici prima laboratorija u "
+                 "prozoru za prijem uputnica; slučaj se otvara po svom PH broju.")
+
+
+def order_prefixes() -> tuple[str, ...]:
+    from . import order_sources
+    return order_sources.order_prefixes()
+
+
+def order_number(text: str | None) -> str | None:
+    """The normalised order number ('IMG-0042/26') when the text is an order number – typed, or scanned through any
+    keyboard layout ('IMG'0042-26', 'ИМГ-0042/26', 'gin 7/26') – else None. Only the letters of a registered order
+    source count: 'C-1234/26' is no order number."""
+    t = tidy(str(text or "")).translate(_CYRILLIC_KEYS)
+    if not t or not any(ch.isalpha() for ch in t):
+        return None                                   # a plain number: never an order (the quick way out)
+    m = _ORDER_RE.fullmatch(t)
+    if not m:
+        return None
+    prefixes = order_prefixes()
+    letters = m.group(1).upper()
+    for cand in (letters, letters.translate(_QWERTZ)):
+        if cand in prefixes:
+            return f"{cand}-{int(m.group(2)):04d}/{int(m.group(3)) % 100:02d}"
+    return None
+
+
+def order_refusal(text: str | None) -> str:
+    """The message for an order number given where a case number belongs; '' when the text is no order number."""
+    o = order_number(text)
+    return ORDER_REFUSED.format(number=o) if o else ""
+
+
+def order_search_re() -> re.Pattern:
+    """Finds order numbers inside a longer text (the bug-report export removes them like case numbers)."""
+    letters = "|".join(sorted(map(re.escape, order_prefixes()), key=len, reverse=True)) or "(?!)"
+    return re.compile(rf"(?i)(?<![A-Za-z0-9])(?:{letters})[^0-9A-Za-z\n]{{0,3}}[0-9]{{1,6}}[^0-9A-Za-z\n]{{1,3}}"
+                      rf"(?:[0-9]{{4}}|[0-9]{{2}})(?![0-9])")
 
 
 @dataclass(frozen=True)
@@ -76,15 +141,15 @@ def _year(y: str) -> int:
 
 def parse(text: str) -> CaseNo | None:
     """'110-114/26', '0110 - 0114/2026', '1234/26', '1234-26', 'C-1234/26' -> CaseNo; anything else -> None.
-    Limits are not checked here (see check)."""
+    An order number ('IMG-0042/26', order_number) is never a case number. Limits are not checked here (see check)."""
     text = tidy(text)
     m = _RANGE_RE.match(text)
     if m:
         return CaseNo(int(m.group(1)), int(m.group(2)), _year(m.group(3)))
     m = _SINGLE_RE.match(text)
-    if m:
-        n = int(m.group(1))
-        return CaseNo(n, n, _year(m.group(2)))
+    if m and ph_letters_ok(m.group(1)) and not (m.group(1) and order_number(text)):
+        n = int(m.group(2))
+        return CaseNo(n, n, _year(m.group(3)))
     return None
 
 
@@ -93,6 +158,9 @@ def check(text: str) -> tuple[CaseNo | None, str]:
     t = tidy(text)
     if not t:
         return None, "Unesite broj slučaja. " + FORMAT_HINT
+    refused = order_refusal(t)
+    if refused:
+        return None, refused
     k = parse(t)
     if k is None:
         return None, f"„{t}” nije broj slučaja. " + FORMAT_HINT

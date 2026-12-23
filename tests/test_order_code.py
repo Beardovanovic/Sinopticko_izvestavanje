@@ -85,11 +85,11 @@ def test_an_unsaved_order_has_no_code(qapp):
 
 @pytest.mark.parametrize("typed, read", [
     ("IMG-0042/26", "IMG-0042/26"),
-    ("img 42/26", "IMG-42/26"),
+    ("img 42/26", "IMG-0042/26"),
     ("IMG'0042-26", "IMG-0042/26"),          # a scanner typing through the Serbian Latin layout
     ("ИМГ-0042/26", "IMG-0042/26"),          # ... through the Serbian Cyrillic layout
-    ("нм-7-26", "NM-7/26"),
-    ("GIN 3 26", "GIN-3/26"),
+    ("нм-7-26", "NM-0007/26"),
+    ("GIN 3 26", "GIN-0003/26"),
     ("104242", "104242"),                    # a patient ID (older paper) is left as it is
     ("  104242 ", "104242"),
 ])
