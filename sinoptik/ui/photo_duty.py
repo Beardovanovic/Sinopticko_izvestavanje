@@ -119,7 +119,7 @@ class DutyCounter(QToolButton):
         self._live_hooked = False
         _counters.append(self)
         self.destroyed.connect(lambda *_: self in _counters and _counters.remove(self))
-        QTimer.singleShot(0, self._tick)
+        QTimer.singleShot(0, self, self._tick)          # with self as context: dropped if the window is gone first
 
     def _hook_live(self) -> None:
         """The program's live refresh (made by the window after its toolbar), never one of its own."""

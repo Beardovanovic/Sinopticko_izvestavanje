@@ -357,3 +357,21 @@ def test_indexer_without_a_window_writes_to_the_department_database(db):
         assert P._SHARED_DB == (db.path, db.key)
     finally:
         P.use_shared_db(None)
+
+
+def test_a_counter_closed_before_its_first_tick_raises_nothing(qapp, db, monkeypatch):
+    """v0.156.0 (integration of group 4): the first tick is tied to the counter, so a window closed and deleted
+    before the event loop runs again leaves no „already deleted” error behind (seen on Linux CI in a later test)."""
+    import sys
+
+    from PySide6.QtCore import QCoreApplication, QEvent
+    from PySide6.QtWidgets import QWidget
+    from sinoptik.ui.photo_duty import DutyCounter
+    errors = []
+    monkeypatch.setattr(sys, "excepthook", lambda t, v, tb: errors.append(f"{t.__name__}: {v}"))
+    win = QWidget()
+    DutyCounter(db, lambda: None, lambda: None, win)
+    win.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+    qapp.processEvents()
+    assert errors == []
