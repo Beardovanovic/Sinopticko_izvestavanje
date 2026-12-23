@@ -2796,7 +2796,10 @@ class MainWindow(QMainWindow):
         if self._locked or self._confirm_discard():
             program = self._is_program_window()
             if program:
-                lockguard.set_program_state(lockguard.program_state() or lockguard.QUIET_CLOSE)
+                # closing (a restart stays a restart); a lock is read from the windows and never stored here, or
+                # the program would count as locked after this window is gone
+                restarting = lockguard.program_state() == lockguard.QUIET_RESTART
+                lockguard.set_program_state(lockguard.QUIET_RESTART if restarting else lockguard.QUIET_CLOSE)
             try:
                 self._close_cleanup()
             finally:

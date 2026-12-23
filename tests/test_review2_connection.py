@@ -270,6 +270,25 @@ def test_the_update_watchers_own_timer_rests_while_away_or_restarting(qapp, monk
     watcher.deleteLater()
 
 
+def test_closing_a_locked_reporting_window_leaves_no_program_state(qapp, tmp_path, protocols, boxes, no_live):
+    """Integration of group 6: the reporting window closed from its lock screen sets "closing" only while it closes;
+    the lock is never stored as the program's state (every resting timer would rest for good after it)."""
+    from tests.test_technician_gross import _users
+    from sinoptik.ui import lockguard
+    from sinoptik.ui.main_window import MainWindow
+    db = CaseDB(tmp_path / "ps.db", protocols)
+    admin = _users(db)[0]
+    win = MainWindow(protocols, db, admin)
+    win.show()
+    win._locked = True
+    assert lockguard.program_state() == lockguard.QUIET_LOCK
+    win.close()
+    _drain(qapp)
+    assert not win.isVisible() and lockguard.program_state() is None
+    win.deleteLater()
+    _drain(qapp)
+
+
 # ================================================================ GC1
 def test_the_collector_runs_only_on_the_windows_thread(qapp, monkeypatch):
     from sinoptik.ui import collector
