@@ -1,6 +1,11 @@
 # Paketi u prenosivoj verziji (tools/portable/build_portable.py). Samo ono sto program koristi:
 # PySide6-Essentials umesto punog PySide6 (bez Addons: WebEngine, 3D, Multimedia...).
 # Verzije su fiksirane da bi svaki build bio isti; menjati svesno i pustiti CI.
+# Pun spisak (i zavisnosti ovih paketa) sa kontrolnim zbirovima SHA-256 je requirements-lock.txt (BP1, CI1, v0.156.1):
+# iz njega instaliraju zip (pip --require-hashes) i testovi na Linux-u i Windows-u. Posle svake promene ovde:
+#   uv pip compile tools/portable/requirements.txt --universal --python-version 3.14 --generate-hashes \
+#     --annotation-style line -o tools/portable/requirements-lock.txt
+# (test tests/test_ci_postavka.py pada dok se lock ne obnovi).
 PySide6-Essentials==6.12.0
 openpyxl==3.1.5
 sqlcipher3-wheels==0.5.7

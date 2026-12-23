@@ -13,9 +13,10 @@ Sadržaj:  BRPIS/            (folder u zip-u; u starijim verzijama Sinoptik/; im
             licence/           tekstovi licenci tuđih delova programa + SADRZAJ.txt (tools/portable/licence_paketa.py);
                                samo fajlovi, u programu se ne prikazuju
 
-    python tools/portable/build_portable.py                    Python kojim je pokrenut (Windows, 3.11–3.14)
-    python tools/portable/build_portable.py --python 3.14.2    zadata verzija (može i sa Linux-a)
-    python tools/portable/build_portable.py --embed-zip python-3.14.2-embed-amd64.zip   bez preuzimanja
+    python tools/portable/build_portable.py                    Python kojim je pokrenut (Windows; verzija mora biti
+                                                               u EMBED_SHA256, npr. 3.14.11 kao u CI-ju)
+    python tools/portable/build_portable.py --python 3.14.11   zadata verzija sa spiska (može i sa Linux-a)
+    python tools/portable/build_portable.py --embed-zip python-3.14.11-embed-amd64.zip   bez preuzimanja (zbir se proverava)
     python tools/portable/build_portable.py --bez-modela       bez Whisper modela (manji paket; CI artefakt)
     python tools/portable/build_portable.py --modeli D:/modeli   modeli iz zadatog foldera umesto preuzimanja
     python tools/portable/build_portable.py --tesseract "C:/Program Files/Tesseract-OCR"   Tesseract 5 (UB Mannheim)
@@ -31,7 +32,6 @@ import platform
 import shutil
 import subprocess
 import sys
-import urllib.request
 import zipfile
 from pathlib import Path
 
@@ -41,10 +41,25 @@ sys.path.insert(0, str(ROOT / "tools"))
 import check_python  # noqa: E402
 sys.path.insert(0, str(HERE))
 import licence_paketa  # noqa: E402
+import preuzimanje  # noqa: E402
 
+# BP1 (v0.156.1): dva build-a istog commit-a daju iste fajlove, a zamenjeno preuzimanje se ne može uvući u zip.
+# Svako preuzimanje build-a je zakucano na verziju (ili oznaku izdanja) i na kontrolni zbir SHA-256; ako se zbir ne
+# slaže, build staje (preuzimanje.download_checked). Paketi su u requirements-lock.txt, sa zbirovima, i instaliraju
+# se sa pip --require-hashes. Tesseract (tesseract.exe i DLL-ovi) je iz Chocolatey paketa zakucane verzije
+# (.github/workflows/windows.yml; Chocolatey sam proverava zbir instalacije).
 EMBED_URL = "https://www.python.org/ftp/python/{v}/python-{v}-embed-amd64.zip"
-TESSDATA_URL = "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/eng.traineddata"
-TESS_LICENSE_URL = "https://raw.githubusercontent.com/tesseract-ocr/tesseract/main/LICENSE"
+# Windows "embeddable" Python: verzija -> SHA-256 zip-a sa python.org. Nova verzija se dodaje svesno, uz CI
+# (PYTHON_VERSION u .github/workflows/*.yml mora biti na ovom spisku: proverava tests/test_ci_paketi.py).
+EMBED_SHA256 = {
+    "3.14.11": "EMBED_SHA_3_14_11",
+}
+# tessdata_best i licenca Tesseract-a: sa oznake izdanja (ne sa grane main), (url, sha256, veličina u bajtima)
+TESSDATA = ("https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/4.1.0/eng.traineddata",
+            "8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba", 15400601)
+TESS_LICENSE = ("https://raw.githubusercontent.com/tesseract-ocr/tesseract/5.5.0/LICENSE",
+                "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30", 11358)
+LOCK_FILE = HERE / "requirements-lock.txt"
 TESS_DEFAULT = Path(r"C:\Program Files\Tesseract-OCR")
 TESS_NOTE = """Tesseract OCR (drugo čitanje nalepnica preparata u BRPIS-u, v0.32.2)
 
@@ -106,17 +121,26 @@ def size_mb(path: Path) -> float:
     return sum(f.stat().st_size for f in path.rglob("*") if f.is_file()) / 1e6
 
 
+def embed_sha256(version: str) -> str:
+    sha = EMBED_SHA256.get(version)
+    if sha is None:
+        raise SystemExit(f"Python {version} nije na spisku proverenih embeddable verzija (EMBED_SHA256 u "
+                         f"tools/portable/build_portable.py: {', '.join(EMBED_SHA256)}). Dodati je sa njenim SHA-256 "
+                         "ili build pokrenuti sa --python <verzija sa spiska>.")
+    return sha
+
+
 def get_embed_zip(version: str, given: str | None, cache: Path) -> Path:
+    sha = embed_sha256(version)
     if given:
+        if not preuzimanje.file_ok(Path(given), sha):
+            raise SystemExit(f"{given}: kontrolni zbir se ne slaže sa Python-om {version} sa python.org – ne koristi se.")
         return Path(given)
-    cache.mkdir(parents=True, exist_ok=True)
     dest = cache / f"python-{version}-embed-amd64.zip"
-    if not dest.exists():
+    if not preuzimanje.file_ok(dest, sha):
         url = EMBED_URL.format(v=version)
         print(f"Preuzimam {url}")
-        with urllib.request.urlopen(url, timeout=120) as r, open(dest.with_suffix(".part"), "wb") as fh:
-            shutil.copyfileobj(r, fh)
-        dest.with_suffix(".part").rename(dest)
+        preuzimanje.download_checked(url, dest, sha)
     return dest
 
 
@@ -132,10 +156,11 @@ def setup_python(pydir: Path, embed_zip: Path, ver: tuple[int, int]) -> None:
 
 def install_packages(site: Path, ver: tuple[int, int]) -> None:
     site.mkdir(parents=True, exist_ok=True)
+    # pun spisak sa kontrolnim zbirovima: svaki paket i svaka zavisnost tačno te verzije, proveren (BP1)
     subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "--no-compile",
                     "--target", str(site), "--only-binary", ":all:", "--implementation", "cp",
                     "--python-version", f"{ver[0]}.{ver[1]}", "--platform", "win_amd64",
-                    "-r", str(HERE / "requirements.txt")], check=True)
+                    "--require-hashes", "-r", str(LOCK_FILE)], check=True)
     shutil.rmtree(site / "bin", ignore_errors=True)
 
 
@@ -176,13 +201,11 @@ def copy_models(out: Path, src: Path) -> None:
     print(f"Modeli: {size_mb(out / 'modeli'):.0f} MB")
 
 
-def _download(url: str, dest: Path) -> Path:
-    if not dest.exists():
-        dest.parent.mkdir(parents=True, exist_ok=True)
+def _download(pin: tuple[str, str, int], dest: Path) -> Path:
+    url, sha, size = pin
+    if not preuzimanje.file_ok(dest, sha, size):
         print(f"Preuzimam {url}")
-        with urllib.request.urlopen(url, timeout=120) as r, open(dest.with_suffix(".part"), "wb") as fh:
-            shutil.copyfileobj(r, fh)
-        dest.with_suffix(".part").rename(dest)
+        preuzimanje.download_checked(url, dest, sha, size)
     return dest
 
 
@@ -197,8 +220,8 @@ def copy_tesseract(out: Path, src: Path, cache: Path) -> bool:
     shutil.copy2(exe, dst)
     for dll in src.glob("*.dll"):
         shutil.copy2(dll, dst)
-    shutil.copy2(_download(TESSDATA_URL, cache / "tessdata_best" / "eng.traineddata"), dst / "tessdata")
-    lic = _download(TESS_LICENSE_URL, cache / "tessdata_best" / "LICENSE-tesseract.txt")
+    shutil.copy2(_download(TESSDATA, cache / "tessdata_best" / "eng.traineddata"), dst / "tessdata")
+    lic = _download(TESS_LICENSE, cache / "tessdata_best" / "LICENSE-tesseract.txt")
     (dst / "LICENCA.txt").write_text(TESS_NOTE + lic.read_text(encoding="utf-8", errors="replace"), encoding="utf-8")
     print(f"Tesseract: {size_mb(dst):.0f} MB")
     return True
@@ -217,7 +240,7 @@ def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--python", help="puna verzija embeddable Python-a, npr. 3.14.2 (podrazumevano: ovaj Python)")
+    ap.add_argument("--python", help="puna verzija embeddable Python-a sa spiska EMBED_SHA256, npr. 3.14.11 (podrazumevano: ovaj Python)")
     ap.add_argument("--embed-zip", help="već preuzet python-X.Y.Z-embed-amd64.zip")
     ap.add_argument("--out", default=str(ROOT / "build" / "portable"), help="folder za build")
     ap.add_argument("--no-zip", action="store_true", help="samo folder, bez zip-a")

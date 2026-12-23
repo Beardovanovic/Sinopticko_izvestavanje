@@ -3,13 +3,17 @@
     build\\portable\\BRPIS\\python\\python.exe tools\\portable\\smoke_test.py
 
 Proverava da su na mestu Python, paketi (posle skraćivanja Qt-a), šifrovanje, protokoli i glavni prozor, i da
-radi "--provera" kao iz provera_mreze.bat. Izlaz 0 = sve u redu.
+radi "--provera" kao iz provera_mreze.bat. Od v0.156.1 (CI3): svaki fajl koji build_portable.py stavlja u zip, i
+baza slučajeva kakva je na serveru – šifrovana, sa nalogom table "Skener", otvorena samo za čitanje (i kroz mrežnu
+putanju \\localhost\X$\…, gde je računar ima). Izlaz 0 = sve u redu.
 """
 import os
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")      # bez ekrana (CI)
 
@@ -50,12 +54,14 @@ def main() -> int:
     bundle = Path(sys.executable).resolve().parent.parent
     print(f"Prenosiva verzija: {bundle}\nPython {sys.version}")
     assert (bundle / "main.py").is_file(), "main.py nije u folderu prenosive verzije"
-    for name in ("Sinoptik.bat", "Sinoptik (sa konzolom).bat", "provera_mreze.bat", "server_task.bat",
-                 "PILOT.md", "REGISTAR.md", "PROCITAJ.txt", "sinoptik.ini.primer", "python/pythonw.exe",
-                 "Preuzmi model za diktiranje.bat", "Preuzmi modele za poredjenje.bat", "preuzmi_model.py",
-                 "diktiranje_recnik.txt.primer", "PREDLOG_TEKSTA.md", "Preuzmi model za predlog teksta.bat",
-                 "preuzmi_model_predloga.py", "UCENJE_DIKTATA.md"):
-        assert (bundle / name).is_file(), f"nedostaje {name}"
+    assert (bundle / "python" / "pythonw.exe").is_file(), "nedostaje python/pythonw.exe"
+    # CI3 (v0.156.1): spisak je isti kao u build_portable.py (ranije ručni spisak bez fajlova dodatih posle v0.51)
+    sys.path.insert(0, str(HERE))       # embeddable Python (._pth) ne dodaje folder skripte sam
+    import build_portable
+    names = list(build_portable.APP_FILES.values()) + list(build_portable.PORTABLE_FILES)
+    missing = [n for n in names if not (bundle / n).is_file()]
+    assert not missing, f"nedostaje u prenosivoj verziji: {', '.join(missing)}"
+    print(f"  svih {len(names)} fajlova programa je tu")
 
     step("licence (folder licence, bez prikaza u programu)")
     lic = bundle / "licence"
@@ -88,6 +94,46 @@ def main() -> int:
         c = storage.connect(db, key)
         assert c.execute("SELECT x FROM t").fetchone()[0] == "PID-PROBA-4242"
         c.close()
+
+    step("baza slučajeva kao na serveru: šifrovana CaseDB, nalog table Skener, samo za čitanje (CI3)")
+    from sinoptik import scanner_orders as SO
+    from sinoptik.db import CaseDB
+    with tempfile.TemporaryDirectory() as tmp:
+        path, key = Path(tmp) / "Sinoptik" / "sinoptik.db", storage.new_key()
+        db = CaseDB(path, key=key)
+        assert type(db.conn).__module__.startswith("sqlcipher3"), f"CaseDB nije šifrovana: {type(db.conn)}"
+        with db.conn:
+            db.conn.execute("INSERT INTO scanner_orders (folder, created_at, reason, readings) VALUES (?,?,?,?)",
+                            ("preparat-proba", "2026-12-23T10:00:00Z", SO.UNREADABLE, '{"a": "10741/26"}'))
+        rows = SO.open_orders(db.conn)                  # C50: tabla Skener na šifrovanoj bazi
+        assert [(r["folder"], r["readings"]) for r in rows] == [("preparat-proba", {"a": "10741/26"})], rows
+        assert SO.get(db.conn, "preparat-proba")["reason"] == SO.UNREADABLE
+        db.conn.close()
+        assert not storage.is_plain_sqlite(path) and b"preparat-proba" not in path.read_bytes(), "baza nije šifrovana"
+        ways = [path]
+        if sys.platform == "win32" and len(path.drive) == 2:          # C1: mrežna putanja \\SERVER\Folder
+            share = Path(f"\\\\localhost\\{path.drive[0]}$\\") / path.relative_to(path.anchor)
+            if share.exists():
+                ways.append(share)
+            else:
+                print(f"  {share}: administrativni deo ovde nije dostupan; samo za čitanje proveravano preko {path}")
+        for p in ways:
+            assert storage.verify(p, key) == 0, p        # samo za čitanje (kao premeštanje baze i oporavak ključa)
+            c = storage.connect(p, key, readonly=True)
+            try:
+                assert c.execute("SELECT count(*) FROM scanner_orders").fetchone()[0] == 1
+                try:
+                    c.execute("DELETE FROM scanner_orders")
+                except storage.Errors:
+                    pass
+                else:
+                    raise AssertionError(f"otvaranje samo za čitanje dozvoljava upis: {p}")
+            finally:
+                c.close()
+            print(f"  samo za čitanje: {p}")
+        db = CaseDB(path, key=key, create=False)        # drugi računar otvara postojeću bazu
+        assert SO.get(db.conn, "preparat-proba") is not None
+        db.conn.close()
 
     step("protokoli")
     from sinoptik.engine import load_all

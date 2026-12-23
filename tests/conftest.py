@@ -11,6 +11,60 @@ if sys.platform == "win32" and os.environ.get("QT_QPA_PLATFORM", "").startswith(
     os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"))
 
 
+# TS1 (v0.156.1): a test run never reads or changes the real settings of the PC it runs on (on a PC where BRPIS is
+# installed: the user's QSettings, %APPDATA%, %LOCALAPPDATA%, %PROGRAMDATA%\Sinoptik with sinoptik.ini and the key).
+# The program keeps its settings in QSettings("IOV", "Sinoptik"), which on Windows is the registry (HKCU\Software\
+# IOV\Sinoptik) and cannot be pointed elsewhere; in tests it is the INI format instead (as on Linux, where the
+# native format is INI), in a folder of each test (_settings_and_folders_of_the_test below). Set before any module
+# of the program imports QSettings.
+try:
+    from PySide6 import QtCore as _QtCore
+except ImportError:                      # no Qt in this environment
+    _QtCore = None
+if _QtCore is not None and not getattr(_QtCore.QSettings, "_brpis_tests", False):
+    _NativeSettings = _QtCore.QSettings
+
+    class _TestSettings(_NativeSettings):
+        """QSettings(organization, application[, parent]) and QSettings(scope, organization[, application]) in
+        the INI format; every other form (a file path with a format, a format with a scope) is left as it is."""
+        _brpis_tests = True
+
+        def __init__(self, *args, **kwargs):
+            if args and isinstance(args[0], str) and not (len(args) > 1 and isinstance(args[1], _NativeSettings.Format)) \
+                    and "format" not in kwargs:
+                org = args[0]
+                app = args[1] if len(args) > 1 else kwargs.pop("application", "")
+                rest = args[2:]
+                super().__init__(_NativeSettings.Format.IniFormat, _NativeSettings.Scope.UserScope, org, app,
+                                 *rest, **kwargs)
+            elif args and isinstance(args[0], _NativeSettings.Scope) and "format" not in kwargs:
+                scope, org = args[0], args[1] if len(args) > 1 else kwargs.pop("organization")
+                app = args[2] if len(args) > 2 else kwargs.pop("application", "")
+                super().__init__(_NativeSettings.Format.IniFormat, scope, org, app, *args[3:], **kwargs)
+            else:
+                super().__init__(*args, **kwargs)
+
+    _QtCore.QSettings = _TestSettings
+    _NativeSettings.setDefaultFormat(_NativeSettings.Format.IniFormat)       # QSettings() without names
+    _QtCore.QStandardPaths.setTestModeEnabled(True)    # AppData, cache …: ~/.qttest/…, never the user's own folders
+
+
+@pytest.fixture(autouse=True)
+def _settings_and_folders_of_the_test(tmp_path_factory, monkeypatch):
+    """TS1 (v0.156.1): %APPDATA%, %LOCALAPPDATA% and %PROGRAMDATA% (sinoptik.ini, the key, the logs, local indexes)
+    and the QSettings of the program are folders of this test. A test that sets its own (monkeypatch.setenv,
+    QSettings(path, IniFormat)) still does so; it starts from these instead of the PC's real ones. The folders are
+    beside the test's tmp_path, not in it: many tests check what their tmp_path holds."""
+    base = tmp_path_factory.mktemp("racunar")
+    for name in ("APPDATA", "LOCALAPPDATA", "PROGRAMDATA"):
+        (base / name).mkdir(parents=True)
+        monkeypatch.setenv(name, str(base / name))
+    if _QtCore is not None:
+        for fmt in (_QtCore.QSettings.Format.IniFormat, _QtCore.QSettings.Format.NativeFormat):
+            _QtCore.QSettings.setPath(fmt, _QtCore.QSettings.Scope.UserScope, str(base / "QSettings"))
+            _QtCore.QSettings.setPath(fmt, _QtCore.QSettings.Scope.SystemScope, str(base / "QSettings-system"))
+
+
 @pytest.fixture(autouse=True)
 def _local_index_dir(tmp_path, monkeypatch):
     """Index files of photos and slides (v0.41) go to a test folder, never to the real one."""
