@@ -165,6 +165,8 @@ def sign_check(win) -> bool:
     if not lines:
         return True
     d = CheckDialog(lines, win)
+    if not dbguard.opened(d):                        # OP1: the database was away (told): not signed now
+        return False
     go = bool(d.exec())
     marks = d.marked()
     if win.case_id is not None:

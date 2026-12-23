@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QInputDialog, QLabel, QLineE
                                QWidget)
 
 from .. import case_lookup, live, ocr3, storage, workplace
+from . import dbguard
 from .. import hitno as H
 from .. import scanner_orders as O
 from .. import slides as S
@@ -262,7 +263,7 @@ class ScannerBoard(QMainWindow):
         self._build()
         self.reload()
         self._timer = QTimer(self, interval=live.interval_seconds(db) * 1000)
-        self._timer.timeout.connect(self._tick)
+        self._timer.timeout.connect(dbguard.unless_away(self._tick))     # H1S: not while the server is away
         self._timer.start()
         self.watch = live.Watch(db)
         try:

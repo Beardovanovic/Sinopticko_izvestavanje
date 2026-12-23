@@ -19,6 +19,7 @@ from PySide6.QtCore import QObject, QTimer
 from PySide6.QtWidgets import QApplication
 
 from .. import gross, photo_store, workplace
+from . import dbguard
 
 CHECK_MS = 60_000
 
@@ -64,7 +65,7 @@ class GrossActivity(QObject):
         self.num = ""                           # range PR 4: the number of the range whose box is in use
         self._written = 0.0
         self.timer = QTimer(self, interval=check_ms)
-        self.timer.timeout.connect(self.tick)
+        self.timer.timeout.connect(dbguard.unless_away(self.tick))     # H1S: not while the server is away
         self.timer.start()
         app = QApplication.instance()
         if app is not None:

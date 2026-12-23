@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from .. import live
+from . import dbguard
 from .. import phrases as P
 from ..auth import AuthError, ui_visible
 from .. import xlsx_out
@@ -537,7 +538,7 @@ class LibraryWindow(QDialog):
         self._seen = self._counter()
         self.timer = QTimer(self)
         self.timer.setInterval(max(2, live.interval_seconds(db)) * 1000)
-        self.timer.timeout.connect(self._tick)
+        self.timer.timeout.connect(dbguard.unless_away(self._tick))     # H1S: not while the server is away
         self.timer.start()
         self.refresh()
 

@@ -62,7 +62,7 @@ def install_board(board, toolbar) -> QAction:
     a.setVisible(False)
     timer = board.track_timer = QTimer(board)
     timer.setInterval(REFRESH_MS)
-    timer.timeout.connect(lambda: update_board(board))
+    timer.timeout.connect(dbguard.unless_away(lambda: update_board(board)))     # H1S: not while the server is away
     timer.start()
     return a
 

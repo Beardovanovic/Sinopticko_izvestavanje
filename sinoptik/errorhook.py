@@ -8,6 +8,12 @@ at a time and each kind of error once (code review of v0.152.1, findings C61, C8
 - C8: a repeating timer that fails (the shared folder away for a moment) opened one box per tick, each inside the
   one before. Now only one box is open at a time, the same error (kind and place in the code) is shown once per
   program run, and its repeats go to the log as one short line at most every REPEAT_LOG_SECONDS.
+- EH1 (code review of v0.157.0): the "once per kind" rule is for timers and background work only. An error of what
+  the user does (a click, a key, Ctrl+S) shows its box again at every try, so a "Sačuvaj" that fails three times is
+  never silent after the first. An error of a timer or a background job shows its box once per kind, as before, and
+  every time writes one line in the window's status bar ("Neočekivana greška se ponovila …"). Which of the two it
+  is, is told by the last event the program began to handle before the error: a key or mouse press of the user, or
+  a timer or queued call (source()).
 - C7: the modes without a window (--backup, --indeksiranje, …) and their threads log every unexpected error with
   its traceback (install_headless and run_windowless).
 
@@ -23,6 +29,8 @@ import traceback
 TITLE = "Neočekivana greška"
 ADVICE = ("Ako ste menjali slučaj, proverite da li je sačuvan. "
           "Detalji su u C:\\ProgramData\\Sinoptik\\sinoptik.log.")
+REPEAT_LINE = "Neočekivana greška se ponovila – detalji su u dnevniku programa (sinoptik.log)."
+USER, TICK = "user", "tick"        # EH1: an error of a user action / of a timer or background work
 TRACE_CHARS = 4000                 # the end of a traceback kept in the log (the newest frames)
 REPEAT_LOG_SECONDS = 600           # a repeated error: one short line in the log at most this often
 
@@ -42,6 +50,8 @@ class _State:
         self.shown: set[tuple] = set()       # kinds of error already shown in a box
         self.seen: dict[tuple, list] = {}    # kind -> [times seen, last time logged (monotonic), repeats unlogged]
         self.show_box = None                 # callable(text) -> None, replaceable in tests
+        self.show_line = None                # callable(text) -> None: the status bar line (EH1), replaceable
+        self.sources: dict = {}              # EH1: event loop level -> USER or TICK (what it handles now)
 
 
 _S = _State()
@@ -121,19 +131,67 @@ def _message(value) -> str:
     return f"{value}\n\n{ADVICE}"
 
 
-def _show(sig: tuple, text: str) -> None:
-    """In the window's thread: one box at a time, each kind of error once."""
+def _level() -> int:
+    try:
+        from PySide6.QtCore import QThread
+        return QThread.currentThread().loopLevel()
+    except Exception:                          # noqa: BLE001 - no Qt: one level
+        return 0
+
+
+def source() -> str:
+    """EH1: USER while the window's thread handles a key or mouse press of the user (and what it does at once),
+    TICK while it handles a timer or a queued call (and before the first event). Kept per event loop level: the
+    timers that run while a dialog of the user's action is open (a deeper loop) do not change what the action is
+    once the dialog has closed."""
+    return _S.sources.get(_level(), TICK)
+
+
+def _show(sig: tuple, text: str, user: bool = False) -> None:
+    """In the window's thread: one box at a time; an error of the user's action every time, an error of a timer or
+    of background work once per kind (EH1), with a line in the status bar."""
     with _S.lock:
-        if _S.box_open or sig in _S.shown:
+        if _S.box_open:
             return
-        _S.box_open = True
-        _S.shown.add(sig)
+        if not user and sig in _S.shown:
+            repeat = True
+        else:
+            repeat = False
+            _S.box_open = True
+            _S.shown.add(sig)
+    if not user:
+        _line()
+    if repeat:
+        return
     try:
         if _S.show_box is not None:
             _S.show_box(text)
     finally:
         with _S.lock:
             _S.box_open = False
+
+
+def _line() -> None:
+    try:
+        if _S.show_line is not None:
+            _S.show_line(REPEAT_LINE)
+    except Exception:                          # noqa: BLE001 - a window that is closing: the log has it
+        pass
+
+
+def _status_line(text: str) -> None:
+    """The status bar of the active main window (or of the first visible one): one line for 15 s."""
+    from PySide6.QtWidgets import QApplication, QMainWindow
+    app = QApplication.instance()
+    if app is None:
+        return
+    win = app.activeWindow()
+    while win is not None and not isinstance(win, QMainWindow):
+        win = win.parentWidget()
+    if win is None:
+        win = next((w for w in app.topLevelWidgets() if isinstance(w, QMainWindow) and w.isVisible()), None)
+    if win is not None:
+        win.statusBar().showMessage(text, 15_000)
 
 
 def handle(etype, value, tb, where: str = "program") -> None:
@@ -147,10 +205,10 @@ def handle(etype, value, tb, where: str = "program") -> None:
     sig = signature(etype, tb)
     text = _message(value)
     if _in_gui_thread():
-        _show(sig, text)
+        _show(sig, text, user=source() == USER)
     elif _S.relay is not None:
         try:
-            _S.relay.show.emit(sig, text)      # queued: the box opens in the window's thread
+            _S.relay.show.emit(sig, text)      # queued: the box opens in the window's thread (background: TICK)
         except Exception:                      # noqa: BLE001 - the window is gone; the log has it
             pass
 
@@ -188,8 +246,43 @@ def install(app=None, log=None) -> None:
     _S.relay = relay
     if _S.show_box is None:
         _S.show_box = lambda text: QMessageBox.critical(None, TITLE, text)
+    if _S.show_line is None:
+        _S.show_line = _status_line
+    _watch_source(qapp)
     sys.excepthook = lambda t, v, tb: handle(t, v, tb)
     threading.excepthook = _thread_hook
+
+
+_SOURCE_PART: list = []
+
+
+def _watch_source(app) -> None:
+    """EH1: one part of the program's single event filter (ui.appfilter) notes whether the window's thread began
+    to handle a user's key or mouse press or a timer or queued call; handle() reads it."""
+    if app is None:
+        return
+    from PySide6.QtCore import QEvent, QObject
+    from .ui import appfilter
+    user_kinds = (QEvent.MouseButtonPress, QEvent.MouseButtonRelease, QEvent.MouseButtonDblClick, QEvent.KeyPress,
+                  QEvent.Shortcut)
+    tick_kinds = (QEvent.Timer, QEvent.MetaCall)
+
+    from PySide6.QtCore import QThread
+
+    class _Source(QObject):
+        def eventFilter(self, obj, ev):  # noqa: N802 - Qt's name
+            _S.sources[QThread.currentThread().loopLevel()] = USER if ev.type() in user_kinds else TICK
+            return False
+
+    for part in _SOURCE_PART:
+        try:
+            if appfilter.installed(part):
+                return
+        except RuntimeError:
+            pass
+    part = _Source(app)
+    _SOURCE_PART[:] = [part]
+    appfilter.install(part, user_kinds + tick_kinds, app)
 
 
 def install_headless(log=None, where: str = "bez prozora") -> None:

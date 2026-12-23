@@ -23,6 +23,7 @@ from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication, QToolButton
 
 from .. import photo_store, workplace
+from . import dbguard
 from ..auth import ui_visible
 from . import theme
 
@@ -114,7 +115,7 @@ class DutyCounter(QToolButton):
                         "ne pripadaju nijednom")
         self.clicked.connect(self.open_list)
         self.timer = QTimer(self, interval=REFRESH_MS)
-        self.timer.timeout.connect(self._tick)
+        self.timer.timeout.connect(dbguard.unless_away(self._tick))     # H1S: not while the server is away
         self.timer.start()
         self._live_hooked = False
         _counters.append(self)

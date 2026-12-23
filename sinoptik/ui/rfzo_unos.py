@@ -195,7 +195,7 @@ class PastePanel(QWidget):
             return
         self.offered = None
         q.taken(datetime.now().isoformat(timespec="seconds"))
-        QTimer.singleShot(NEXT_DELAY_MS, self._after_paste)
+        QTimer.singleShot(NEXT_DELAY_MS, self, self._after_paste)
 
     def _after_paste(self):
         q = self.queue

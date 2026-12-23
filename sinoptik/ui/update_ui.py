@@ -758,7 +758,7 @@ class UpdateWatcher(QObject):
             app.setQuitOnLastWindowClosed(True)
             return False
         _close_harmless_modals()
-        QTimer.singleShot(0, self._finish)
+        QTimer.singleShot(0, self, self._finish)
         return True
 
     def _finish(self):
@@ -777,8 +777,8 @@ def after_start(win, db, user, cfg, ddir: Path) -> UpdateWatcher:
     watcher._state(None)                          # this PC runs the version it should
     win._update_watcher = watcher
     if user is not None and user.can("manage"):
-        QTimer.singleShot(2500, lambda: offer_publish(win, db, cfg))
-    QTimer.singleShot(1000, watcher.check)
+        QTimer.singleShot(2500, win, lambda: offer_publish(win, db, cfg))
+    QTimer.singleShot(1000, watcher, watcher.check)
     return watcher
 
 

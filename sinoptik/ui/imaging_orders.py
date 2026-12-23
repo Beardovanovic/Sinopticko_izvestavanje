@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (QComboBox, QDateEdit, QFrame, QGroupBox, QHBoxLay
                                QVBoxLayout, QWidget)
 
 from .. import hitno as H
+from . import dbguard
 from .. import imaging as I
 from .. import imaging_orders as O
 from .. import storage
@@ -442,7 +443,7 @@ class ImagingBoard(QMainWindow):
         self.resize(1600, 820)
         from .. import live
         self._timer = QTimer(self, interval=live.interval_seconds(db) * 1000)
-        self._timer.timeout.connect(self.reload)
+        self._timer.timeout.connect(dbguard.unless_away(self.reload))     # H1S: not while the server is away
         self._timer.start()
         self.reload(force=True)
 

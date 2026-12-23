@@ -19,7 +19,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QTimer, Signal
 from PySide6.QtGui import QSyntaxHighlighter, QTextCharFormat, QTextCursor
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QFileDialog, QHBoxLayout, QHeaderView,
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QDialog, QFileDialog, QHBoxLayout, QHeaderView,
                                QInputDialog, QLabel, QLineEdit, QMenu, QMessageBox, QPushButton, QTableWidget,
                                QTableWidgetItem, QVBoxLayout)
 
@@ -384,7 +384,13 @@ def set_master(db, on: bool) -> None:
 def _start_loading() -> None:
     """Loads the dictionaries once per program run, and only while all three switches are on."""
     if is_on():
-        S.checker().start(_state.get("protocols") or {})
+        c = S.checker()
+        if c._thread is None and not _state.get("stop_hooked"):
+            app = QApplication.instance()             # GC1: the loading thread stops at the end of the program
+            if app is not None:
+                app.aboutToQuit.connect(S.shutdown)
+                _state["stop_hooked"] = True
+        c.start(_state.get("protocols") or {})
 
 
 def refresh(db=None) -> None:

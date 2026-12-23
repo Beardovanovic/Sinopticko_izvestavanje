@@ -198,7 +198,8 @@ def _mark(cards, area_of, win) -> None:
                 c.style().polish(c)
             except RuntimeError:                          # the card was rebuilt meanwhile
                 pass
-    QTimer.singleShot(MARK_MS, clear)
+    if cards:                                             # DW1: dropped with the cards (a rebuilt board)
+        QTimer.singleShot(MARK_MS, cards[0], clear)
 
 
 def cards_word(n: int) -> str:

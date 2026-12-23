@@ -95,13 +95,19 @@ def quiet(fn, *args, default=None, where: str = "osvežavanje", show=None, line:
     try:
         return fn(*args, **kw)
     except errors() as e:
-        _log(e, f"baza nije dostupna ({where})")
-        if show is not None:
-            try:
-                show(line)
-            except RuntimeError:               # the label of a window that is closing
-                pass
+        note(e, where, show, line)
         return default
+
+
+def note(e: BaseException, where: str = "osvežavanje", show=None, line: str = AWAY_LINE) -> None:
+    """A store error that a timer or a refresh caught itself: logged and, when `show` is given, shown as one line
+    of text (never a box, never swallowed without a trace; RCN1)."""
+    _log(e, f"baza nije dostupna ({where})")
+    if show is not None:
+        try:
+            show(line)
+        except RuntimeError:                   # the label of a window that is closing
+            pass
 
 
 def guard(title: str | None = None, text: str = AWAY, default=None):
@@ -160,6 +166,19 @@ def opening(title: str | None = None, text: str = AWAY):
     return deco
 
 
+def opened(dialog) -> bool:
+    """OP1: whether a dialog built under opening() really opened. False when the database was away while it was
+    being built (the user was told; the half-built dialog is going away): the caller must not keep it nor read
+    anything from it, and goes on as after "Otkaži"."""
+    if dialog is None or getattr(dialog, "db_away", False):
+        return False
+    try:
+        dialog.objectName()
+    except RuntimeError:                       # its Qt part is gone
+        return False
+    return True
+
+
 def server_away() -> bool:
     """True while the live refresh finds the shared database unreachable (L1); a timer then does not read."""
     try:
@@ -169,12 +188,24 @@ def server_away() -> bool:
         return False
 
 
+def resting() -> bool:
+    """True while the program is locked, closing or restarting (third C's one answer, lockguard.program_state):
+    a window's timer then does not read the database."""
+    try:
+        from . import lockguard
+        state = getattr(lockguard, "program_state", None)
+        return bool(state()) if state is not None else False
+    except Exception:                          # noqa: BLE001 - no answer: not resting
+        return False
+
+
 def unless_away(fn):
-    """For a window's own timer (H1, UI1): fn() runs only while the shared database answers, so an unreachable
-    server does not hold the window at every tick; the next tick after the server is back reads again."""
+    """For a window's own timer (H1, UI1, H1S): fn() runs only while the shared database answers and the program
+    is not locked, closing or restarting, so an unreachable server does not hold the window at every tick; the next
+    tick after the server is back reads again."""
     @functools.wraps(fn)
     def tick(*args, **kw):
-        if server_away():
+        if server_away() or resting():
             return None
         return fn(*args, **kw)
     return tick

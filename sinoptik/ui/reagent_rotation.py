@@ -62,9 +62,9 @@ def install(win, tb, after=None) -> None:
     win._rot_seen = None
     win._rot_ticks = 0
     timer = win._rot_timer = QTimer(win, interval=TICK_MS)
-    timer.timeout.connect(lambda: _tick(win))
+    timer.timeout.connect(dbguard.unless_away(lambda: _tick(win)))     # H1S: not while the server is away
     timer.start()
-    QTimer.singleShot(0, lambda: update_counter(win, force=True))     # once the window knows its user
+    QTimer.singleShot(0, win, lambda: update_counter(win, force=True))     # once the window knows its user
 
 
 def _tick(win) -> None:

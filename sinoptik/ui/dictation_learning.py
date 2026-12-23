@@ -113,7 +113,7 @@ def on_login(win) -> None:
     if owner and (M.needs_copy(root, owner) or root.is_dir()):
         threading.Thread(target=work, name="dictation-model-sync", daemon=True).start()
     if user is not None and ui_visible(user, "dictation_learning"):
-        QTimer.singleShot(1500, lambda: _admin_warning(win))
+        QTimer.singleShot(1500, win, lambda: _admin_warning(win))
 
 
 def _synced(win, result) -> None:

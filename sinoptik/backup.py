@@ -376,7 +376,7 @@ class BackupManager:
                 src.close()
                 src = storage.connect(conv, self.db.key)
             with src:
-                src.backup(self.db.conn)
+                src.backup(storage.raw(self.db.conn))   # RCN1: the real connection behind the stand-in
             src.close()
         self.db.upgrade()              # a copy made by an older version: bring it to this version's layout
         return n

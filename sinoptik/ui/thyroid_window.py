@@ -1361,12 +1361,14 @@ class ThyroidWindow(QMainWindow):
         self.list.blockSignals(False)
 
     def _tick(self):
-        if QApplication.activeModalWidget() is not None:
-            return
+        if QApplication.activeModalWidget() is not None or dbguard.server_away() or dbguard.resting():
+            return                                      # H1S: no read while the server is away or the program rests
         self._check_account()
         try:
             stamp = self.store.stamp()
-        except storage.Errors:
+        except storage.Errors as e:                     # RCN1: told in the status line and logged, not swallowed
+            dbguard.note(e, f"{self.windowTitle()}: spisak", self.status_label.setText,
+                         "Baza trenutno nije dostupna – spisak pregleda se ne osvežava.")
             return
         cyto = None
         if self._sees_cytology():                   # NM-4: a case signed meanwhile shows its Betezda category

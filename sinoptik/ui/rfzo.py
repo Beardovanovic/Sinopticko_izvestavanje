@@ -230,6 +230,8 @@ class SheetDialog(PlainDialog):
         from .rfzo_unos import PastePanel
         panel = PastePanel(self.db, self.user, self.wp.currentData(), *self.period(), parent=self.parentWidget(),
                            **kw)
+        if not dbguard.opened(panel):                # OP1: the database was away; this window stays open
+            return
         panel.setAttribute(Qt.WA_DeleteOnClose)
         panel.show()
         self.accept()

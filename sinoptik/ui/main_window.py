@@ -27,6 +27,7 @@ from .form import ProtocolForm
 from .labels import open_label_dialog
 from . import casecode as casecode_ui
 from . import appfilter
+from . import dbguard
 from . import theme
 from .notes import NotePanel
 from .photos import PhotoPanel
@@ -234,7 +235,7 @@ class MainWindow(QMainWindow):
             self._lock_timer = QTimer(self, interval=30_000)
             self._lock_timer.timeout.connect(self._check_idle)
             self._lock_timer.start()
-            QTimer.singleShot(1500, self.auto_backup)
+            QTimer.singleShot(1500, self, self.auto_backup)
         # shared database: keep the edit lock alive and show other people's new cases
         self._heartbeat_timer = QTimer(self, interval=60_000)
         self._heartbeat_timer.timeout.connect(self._heartbeat)
@@ -736,7 +737,7 @@ class MainWindow(QMainWindow):
         self._index_timer.start()
         from .indexing import IndexSharing           # v0.53: photos and slides indexed once, for every PC
         self.index_sharing = IndexSharing(self)
-        QTimer.singleShot(3000, self.index_slides)
+        QTimer.singleShot(3000, self, self.index_slides)
         sbox = QWidget()
         sl = QVBoxLayout(sbox)
         sl.setContentsMargins(4, 4, 4, 4)
@@ -1620,10 +1621,7 @@ class MainWindow(QMainWindow):
         except (storage.StorageError, *storage.Errors) as e:
             self.status = self.case_row.get("status", "draft")
             self.case_row.pop("signature", None) if status == "final" else None
-            try:
-                self.db.reconnect()
-            except storage.StorageError:
-                pass
+            live_ui.reconnect(self.db)             # RCN1: the program's one reconnect (the live refresh, if any)
             self._say(quiet, "critical", "Čuvanje nije uspelo",
                       f"Baza trenutno nije dostupna ({e}).\n\nIzmene su i dalje na ekranu – proverite "
                       "mrežu i pokušajte ponovo (Ctrl+S). Za svaki slučaj možete kopirati izveštaj.")
@@ -2477,7 +2475,7 @@ class MainWindow(QMainWindow):
             if n >= 200 and src not in queue:  # first run over an old archive: continue in small steps
                 queue.append(src)
         if queue:
-            QTimer.singleShot(1000, self._next_slide_job)
+            QTimer.singleShot(1000, self, self._next_slide_job)
 
     def show_indexing(self, tab: int = 0):
         from .indexing import IndexingDialog
@@ -2694,7 +2692,7 @@ class MainWindow(QMainWindow):
             return
         if not opens_case(self.user, c):       # e.g. given to a colleague since the list was filled
             self.statusBar().showMessage("Ovaj slučaj je dodeljen drugom korisniku.", 6000)
-            QTimer.singleShot(0, self.refresh_case_list)
+            QTimer.singleShot(0, self, self.refresh_case_list)
             return
         if c["protocol_id"] not in self.protocols:
             QMessageBox.critical(self, "Greška", f"Protokol {c['protocol_id']} nije dostupan.")
@@ -3006,6 +3004,8 @@ class MainWindow(QMainWindow):
         self.lock_holder = None
 
     def _heartbeat(self):
+        if dbguard.server_away():          # H1S: no read on the window's thread while the server is away (the edit
+            return                         # lock is kept alive again at the first minute after it is back)
         try:
             if self.has_lock and not self.db.heartbeat(self.case_id, self.user):
                 self.has_lock = False
@@ -3026,10 +3026,11 @@ class MainWindow(QMainWindow):
                 self.refresh_case_list()
         except Exception as e:  # noqa: BLE001 - network hiccup: try again next minute
             self.statusBar().showMessage(f"Baza trenutno nije dostupna: {e}", 30_000)
-            try:
-                self.db.reconnect()
-            except Exception:  # noqa: BLE001
-                pass
+            if dbguard.is_away(e):                 # RCN1: the program's one reconnect, only for a store error
+                live_ui.reconnect(self.db)
+            else:                                  # a fault of the program, not of the network: logged
+                from .. import errorhook
+                errorhook.log_exception(e, "otkucaj zaključavanja")
 
     def take_over(self):
         if self.case_id is None or self.user is None or not self.user.can("manage"):
@@ -3066,8 +3067,12 @@ class MainWindow(QMainWindow):
         if self.user is not None and not self.user.can("search"):
             return
         from .search import SearchWindow
-        if getattr(self, "_search_win", None) is None:
-            self._search_win = SearchWindow(self.db, self.protocols, self)
+        if not dbguard.opened(getattr(self, "_search_win", None)):      # OP1: a window that never opened is
+            win = SearchWindow(self.db, self.protocols, self)              # not kept: the next click builds it
+            if not dbguard.opened(win):                                    # again (the user was told)
+                self._search_win = None
+                return
+            self._search_win = win
             self._search_win.openCase.connect(self._open_from_search)
         self._search_win.show()
         self._search_win.raise_()
