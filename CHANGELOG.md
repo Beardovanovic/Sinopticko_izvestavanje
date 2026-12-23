@@ -18,6 +18,9 @@ pravljenja zip-a, ne program.
   Linux-u i Windows-u (do sada su testovi imali najnovije verzije i pun PySide6, a zip zakucane i PySide6-Essentials);
   `tools/ci/check_lock.py` proverava da su posle alata za testove verzije i dalje iste. Testovi rade na istom
   Python-u kao zip (3.14.11). `requirements.txt` za razvoj na računaru upućuje na isti spisak.
+- **Qt u zip-u: 6.12.0 → 6.12.1 (PySide6-Essentials).** Testovi su od 6. decembra radili na 6.12.1, a zip je
+  nosio 6.12.0, koji nije bio testiran; na 6.12.0 jedan Windows test je jednom pao (pad u niti učitavanja rečnika
+  pravopisa). Sada zip i testovi imaju isti, proveren Qt.
 - **Ponovljiv zip (BP1).** Paketi se u zip instaliraju sa `pip --require-hashes`; embeddable Python, model
   `eng.traineddata` i licenca Tesseract-a su zakucani na verziju i kontrolni zbir (zamenjeno preuzimanje zaustavlja
   build); Tesseract je zakucane verzije (Chocolatey 5.5.3.20260724).
