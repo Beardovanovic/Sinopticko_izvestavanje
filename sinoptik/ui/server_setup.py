@@ -258,6 +258,11 @@ class ImportDialog(QDialog):
             msg += f"\nKopija pre uvoza: {res.backup.name}."
         if res.conflicts:
             msg += f"\n\nU sukobu (nisu uvezeni): {len(res.conflicts)} – sačuvajte spisak i rešite ih ručno."
+        if res.failed:                               # C26: the others came in; a new import tries these again
+            shown = "\n".join(f"• {r.number}: {r.reason}" for r in res.failed[:10])
+            more = f"\n… i još {len(res.failed) - 10}" if len(res.failed) > 10 else ""
+            msg += (f"\n\nNisu uvezeni zbog greške: {len(res.failed)} (ponovni uvoz ih pokušava opet):\n"
+                    f"{shown}{more}")
         self.status.setText("")
         QMessageBox.information(self, "Uvoz lokalne baze", msg)
         self._show(dbmerge.make_plan(self.db, self.src))

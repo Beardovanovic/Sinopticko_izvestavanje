@@ -115,6 +115,7 @@ class CaseQueue:
     done: list[Step] = field(default_factory=list)
     remove: list[tuple[str, str, int]] = field(default_factory=list)   # (code, name, how many) to take out by hand
     range: str = ""                   # 4c: a Pregled code for the whole range sits under its first number
+    target: dict = field(default_factory=dict)   # RF1: the codes BIRPIS holds once every line is pasted (stored)
 
     @property
     def next(self) -> Step | None:
@@ -155,7 +156,8 @@ def queue_for(row: dict, quantity: bool, all_codes: dict | None = None, names: d
     now = all_codes if all_codes is not None else {c["code"]: c["count"] for c in row["codes"]}
     names = dict(names or {}, **{c["code"]: c["name"] for c in row["codes"]})
     was = row["entered"]["codes"] if row.get("entered") else {}
-    q = CaseQueue(row["case_number"], row.get("patient_id") or "", range=row.get("range") or "")
+    q = CaseQueue(row["case_number"], row.get("patient_id") or "", range=row.get("range") or "",
+                  target={k: v for k, v in now.items() if v})
     for code in sorted(set(now) | set(was)):
         diff = now.get(code, 0) - was.get(code, 0)
         name = names.get(code, "")

@@ -175,7 +175,8 @@ class SheetDialog(PlainDialog):
         self.reload()
         return ok
 
-    def _mark(self, numbers) -> bool:
+    def _mark(self, numbers: dict) -> bool:
+        """numbers: {PH number: the codes listed for it when the sheet was read} (RF1: stored as they were shown)."""
         try:
             R.mark_entered(self.db.conn, self.user, self.wp.currentData(), numbers)
         except AuthError as e:
@@ -188,7 +189,7 @@ class SheetDialog(PlainDialog):
         return True
 
     def mark_all(self, ask: bool = True) -> bool:
-        numbers = [r["case_number"] for r in self.rows if not r["entered"] or r["changed"]]
+        numbers = {r["case_number"]: r["seen"] for r in self.rows if not r["entered"] or r["changed"]}
         if not numbers:
             return False
         if ask and QMessageBox.question(self, R.TITLE, f"Označiti {len(numbers)} slučaj(eva) kao uneto u BIRPIS?") \
@@ -198,7 +199,7 @@ class SheetDialog(PlainDialog):
 
     def mark_fix(self) -> bool:
         rows = sorted({i.row() for i in self.fixes.selectedIndexes()})
-        numbers = {self.fix_rows[i]["case_number"] for i in rows if i < len(self.fix_rows)}
+        numbers = {self.fix_rows[i]["case_number"]: self.fix_rows[i]["seen"] for i in rows if i < len(self.fix_rows)}
         return bool(numbers) and self._mark(numbers)
 
     def export(self, path: str | None = None) -> str | None:

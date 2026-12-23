@@ -404,8 +404,24 @@ def _open_case(win, areas: set[str]) -> None:
         win.statusBar().showMessage(f"Slučaj je osvežen: sačuvao ga je {_who(win, st['updated_by'])} "
                                     f"({_hm(st['updated_at'])}).", 15_000)
         return
+    if not _dictating(win) and _take_gross(win):   # C5: only the shared Makroskopski opis changed, not edited here
+        return
     win._live_noticed = mine                   # typing: ask once per new version, never overwrite
     win.live_notice.show_change(_who(win, st["updated_by"]), _hm(st["updated_at"]))
+
+
+def _take_gross(win) -> bool:
+    take = getattr(win, "take_shared_gross_now", None)
+    if take is None:
+        return False
+    place = _remember_place(win)
+    try:
+        done = take()
+    except storage.Errors:
+        return False
+    if done:
+        _restore_place(win, place)
+    return done
 
 
 # ---------------------------------------------------------------- keeping the user's place (v0.59.1)

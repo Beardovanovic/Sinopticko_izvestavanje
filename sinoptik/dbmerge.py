@@ -351,6 +351,7 @@ class Result:
     conflicts: list[CaseRef]
     users_created: list[str]
     backup: Path | None
+    failed: list[CaseRef] = field(default_factory=list)   # C26: not imported because of an error (reason set)
 
 
 def _insert(t, table: str, row: dict, cols: list[str], drop_id: bool, ignore: bool = False) -> int:
@@ -518,13 +519,17 @@ def _index(db, case_id: int, row: dict) -> None:
 
 
 def _links(db, src: Source, idmap: dict[int, int], new_src: set[int]) -> None:
-    """Ex tempore links and the tables that pair two cases, once every imported case has its new id."""
+    """Ex tempore links and the tables that pair two cases, once every imported case has its new id. Run at the end
+    of every import for every case that came from this database (C26), so a link missed by a run that stopped is
+    made by the next one; a link that is there already is left as it is."""
+    if not new_src:
+        return
     s, t = src.conn, db.conn
     with t:
         for sid in new_src:
             et = s.execute("SELECT et_case FROM cases WHERE id=?", (sid,)).fetchone()
             if et and et[0] is not None and et[0] in idmap:
-                t.execute("UPDATE cases SET et_case=? WHERE id=?", (idmap[et[0]], idmap[sid]))
+                t.execute("UPDATE cases SET et_case=? WHERE id=? AND et_case IS NULL", (idmap[et[0]], idmap[sid]))
         for table, a, b in PAIR_TABLES:
             if (cols := _ensure_table(s, t, table)) is None:
                 continue
@@ -560,23 +565,44 @@ def run(db, src: Source, user, backups=None, log=None, progress=None) -> Result:
     if plan.new:
         with db.conn:
             _copy_templates(src.conn, db.conn, [c.src_id for c in plan.new])
+    failed: list[CaseRef] = []
     for i, ref in enumerate(plan.new, 1):
         if progress:
             progress(f"Uvozi se slučaj {i} od {len(plan.new)}…")
-        with db.conn:                                   # one transaction per case: all its rows or none
-            idmap[ref.src_id] = _import_case(db, src, ref, how, user)
+        try:
+            with db.conn:                               # one transaction per case: all its rows or none
+                idmap[ref.src_id] = _import_case(db, src, ref, how, user)
+        except Exception as e:  # noqa: BLE001 - C26: one bad case is reported and the others still come in
+            ref.reason = f"greška pri uvozu: {e}"
+            failed.append(ref)
+            log(f"Uvoz lokalne baze: slučaj {ref.number} NIJE uvezen ({ref.reason}) – ponovni uvoz ga pokušava opet")
+            continue
         new_src.add(ref.src_id)
         log(f"Uvoz lokalne baze: slučaj {ref.number} uvezen")
-    if new_src:
-        _links(db, src, idmap, new_src)
+    # C26: links of every case that came from this database, also those of an earlier run that stopped before this
+    _links(db, src, idmap, new_src | _imported_before(db, idmap))
     for ref in plan.conflicts:
         log(f"Uvoz lokalne baze: slučaj {ref.number} NIJE uvezen ({ref.reason})")
     if plan.new:
         _remember(db, src, plan, user)
-    log(f"Uvoz lokalne baze {src.path.name}: uvezeno {len(plan.new)}, isto {len(plan.same)}, "
-        f"u sukobu {len(plan.conflicts)}, novih naloga {len(created)}"
+    log(f"Uvoz lokalne baze {src.path.name}: uvezeno {len(new_src)}, isto {len(plan.same)}, "
+        f"u sukobu {len(plan.conflicts)}, greška {len(failed)}, novih naloga {len(created)}"
         + (f", kopija pre uvoza {backup.name}" if backup else ""))
-    return Result(len(plan.new), len(plan.same), plan.conflicts, created, backup)
+    return Result(len(new_src), len(plan.same), plan.conflicts, created, backup, failed)
+
+
+def _imported_before(db, idmap: dict[int, int]) -> set[int]:
+    """Source ids of the cases already in the shared database that an import brought there (their audit row)."""
+    if not idmap:
+        return set()
+    by_target = {v: k for k, v in idmap.items()}
+    out = set()
+    ids = list(by_target)
+    for chunk in _chunks(ids):
+        for r in db.conn.execute(f"SELECT DISTINCT case_id FROM audit WHERE action='import' AND case_id IN "
+                                 f"({','.join('?' * len(chunk))})", chunk):
+            out.add(by_target[r[0]])
+    return out
 
 
 def _remember(db, src: Source, plan: Plan, user) -> None:
@@ -596,7 +622,7 @@ def conflicts_text(plan_or_result) -> str:
              f"Napravljeno: {datetime.now():%d.%m.%Y. %H:%M}", "",
              "Broj\tŠablon\tStanje\tRazlog"]
     lines += [f"{r.number}\t{r.protocol_id}\t{'finalizovan' if r.status == 'final' else 'nacrt'}\t{r.reason}"
-              for r in refs]
+              for r in refs + list(getattr(plan_or_result, "failed", None) or [])]
     return "\n".join(lines) + "\n"
 
 

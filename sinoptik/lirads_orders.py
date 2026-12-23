@@ -606,13 +606,19 @@ class LiradsOrderStore:
 RESULT_MAX = 90
 
 
+CHANGING_TEXT = "izveštaj se menja – dijagnoza će biti prikazana po potpisivanju"
+
+
 def result_line(conn, order_id: int, protocols: dict | None = None) -> str:
     """The short result badge of a signed case linked to the order: the case's diagnosis line as printed (no
-    interpretation, cut at RESULT_MAX characters); '' until the case is signed."""
+    interpretation, cut at RESULT_MAX characters); '' until the case is signed; while a signed report is being
+    changed only CHANGING_TEXT (the answers are a draft then)."""
     from . import amendments
     from . import order_links as L
     info = L.signed_report(conn, LIRADS, order_id)
-    if info["state"] not in ("final", "changing"):
+    if info["state"] == "changing":        # C45: never the diagnosis of a draft – only that a change is in progress
+        return f"PH {info['case_number']}: " + CHANGING_TEXT
+    if info["state"] != "final":
         return ""
     row = conn.execute("SELECT c.protocol_id, c.answers FROM order_cases l JOIN cases c ON c.id=l.case_id "
                        "WHERE l.source=? AND l.order_id=?", (LIRADS, order_id)).fetchone()

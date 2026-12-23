@@ -1010,8 +1010,7 @@ class ImagingStore:
         with self.conn:
             cur = self.conn.execute("UPDATE imaging_reports SET status='final', finalized_by=?, finalized_at=?,"
                                     " report_text=?, updated_by=?, updated_at=?, version=version+1"
-                                    ""
-                    " WHERE id=? AND version=? AND status='draft'",
+                                    " WHERE id=? AND version=? AND status='draft'",
                                     (who, now, text, who, now, stored["id"], stored["version"]))
             if cur.rowcount != 1:      # C43: nothing signed – nothing logged as signed
                 raise ConflictError("Izveštaj je u međuvremenu promenjen – potpis nije sačuvan.")

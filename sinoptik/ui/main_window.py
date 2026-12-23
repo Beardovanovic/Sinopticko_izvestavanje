@@ -1755,6 +1755,22 @@ class MainWindow(QMainWindow):
         self._loaded_answers = copy.deepcopy(stored)
         return c["rev"]
 
+    def take_shared_gross_now(self) -> bool:
+        """C5, at the live refresh: the linked ex tempore case's save changed only the shared Makroskopski opis and
+        the user did not edit that section here – it is taken over at once and said in the status bar, so nothing
+        is written silently under an open case; the user's other unsaved changes stay. False: nothing taken (the
+        notice of a newer version and, at save, the conflict message stay)."""
+        rev = self._take_shared_gross()
+        if rev is None:
+            return False
+        self.case_row["rev"] = rev
+        self._set_form()                       # the form again from self.answers: the user's other changes stay
+        self.refresh_ihc()                     # the new form's „Imunohistohemija” rows, as open_case fills them
+        self.update_preview()
+        self.statusBar().showMessage("Makroskopski opis je promenjen u povezanom slučaju (zajednički tekst) – "
+                                     "preuzet je u ovaj slučaj; vaše ostale izmene su ostale.", 15_000)
+        return True
+
     _loaded_row: dict = {}
     LOADED_FIELDS = ("case_number", "patient_id", "pathologist", "assigned_to", "status", "version")
 

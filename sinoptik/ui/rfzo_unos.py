@@ -205,7 +205,7 @@ class PastePanel(QWidget):
 
     def _finish_case(self, q):
         try:
-            R.mark_entered(self.db.conn, self.user, self.workplace, [q.case_number])
+            R.mark_entered(self.db.conn, self.user, self.workplace, {q.case_number: q.target})   # RF1: as pasted
         except AuthError as e:
             QMessageBox.warning(self, U.TITLE, str(e))
             return
