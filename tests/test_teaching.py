@@ -357,8 +357,11 @@ def test_collection_window_quiz_source_missing_pictures_edit_remove(window, env,
     assert "200/26" not in texts and "H-7781" not in texts           # nothing that names the case
     # the quiz
     cw.hide_dx.setChecked(True)
-    assert cw.table.item(0, 1).text() == UI.HIDDEN and cw.l_title.text() == f"<b>{UI.HIDDEN}</b>"
+    assert cw.table.item(0, 1).text() == UI.HIDDEN and cw.l_title.text() == UI.HIDDEN
     assert cw.note.toPlainText() == "" and cw.b_show.isEnabled()
+    # TE3: the quiz hides the organ system and the tags too, in the list and in the entry
+    assert cw.table.item(0, 2).text() == UI.HIDDEN and cw.table.item(0, 3).text() == UI.HIDDEN
+    assert "Dojka" not in cw.l_meta.text() and "retko" not in cw.l_meta.text()
     cw.reveal()
     assert cw.table.item(0, 1).text() == DX and "Lobularni" in cw.l_title.text() and not cw.b_show.isEnabled()
     # one picture: the photo; the slide without its label, with SlideViewer and its note
@@ -370,7 +373,7 @@ def test_collection_window_quiz_source_missing_pictures_edit_remove(window, env,
     assert dbguard.wait()
     assert T.NOT_AVAILABLE in gone.state.text()
     gone.close()
-    s = cw.open_item(T.SLIDE, 0)
+    s = cw.open_item(T.SLIDE, 0)                                      # the adder already knows the case
     assert s.viewer_btn is not None and s.viewer_btn.toolTip() == T.VIEWER_NOTE
     s.close()
     opened = []
@@ -406,3 +409,42 @@ def test_slide_pictures_never_read_the_label(monkeypatch, qapp, tmp_path):
     assert dbguard.wait()
     assert d.img.isNull() and tiles and read == []
     d.close()
+
+
+def test_anonymous_viewers_get_no_slideviewer_and_plain_text(window, env, protocols, monkeypatch, tmp_path):
+    """TE3 (code review of v0.152.1): SlideViewer shows the label with the PH number, so a colleague or a resident who
+    does not see the source case gets only BRPIS's tissue picture; what was typed is shown as plain text; „Otvori
+    izvorni slučaj” follows whether the case exists, not the words of the line."""
+    from sinoptik.ui import teaching as UI
+    db, u = env
+    case = _save(db, protocols, number="210/26", user=u["pat"])
+    sdir = tmp_path / "s" / "slide-Z"
+    sdir.mkdir(parents=True)
+    eid = T.add(db.conn, case, _fields(title="<b>Velik</b> &amp; <i>tumor</i>", diagnosis="<u>Lobularni</u>",
+                                       organ="<i>Dojka</i>", tags="<b>retko</b>"),
+                [{"kind": T.SLIDE, "ref": "slide-Z", "path": str(sdir), "caption": "Kalup 1"}], u["pat"])
+    assert T.may_open_viewer(T.entry(db.conn, eid), u["pat"]) and T.may_open_viewer(T.entry(db.conn, eid), u["admin"])
+    assert not T.may_open_viewer(T.entry(db.conn, eid), u["pat2"])
+    assert not T.may_open_viewer(T.entry(db.conn, eid), u["rez"])
+    w = window(db, u["pat2"])
+    cw = UI.show_window(w)
+    assert cw.current["id"] == eid
+    for lab in (cw.l_title, cw.l_dx, cw.l_meta, cw.l_source):
+        assert lab.textFormat() == UI.Qt.PlainText
+    assert cw.l_title.text() == "<b>Velik</b> &amp; <i>tumor</i>" and "<u>Lobularni</u>" in cw.l_dx.text()
+    assert "<i>Dojka</i>" in cw.l_meta.text() and "<b>retko</b>" in cw.l_meta.text()
+    s = cw.open_item(T.SLIDE, 0)
+    dbguard.wait()
+    assert s.viewer_btn is None and s.viewer_note.text() == T.NO_VIEWER_NOTE
+    opened = []
+    monkeypatch.setattr("sinoptik.ui.slides.open_in_viewer", lambda *a, **k: opened.append(a))
+    s.open_viewer()                                                    # even called directly: nothing opens
+    assert opened == []
+    s.close()
+    # the adder: the source line is there while the case exists, the button follows the data
+    assert T.source_info(db.conn, T.entry(db.conn, eid), u["pat"]) == ("Izvorni slučaj: 210/26 · dodao dr Petar "
+                                                                       "Patolog", True)
+    db.conn.execute("DELETE FROM cases WHERE id=?", (case,))
+    db.conn.commit()
+    text, exists = T.source_info(db.conn, T.entry(db.conn, eid), u["pat"])
+    assert text.startswith("Izvorni slučaj više ne postoji") and exists is False

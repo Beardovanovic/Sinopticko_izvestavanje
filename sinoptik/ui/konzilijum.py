@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDateEdit, QDialog,
 
 from .. import konzilijum as K
 from .. import storage
+from . import theme
 
 DB_AWAY = "Baza podataka trenutno nije dostupna. Pokušajte ponovo za trenutak."
 NO_BOARDS = ("Administrator još nije uneo nazive konzilijuma (Podešavanja → Konzilijumi…).")
@@ -56,7 +57,45 @@ def _date_edit(iso: str | None = None) -> QDateEdit:
     e = QDateEdit(_qdate(iso))
     e.setCalendarPopup(True)
     e.setDisplayFormat("dd.MM.yyyy.")
+    e.setKeyboardTracking(False)      # TE3: a typed date counts once it is finished (Enter, Tab), not at every digit
     return e
+
+
+class LimitCounter(QLabel):
+    """TE3: „123 / 2000 znakova” under a free text; it warns when the text is over its limit (the dialog then
+    refuses to save instead of cutting the text)."""
+
+    def __init__(self, edit: QPlainTextEdit, limit: int, parent=None):
+        super().__init__(parent)
+        self.edit, self.limit = edit, limit
+        self.setAlignment(Qt.AlignRight)
+        edit.textChanged.connect(self.update_count)
+        self.update_count()
+
+    def count(self) -> int:
+        return len(K._text(self.edit.toPlainText()))
+
+    def over(self) -> bool:
+        return self.count() > self.limit
+
+    def update_count(self) -> None:
+        n = self.count()
+        if n > self.limit:
+            self.setText(f"{n} / {self.limit} znakova – {n - self.limit} više od dozvoljenog")
+            theme.set_tone(self, "alarm")
+        else:
+            self.setText(f"{n} / {self.limit} znakova")
+            theme.set_tone(self, "muted")
+
+
+def _refuse_long(parent, title: str, counter: LimitCounter, what: str) -> bool:
+    """True (after a message) when the text is over its limit: the dialog stays open, nothing is cut."""
+    if not counter.over():
+        return False
+    QMessageBox.warning(parent, title, f"{what} može imati najviše {counter.limit} znakova (sada {counter.count()}). "
+                                       "Skratite tekst pa sačuvajte.")
+    counter.edit.setFocus()
+    return True
 
 
 # ---------------------------------------------------------------- the reporting window: toolbar, strip
@@ -169,6 +208,8 @@ class ForCaseDialog(QDialog):
         form.addRow("Konzilijum:", self.board)
         form.addRow("Datum sastanka:", self.date)
         form.addRow("Pitanje:", self.question)
+        self.counter = LimitCounter(self.question, K.MAX_QUESTION)
+        form.addRow("", self.counter)
         lay.addLayout(form)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         bb.button(QDialogButtonBox.Ok).setText("Prijavi")
@@ -176,6 +217,10 @@ class ForCaseDialog(QDialog):
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
+
+    def accept(self) -> None:
+        if not _refuse_long(self, self.windowTitle(), self.counter, "Pitanje za konzilijum"):
+            super().accept()
 
     def values(self) -> tuple[int, str, str]:
         return self.board.currentData(), _iso(self.date.date()), self.question.toPlainText()
@@ -208,19 +253,25 @@ def for_case(win) -> None:
 
 
 class TextDialog(QDialog):
-    """A longer free text (the conclusion, the question)."""
+    """A longer free text (the conclusion, the question), with a counter; over the limit it refuses to save with a
+    message and keeps the text (TE3: never cut silently)."""
 
-    def __init__(self, title: str, head: str, text: str, limit: int, parent=None, read_only: bool = False):
+    def __init__(self, title: str, head: str, text: str, limit: int, parent=None, read_only: bool = False,
+                 what: str = "Tekst"):
         super().__init__(parent)
         self.setWindowTitle(title)
+        self.what = what
         lay = QVBoxLayout(self)
-        lab = QLabel(head)
+        lab = self.head = QLabel(head)
         lab.setWordWrap(True)
         lay.addWidget(lab)
         self.edit = QPlainTextEdit(text or "")
         self.edit.setReadOnly(read_only)
         self.limit = limit
         lay.addWidget(self.edit, 1)
+        self.counter = LimitCounter(self.edit, limit)
+        self.counter.setVisible(not read_only)
+        lay.addWidget(self.counter)
         bb = QDialogButtonBox(QDialogButtonBox.Close if read_only else QDialogButtonBox.Save | QDialogButtonBox.Cancel)
         if not read_only:
             bb.button(QDialogButtonBox.Save).setText("Sačuvaj")
@@ -228,13 +279,29 @@ class TextDialog(QDialog):
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
-        self.resize(520, 320)
+        self.resize(520, 340)
+
+    def accept(self) -> None:
+        if self.edit.isReadOnly() or not _refuse_long(self, self.windowTitle(), self.counter, self.what):
+            super().accept()
 
     def text(self) -> str:
-        return self.edit.toPlainText()[:self.limit]
+        return self.edit.toPlainText()
+
+
+def _conclusion_head(e: dict) -> str:
+    head = (f"{e.get('board_name') or ''}, sastanak {K.fmt_date(e['meeting_date'])}. Zaključak se čuva uz slučaj i "
+            "vidi se na slučaju i na listi konzilijuma; izveštaj se ne menja i zaključak se ne štampa na njemu.")
+    if e.get("concluded_at"):
+        head += (f"\nUpisao/la: {e.get('concluded_name') or e.get('concluded_by') or ''}, "
+                 f"{e['concluded_at'][:16].replace('T', ' ')}")
+    return head
 
 
 def edit_conclusion(parent, db, user, entry_id: int) -> bool:
+    """The conclusion of one case at one meeting. TE3: the save checks that nobody changed the conclusion since the
+    dialog opened; if somebody did, the user is told, nothing of theirs is lost (it is in the message's details)
+    and the dialog opens again with the conclusion as it is now."""
     try:
         e = K.entry(db.conn, entry_id)
     except storage.Errors:
@@ -243,15 +310,31 @@ def edit_conclusion(parent, db, user, entry_id: int) -> bool:
     if e is None:
         return False
     editable = K.may_edit(user)
-    head = (f"{e.get('board_name') or ''}, sastanak {K.fmt_date(e['meeting_date'])}. Zaključak se čuva uz slučaj i "
-            "vidi se na slučaju i na listi konzilijuma; izveštaj se ne menja i zaključak se ne štampa na njemu.")
-    if e.get("concluded_at"):
-        head += f"\nUpisao/la: {e.get('concluded_name') or e.get('concluded_by') or ''}, {e['concluded_at'][:16].replace('T', ' ')}"
-    dlg = TextDialog(K.CONCLUSION, head, e.get("conclusion") or "", K.MAX_CONCLUSION, parent, read_only=not editable)
-    if dlg.exec() != QDialog.Accepted or not editable:
-        return False
-    ok, changed = guarded(parent, K.CONCLUSION, K.set_conclusion, db.conn, entry_id, dlg.text(), user)
-    return bool(ok and changed)
+    seen = e.get("conclusion") or ""
+    shown = seen
+    while True:
+        dlg = TextDialog(K.CONCLUSION, _conclusion_head(e), shown, K.MAX_CONCLUSION, parent,
+                         read_only=not editable, what="Zaključak konzilijuma")
+        if dlg.exec() != QDialog.Accepted or not editable:
+            return False
+        mine = dlg.text()
+        try:
+            return bool(K.set_conclusion(db.conn, entry_id, mine, user, expected=seen))
+        except K.KonzConflict as c:
+            box = QMessageBox(QMessageBox.Warning, K.CONCLUSION, str(c), QMessageBox.Ok, parent)
+            box.setDetailedText("Vaš tekst (nije sačuvan):\n\n" + mine)
+            box.exec()
+            try:
+                e = K.entry(db.conn, entry_id) or e
+            except storage.Errors:
+                pass
+            seen = shown = c.fresh
+        except K.KonzError as err:
+            QMessageBox.warning(parent, K.CONCLUSION, str(err))
+            return False
+        except storage.Errors:
+            QMessageBox.information(parent, K.CONCLUSION, DB_AWAY)
+            return False
 
 
 def edit_question(parent, db, user, entry_id: int) -> bool:
@@ -263,7 +346,7 @@ def edit_question(parent, db, user, entry_id: int) -> bool:
     if e is None or not K.may_edit(user):
         return False
     dlg = TextDialog("Pitanje za konzilijum", f"{e.get('board_name') or ''}, {K.fmt_date(e['meeting_date'])}",
-                     e.get("question") or "", K.MAX_QUESTION, parent)
+                     e.get("question") or "", K.MAX_QUESTION, parent, what="Pitanje za konzilijum")
     if dlg.exec() != QDialog.Accepted:
         return False
     ok, changed = guarded(parent, K.TITLE, K.set_question, db.conn, entry_id, dlg.text(), user)
@@ -361,6 +444,7 @@ class KonzilijumWindow(QDialog):
             boards = K.boards(self.db.conn, include_retired=True)
         except storage.Errors:
             boards = []
+        self._names = {b["id"]: b["name"] for b in boards}  # TE3: the name comes from the data, not the combo text
         for b in sorted(boards, key=lambda b: (b["retired"], b["name"].casefold())):
             self.board.addItem(b["name"] + (" (ukinut)" if b["retired"] else ""), b["id"])
         i = self.board.findData(current)
@@ -370,6 +454,10 @@ class KonzilijumWindow(QDialog):
 
     def board_id(self) -> int | None:
         return self.board.currentData()
+
+    def board_name(self) -> str:
+        """The chosen board's name as stored (a retired board's „(ukinut)” is only on the screen)."""
+        return getattr(self, "_names", {}).get(self.board_id(), "")
 
     def meeting_date(self) -> str:
         return _iso(self.date.date())
@@ -475,9 +563,9 @@ class KonzilijumWindow(QDialog):
             if not ok:
                 return
             case = found[names.index(pick)]
-        board = self.board.currentText()
+        board = self.board_name()
         q = TextDialog("Pitanje za konzilijum", f"{case['case_number']} – {board}, {K.fmt_date(self.meeting_date())}",
-                       "", K.MAX_QUESTION, self)
+                       "", K.MAX_QUESTION, self, what="Pitanje za konzilijum")
         if q.exec() != QDialog.Accepted:
             return
         ok, eid = guarded(self, K.TITLE, K.add_case, self.db.conn, case["id"], bid, self.meeting_date(), q.text(),
@@ -523,7 +611,7 @@ class KonzilijumWindow(QDialog):
 
     def html(self) -> str:
         who = getattr(self.user, "display", "") if self.user is not None else ""
-        return K.print_html(self.board.currentText().replace(" (ukinut)", ""), self.meeting_date(), self.rows, who)
+        return K.print_html(self.board_name(), self.meeting_date(), self.rows, who)
 
     def print_list(self) -> None:
         if not self.rows:
@@ -545,7 +633,7 @@ class KonzilijumWindow(QDialog):
             return
         if not path:
             path, _ = QFileDialog.getSaveFileName(
-                self, "Sačuvaj PDF", str(Path.home() / K.export_name(self.board.currentText(), self.meeting_date())),
+                self, "Sačuvaj PDF", str(Path.home() / K.export_name(self.board_name(), self.meeting_date())),
                 "PDF (*.pdf)")
         if not path:
             return

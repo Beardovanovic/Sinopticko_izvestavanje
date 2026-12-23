@@ -36,6 +36,8 @@ SHOW = "Prikaži dijagnozu"
 PHOTO_WARNING = ("Birajte fotografije na kojima se ne čita pločica sa brojem slučaja – BRPIS ne menja slike, "
                  "pa se broj sa pločice vidi u zbirci.")
 VIEWER_NOTE = "SlideViewer prikazuje i nalepnicu preparata sa brojem slučaja."
+NO_VIEWER_NOTE = ("Puna rezolucija u SlideViewer-u nije ponuđena u nastavnoj zbirci: SlideViewer prikazuje "
+                  "nalepnicu preparata sa brojem slučaja.")
 NOT_AVAILABLE = "nije više dostupno"
 VIEW_PERM = "teaching"              # auth.PERMISSIONS: admin, pathologist, resident (look)
 ADD_PERM = "teaching_add"           # admin, pathologist (add; edit and remove their own)
@@ -374,15 +376,28 @@ def all_tags(conn) -> list[str]:
     return sorted(seen.values(), key=fold)
 
 
-def source_line(conn, e: dict, user) -> str:
-    """'Izvorni slučaj: 160/26 · dodao dr X' for the adder and the Administrator, '' for anyone else."""
+def source_info(conn, e: dict, user) -> tuple[str, bool]:
+    """(the line about the source case, whether that case still exists). The line is '' for anyone who does not see
+    the source; the window decides on the flag, never on the words of the line (TE3)."""
     if not sees_source(e, user):
-        return ""
+        return "", False
     case = _case(conn, e["case_id"])
     who = f" · dodao {e['added_name']}" if e.get("added_name") else ""
     if case is None:
-        return f"Izvorni slučaj više ne postoji{who}"
-    return f"Izvorni slučaj: {case['case_number']}{who}"
+        return f"Izvorni slučaj više ne postoji{who}", False
+    return f"Izvorni slučaj: {case['case_number']}{who}", True
+
+
+def source_line(conn, e: dict, user) -> str:
+    """'Izvorni slučaj: 160/26 · dodao dr X' for the adder and the Administrator, '' for anyone else."""
+    return source_info(conn, e, user)[0]
+
+
+def may_open_viewer(entry: dict | None, user) -> bool:
+    """TE3 (code review of v0.152.1): SlideViewer shows the slide's label with the PH number, and BRPIS cannot hide
+    it there, so the anonymous collection offers SlideViewer only to those who already see the source case (the
+    person who added the entry and the Administrator); everyone else sees BRPIS's tissue-only picture."""
+    return sees_source(entry, user)
 
 
 def item_path(it: dict) -> Path | None:

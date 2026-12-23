@@ -4,10 +4,12 @@
   Administrator) puts the open, saved case in the collection with a title, diagnosis, organ system, tags, a note and
   the chosen grossing photos and scanned slides of the case; „Nastavna zbirka…” opens the collection.
 - The window „Nastavna zbirka”: search by diagnosis (or title), organ system and tag; „Sakrij dijagnozu” hides the
-  title, diagnosis and note of every entry until „Prikaži dijagnozu” (a quiz). An entry shows its note, its photos
-  and its slides read only, without the PH number, the patient ID or any date. Slides are shown without their
-  label: the thumbnail and the preview are the processed scan of the tissue only; „Otvori u SlideViewer-u (puna
-  rezolucija)” stays, with the note that SlideViewer shows the label. A picture that is gone says so.
+  title, diagnosis, organ system, tags and note of every entry until „Prikaži dijagnozu” (a quiz). An entry shows
+  its note, its photos and its slides read only, without the PH number, the patient ID or any date; every text of
+  an entry is shown as plain text. Slides are shown without their label: the thumbnail and the preview are the
+  processed scan of the tissue only. „Otvori u SlideViewer-u (puna rezolucija)” is offered only to the person who
+  added the entry and the Administrator, because SlideViewer shows the label (TE3); everyone else reads why it is
+  not there. A picture that is gone says so.
 - The person who added an entry and the Administrator see the source case (and open it), change and remove it.
 No colours here.
 """
@@ -365,11 +367,12 @@ def _alive(w) -> bool:
 class PictureDialog(QDialog):
     """A photo, or a slide's tissue at low zoom, zoomable; nothing that names the case (no path, no date)."""
 
-    def __init__(self, it: dict, parent=None):
+    def __init__(self, it: dict, parent=None, full_viewer: bool = False):
         super().__init__(parent)
         from .slides import _ZoomView
         self.setAttribute(Qt.WA_DeleteOnClose)
         self.it = it
+        self.full_viewer = full_viewer               # TE3: SlideViewer only for who already sees the source case
         is_slide = it["kind"] == T.SLIDE
         self.setWindowTitle(f"{T.TITLE} – {'preparat' if is_slide else 'fotografija'}: {it.get('caption') or ''}")
         self.resize(1000, 760)
@@ -386,13 +389,17 @@ class PictureDialog(QDialog):
             row.addWidget(b)
         row.addStretch(1)
         self.viewer_btn = None
+        self.viewer_note = None
         if is_slide:
-            note = QLabel(T.VIEWER_NOTE)
-            row.addWidget(note)
-            b = self.viewer_btn = QPushButton("Otvori u SlideViewer-u (puna rezolucija)")
-            b.setToolTip(T.VIEWER_NOTE)
-            b.clicked.connect(self.open_viewer)
-            row.addWidget(b)
+            note = self.viewer_note = QLabel(T.VIEWER_NOTE if full_viewer else T.NO_VIEWER_NOTE)
+            note.setTextFormat(Qt.PlainText)
+            note.setWordWrap(True)
+            row.addWidget(note, 1)
+            if full_viewer:
+                b = self.viewer_btn = QPushButton("Otvori u SlideViewer-u (puna rezolucija)")
+                b.setToolTip(T.VIEWER_NOTE)
+                b.clicked.connect(self.open_viewer)
+                row.addWidget(b)
         close = QPushButton("Zatvori")
         close.clicked.connect(self.close)
         row.addWidget(close)
@@ -434,6 +441,8 @@ class PictureDialog(QDialog):
             self.view.set_image(self.img)
 
     def open_viewer(self) -> None:
+        if not self.full_viewer:                      # TE3: never the label for an anonymous viewer
+            return
         from .slides import open_in_viewer
         viewer = None
         try:
@@ -505,6 +514,9 @@ class CollectionWindow(QDialog):
         sl = QVBoxLayout(side)
         self.l_title = QLabel()
         self.l_title.setWordWrap(True)
+        bold = self.l_title.font()
+        bold.setBold(True)
+        self.l_title.setFont(bold)
         self.l_dx = QLabel()
         self.l_dx.setWordWrap(True)
         self.l_dx.setTextInteractionFlags(Qt.TextSelectableByMouse)
@@ -530,6 +542,8 @@ class CollectionWindow(QDialog):
         src = QHBoxLayout()
         self.l_source = QLabel()
         self.l_source.setWordWrap(True)
+        for lab in (self.l_title, self.l_dx, self.l_meta, self.l_source):
+            lab.setTextFormat(Qt.PlainText)          # TE3: what a user typed is never read as markup
         self.b_open = QPushButton("Otvori izvorni slučaj")
         self.b_open.clicked.connect(self.open_source)
         src.addWidget(self.l_source, 1)
@@ -619,7 +633,7 @@ class CollectionWindow(QDialog):
             hide = self.hidden(e)
             pics = f"{e['n_photos']} foto · {e['n_slides']} prep."
             vals = (f"Slučaj {len(self.rows) - r}" if hide else e["title"], HIDDEN if hide else e["diagnosis"],
-                    e["organ"], e["tags"], pics)
+                    HIDDEN if hide else e["organ"], HIDDEN if hide else e["tags"], pics)   # TE3: quiz
             for c, v in enumerate(vals):
                 self.table.setItem(r, c, QTableWidgetItem(v))
         self.table.blockSignals(False)
@@ -669,19 +683,23 @@ class CollectionWindow(QDialog):
             return
         hide = self.hidden(e)
         self.b_show.setEnabled(hide)
-        self.l_title.setText("<b>" + (HIDDEN if hide else _esc(e["title"])) + "</b>")
-        self.l_dx.setText("Dijagnoza: " + (f"{HIDDEN} (pritisnite „{T.SHOW}”)" if hide else e["diagnosis"]))
-        meta = [f"Organski sistem: {e['organ']}" if e["organ"] else "", f"Oznake: {e['tags']}" if e["tags"] else ""]
-        self.l_meta.setText(" · ".join(m for m in meta if m))
+        self.l_title.setText(HIDDEN if hide else (e["title"] or ""))
+        self.l_dx.setText("Dijagnoza: " + (f"{HIDDEN} (pritisnite „{T.SHOW}”)" if hide else (e["diagnosis"] or "")))
+        if hide:                                      # TE3: the quiz hides the organ system and the tags too
+            self.l_meta.setText("Organski sistem i oznake: " + HIDDEN)
+        else:
+            meta = [f"Organski sistem: {e['organ']}" if e["organ"] else "",
+                    f"Oznake: {e['tags']}" if e["tags"] else ""]
+            self.l_meta.setText(" · ".join(m for m in meta if m))
         self.note.setPlainText("" if hide else e["note"])
         try:
             self.current_items = T.items(self.db.conn, e["id"])
-            source = T.source_line(self.db.conn, e, self.user)
+            source, exists = T.source_info(self.db.conn, e, self.user)
         except storage.Errors:
-            self.current_items, source = [], ""
+            self.current_items, source, exists = [], "", False
         self.l_source.setText(source)
         self.l_source.setVisible(bool(source))
-        self.b_open.setVisible(bool(source) and self.open_case is not None and "više ne postoji" not in source)
+        self.b_open.setVisible(exists and self.open_case is not None)       # TE3: on the data, not on the words
         for it in self.current_items:
             lw = self.photos if it["kind"] == T.PHOTO else self.slides
             lw.addItem(QListWidgetItem(it["caption"] or ""))
@@ -716,7 +734,7 @@ class CollectionWindow(QDialog):
         its = self._kind_items(kind)
         if not 0 <= i < len(its):
             return None
-        d = PictureDialog(its[i], self)
+        d = PictureDialog(its[i], self, full_viewer=T.may_open_viewer(self.current, self.user))
         d.show()
         return d
 
@@ -776,11 +794,6 @@ class CollectionWindow(QDialog):
         self._token += 1                              # thumbnails still on the way are dropped
         self._seen.token = self._token
         super().closeEvent(ev)
-
-
-def _esc(text: str) -> str:
-    from html import escape
-    return escape(text or "")
 
 
 def show_window(win) -> CollectionWindow | None:
