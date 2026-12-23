@@ -13,10 +13,12 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QHBoxLayout
 from .. import photos as P
 from .. import slides as S
 from . import theme
+from . import dbguard
 
 PHOTOS, SLIDES, SUGGEST = 0, 1, 2                # SUGGEST: the „Predlozi” tab (v0.63), only with a database
 
 
+AWAY_NOTE = "Indeks: baza trenutno nije dostupna; prikazuje se indeks ovog računara"
 FAILED_LINK = "neuspeli"                  # C53: the link of the failed slides in the slide tab
 
 
@@ -819,6 +821,7 @@ class IndexSharing(QObject):
         from .. import indexshare as X
         self.X, self.win = X, win
         self.folder = X.publish_dir(win.db)
+        self._away = False                      # UI1: the shared database is unreachable (the live refresh says so)
         self.locks: dict[str, object] = {}
         self.followers: dict[str, object] = {}
         self.modes: dict[str, str] = {}
@@ -985,8 +988,24 @@ class IndexSharing(QObject):
         self._signature = sig
 
     def tick(self) -> None:
+        """The 15 second look. UI1: while the shared database is unreachable (the live refresh found the server
+        away, its folder holds the published indexes too) nothing here touches the share or the database, so the
+        window is not held again at every look; a database error of one look is logged, never a box."""
         if self._stopped:
             return
+        from . import live as live_ui
+        if live_ui.away():
+            self._away = True
+            self.update_notes()
+            return
+        self._away = False
+        try:
+            self._tick()
+        except dbguard.errors() as e:
+            dbguard._log(e, "baza nije dostupna (indeksi – provera na 15 s)")
+            self.update_notes()
+
+    def _tick(self) -> None:
         X, db = self.X, self.win.db
         self._reload_sources()
         from .. import sources
@@ -1160,6 +1179,12 @@ class IndexSharing(QObject):
             self._pending[slot] = (path, stamp)
             self.errors[slot] = f"Novi indeks još nije stavljen na mesto ({e})"
             return
+        except Exception as e:                  # UI1: any other error is tried again at the next look, the index
+            from .. import errorhook             # is opened again there (it never stays closed until a restart)
+            errorhook.log_exception(e, f"indeks {slot} – stavljanje na mesto")
+            self._pending[slot] = (path, stamp)
+            self.errors[slot] = f"Novi indeks još nije stavljen na mesto ({type(e).__name__}); pokušava ponovo"
+            return
         self.errors.pop(slot, None)
         self.stamps[slot] = stamp
         self._reload(slot)
@@ -1208,6 +1233,8 @@ class IndexSharing(QObject):
     def note_of(self, slot: str) -> tuple[str, bool]:
         """The note of one slot (one folder)."""
         m = self.modes.get(slot, self.X.OWN)
+        if self._away and m != self.X.OWN:      # UI1: nothing is read from the database while it is away
+            return AWAY_NOTE, True
         if m == self.X.OWN:
             return (self.errors[slot], True) if self.errors.get(slot) else ("", False)
         text, late = stamp_note(self.stamps.get(slot), mine=m == self.X.PUBLISH)

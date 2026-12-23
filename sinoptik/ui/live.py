@@ -6,9 +6,21 @@ the general interval for a while when the share is slow – it reads the change 
 which areas changed; about once a minute it writes this PC's row (workplace.seen) and its check times. The reporting window redraws only what changed and never touches
 what the user is typing: when a colleague saved the open case meanwhile, a notice says who and when, and the user
 chooses to load that version or keep working (a later save then refuses to overwrite it, as before).
+
+L1 (code review of v0.152.1, fix group 4): when the server is unreachable the window used to freeze at every tick
+(the check and a reconnect ran on the window's thread and each waited out the network time-out). Now:
+- before each check the database file is looked at by a worker thread that the window waits for at most
+  GATE_MS; an answer that does not come in time, or a failed check, puts the refresh "away";
+- while away nothing touches the database on the window's thread: a worker thread probes the file and a fresh
+  connection, at growing intervals (PROBE_STEPS); only after a probe answered does the window reconnect;
+- the windows show one quiet line „Baza trenutno nije dostupna” (availability signal) and keep everything typed;
+  nothing is reloaded and no box is opened. When the database is back the changes made meanwhile are shown as
+  after any check (the counters are compared as always).
 """
 from __future__ import annotations
 
+import os
+import threading
 import time
 import weakref
 from collections import deque
@@ -29,6 +41,7 @@ class LiveRefresh(QObject):
     must not run every 2 s on the fast pair, e.g. the update check)."""
     changed = Signal(object)
     paced = Signal()
+    availability = Signal(bool)            # L1: False when the database became unreachable, True when it is back
     instances: "weakref.WeakSet[LiveRefresh]" = weakref.WeakSet()    # every one made (tests stop them all)
 
     def __init__(self, db, parent=None):
@@ -49,6 +62,12 @@ class LiveRefresh(QObject):
         self.fast_s = live.FAST_DEFAULT
         self._poke_pending = False
         self.stopped = False
+        self.away = False                  # L1: the database is unreachable; the window's thread does not touch it
+        self.away_since = 0.0
+        self.away_reason = ""
+        self._probe: _Probe | None = None
+        self._probes = 0                   # probes since the database went away (the back-off step)
+        self._next_probe = 0.0
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.tick)
         self.apply_interval()
@@ -95,6 +114,8 @@ class LiveRefresh(QObject):
             self._write_seen(force=True)
 
     def _write_seen(self, force: bool = False) -> None:
+        if self.away:
+            return                         # L1: a write to an unreachable share would hold the window
         if not force and time.monotonic() - self._seen_at < workplace.SEEN_EVERY_SECONDS:
             return
         try:
@@ -106,6 +127,8 @@ class LiveRefresh(QObject):
             pass                           # the share is away or busy: the next minute writes it
 
     def _gone(self) -> None:
+        if self.away:
+            return                         # L1: closing must not wait for an unreachable share
         try:
             workplace.gone(self.db.conn)
         except storage.Errors:
@@ -137,24 +160,95 @@ class LiveRefresh(QObject):
         self.backoff_until = time.monotonic() + BACKOFF_SECONDS
 
     # ------------------------------------------------------------ the check
+    # ------------------------------------------------------------ L1: the database away
+    def _path(self) -> Path | None:
+        p = getattr(self.db, "path", None)
+        return Path(p) if p is not None and str(p) not in ("", ":memory:") else None
+
+    def _reachable(self) -> bool:
+        """The short time-out: the database file is looked at by a worker thread; the window waits at most
+        GATE_MS. A look that is still hanging from before counts as not reachable (no second thread is started)."""
+        path = self._path()
+        if path is None:
+            return True
+        if self._probe is not None and not self._probe.done.is_set():
+            return False
+        probe = self._probe = _Probe(path, full=False)
+        return probe.wait(GATE_MS / 1000) and probe.ok
+
+    def _go_away(self, why: str) -> None:
+        self.failures += 1
+        self._sample((time.perf_counter() - self._t0) * 1000)
+        if self.away:
+            self._schedule_probe()
+            return
+        self.away, self.away_since, self.away_reason = True, time.monotonic(), why
+        self._probes = 0
+        self._schedule_probe()
+        log(f"baza nije dostupna ({why}); osvežavanje čeka da se veza vrati")
+        self.availability.emit(False)
+
+    def _schedule_probe(self) -> None:
+        step = PROBE_STEPS[min(self._probes, len(PROBE_STEPS) - 1)]
+        self._next_probe = time.monotonic() + step
+
+    def _while_away(self) -> bool:
+        """One tick while away: True when the database answered again and a normal check may follow."""
+        probe = self._probe
+        if probe is not None and not probe.done.is_set():
+            return False                       # the last look still waits for the network
+        if probe is not None and probe.full and probe.ok:
+            self._probe = None
+            try:
+                self.db.reconnect()            # the share answered just now: this is quick again
+            except (storage.StorageError, *storage.Errors) as e:
+                self._probes += 1
+                self._go_away(f"ponovno povezivanje nije uspelo: {e}")
+                return False
+            return True
+        if time.monotonic() < self._next_probe:
+            return False
+        self._probes += 1
+        self._schedule_probe()
+        self._probe = _Probe(self._path(), full=True, key=getattr(self.db, "key", None)) \
+            if self._path() is not None else None
+        if self._probe is None:                # nothing to look at (no file): try the connection itself
+            return True
+        return False
+
+    def _back(self) -> None:
+        was = time.monotonic() - self.away_since
+        self.away, self.away_reason = False, ""
+        self._probes = 0
+        log(f"baza je ponovo dostupna (posle {was:.0f} s)")
+        self.availability.emit(True)
+
+    # ------------------------------------------------------------ the check
     def tick(self) -> set[str]:
         self._poke_pending = False
-        t0 = time.perf_counter()
+        self._t0 = t0 = time.perf_counter()
+        if self.away and not self._while_away():
+            return set()
+        if not self.away and not self._reachable():
+            self._go_away("deljeni folder ne odgovara")
+            self.apply_interval(read=False)
+            return set()
         try:
             areas = self.watch.check()
             self.failures = 0
         except storage.Errors as e:
-            self.failures += 1
             self.last_ms = (time.perf_counter() - t0) * 1000
-            self._sample(self.last_ms)
-            self._slow(f"provera nije uspela: {e}")
-            if not _busy(e):                       # a colleague's write is no reason to reopen the file
-                try:
-                    self.db.reconnect()
-                except (storage.StorageError, *storage.Errors):
-                    pass
+            if _busy(e):                       # a colleague's write: not away, the fast pair slows down
+                self.failures += 1
+                self._sample(self.last_ms)
+                self._slow(f"provera nije uspela: {e}")
+            else:                              # the file is unreachable or broken: the worker looks from now on
+                self._slow(f"provera nije uspela: {e}")
+                self._go_away(f"provera nije uspela: {e}")
             self.apply_interval(read=False)
             return set()
+        if self.away:
+            self._back()
         self.last_ms = (time.perf_counter() - t0) * 1000
         self._sample(self.last_ms)
         self._take_settings()
@@ -163,7 +257,10 @@ class LiveRefresh(QObject):
         self.apply_interval(read=False)
         self._write_seen()
         if live.WORKPLACE in areas:
-            workplace.load(self.db.conn)
+            try:
+                workplace.load(self.db.conn)
+            except storage.Errors as e:            # L1: read again at the next change; never a box from the timer
+                log(f"radno mesto nije pročitano: {e}")
             self.apply_interval(read=False)        # a new role may join or leave the fast pair
         if areas:
             self.changed.emit(areas)
@@ -197,6 +294,83 @@ class LiveRefresh(QObject):
 def _busy(e) -> bool:
     text = str(e).lower()
     return "locked" in text or "busy" in text
+
+
+GATE_MS = 1000                   # L1: how long the window waits for the look at the database file
+PROBE_STEPS = (5, 10, 20, 40, 60)   # L1: seconds between two looks while the database is away
+
+
+class _Probe:
+    """L1: a look at the database in a worker thread. full=False: the file only (os.stat); full=True: the file
+    and a fresh connection with one read, closed at once. The window never waits for it longer than it chooses."""
+
+    def __init__(self, path: Path, full: bool, key: bytes | None = None):
+        self.path, self.full, self.key = path, full, key
+        self.ok = False
+        self.done = threading.Event()
+        self.thread = threading.Thread(target=self._run, name="baza-provera", daemon=True)
+        self.thread.start()
+
+    def _run(self) -> None:
+        try:
+            os.stat(self.path)
+            if self.full:
+                conn = storage.connect(self.path, self.key)
+                try:
+                    conn.execute("SELECT 1 FROM changes LIMIT 1").fetchall()
+                finally:
+                    conn.close()
+            self.ok = True
+        except (OSError, storage.StorageError, *storage.Errors):
+            self.ok = False
+        except Exception:                      # noqa: BLE001 - a look never takes the program down
+            self.ok = False
+        finally:
+            self.done.set()
+
+    def wait(self, seconds: float) -> bool:
+        return self.done.wait(seconds)
+
+
+def away() -> bool:
+    """L1: the program's live refresh found the database unreachable (windows with their own timer skip their
+    reads meanwhile instead of waiting out the network on the window's thread)."""
+    r = _shared.get("refresh")
+    return bool(r is not None and r.away and not r.stopped)
+
+
+AWAY_TEXT = ("⚠ Baza trenutno nije dostupna. Ono što ste upisali ostaje na ekranu – sačuvajte kada se veza vrati; "
+             "program proverava sam.")
+
+
+def away_label(window) -> QLabel:
+    """L1: the one quiet line of a window (in its status bar, hidden while the database is reachable), shown and
+    hidden by the program's live refresh."""
+    lab = getattr(window, "_away_label", None)
+    if lab is not None:
+        return lab
+    lab = window._away_label = QLabel(AWAY_TEXT)
+    lab.setObjectName("banner")
+    lab.setProperty("warn", True)
+    lab.setVisible(away())
+    try:
+        window.statusBar().addPermanentWidget(lab, 1)
+    except AttributeError:                     # not a main window: the caller places it
+        pass
+    r = _shared.get("refresh")
+    if r is not None:
+        ref = weakref.ref(lab)
+
+        def follow(ok: bool) -> None:
+            w = ref()
+            if w is not None:
+                try:
+                    w.setVisible(not ok)
+                except RuntimeError:           # the window is gone
+                    pass
+        r.availability.connect(follow)
+        lab._follow = follow                   # kept alive with the label
+    return lab
 
 
 # v0.59.1: measuring and backing off
@@ -291,6 +465,7 @@ def attach(win) -> LiveRefresh:
     """Connects the reporting window to the program's live refresh."""
     r = shared(win.db)
     r.set_user(win.user)
+    away_label(win)                            # L1: „Baza trenutno nije dostupna” while the share is away
     win.live_notice.load_btn.clicked.connect(lambda: reload_case(win))
     r.changed.connect(lambda areas: on_changed(win, areas))
     return r

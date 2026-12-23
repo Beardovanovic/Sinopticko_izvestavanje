@@ -14,6 +14,7 @@ from .. import rfzo_unos as U
 from .. import storage
 from ..auth import AuthError
 from .lab_window import DB_AWAY
+from . import dbguard
 
 COPY_KEY = "F8"
 NEXT_DELAY_MS = 250                   # the next paste goes on the clipboard after BIRPIS has taken this one
@@ -42,6 +43,7 @@ class DelayedText(QMimeData):
 class PastePanel(QWidget):
     """„RFZO unos”: the cases of a workplace for a day, one paste after another into BIRPIS."""
 
+    @dbguard.opening(U.TITLE)
     def __init__(self, db, user, workplace: str, date_from: str, date_to: str, parent=None,
                  foreground=U.foreground, clipboard=None):
         super().__init__(parent, Qt.Window | Qt.WindowStaysOnTopHint)

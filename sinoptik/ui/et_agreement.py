@@ -21,11 +21,13 @@ from ..auth import AuthError
 from .. import et_agreement as A
 from .. import storage
 from .. import xlsx_out
+from . import dbguard
 
 
 class AgreementDialog(QDialog):
     """The required choice of the sign-out of a linked regular case."""
 
+    @dbguard.opening()
     def __init__(self, et_number: str, finding: str, number: str = "", parent=None):
         super().__init__(parent)
         self.setWindowTitle(A.TITLE)
@@ -164,6 +166,7 @@ def close_without_material(win) -> None:
 class AgreementAdminDialog(QDialog):
     """Podešavanja → „Ex tempore – saglasnost…”: a period, the counts per category, Excel."""
 
+    @dbguard.opening()
     def __init__(self, db, parent=None):
         super().__init__(parent)
         self.db = db
@@ -217,6 +220,7 @@ class AgreementAdminDialog(QDialog):
             a, b = b, a
         return a.isoformat(), b.isoformat()
 
+    @dbguard.guard()
     def load(self) -> None:
         self.recs = A.period(self.db.conn, *self._range())
         rows = A.table_rows(self.recs)

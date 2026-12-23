@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QButtonGroup, QCheckBox, QComb
 
 from .. import search_export as SE
 from .. import xlsx_out
+from . import dbguard
 
 OPS = {"number": [("=", "="), ("≠", "!="), (">", ">"), ("≥", ">="), ("<", "<"), ("≤", "<="), ("odgovoreno", "answered")],
        "category": [("=", "="), ("≠", "!="), ("sadrži", "contains"), ("odgovoreno", "answered")],
@@ -56,6 +57,7 @@ class ConditionRow(QWidget):
         self.var.currentIndexChanged.connect(self._var_changed)
         self.op.currentIndexChanged.connect(lambda: self.value.setEnabled(self.op.currentData() != "answered"))
 
+    @dbguard.guard()
     def _var_changed(self):
         name = self.var.currentData()
         v = self.db.variables.get(name) if name else None
@@ -87,6 +89,7 @@ class ConditionRow(QWidget):
 class SearchWindow(QDialog):
     openCase = Signal(int)
 
+    @dbguard.opening()
     def __init__(self, db, protocols: dict, parent=None):
         super().__init__(parent)
         self.db, self.protocols = db, protocols
@@ -193,6 +196,7 @@ class SearchWindow(QDialog):
         self.add_condition()
 
     # ------------------------------------------------------------ conditions
+    @dbguard.guard()
     def add_condition(self):
         r = ConditionRow(self.db, self)
         r.removed.connect(self._remove)
@@ -205,6 +209,7 @@ class SearchWindow(QDialog):
         r.setParent(None)
         r.deleteLater()
 
+    @dbguard.guard()
     def add_column(self):
         name = self.extra.currentData()
         if name and name not in self.extra_cols:
@@ -224,6 +229,7 @@ class SearchWindow(QDialog):
         return cols + [c for c in self.extra_cols if c not in cols]
 
     # ------------------------------------------------------------ search
+    @dbguard.guard()
     def run(self):
         conds = self.conditions()
         try:

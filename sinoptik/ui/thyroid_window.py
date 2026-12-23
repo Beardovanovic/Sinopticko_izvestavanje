@@ -38,6 +38,7 @@ from . import mm_field, theme, tirads_icons
 from .auth_dialogs import ChangePasswordDialog, LoginDialog, confirm_password
 from .thyroid_lab import LabSection, open_ranges
 from .thyroid_map import ThyroidMap, TransverseView, gland_point, node_point
+from . import dbguard
 
 TITLE = T.TITLE
 CHOOSE = "— izaberite —"
@@ -1321,10 +1322,8 @@ class ThyroidWindow(QMainWindow):
 
     # ---------------------------------------------------------------- the list
     def _names(self) -> dict:
-        try:
-            return {u.username: u.display for u in self.db.users.all()}
-        except storage.Errors:
-            return {}
+        """Display names of all users (IW3: read once a minute per window, not at every key press)."""
+        return dbguard.user_names(self)
 
     def refresh_list(self):
         try:

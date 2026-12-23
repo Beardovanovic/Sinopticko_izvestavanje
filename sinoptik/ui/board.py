@@ -25,6 +25,7 @@ from .. import auth, live, storage, workplace
 from .. import board as B
 from .. import xlsx_out
 from . import theme
+from . import dbguard
 
 _state: dict = {}
 
@@ -219,7 +220,7 @@ class BoardWindow(QDialog):
         self.search = QLineEdit()
         self.search.setPlaceholderText("Pretraga po reči u naslovu, tekstu ili autoru")
         self.search.setClearButtonEnabled(True)
-        self.search.textChanged.connect(self.reload)
+        dbguard.on_typing(self, self.search, self.reload)          # SU1: one read after the typing stops
         top.addWidget(self.search, 1)
         self.f_unread = QCheckBox("Nepročitana")
         self.f_must = QCheckBox(B.MUST_READ_LABEL)
@@ -282,6 +283,7 @@ class BoardWindow(QDialog):
         return self.rows[i] if 0 <= i < len(self.rows) else None
 
     def reload(self, *_args, keep: int | None = None) -> None:
+        dbguard.settle(self)
         cur = self.current()
         keep = keep if keep is not None else (cur["id"] if cur else None)
         user = self.user

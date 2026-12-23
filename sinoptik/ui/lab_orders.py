@@ -43,6 +43,7 @@ from .. import netprint as NP
 from .. import storage
 from ..auth import PRINT_REFUSED, may_print, sees_case, ui_visible
 from .. import ihc as IHC
+from . import dbguard
 from . import hitno as hitno_ui
 from . import theme
 from .lab_results import IhcAddendumDialog
@@ -337,6 +338,7 @@ class LabDesk:
             name = ""                                # the question still comes; sending says if the base is away
         return ask_send(self.win, lab, name, self.settings, what)
 
+    @dbguard.guard(default=False)
     def print(self, order_id: int) -> bool:
         """The paper order on the printer of the laboratory the order is addressed to."""
         if not may_print(self.user):                 # v0.46.1: the resident prints nothing
@@ -789,7 +791,7 @@ class LabOrderPanel(QFrame):
         if hasattr(win, "f_case"):                   # a range typed or corrected: its numbers in „Broj”
             win.f_case.textChanged.connect(lambda *_: self._numbers_changed())
         self._timer = QTimer(self, interval=_refresh_ms(self.db))
-        self._timer.timeout.connect(self.refresh)
+        self._timer.timeout.connect(dbguard.unless_away(self.refresh))   # H1: not while the server is away
         self._timer.start()
 
     def _build(self):
@@ -971,7 +973,7 @@ class LabOrderPanel(QFrame):
         """The menu of analyses, Imunolab first; the laboratory's name tells where the order goes."""
         try:
             services = self.db.lab.services()
-        except Exception:  # noqa: BLE001 - the share is away for a moment: the old menu stays
+        except dbguard.errors():  # B1 (only the database): the share is away for a moment: the old menu stays
             return
         if services == [d for d in (self.service.itemData(i) for i in range(self.service.count())) if d]:
             return
@@ -992,7 +994,7 @@ class LabOrderPanel(QFrame):
     def _load_antibodies(self):
         try:
             antibodies = self.db.lab.antibodies()
-        except Exception:  # noqa: BLE001
+        except dbguard.errors():  # B1: only the database; a fault of the program reaches the error hook
             return
         for grid in [self.grid] + [b.grid for b in self.extra]:
             grid.set_antibodies(antibodies)
@@ -1127,7 +1129,7 @@ class LabOrderPanel(QFrame):
             return
         try:
             items = self.db.lab.sendout_items(s["lab"])
-        except Exception:  # noqa: BLE001 - the share is away for a moment: the old lists stay
+        except dbguard.errors():  # B1 (only the database): the share is away for a moment: the old lists stay
             return
         for combo, kind in ((self.request, "request"), (self.dest, "dest")):
             names = [i["name"] for i in items if i["kind"] == kind]
@@ -1360,7 +1362,7 @@ class LabOrderPanel(QFrame):
             # the laboratory may have changed its analyses or antibodies – or a lot expired at midnight
             lists_changed = stamp != self._stamp or day != self._day
             self._stamp, self._day = stamp, day
-        except Exception:  # noqa: BLE001 - the share is away for a moment: try at the next tick
+        except dbguard.errors():  # B1 (only the database): the share is away for a moment: try at the next tick
             return
         if lists_changed:
             self._reload_lists()
@@ -1505,7 +1507,7 @@ class LabOrderPanel(QFrame):
         """Whether the signed-in doctor writes down the result of this send-out (the pathologist of the case)."""
         try:
             return self.db.lab.records_result(self.user, o)
-        except Exception:  # noqa: BLE001 - the share is away for a moment: the next refresh asks again
+        except dbguard.errors():  # B1 (only the database): the share is away for a moment: the next refresh asks again
             return False
 
     def _stale(self, o: dict) -> bool:
@@ -1523,7 +1525,7 @@ class LabOrderPanel(QFrame):
                 return True
             section = CS.sendout_text(win.answers) if win.status != "final" else ""
             return any(CS.holds(section, line) for line in earlier)
-        except Exception:  # noqa: BLE001 - the report cannot be read now: no mark rather than a wrong one
+        except dbguard.errors():  # B1 (only the database): the report cannot be read now: no mark rather than a wrong one
             return False
 
     def _result(self, o: dict):
@@ -1535,7 +1537,7 @@ class LabOrderPanel(QFrame):
         self._after(done)
         try:
             carried = done and CS.holds(self.win.report_text(), before)
-        except Exception:  # noqa: BLE001 - the report cannot be read now: nothing to compare with
+        except dbguard.errors():  # B1 (only the database): the report cannot be read now: nothing to compare with
             carried = False
         if carried:                                  # a report never follows the register by itself
             QMessageBox.information(self.win, "Ispravka rezultata", CORRECTED_SIGNED if self.win.status == "final"
@@ -1589,7 +1591,7 @@ class LabOrderPanel(QFrame):
         """The signed addenda of the case (which orders they reported); None while the database is away."""
         try:
             return self.win.case_addenda()
-        except Exception:  # noqa: BLE001 - the share is away for a moment
+        except dbguard.errors():  # B1 (only the database): the share is away for a moment
             return None
 
     def _pending(self) -> list[dict] | None:
@@ -1784,7 +1786,7 @@ class LabOverviewDialog(PlainDialog):
         row.addWidget(close)
         lay.addLayout(row)
         self._timer = QTimer(self, interval=_refresh_ms(self.db))
-        self._timer.timeout.connect(self.reload)
+        self._timer.timeout.connect(dbguard.unless_away(self.reload))    # H1: not while the server is away
         self._timer.start()
         self.reload(force=True)
 
@@ -1801,7 +1803,7 @@ class LabOverviewDialog(PlainDialog):
             self._all = self.db.lab.overview(self.user, self.db._own(self.user, "c."),
                                              open_only=self.open_only.isChecked())
             self._stamp = stamp
-        except Exception:  # noqa: BLE001 - the share is away for a moment: the next tick reads again
+        except dbguard.errors():  # B1 (only the database): the share is away for a moment: the next tick reads again
             self.count.setText("Baza trenutno nije dostupna.")
             return
         self._fill()
@@ -1940,7 +1942,7 @@ class LabRegistryDialog(PlainDialog):
             header, rows = self.db.lab.registry(*self.period())
             self.antibody_header, self.antibody_rows = self.db.lab.registry_antibodies(*self.period())
             self.header, self.rows = header, rows
-        except Exception:  # noqa: BLE001 - the share is away for a moment
+        except dbguard.errors():  # B1 (only the database): the share is away for a moment
             self.count.setText("   Baza trenutno nije dostupna. Promenite period ili otvorite evidenciju ponovo.")
             return
         self.table.setColumnCount(len(self.header))
@@ -1981,6 +1983,7 @@ class LabPrintersDialog(QDialog):
 
     MODES = ("Windows štampač (po nazivu)", "Mrežni štampač (IP adresa i port)")
 
+    @dbguard.opening()
     def __init__(self, db, settings, parent=None):
         super().__init__(parent)
         self.db, self.settings = db, settings
@@ -2137,6 +2140,7 @@ class LabPrintersDialog(QDialog):
         QApplication.restoreOverrideCursor()
         QMessageBox.information(self, self.windowTitle(), f"Probna strana je poslata na „{NP.shown(name)}”.")
 
+    @dbguard.guard(text=dbguard.AWAY_SAVE)
     def save(self):
         if not self._check():
             return

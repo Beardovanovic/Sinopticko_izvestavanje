@@ -31,6 +31,7 @@ from . import hitno as hitno_ui
 from . import appfilter
 from . import theme
 from .auth_dialogs import ChangePasswordDialog, LoginDialog
+from . import dbguard
 
 LOCKED = "Prijem je zaključan posle neaktivnosti. Za rad se prijavite."
 DB_AWAY = "Baza trenutno nije dostupna, pa ništa nije sačuvano. Pokušajte ponovo za nekoliko trenutaka."
@@ -423,7 +424,8 @@ class ExternalWindow(QMainWindow):
     def reload_today(self):
         try:
             rows = X.of_day(self.db.conn)
-        except storage.Errors:
+        except dbguard.errors():                 # EXT1: said, not hidden – the list stays as it was
+            self.statusBar().showMessage(dbguard.AWAY_LINE, 15_000)
             return
         self.today.setRowCount(len(rows))
         for i, r in enumerate(rows):
@@ -548,6 +550,7 @@ class SendersDialog(QDialog):
         self.rows: list[dict] = []
         self.refresh()
 
+    @dbguard.guard()
     def refresh(self, *_):
         self.rows = [s for s in X.senders(self.db.conn, active_only=False) if self.show_off.isChecked() or s["active"]]
         self.table.setRowCount(len(self.rows))

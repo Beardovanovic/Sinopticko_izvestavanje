@@ -32,6 +32,7 @@ from .. import documents as D
 from .. import xlsx_out
 from . import theme
 from .lab_window import DB_AWAY, PlainDialog
+from . import dbguard
 
 REFRESH_MS = 60_000
 
@@ -70,11 +71,12 @@ def install(board, toolbar, before=None) -> QAction:
     board.a_chem = a
     timer = board.chem_timer = QTimer(board)
     timer.setInterval(REFRESH_MS)
-    timer.timeout.connect(lambda: update_board(board))
+    timer.timeout.connect(dbguard.unless_away(lambda: update_board(board)))   # H1
     timer.start()
     return a
 
 
+@dbguard.quietly("tabla laboratorije")
 def update_board(board) -> None:
     """Visible to whoever works at the board (lab_work); the text carries the number of things to look at."""
     a = getattr(board, "a_chem", None)
@@ -227,6 +229,7 @@ class CodeList(QWidget):
 
 # ---------------------------------------------------------------- one chemical
 class ItemDialog(QDialog):
+    @dbguard.opening()
     def __init__(self, db, user, item_id: int | None = None, parent=None):
         super().__init__(parent)
         self.db, self.user = db, user
@@ -625,6 +628,7 @@ class MoveDialog(QDialog):
 
 # ---------------------------------------------------------------- settings
 class SettingsDialog(QDialog):
+    @dbguard.opening()
     def __init__(self, db, user, parent=None):
         super().__init__(parent)
         self.db, self.user = db, user
@@ -673,6 +677,7 @@ REG_COLUMNS = ["Naziv", "CAS", "Piktogrami", "Mesto čuvanja", "Količina", "Naj
 
 
 class ChemDialog(PlainDialog):
+    @dbguard.opening()
     def __init__(self, db, user, parent=None):
         super().__init__(parent)
         self.db, self.user = db, user
@@ -731,7 +736,7 @@ class ChemDialog(PlainDialog):
         row.addStretch(1)
         v.addLayout(row)
         self.tabs.addTab(w, "Registar")
-        self.f_text.textChanged.connect(lambda _t: self.load())
+        dbguard.on_typing(self, self.f_text, self.load)          # H1: one read after the typing stops
         self.f_all.toggled.connect(lambda _b: self.load())
 
         self.stock_table = _table(["Hemikalija", "Mesto", "Količina", "Napomena"])
@@ -815,6 +820,7 @@ class ChemDialog(PlainDialog):
 
     # ------------------------------------------------------------ loading
     def load(self, select: int | None = None) -> None:
+        dbguard.settle(self)
         cur = select or _selected(self.reg)
         conn = self.db.conn
         try:

@@ -10,9 +10,11 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDateEdit, QDialog, QDialog
 
 from .. import naaccr, storage
 from . import theme
+from . import dbguard
 
 
 class RegistryDialog(QDialog):
+    @dbguard.opening()
     def __init__(self, db, protocols, user, parent=None):
         super().__init__(parent)
         self.db, self.protocols, self.user = db, protocols, user
@@ -80,6 +82,7 @@ class RegistryDialog(QDialog):
         return naaccr.finalized_cases(self.db, self.d_from.date().toString("yyyy-MM-dd"),
                                       self.d_to.date().toString("yyyy-MM-dd"), self.c_new.isChecked())
 
+    @dbguard.guard()
     def _count(self):
         n = len(self._ids())
         self.l_count.setText(f"<b>{n}</b> slučajeva za slanje")
@@ -89,6 +92,7 @@ class RegistryDialog(QDialog):
         return naaccr.Settings(self.e_fac.text().strip(), self.e_fac_id.text().strip(), self.e_app.text().strip(),
                                self.e_recv.text().strip(), self.c_proc.currentData(), self.c_lang.currentData())
 
+    @dbguard.guard(text=dbguard.AWAY_SAVE)
     def export(self):
         s = self.settings()
         s.save(self.db)

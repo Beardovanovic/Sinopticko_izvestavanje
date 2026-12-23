@@ -349,6 +349,7 @@ def test_resident_window_own_logbook_excel_no_print(window, env, protocols, tmp_
     assert lw is not None and lw.who.count() == 1 and lw.who.currentData() == "rez" and not lw.who.isEnabled()
     assert lw.b_print.isHidden() and lw.b_pdf.isHidden() and not lw.b_excel.isHidden()
     lw.date_from.setDate(lw.date_from.date().addYears(-1))
+    lw._dates.flush()                                           # SU1: read once the date stops changing
     assert [c["case_number"] for c in lw.shown] == ["500/26"]
     assert "Slučajeva: 1" in lw.summary.text()
     lw.save_excel(str(tmp_path / "moj.xlsx"))

@@ -30,6 +30,7 @@ from .. import documents as D
 from .. import xlsx_out
 from . import theme
 from .lab_window import DB_AWAY, PlainDialog
+from . import dbguard
 
 REFRESH_MS = 60_000
 
@@ -68,7 +69,7 @@ def install(board, toolbar, before=None) -> QAction:
     board.a_eqa = a
     timer = board.eqa_timer = QTimer(board)
     timer.setInterval(REFRESH_MS)
-    timer.timeout.connect(lambda: update_board(board))
+    timer.timeout.connect(dbguard.unless_away(lambda: update_board(board)))   # H1
     timer.start()
     return a
 
@@ -151,6 +152,7 @@ def _item(text, data=None) -> QTableWidgetItem:
 class RoundDialog(QDialog):
     """A round: every field, documents, history; save, close, reopen, non-conformance entry."""
 
+    @dbguard.opening()
     def __init__(self, db, user, round_id: int | None = None, parent=None, scheme_id: int | None = None):
         super().__init__(parent)
         self.db, self.user, self.round_id = db, user, round_id
@@ -810,7 +812,7 @@ class EqaDialog(PlainDialog):
         self._fill_filters()
         for w in (self.f_scheme, self.f_area, self.f_year, self.f_status, self.f_class):
             w.currentIndexChanged.connect(lambda _i: self.load())
-        self.f_text.textChanged.connect(lambda _t: self.load())
+        dbguard.on_typing(self, self.f_text, self.load)          # H1: one read after the typing stops
 
         t = self.table = QTableWidget(0, len(COLUMNS))
         t.setHorizontalHeaderLabels(COLUMNS)
@@ -891,11 +893,13 @@ class EqaDialog(PlainDialog):
                 "result_class": self.f_class.currentData(), "text": self.f_text.text()}
 
     def load(self, select: int | None = None) -> None:
+        dbguard.settle(self)
         cur = select or self.current_id()
         try:
             self.rows = E.rounds(self.db.conn, **self.filters())
             due = E.due(self.db.conn)
             days = E.warn_days(self.db.conn)
+            total = self.db.conn.execute("SELECT COUNT(*) FROM eqa_rounds").fetchone()[0]
         except storage.Errors:
             self.count_line.setText(DB_AWAY)
             return
@@ -927,7 +931,6 @@ class EqaDialog(PlainDialog):
                 t.selectRow(i)
         t.resizeColumnsToContents()
         t.horizontalHeader().setSectionResizeMode(6, QHeaderView.Stretch)
-        total = self.db.conn.execute("SELECT COUNT(*) FROM eqa_rounds").fetchone()[0]
         self.count_line.setText(f"Prikazano {len(self.rows)} od {total} kola." if total else
                                 "Još nema upisanih kola." + (" Prvo uključite šemu („Šeme…”), pa „Novo kolo…”."
                                                              if self.manage else ""))
@@ -940,6 +943,7 @@ class EqaDialog(PlainDialog):
             return None
         return self.table.item(rows[0].row(), 0).data(Qt.UserRole)
 
+    @dbguard.quietly("EQA")
     def _enable(self) -> None:
         rid = self.current_id()
         self.b_open.setEnabled(rid is not None)

@@ -17,6 +17,7 @@ from .. import lab as L
 from .. import storage
 from .. import xlsx_out
 from .lab_window import DB_AWAY, PlainDialog
+from . import dbguard
 
 TITLE = "Potrošnja antitela"
 PERIOD_NAMES = {1: "Poslednji mesec", 3: "Poslednja 3 meseca", 6: "Poslednjih 6 meseci", 12: "Poslednjih 12 meseci"}
@@ -42,6 +43,7 @@ def area_box(line: dict) -> QComboBox:
 class AreaDialog(QDialog):
     """„Površina…” of a finished IHC card: the mark of each slide."""
 
+    @dbguard.opening()
     def __init__(self, order: dict, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Površina pločica")
@@ -86,6 +88,7 @@ def edit_areas(board, order_id: int) -> bool:
 class VolumeDialog(QDialog):
     """How much one slide of an antibody takes: µl for a whole slide, and the % of it for 1/3 and 2/3."""
 
+    @dbguard.opening()
     def __init__(self, antibody: dict, parent=None):
         super().__init__(parent)
         self.setWindowTitle(f"Količina po pločici – {antibody['name']}")
@@ -119,6 +122,7 @@ class VolumeDialog(QDialog):
 class StockDialog(QDialog):
     """Stock of an antibody: the amount counted now, or what was received."""
 
+    @dbguard.opening()
     def __init__(self, antibody: dict, left: float | None, parent=None):
         super().__init__(parent)
         self.setWindowTitle(f"Zaliha – {antibody['name']}")
@@ -171,6 +175,7 @@ class StockDialog(QDialog):
 class PeriodDialog(QDialog):
     """The period of the Excel export (from – to)."""
 
+    @dbguard.opening()
     def __init__(self, parent=None, today_: date | None = None):
         super().__init__(parent)
         self.setWindowTitle("Izvoz u Excel")
@@ -197,6 +202,7 @@ class PeriodDialog(QDialog):
 
 
 class UsageDialog(PlainDialog):
+    @dbguard.opening()
     def __init__(self, db, user, parent=None, today_: date | None = None):
         super().__init__(parent)
         self.db, self.user, self.today = db, user, today_
@@ -308,6 +314,7 @@ class UsageDialog(PlainDialog):
         self.b_volume.setEnabled(on)
         self.b_stock.setEnabled(on)
 
+    @dbguard.guard()
     def _antibody(self) -> dict | None:
         r = self._selected()
         return self.db.lab.antibody(r["id"]) if r else None
@@ -325,11 +332,13 @@ class UsageDialog(PlainDialog):
                 return False
         return False
 
+    @dbguard.guard(text=dbguard.AWAY_SAVE)
     def edit_volume(self):
         a = self._antibody()
         if a:
             self._ask(VolumeDialog(a, self), lambda v: U.set_volume(self.db.lab, a["id"], self.user, **v))
 
+    @dbguard.guard(text=dbguard.AWAY_SAVE)
     def edit_stock(self):
         a = self._antibody()
         if a:

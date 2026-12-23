@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComb
 
 from .. import __version__
 from .. import cyto_bench as CB
+from .. import errorhook
 from .. import hitno as H
 from .. import lab as L
 from .. import storage
@@ -37,6 +38,7 @@ from .. import supplies as SUP                 # L7: stock of every consumable
 from ..auth import AUTO_LOCK_MINUTES, User, ui_visible
 from . import hitno as hitno_ui
 from . import appfilter
+from . import dbguard
 from . import theme
 from .wrap_toolbar import WrapToolBar
 from . import lockguard
@@ -1646,6 +1648,18 @@ class ImportAntibodiesDialog(PlainDialog):
         return new + (f" (bilo: {was})" if new and was else "")
 
     def _fill(self, *_):
+        """The preview. While the dialog is being opened a store error goes to the caller (it says that nothing
+        was saved); afterwards (a changed column or option) the ordinary message is shown here (C8b)."""
+        if not self.isVisible():
+            return self._fill_now()
+        try:
+            return self._fill_now()
+        except dbguard.errors() as e:
+            dbguard._log(e, "baza nije dostupna (uvoz antitela)")
+            dbguard.tell(self, None, dbguard.AWAY)
+            return None
+
+    def _fill_now(self):
         items = self._read_items()
         self.commas.setVisible(self.commas.isChecked() or any("," in i["name"] for i in items))
         self.details_box.setVisible(self._rows() is not None and self.column.currentData() is not None
@@ -2080,6 +2094,10 @@ class LabWindow(QMainWindow):
         """Reads the three columns again – only when something changed in the register (or the day did)."""
         if not force and QApplication.activeModalWidget() is not None:
             return                                    # a dialog of this board is open: do not move the cards under it
+        from . import live as live_ui
+        if live_ui.away():                            # L1: the share is away – no read that would hold the board
+            self._board_state(away=True)
+            return
         try:
             today = date.today()
             if today != self._shown_today:            # midnight: the finished column moves on to the new day
@@ -2111,13 +2129,19 @@ class LabWindow(QMainWindow):
             from . import lot_checks as lot_ui       # L2: lines stained with a lot that is not verified
             lot_ui.annotate(self.db.conn, data)
             self._stamp = stamp
-        except Exception as e:  # noqa: BLE001 - the share is away for a moment: try again at the next tick
+        except dbguard.errors() as e:                 # the share is away for a moment: try again at the next tick
             self.statusBar().showMessage(f"Baza trenutno nije dostupna: {e}", REFRESH_MS)
-            try:
-                self.db.reconnect()
-            except Exception:  # noqa: BLE001
-                pass
+            if live_ui._shared.get("refresh") is None:    # B1/L1: the live refresh reconnects off the window's thread
+                try:
+                    self.db.reconnect()
+                except dbguard.errors():
+                    pass
             return
+        except Exception as e:  # noqa: BLE001 - B1: a fault of the board's code, not the network
+            errorhook.log_exception(e, "tabla laboratorije")
+            self._board_state(fault=f"{type(e).__name__}: {e}")
+            return
+        self._board_state()
         from . import temp_log as temp_ui
         temp_ui.update_board(self)                    # L4: „Temperature: N nije upisano”
         self.stock_text = stock
@@ -2147,13 +2171,35 @@ class LabWindow(QMainWindow):
         from . import nonconformance as nc_ui         # L5: shown to whoever works here now, the open count
         nc_ui.update_board(self)
 
+    def _board_state(self, away: bool = False, fault: str = "") -> None:
+        """B1: one standing line under the board when it is not refreshed – the database is away (L1), or a fault
+        of the program (logged once with its traceback) – instead of a board that silently stops showing orders."""
+        lab = getattr(self, "_state_line", None)
+        if lab is None:
+            if not (away or fault):
+                return
+            lab = self._state_line = QLabel()
+            lab.setObjectName("banner")
+            lab.setProperty("warn", True)
+            lab.setWordWrap(True)
+            self.statusBar().addPermanentWidget(lab, 1)
+        if fault:
+            lab.setText(f"⚠ Tabla se ne osvežava zbog greške u programu ({fault}). Zatvorite i ponovo otvorite "
+                        "tablu; ako se ponavlja, prijavite grešku.")
+        elif away:
+            from . import live as live_ui
+            lab.setText(live_ui.AWAY_TEXT)
+        lab.setVisible(bool(away or fault))
+
     def _db_away(self):
         """Another computer is writing, or the share dropped for a moment: nothing was changed."""
-        try:
-            self.db.reconnect()
-        except Exception:  # noqa: BLE001 - still away; the next reload tries again
-            pass
-        QMessageBox.information(self, "Laboratorija", DB_AWAY)
+        from . import live as live_ui
+        if live_ui._shared.get("refresh") is None:    # L1: otherwise the live refresh reconnects off this thread
+            try:
+                self.db.reconnect()
+            except Exception:  # noqa: BLE001 - still away; the next reload tries again
+                pass
+        dbguard.tell(self, "Laboratorija", DB_AWAY)
 
     def _run(self, fn, *args, **kw):
         """A change of an order: tells the user when someone else was faster, and shows the new state."""
@@ -2575,6 +2621,7 @@ class LabWindow(QMainWindow):
         from . import photo_duty
         return photo_duty.before_leaving(self, self.db, self.user, self._photo_root(), what)
 
+    @dbguard.guard("Laboratorija")
     def sign_in(self):
         """Unlocks the board, or hands it to the next technician under his own name."""
         if not self._photos_resolved("predate tablu sledećem korisniku"):
