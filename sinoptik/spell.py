@@ -28,6 +28,7 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from datetime import datetime
 from pathlib import Path
+from . import xlsx_out
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS spell_words (
@@ -210,16 +211,16 @@ def to_xlsx(path, conn) -> None:
     wb = Workbook()
     ws = wb.active
     ws.title = TITLE
-    ws.append(EXCEL_HEADER)
+    xlsx_out.append(ws, EXCEL_HEADER)
     for c in ws[1]:
         c.font = Font(bold=True)
     for r in dept_words(conn):
         at = r["added_at"] or ""
-        ws.append([r["word"], r["added_by"] or "", f"{at[8:10]}.{at[5:7]}.{at[:4]}." if len(at) >= 10 else at,
-                   r["source"] or ""])
+        xlsx_out.append(ws, [r["word"], r["added_by"] or "", f"{at[8:10]}.{at[5:7]}.{at[:4]}." if len(at) >= 10 else at,
+                             r["source"] or ""])
     ws.column_dimensions["A"].width = 30
     ws.freeze_panes = "A2"
-    wb.save(path)
+    xlsx_out.save(wb, path)
 
 
 def read_xlsx(path) -> list[str]:

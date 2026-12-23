@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDateEdit, QDialog,
 from .. import ab_usage as U
 from .. import lab as L
 from .. import storage
+from .. import xlsx_out
 from .lab_window import DB_AWAY, PlainDialog
 
 TITLE = "Potrošnja antitela"
@@ -362,8 +363,8 @@ class UsageDialog(PlainDialog):
         except storage.Errors:
             QMessageBox.information(self, TITLE, DB_AWAY)
             return None
-        except OSError as e:
-            QMessageBox.warning(self, TITLE, f"Datoteka nije sačuvana: {e}")
+        except Exception as e:  # noqa: BLE001 - C64: a failed export says so, never the general error box
+            QMessageBox.warning(self, TITLE, xlsx_out.failure(e))
             return None
         QMessageBox.information(self, TITLE, f"Sačuvano: {path}")
         return path

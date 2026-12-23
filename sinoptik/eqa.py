@@ -37,6 +37,8 @@ import re
 import socket
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from . import documents as doc_kinds
+from . import xlsx_out
 
 ONE = "Spoljašnja kontrola kvaliteta (EQA)"
 BUTTON = "EQA…"
@@ -615,6 +617,10 @@ def add_document(conn, user, round_id: int, name: str, data: bytes) -> int:
         raise EqaError("Dokument nema naziv.")
     if len(data) > MAX_DOC_BYTES:
         raise EqaError(f"Dokument je veći od {MAX_DOC_BYTES // (1024 * 1024)} MB.")
+    try:
+        doc_kinds.check(name, data)                       # E1: PDF, DOCX, XLSX, PNG, JPG, TIFF or TXT only
+    except doc_kinds.DocumentError as e:
+        raise EqaError(str(e)) from None
     username, _ = _uname(user)
     with conn:
         cur = conn.execute("INSERT INTO eqa_documents (round_id, name, size, data, added_by, added_at) "
@@ -722,9 +728,9 @@ def export_xlsx(conn, path, rows: list[dict] | None = None, year: str | int | No
     wb = Workbook()
     ws = wb.active
     ws.title = "Kola EQA"
-    ws.append([h for _k, h in EXPORT_COLUMNS])
+    xlsx_out.append(ws, [h for _k, h in EXPORT_COLUMNS])
     for r in rows:
-        ws.append([export_value(r, k) for k, _h in EXPORT_COLUMNS])
+        xlsx_out.append(ws, [export_value(r, k) for k, _h in EXPORT_COLUMNS])
     widths = {"result_text": 40, "comment": 40, "cause": 40, "corrective_action": 40, "scheme_name": 28}
     for i, (k, h) in enumerate(EXPORT_COLUMNS, start=1):
         ws.column_dimensions[get_column_letter(i)].width = widths.get(k, max(12, len(h) + 2))
@@ -736,23 +742,23 @@ def export_xlsx(conn, path, rows: list[dict] | None = None, year: str | int | No
 
     ws2 = wb.create_sheet("Pregled po godini")
     head = ["Godina", "Marker / tema", "Kola", *CLASSES.values(), "Bez upisane ocene"]
-    ws2.append(head)
+    xlsx_out.append(ws2, head)
     for g in summary(conn, year):
-        ws2.append([g["year"], g["topic"], g["total"], *(g[c] for c in CLASSES), g["none"]])
+        xlsx_out.append(ws2, [g["year"], g["topic"], g["total"], *(g[c] for c in CLASSES), g["none"]])
     for i, h in enumerate(head, start=1):
         ws2.cell(row=1, column=i).font = Font(bold=True)
         ws2.column_dimensions[get_column_letter(i)].width = 30 if i == 2 else max(10, len(h) + 2)
     ws2.freeze_panes = "A2"
 
     ws3 = wb.create_sheet("Šeme")
-    ws3.append(["Šema", "Organizator", "Oblast", "Kontakt", "Napomena", "U upotrebi"])
+    xlsx_out.append(ws3, ["Šema", "Organizator", "Oblast", "Kontakt", "Napomena", "U upotrebi"])
     for s in schemes(conn):
-        ws3.append([s["name"], s["provider"] or "", AREAS.get(s["area"], s["area"]), s["contact"] or "",
-                    s["notes"] or "", "da" if s["active"] else "ne"])
+        xlsx_out.append(ws3, [s["name"], s["provider"] or "", AREAS.get(s["area"], s["area"]), s["contact"] or "",
+                              s["notes"] or "", "da" if s["active"] else "ne"])
     for i in range(1, 7):
         ws3.cell(row=1, column=i).font = Font(bold=True)
         ws3.column_dimensions[get_column_letter(i)].width = 30
-    wb.save(str(path))
+    xlsx_out.save(wb, str(path))
 
 
 def export_name(today: date | None = None) -> str:

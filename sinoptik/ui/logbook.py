@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComb
 
 from .. import logbook as LB
 from .. import storage
+from .. import xlsx_out
 
 DB_AWAY = "Baza podataka trenutno nije dostupna. Pokušajte ponovo za trenutak."
 CASE_COLUMNS = ["Datum", "Broj slučaja", "Organski sistem", "Vrsta", "Makroskopski opis", "Izmene specijaliste"]
@@ -260,8 +261,8 @@ class LogbookWindow(QDialog):
             return
         try:
             LB.to_xlsx(path, self.book)
-        except OSError as e:
-            QMessageBox.warning(self, LB.TITLE, f"Excel nije sačuvan: {e}")
+        except Exception as e:  # noqa: BLE001 - C64: a failed export says so, never the general error box
+            QMessageBox.warning(self, LB.TITLE, xlsx_out.failure(e))
 
     def html(self) -> str:
         who = getattr(self.user, "display", "") if self.user is not None else ""

@@ -2612,9 +2612,12 @@ class MainWindow(QMainWindow):
         path, _ = QFileDialog.getSaveFileName(self, "Registar za rak", start, "*.hl7")
         if not path:
             return
-        Path(path).write_text(msg, encoding="utf-8", newline="")
+        try:                             # RG1: the file and the mark „sent” together, or neither
+            naaccr.write_export(self.db, path, msg, [self.case_id], self.user)
+        except (OSError, *storage.Errors) as e:
+            QMessageBox.warning(self, "Registar za rak", f"Datoteka nije sačuvana: {e}")
+            return
         self.settings.setValue("export_dir", str(Path(path).parent))
-        naaccr.record_export(self.db, [self.case_id], self.user, Path(path).name)
         self.statusBar().showMessage(f"Sačuvano za registar: {path}", 4000)
 
     def show_registry(self):

@@ -34,6 +34,7 @@ from typing import Callable
 
 from . import dictation
 from . import dictation_compare as dc
+from . import xlsx_out
 
 CACHE_FILE = "prepisi.jsonl"
 _TEXT = re.compile(r"(?:description|opis)\s*[_-]?\s*(\d+)$", re.I)
@@ -196,11 +197,11 @@ def save_excel(sc: Scan, results: list[dc.EngineResult], path: Path) -> Path:
     head_fill = PatternFill("solid", fgColor="DDEBF7")
 
     def sheet(ws, header, rows, widths=None, wrap=()):
-        ws.append(header)
+        xlsx_out.append(ws, header)
         for c in ws[1]:
             c.font, c.fill = bold, head_fill
         for row in rows:
-            ws.append(row)
+            xlsx_out.append(ws, row)
         ws.freeze_panes = "A2"
         for i, w in enumerate(widths or [], 1):
             ws.column_dimensions[get_column_letter(i)].width = w
@@ -213,12 +214,12 @@ def save_excel(sc: Scan, results: list[dc.EngineResult], path: Path) -> Path:
     sheet(ws, ["Model", "Snimaka", "WER %", "CER %", "Ponderisano %", "Kritične greške", "Pogrešni brojevi/mere",
                "Vreme prepisa (min)", "Vreme / trajanje", "Učitavanje (s)", "Uređaj", "Greška"],
           summary_rows(results), [34, 9, 8, 8, 13, 14, 18, 16, 14, 13, 8, 40])
-    ws.append([])
-    ws.append([f"Folder: {sc.folder or ''}",
-               f"Čitača: {len(sc.readers)}", f"Opisa: {len(sc.descriptions)}",
-               f"{datetime.now():%d.%m.%Y. %H:%M}"])
-    ws.append(["Manje je bolje u svim kolonama. ★ = najmanja ponderisana greška. "
-               "Vreme / trajanje 1,0 = prepis traje koliko i snimak."])
+    xlsx_out.append(ws)
+    xlsx_out.append(ws, [f"Folder: {sc.folder or ''}",
+                         f"Čitača: {len(sc.readers)}", f"Opisa: {len(sc.descriptions)}",
+                         f"{datetime.now():%d.%m.%Y. %H:%M}"])
+    xlsx_out.append(ws, ["Manje je bolje u svim kolonama. ★ = najmanja ponderisana greška. "
+                         "Vreme / trajanje 1,0 = prepis traje koliko i snimak."])
 
     by_reader = []
     for r in results:
@@ -270,7 +271,7 @@ def save_excel(sc: Scan, results: list[dc.EngineResult], path: Path) -> Path:
         sheet(wb.create_sheet("Upozorenja"), ["Upozorenje"], [[x] for x in sc.warnings], [100])
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    wb.save(path)
+    xlsx_out.save(wb, path)
     return path
 
 

@@ -26,6 +26,7 @@ from datetime import date, datetime
 
 from . import casenum, storage
 from .lab import LABS, user_labs
+from . import xlsx_out
 
 TITLE = "Neusaglašenosti"
 ONE = "Neusaglašenost"
@@ -442,20 +443,20 @@ def to_xlsx(path, conn, recs: list[dict], date_from: str, date_to: str, kind_id:
     write(path, HEADER, table_rows(recs), title=TITLE)
     wb = load_workbook(path)
     ws = wb.create_sheet("Po vrsti")
-    ws.append(["Vrsta", "Ukupno", "Otvoreno"])
+    xlsx_out.append(ws, ["Vrsta", "Ukupno", "Otvoreno"])
     for row in by_kind(conn, recs):
-        ws.append(list(row))
-    ws.append(["Ukupno", len(recs), sum(r["status"] == "open" for r in recs)])
+        xlsx_out.append(ws, list(row))
+    xlsx_out.append(ws, ["Ukupno", len(recs), sum(r["status"] == "open" for r in recs)])
     ws = wb.create_sheet("Po mestu")
-    ws.append(["Mesto", "Ukupno", "Otvoreno"])
+    xlsx_out.append(ws, ["Mesto", "Ukupno", "Otvoreno"])
     for row in by_place(recs):
-        ws.append(list(row))
+        xlsx_out.append(ws, list(row))
     k = kind(conn, kind_id)
     ws = wb.create_sheet("Po mesecima")
-    ws.append(["Mesec", k["name"] if k else "Sve vrste"])
+    xlsx_out.append(ws, ["Mesec", k["name"] if k else "Sve vrste"])
     for row in by_month(recs, date_from, date_to, kind_id):
-        ws.append(list(row))
-    wb.save(path)
+        xlsx_out.append(ws, list(row))
+    xlsx_out.save(wb, path)
 
 
 def default_period() -> tuple[str, str]:

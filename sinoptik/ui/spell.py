@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QFileDialo
                                QTableWidgetItem, QVBoxLayout)
 
 from .. import spell as S
+from .. import xlsx_out
 from . import theme
 
 PAUSE_MS = 400                    # after typing stops, the new words go to the engine
@@ -575,8 +576,8 @@ class DictionaryDialog(QDialog):
                 return
         try:
             S.to_xlsx(path, self.db.conn)
-        except OSError as e:
-            QMessageBox.warning(self, "Izvoz u Excel", f"Datoteka nije sačuvana: {e}")
+        except Exception as e:  # noqa: BLE001 - C64: a failed export says so, never the general error box
+            QMessageBox.warning(self, "Izvoz u Excel", xlsx_out.failure(e))
             return
         QMessageBox.information(self, "Izvoz u Excel", f"Sačuvano: {path}")
 

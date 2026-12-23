@@ -24,6 +24,7 @@ import calendar
 import json
 import math
 from datetime import date, datetime, timedelta
+from . import xlsx_out
 
 AREAS = {"1": "cela pločica", "2/3": "2/3 pločice", "1/3": "1/3 pločice"}     # the marks, whole slide first
 AREA_SHORT = {"1": "cela", "2/3": "2/3", "1/3": "1/3"}
@@ -567,7 +568,7 @@ def export_xlsx(conn, path, date_from: str, date_to: str) -> None:
     ws = wb.active
     ws.title = data["sheet"]
     for col, text in enumerate(XL_HEADER, 1):
-        c = ws.cell(1, col, text)
+        c = xlsx_out.put(ws, 1, col, text)
         c.font, c.fill, c.border = bold, fill(XL_COLOURS["header"]), box
         c.alignment = Alignment(horizontal="center", vertical="center" if col == 4 else "bottom")
     row = 1
@@ -575,19 +576,19 @@ def export_xlsx(conn, path, date_from: str, date_to: str) -> None:
         for k, case in enumerate(run["cases"]):
             for j, line in enumerate(case["lines"]):
                 row += 1
-                d = ws.cell(row, 4, line["name"])
+                d = xlsx_out.put(ws, row, 4, line["name"])
                 d.font, d.border, d.alignment = plain, box, Alignment(horizontal="left")
                 if area_of(line) != DEFAULT_AREA:
-                    ws.cell(row, 5, AREAS[area_of(line)]).font = plain
+                    xlsx_out.put(ws, row, 5, AREAS[area_of(line)]).font = plain
                 if j:
                     colour = XL_ANTIBODY_FILL.get(line["name"].strip().casefold())
                     if colour:
                         d.fill = fill(colour)
                     continue
-                a = ws.cell(row, 1, run["label"] if k == 0 else None)
+                a = xlsx_out.put(ws, row, 1, run["label"] if k == 0 else None)
                 a.font = Font(name="Arial", sz=10, bold=True, color=XL_COLOURS["day"])
-                ws.cell(row, 2, case["case_number"]).font = plain
-                ws.cell(row, 3, case["patient_id"] or None).font = plain
+                xlsx_out.put(ws, row, 2, case["case_number"]).font = plain
+                xlsx_out.put(ws, row, 3, case["patient_id"] or None).font = plain
                 for col in range(1, 5):
                     c = ws.cell(row, col)
                     c.fill, c.border = fill(XL_COLOURS["case"]), box
@@ -612,10 +613,10 @@ def export_xlsx(conn, path, date_from: str, date_to: str) -> None:
         c.font, c.border = (bold, box) if col >= "H" else (plain, Border())
     quoted = "'" + data["sheet"].replace("'", "''") + "'"
     for n, ab in enumerate(data["antibodies"], 2):
-        wd.cell(n, 1, ab["name"]).font = plain
-        wd.cell(n, 2, f"=COUNTIF({quoted}!D:D,A{n})").font = plain
+        xlsx_out.put(wd, n, 1, ab["name"]).font = plain
+        xlsx_out.put(wd, n, 2, f"=COUNTIF({quoted}!D:D,A{n})", formula=True).font = plain
         if ab["expires"]:
-            c = wd.cell(n, 3, date.fromisoformat(ab["expires"][:10]))
+            c = xlsx_out.put(wd, n, 3, date.fromisoformat(ab["expires"][:10]))
             c.font, c.number_format, c.alignment = plain, "DD.MM.YYYY", Alignment(horizontal="center")
         values = {"H": ab["left"], "I": ab["counts"]["1"], "J": ab["counts"]["2/3"], "K": ab["counts"]["1/3"],
                   "L": ab["ul"]}
@@ -625,7 +626,7 @@ def export_xlsx(conn, path, date_from: str, date_to: str) -> None:
             if col in ("H", "L"):
                 c.number_format = '0" µl"'
     for n, name in enumerate(data["doctors"], 2):
-        wd.cell(n, 4, name).font = plain
+        xlsx_out.put(wd, n, 4, name).font = plain
     last = max(2, len(data["antibodies"]) + 1)
     for col, width in XL_DATA_WIDTHS.items():
         wd.column_dimensions[col].width = width
@@ -650,4 +651,4 @@ def export_xlsx(conn, path, date_from: str, date_to: str) -> None:
     wb.create_chartsheet("Chart1", 0).add_chart(chart)
     wb.active = wb.sheetnames.index(data["sheet"])
     wb.calculation = CalcProperties(fullCalcOnLoad=True)  # COUNTIF has no stored result: count when opened
-    wb.save(str(path))
+    xlsx_out.save(wb, str(path))

@@ -32,6 +32,7 @@ from datetime import date, datetime, timedelta
 from html import escape as _esc
 
 from . import lab as L
+from . import xlsx_out
 
 KINDS = {"frizider": "Frižider", "zamrzivac": "Zamrzivač", "parafin": "Termostat za parafin",
          "kupatilo": "Vodeno kupatilo", "prostorija": "Prostorija", "drugo": "Drugo"}
@@ -671,34 +672,34 @@ def export_xlsx(sheet: dict, path) -> None:
             n += 1
         used.add(title.casefold())
         ws = wb.create_sheet(title)
-        ws.append([f"Temperature – {sheet['label']}, {sheet['month_label']}"])
+        xlsx_out.append(ws, [f"Temperature – {sheet['label']}, {sheet['month_label']}"])
         ws["A1"].font = Font(bold=True, size=13)
         if p:
-            ws.append([f"{p['label']} – {p['kind_label']}, {p['bench_label']}; opseg {p['range_label']}"
-                       + (f", vlažnost {p['humidity_label']}" if p["humidity_label"] else "")
-                       + f"; {p['frequency_label'].lower()}"])
+            xlsx_out.append(ws, [f"{p['label']} – {p['kind_label']}, {p['bench_label']}; opseg {p['range_label']}"
+                                 + (f", vlažnost {p['humidity_label']}" if p["humidity_label"] else "")
+                                 + f"; {p['frequency_label'].lower()}"])
             c = part["counts"]
-            ws.append([f"Upisano: {c['readings']} · van opsega: {c['out']} · nije upisano: {c['missing']}"])
-        ws.append([])
-        ws.append(["Datum", "Dan", "Temperatura (°C)", "Vlažnost (%)", "Najniža", "Najviša", "Status", ACTION_LABEL,
-                   "Upisao/la", "Vreme", "Ispravke"])
+            xlsx_out.append(ws, [f"Upisano: {c['readings']} · van opsega: {c['out']} · nije upisano: {c['missing']}"])
+        xlsx_out.append(ws)
+        xlsx_out.append(ws, ["Datum", "Dan", "Temperatura (°C)", "Vlažnost (%)", "Najniža", "Najviša", "Status",
+                             ACTION_LABEL, "Upisao/la", "Vreme", "Ispravke"])
         for cell in ws[ws.max_row]:
             cell.font = bold
         for row in (part["rows"] if part else []):
             r = row["reading"]
             cells = row_cells(row)
-            ws.append([date_text(row["day"]), row["weekday"], r["value"] if r else None,
-                       r["humidity"] if r else None, r["t_min"] if r else None, r["t_max"] if r else None,
-                       cells["status"], cells["mera"], (r["by_name"] or r["by_user"]) if r else "",
-                       time_text(r["at"]) if r else "", cells["ispravke"]])
+            xlsx_out.append(ws, [date_text(row["day"]), row["weekday"], r["value"] if r else None,
+                                 r["humidity"] if r else None, r["t_min"] if r else None, r["t_max"] if r else None,
+                                 cells["status"], cells["mera"], (r["by_name"] or r["by_user"]) if r else "",
+                                 time_text(r["at"]) if r else "", cells["ispravke"]])
             if row["status"] == "out":
                 for cell in ws[ws.max_row]:
                     cell.font = bold
-        ws.append([])
-        ws.append([_signoff_text(sheet["signoff"])])
+        xlsx_out.append(ws)
+        xlsx_out.append(ws, [_signoff_text(sheet["signoff"])])
         for col, width in zip("ABCDEFGHIJK", (12, 6, 16, 13, 9, 9, 16, 34, 22, 8, 40)):
             ws.column_dimensions[col].width = width
         for row in ws.iter_rows(min_row=5):
             for cell in row:
                 cell.alignment = Alignment(vertical="top", wrap_text=cell.column_letter in ("H", "K"))
-    wb.save(str(path))
+    xlsx_out.save(wb, str(path))

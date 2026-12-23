@@ -37,6 +37,7 @@ import re
 from datetime import date, datetime
 from html import escape as _esc
 from pathlib import Path
+from . import xlsx_out
 
 DATA_FILE = Path(__file__).resolve().parent / "data" / "rfzo_sifre.json"
 SEED_KEY = "rfzo_codes_seed"          # settings: the version of the data file loaded last
@@ -570,24 +571,26 @@ def export_xlsx(conn, path, workplace: str, date_from: str, date_to: str) -> Non
     wb = Workbook()
     ws = wb.active
     ws.title = "RFZO usluge"
-    ws.append([f"RFZO usluge – {wp}, {_d(date_from)}" + (f" – {_d(date_to)}" if date_to != date_from else "")])
-    ws.append([since_text(conn)])
+    xlsx_out.append(ws, [f"RFZO usluge – {wp}, {_d(date_from)}"
+                         + (f" – {_d(date_to)}" if date_to != date_from else "")])
+    xlsx_out.append(ws, [since_text(conn)])
     ws["A1"].font = Font(bold=True)
-    ws.append(list(HEADER))
+    xlsx_out.append(ws, list(HEADER))
     for cell in ws[3]:
         cell.font = Font(bold=True)
     for row in flat(sheet(conn, workplace, date_from, date_to)):
-        ws.append(list(row))
+        xlsx_out.append(ws, list(row))
     for col, width in zip("ABCDEFG", (12, 14, 14, 10, 70, 10, 24)):
         ws.column_dimensions[col].width = width
     fix = corrections(conn, workplace)
     if fix:
         w2 = wb.create_sheet("Ispravke")
-        w2.append(["PH broj", "ID pacijenta", "Šifra", "Naziv usluge", "Uneto", "Sada", "Uneto kada", "Uneo/la"])
+        xlsx_out.append(w2, ["PH broj", "ID pacijenta", "Šifra", "Naziv usluge", "Uneto", "Sada", "Uneto kada",
+                             "Uneo/la"])
         for f in fix:
-            w2.append([f["case_number"], f["patient_id"], f["code"], f["name"], f["was"], f["now"],
-                       f["entered_at"].replace("T", " "), f["entered_name"]])
-    wb.save(path)
+            xlsx_out.append(w2, [f["case_number"], f["patient_id"], f["code"], f["name"], f["was"], f["now"],
+                                 f["entered_at"].replace("T", " "), f["entered_name"]])
+    xlsx_out.save(wb, path)
 
 
 def sheet_html(conn, workplace: str, date_from: str, date_to: str) -> str:

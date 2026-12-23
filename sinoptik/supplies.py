@@ -32,6 +32,7 @@ from datetime import date
 from pathlib import Path
 
 from . import lab as L
+from . import xlsx_out
 
 TITLE = "Zalihe potrošnog materijala"
 STARTER_FILE = Path(__file__).resolve().parent / "data" / "potrosni_materijal.json"
@@ -619,15 +620,15 @@ def _xlsx(path, title: str, header, rows, widths) -> None:
     wb = Workbook()
     ws = wb.active
     ws.title = title[:31]
-    ws.append(list(header))
+    xlsx_out.append(ws, list(header))
     for c in ws[1]:
         c.font = Font(bold=True)
     for r in rows:
-        ws.append(list(r))
+        xlsx_out.append(ws, list(r))
     for i, w in enumerate(widths):
         ws.column_dimensions[chr(ord("A") + i)].width = w
     ws.freeze_panes = "A2"
-    wb.save(path)
+    xlsx_out.save(wb, path)
 
 
 def stock_rows(conn, today_: str | None = None) -> list[tuple]:

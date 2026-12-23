@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDateEdit, QDialog,
 
 from .. import temp_log as T
 from ..auth import ui_visible
+from .. import xlsx_out
 from . import theme
 from .lab_window import PlainDialog, guarded
 
@@ -660,8 +661,8 @@ class SheetDialog(PlainDialog):
         if path:
             try:
                 T.export_xlsx(self.sheet, path)
-            except OSError as e:
-                QMessageBox.warning(self, TITLE, f"Datoteka nije sačuvana: {e}")
+            except Exception as e:  # noqa: BLE001 - C64: a failed export says so, never the general error box
+                QMessageBox.warning(self, TITLE, xlsx_out.failure(e))
 
     def sign(self) -> None:
         if self.sheet is None:

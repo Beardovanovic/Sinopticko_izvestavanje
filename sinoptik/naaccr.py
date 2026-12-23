@@ -18,11 +18,15 @@ Batch: BHS … BTS around the messages (Vol V 2.8).
 """
 from __future__ import annotations
 
+import os
 import re
+import tempfile
 from dataclasses import dataclass, replace
 from datetime import datetime
+from pathlib import Path
 
-from . import gross
+from . import case_sections, gross
+from . import ihc as IHC
 from .engine import HEADER, excluded_items, format_value
 from .export import _esc
 
@@ -112,13 +116,48 @@ def _rows(protocol, answers: dict, language: str, case_number: str = "") -> list
     return out
 
 
-def _synoptic_obx(protocol, answers: dict, language: str, status: str, case_number: str = "") -> list[str]:
+OWN_TITLES = {"sr": (case_sections.IHC_TITLE, case_sections.SENDOUT_TITLE, case_sections.FROZEN_TITLE),
+              "en": ("Immunohistochemistry", "Outside laboratory results", "Intraoperative consultation")}
+
+
+def _own_rows(answers: dict, language: str) -> list[tuple[str, str, str]]:
+    """C37 (v0.155.0): what the case keeps beside the template and the report prints – immunohistochemistry (one
+    row per antibody with a finished result), the results of outside laboratories and the ex tempore finding – as
+    (section, question, answer), like export.to_hl7 and to_json carry them. The results stay in the words of the
+    report (Serbian) also when the template questions go in English."""
+    ihc_t, send_t, frozen_t = OWN_TITLES.get(language, OWN_TITLES["sr"])
+    out = []
+    value = case_sections.ihc_value_of(answers)
+    if IHC.is_v2(value):
+        rows = IHC.rows_of(value)
+        for r in rows:
+            if r["result"] and IHC.complete(r):
+                out.append((ihc_t, r["antibody"] + (f" ({r['block']})" if r.get("block") else ""),
+                            IHC.phrase(r, rows)))
+    else:
+        for r in case_sections.v1_rows(answers):
+            if r.get("result"):
+                out.append((ihc_t, (r.get("antibody") or "") + (f" ({r['block']})" if r.get("block") else ""),
+                            r["result"] + (f", {r['note']}" if r.get("note") else "")))
+    text = case_sections.sendout_text(answers)
+    if text:
+        out.append((send_t, send_t, text))
+    if case_sections.frozen_active(answers) and case_sections.frozen_text(answers):
+        out.append((frozen_t, frozen_t, case_sections.frozen_text(answers)))
+    return out
+
+
+def _synoptic_obx(protocol, answers: dict, language: str, status: str, case_number: str = "",
+                  own: bool = False) -> list[str]:
+    """own=True for the case itself (not a biomarker addendum): also its immunohistochemistry, outside results and
+    ex tempore finding (C37)."""
     name, version = _template(protocol)
     segs = [f"OBX|1|TX|60573-3^Report template source^LN||CAP Synoptic Segmented||||||{status}",
             f"OBX|2|TX|60572-5^Report template ID^LN||{_esc(name)}||||||{status}",
             f"OBX|3|TX|60574-1^Report template version ID^LN||{_esc(version)}||||||{status}"]
     n, sec_no, current = 3, 0, None
-    for section, question, answer in _rows(protocol, answers, language, case_number):
+    rows = _rows(protocol, answers, language, case_number) + (_own_rows(answers, language) if own else [])
+    for section, question, answer in rows:
         if section != current:
             current, sec_no = section, sec_no + 1
             n += 1
@@ -173,7 +212,7 @@ def build_message(db, case_id: int, protocols: dict, settings: Settings | None =
         segs.append(obr(k, "60567-5", "Comprehensive pathology report panel"))
         k += 1
     segs.append(obr(k, "60568-3", "Synoptic report"))
-    segs += _synoptic_obx(p, c["answers"], s.language, status, c["case_number"] or "")
+    segs += _synoptic_obx(p, c["answers"], s.language, status, c["case_number"] or "", own=True)
     for a in addenda:
         k += 1
         if a.get("kind") == "biomarker" and a.get("answers") and a.get("protocol_id") in protocols:
@@ -206,11 +245,36 @@ def build_batch(db, case_ids: list[int], protocols: dict, settings: Settings | N
 
 def record_export(db, case_ids: list[int], user, target: str) -> None:
     """Every export goes into the case history (audit), so it is visible what was sent and when."""
-    now = datetime.now().isoformat(timespec="seconds")
     with db.conn:
-        db.conn.executemany("INSERT INTO audit (case_id, at, action, user, reason) VALUES (?,?,?,?,?)",
-                            [(cid, now, "registry-export", user.username if user else None, target)
-                             for cid in case_ids])
+        _mark(db, case_ids, user, target)
+
+
+def _mark(db, case_ids: list[int], user, target: str) -> None:
+    now = datetime.now().isoformat(timespec="seconds")
+    db.conn.executemany("INSERT INTO audit (case_id, at, action, user, reason) VALUES (?,?,?,?,?)",
+                        [(cid, now, "registry-export", user.username if user else None, target)
+                         for cid in case_ids])
+
+
+def write_export(db, path, text: str, case_ids: list[int], user) -> None:
+    """RG1 (v0.155.0): the file and the marks „sent” together, or neither. The batch is written to a temporary
+    file next to `path`; the cases are marked in a transaction, and the file is put in place inside it – a file
+    that cannot be written or put in place leaves no case marked (the next export sends them again), and marks
+    that cannot be written leave no file behind that the registry could receive twice."""
+    path = Path(path)
+    fd, tmp = tempfile.mkstemp(prefix=f".{path.stem[:40]}-", suffix=".tmp", dir=str(path.parent) or ".")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as fh:
+            fh.write(text)
+        with db.conn:
+            _mark(db, case_ids, user, path.name)
+            os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
 
 
 def finalized_cases(db, date_from: str, date_to: str, only_new: bool = True) -> list[int]:

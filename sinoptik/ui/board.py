@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDateEdit, QDialog,
 
 from .. import auth, live, storage, workplace
 from .. import board as B
+from .. import xlsx_out
 from . import theme
 
 _state: dict = {}
@@ -188,8 +189,8 @@ class ReadersDialog(QDialog):
             return None
         try:
             B.to_xlsx(path, self.notice, self.rows)
-        except OSError as e:
-            QMessageBox.warning(self, "Izvoz u Excel", f"Datoteka nije sačuvana: {e}")
+        except Exception as e:  # noqa: BLE001 - C64: a failed export says so, never the general error box
+            QMessageBox.warning(self, "Izvoz u Excel", xlsx_out.failure(e))
             return None
         return path
 

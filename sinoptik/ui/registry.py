@@ -8,7 +8,7 @@ from PySide6.QtCore import QDate, QSettings
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDateEdit, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
                                QGroupBox, QLabel, QLineEdit, QMessageBox, QVBoxLayout)
 
-from .. import naaccr
+from .. import naaccr, storage
 from . import theme
 
 
@@ -100,9 +100,17 @@ class RegistryDialog(QDialog):
         path, _ = QFileDialog.getSaveFileName(self, "Izvoz za registar", start, "*.hl7")
         if not path:
             return
-        Path(path).write_text(batch, encoding="utf-8", newline="")
+        try:                             # RG1: the file and the marks „sent” together, or neither
+            naaccr.write_export(self.db, path, batch, sent, self.user)
+        except storage.Errors:
+            QMessageBox.information(self, "Registar za rak", "Baza trenutno nije dostupna. Datoteka nije sačuvana, "
+                                    "slučajevi nisu označeni kao poslati. Pokušajte ponovo za nekoliko trenutaka.")
+            return
+        except OSError as e:
+            QMessageBox.warning(self, "Registar za rak", f"Datoteka nije sačuvana: {e}\n\nSlučajevi nisu označeni "
+                                                         "kao poslati.")
+            return
         qs.setValue("export_dir", str(Path(path).parent))
-        naaccr.record_export(self.db, sent, self.user, Path(path).name)
         msg = f"Izvezeno {len(sent)} slučajeva u {path}."
         if skipped:
             msg += "\n\nPreskočeno:\n" + "\n".join(skipped)
