@@ -1835,10 +1835,10 @@ class LabWindow(QMainWindow):
             self.duty_counter.action = tb.addWidget(self.duty_counter)
             self.duty_counter.action.setVisible(False)
         self.a_biopsies = act("Prijem biopsija…", self.show_biopsy_receipt,
-                              tip="Biopsije i citologija iz Centra za imidžing dijagnostiku: skenirajte kod pacijenta, "
+                              tip="Biopsije i citologija iz Centra za imidžing dijagnostiku: skenirajte kod uputnice, "
                                   "potvrdite prijem svojom lozinkom")
         self.a_nm = act("Prijem razmaza NM…", self.show_nm_receipt,
-                        tip="Razmazi po uputnici Nuklearne medicine (NM-…): skenirajte kod pacijenta, upišite broj "
+                        tip="Razmazi po uputnici Nuklearne medicine (NM-…): skenirajte kod uputnice, upišite broj "
                             "slučaja (PH) i potvrdite prijem svojom lozinkom; kartica ide u „Primljeno” na tabli "
                             "Citologije")
         self.a_cyto = act("Prijem citološkog uzorka…", self.show_cyto_receipt,

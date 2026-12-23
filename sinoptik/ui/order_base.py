@@ -9,8 +9,12 @@ had drifted apart. What they have in common lives here once; each module keeps o
   what is missing, „Poništi uputnicu…”, „Dnevnik uputnice”, „Štampa ▾”, the save buttons. C42 (v0.155.0): a save
   refused because the order changed on another PC offers „Učitaj noviju verziju” (take_newer).
 - ReceiveDialogBase: the laboratory accepts the sample of an order with the technician's own password.
-- The paper: paint_order_page / paint_sticker / print_page draw the A4 order with the patient ID as a Code 128 bar
-  code (the program's one bar code logic, ui/casecode.paint_code) and the 56 × 30 mm sticker (black on white).
+- The paper: paint_order_page / paint_sticker / print_page draw the A4 order and the 56 × 30 mm sticker (black on
+  white) with the ORDER NUMBER as a Code 128 bar code (the program's one bar code logic, ui/casecode.paint_code); the
+  hospital patient ID is printed as text only (RO5, Bojan 23 Dec 2026). A scan at reception therefore opens exactly
+  that order, even when the patient has two open orders (two lesions biopsied in one session). Papers printed before
+  v0.157.0 carry the patient ID in the code: such a scan lists that patient's open orders and the technician picks
+  one (nothing is preselected when there is more than one).
 - One print rule for all four (may_print_order; coordinator 23 Dec 2026): the order sheet and its container or
   smear-box sticker are printed by the level that writes that order type and by the Administrator – never by a
   resident, never by a level that only reads the order (a pathologist in „Radiologija”). Cassette and slide labels and
@@ -20,6 +24,7 @@ No patient name and no admission number anywhere: the hospital patient ID and th
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime
 
 from PySide6.QtCore import QDateTime, QRectF, QRegularExpression, QSizeF, Qt, QTimer
@@ -44,6 +49,24 @@ LOG_ACTIONS = {"created": "napisana", "saved": "izmenjena", "received": "uzorak 
 
 
 # ---------------------------------------------------------------------------------------------- shared helpers
+# The reception field. A USB scanner in keyboard mode types the order number through the PC's keyboard layout: on
+# the Serbian Latin layout its "-" and "/" arrive as other characters ('IMG'0042-26'), on the Serbian Cyrillic layout
+# the letters arrive in Cyrillic ('ИМГ…'). As with the case code (casecode.parse_scan: any one separator), the
+# separators do not matter; the order stores' own parse_number then reads the number.
+_CYRILLIC = str.maketrans("ИМГНимгн", "IMGNimgn")
+_SCANNED_NUMBER = re.compile(r"\s*([A-Za-z]{2,3})[^0-9A-Za-z]*([0-9]{1,4})[^0-9A-Za-z]+([0-9]{2})\s*")
+
+
+def typed_text(text: str | None) -> str:
+    """The reception field's text as the order stores read it: an order number scanned or typed with any
+    separators ('IMG'0042-26', 'имг 42/26', 'nm-7-26') -> 'IMG-0042/26' style; anything else only stripped."""
+    t = (text or "").strip().translate(_CYRILLIC)
+    m = _SCANNED_NUMBER.fullmatch(t)
+    if m:
+        return f"{m.group(1).upper()}-{m.group(2)}/{m.group(3)}"
+    return t
+
+
 def may_print_order(user, may_order) -> bool:
     """The one print rule of the four order dialogs: the order sheet and its sticker go with whoever may write that
     order type (may_order(user)) and the Administrator; a resident prints nothing. user None: the program itself."""
@@ -152,18 +175,25 @@ def _font(dpmm: float, mm: float, bold: bool = False) -> QFont:
     return f
 
 
+def code_content(order: dict) -> str:
+    """What the bar code of the order sheet and of the sticker carries: the order number ('IMG-0042/26'), never the
+    patient ID (RO5); '' for an order not saved yet (it is not printed)."""
+    return str(order.get("number") or "")
+
+
 def paint_order_page(p: QPainter, dpmm: float, order: dict, title: str, lines) -> None:
-    """The A4 order: the title, the lines (wrapped) and the patient ID bar code at the top right."""
+    """The A4 order: the title, the lines (wrapped; the patient ID is one of them, as text) and the order number
+    bar code at the top right."""
     black = QColor(0, 0, 0)   # paper
     p.save()
     p.setPen(black)
     left, width = 15 * dpmm, 180 * dpmm
     p.setFont(_font(dpmm, 5, True))
     p.drawText(QRectF(left, 12 * dpmm, 125 * dpmm, 10 * dpmm), Qt.AlignLeft | Qt.TextWordWrap, title)
-    pid = str(order.get("patient_id") or "")
-    if pid:
-        w_mm, _h = casecode.code_size_mm(pid, "bar")
-        paint_code(p, (PAGE_MM[0] - 12 - w_mm) * dpmm, 8 * dpmm, dpmm, pid, "bar")
+    code = code_content(order)
+    if code:
+        w_mm, _h = casecode.code_size_mm(code, "bar")
+        paint_code(p, (PAGE_MM[0] - 12 - w_mm) * dpmm, 8 * dpmm, dpmm, code, "bar")
     font = _font(dpmm, 3.6)
     p.setFont(font)
     fm = QFontMetricsF(font)
@@ -179,12 +209,13 @@ def paint_order_page(p: QPainter, dpmm: float, order: dict, title: str, lines) -
 
 
 def paint_sticker(p: QPainter, dpmm: float, order: dict, lines, x: float = 0.0, y: float = 0.0) -> None:
-    """The 56 × 30 mm sticker at (x, y) device pixels: the patient ID bar code and two lines (the first bold)."""
+    """The 56 × 30 mm sticker at (x, y) device pixels: the order number bar code (the number in small letters
+    beneath it) and two lines (the first bold; it begins with the patient ID as text)."""
     black = QColor(0, 0, 0)   # paper
     p.save()
-    pid = str(order.get("patient_id") or "")
-    if pid:
-        paint_code(p, x + 2 * dpmm, y + 1.5 * dpmm, dpmm, pid, "bar")
+    code = code_content(order)
+    if code:
+        paint_code(p, x + 2 * dpmm, y + 1.5 * dpmm, dpmm, code, "bar")
     p.setPen(black)
     p.setFont(_font(dpmm, 2.6, True))
     first, second = lines
@@ -552,8 +583,10 @@ class ReceiveDialogBase(QDialog):
     ERROR = Exception
     WAITING = ("ordered", "taken")             # the stages in which the sample can still be received
     SOURCE = ""                                # order_links source of the order type
-    PROMPT = "Skenirajte kod pacijenta ili upišite ID:"
-    PATTERN = r"\d{0,6}"
+    PROMPT = "Skenirajte kod uputnice ili upišite broj uputnice ili ID pacijenta:"
+    # a patient ID (up to six digits) or an order number: at most three letters (the series, never a name), then
+    # digits and separators of any keyboard layout
+    PATTERN = r"(\d{0,6}|\p{L}{1,3}[^\p{L}]{0,10})"
     LIST_LABEL = "Uputnice koje čekaju prijem (hitne na vrhu):"
     COUNT_LABEL = "Broj posuda / uzoraka primljeno:"
     COUNT_MAX = 100
@@ -562,6 +595,10 @@ class ReceiveDialogBase(QDialog):
                 "nije unet, veza čeka prvo čuvanje slučaja.")
     HINT = "Prijem se beleži sa vremenom i imenom tehničara. Bez imena pacijenta – samo bolnički ID i broj slučaja."
     NOT_FOUND = "Nema uputnice koja čeka prijem za ovaj ID ili broj."
+    NOT_WAITING = ("Uputnica {number} ne čeka prijem ovde: već je primljena ili poništena, ili pripada drugom "
+                   "prijemu.")
+    PICK = ("Ovaj ID pacijenta ima više uputnica koje čekaju prijem ({n}). Izaberite onu čiji broj piše na posudi "
+            "(stariji papir nosi kod pacijenta, a ne kod uputnice).")
     NOT_TAKEN = ("Na uputnici {number} lekar još nije upisao vreme uzimanja uzorka.\n"
                  "Primiti uzorak ipak?")
     SIZE = (880, 500)
@@ -591,6 +628,7 @@ class ReceiveDialogBase(QDialog):
         self.list.setWordWrap(True)
         self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.list.currentItemChanged.connect(lambda *_a: self._picked())
+        self.list.itemSelectionChanged.connect(self._picked)
         v.addWidget(self.list)
         g2 = QGridLayout()
         g2.addWidget(QLabel(self.COUNT_LABEL), 0, 0)
@@ -670,10 +708,11 @@ class ReceiveDialogBase(QDialog):
     # ---------------------------------------------------------------- finding
     def find(self, keep_message: bool = False):
         self._find_timer.stop()
-        text = self.pid.text().strip()
+        text = typed_text(self.pid.text())
+        by_number = bool(text) and self.M.parse_number(text) is not None
         self.list.clear()
         try:
-            if self.M.parse_number(text):
+            if by_number:                         # the order's own code (RO5) or its number typed: that one order
                 o = self.store.by_number(text)
                 orders = [o] if o is not None and self.accepts(o) else []
             elif text:
@@ -692,12 +731,17 @@ class ReceiveDialogBase(QDialog):
             elif not o.get("taken_at"):
                 theme.set_item_tone(it, "muted")
             self.list.addItem(it)
-        if orders:
-            self.list.setCurrentRow(next((i for i, o in enumerate(orders) if o.get("taken_at")), 0))
-            if not keep_message:
+        if len(orders) == 1:                      # RO5: only a single order is preselected, never one of several
+            self.list.setCurrentRow(0)
+        if not keep_message:
+            if len(orders) > 1 and text and not by_number:
+                self._say(self.PICK.format(n=len(orders)), "warn")
+            elif orders or not text:
                 self._say("", None)
-        elif text and not keep_message:
-            self._say(self.NOT_FOUND, "warn")
+            elif by_number:
+                self._say(self.NOT_WAITING.format(number=text), "warn")
+            else:
+                self._say(self.NOT_FOUND, "warn")
         self._picked()
 
     def _say(self, text: str, tone):
@@ -705,8 +749,10 @@ class ReceiveDialogBase(QDialog):
         theme.set_tone(self.result, tone)
 
     def current(self) -> dict | None:
+        """The order the technician picked: the current row only while it is selected (a row that is merely current
+        because the list got the keyboard focus is no choice)."""
         it = self.list.currentItem()
-        return it.data(Qt.UserRole) if it is not None else None
+        return it.data(Qt.UserRole) if it is not None and it.isSelected() else None
 
     def _picked(self):
         o = self.current()

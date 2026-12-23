@@ -298,7 +298,7 @@ def test_paper_lines_and_sticker(db):
            "jetre (posebna posuda): 1" in text
     assert "Šablon patologije: šablon „Jetra – iglena biopsija”" in text and "Klinički podaci: LR-5" in text
     assert "%" not in text.replace("10 % puferisani", "") and "MKB" not in text
-    assert R.label_lines(a)[0] == f"{a['number']} · opservacija 1 · jetra"
+    assert R.label_lines(a)[0] == "ID 104242 · opservacija 1 · jetra"       # RO5: the number is in the bar code
 
 
 # ---------------------------------------------------------------- the dialogs

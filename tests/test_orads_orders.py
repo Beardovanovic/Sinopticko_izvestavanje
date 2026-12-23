@@ -312,5 +312,5 @@ def test_paper_lines_and_sticker(db):
     f = s.save(R.blank(report, None, R.FLUID), u["rad"])
     ftext = "\n".join(R.order_lines(f, {}))
     assert "Patologija (citologija)" in ftext and "Tečnost: ascites" in ftext and "radiologija" in ftext
-    assert R.label_lines(a)[0] == f"{a['number']} · promena 1 · biopsija"
-    assert R.label_lines(f)[0] == f"{f['number']} · ascites"
+    assert R.label_lines(a)[0] == "ID 104242 · promena 1 · biopsija"        # RO5: the number is in the bar code
+    assert R.label_lines(f)[0] == "ID 104242 · ascites"

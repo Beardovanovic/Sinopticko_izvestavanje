@@ -2,8 +2,8 @@
 
 The radiologist orders a biopsy (core, vacuum, lymph node, surgical) or a fine-needle aspiration (cytology) of one
 finding of a saved BI-RADS report. The order gets its own number IMG-nnnn/yy, counted per year (Bojan, 29 Nov 2026),
-and is printed on A4 with the patient ID as a Code 128 bar code, with a sticker for the container. The pathologist
-picks the protocol (only a suggestion is sent). Tracking (Administrator only):
+and is printed on A4 with the order number as a Code 128 bar code (the patient ID as text, RO5 v0.157.0), with a
+sticker for the container. The pathologist picks the protocol (only a suggestion is sent). Tracking (Administrator only):
 
     Popunjeno (saved)  ->  Biopsirano (the time the sample was taken is written)  ->  Primljeno u laboratoriji
 
@@ -375,11 +375,13 @@ def order_lines(order: dict, names: dict | None = None) -> list[str]:
 
 
 def label_lines(order: dict) -> list[str]:
-    """Two short lines of the container sticker under the bar code."""
+    """Two short lines of the container sticker under the bar code. The order number
+    is printed beneath the code (it is what the code carries, RO5), so the first line begins with the patient ID."""
     a = order.get("answers") or {}
     n = order.get("finding_n")
     side = {"R": "D", "L": "L"}.get(order.get("side"), "")
-    first = [number_text(order), side, f"nalaz {n}" if n else ""]
+    pid = f"ID {order['patient_id']}" if order.get("patient_id") else ""
+    first = [pid, side, f"nalaz {n}" if n else ""]
     if is_fna(order):
         first.append(f"{a.get('o_smears')} razm." if a.get("o_smears") else "citologija")
     elif a.get("o_cores"):

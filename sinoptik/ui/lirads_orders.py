@@ -6,8 +6,9 @@
   taken and put in the fixative, and the clinical text taken over from the report. The pathology templates the case
   may have are fixed (order_sources): „Jetra – iglena biopsija”, CAP HCC, CAP intrahepatic bile ducts. Number
   IMG-nnnn/yy, the series of the Centar za imidžing dijagnostiku (shared with its orders and the O-RADS orders).
-- paint_order / paint_label and the print functions: the A4 order with the patient ID as a Code 128 bar code at the
-  top right, and the 56 × 30 mm sticker for the container (paper: black on white, never themed).
+- paint_order / paint_label and the print functions: the A4 order with the order number as a Code 128 bar code at
+  the top right (the patient ID as text only, RO5), and the 56 × 30 mm sticker for the container
+  (paper: black on white, never themed).
 - LiradsReceiveDialog / show_receive: Histolab accepts the sample with the PH number it gets; the order is linked to
   the case (lirads_orders.LiradsOrderStore.receive).
 The dialog, the reception, the paper and the print rule are shared with the other order types (ui/order_base.py).
@@ -119,12 +120,12 @@ ORDER_TITLE = "UPUTNICA ZA PATOLOGIJU (BIOPSIJA JETRE)"
 
 
 def paint_order(p: QPainter, dpmm: float, order: dict, names: dict | None = None) -> None:
-    """The A4 order: the title, the lines (wrapped) and the patient ID bar code at the top right."""
+    """The A4 order: the title, the lines (wrapped) and the order number bar code at the top right."""
     paint_order_page(p, dpmm, order, ORDER_TITLE, R.order_lines(order, names))
 
 
 def paint_label(p: QPainter, dpmm: float, order: dict, x: float = 0.0, y: float = 0.0) -> None:
-    """The 56 × 30 mm sticker at (x, y) device pixels: the patient ID bar code, the order number, the observation,
+    """The 56 × 30 mm sticker at (x, y) device pixels: the order number bar code, the patient ID, the observation,
     the time the sample was taken."""
     paint_sticker(p, dpmm, order, R.label_lines(order), x, y)
 
@@ -168,8 +169,8 @@ def receive_line(o: dict) -> str:
 
 
 class LiradsReceiveDialog(ReceiveDialogBase):
-    """Histolab accepts the liver biopsy of a LI-RADS order: patient ID (scanned or typed) or the order number
-    (IMG-…), the order, how many containers came, the PH number the sample gets, a note, who and the sign-in
+    """Histolab accepts the liver biopsy of a LI-RADS order: the order number IMG-… (its code scanned, or typed) or
+    the patient ID, the order, how many containers came, the PH number the sample gets, a note, who and the sign-in
     password."""
 
     TITLE = RECEIVE_TITLE
@@ -177,8 +178,7 @@ class LiradsReceiveDialog(ReceiveDialogBase):
     ERROR = LR.LiradsError
     WAITING = R.WAITING
     SOURCE = R.LIRADS
-    PROMPT = "Skenirajte kod pacijenta ili upišite ID (ili broj uputnice IMG-…):"
-    PATTERN = r"(\d{0,6}|[Ii][Mm]?[Gg]?[-\s\d/]{0,9})"
+    PROMPT = "Skenirajte kod uputnice ili upišite broj uputnice (IMG-…) ili ID pacijenta:"
     LIST_LABEL = "Uputnice koje čekaju prijem – biopsije jetre (Histolab, hitne na vrhu):"
     NOT_FOUND = "Nema LI-RADS uputnice koja čeka prijem za ovaj ID ili broj."
 
