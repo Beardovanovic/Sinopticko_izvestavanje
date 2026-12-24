@@ -134,7 +134,7 @@ class PastePanel(QWidget):
         from .. import casenum
         key = casenum.first_key(text or "") or (text or "").strip()
         for i, q in enumerate(self.queues):
-            if q.case_number == key or casenum.first_key(q.case_number) == key:
+            if q.case_number == key or casenum.first_key(q.case_number, saved=True) == key:
                 self.number.clear()
                 return self.go(i)
         self.status.setText(f"Broj {text.strip()} nije na listi za unos ({self.wp_name}).")

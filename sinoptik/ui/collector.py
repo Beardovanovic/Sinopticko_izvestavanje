@@ -10,7 +10,9 @@ crash of the whole program, with nothing in the log.
 So, for the program with a window (main.py):
 - the automatic collector is switched off, and one timer of the window's thread collects instead: the young
   objects when enough have piled up, everything every few minutes when nobody has touched the keyboard or the
-  mouse for a moment. No background thread ever collects.
+  mouse for a moment. No background thread ever collects: a worker that has just let go of something big (the
+  dictation model, unloaded after idle time or between two models of a comparison) asks for a full collection with
+  collect_on_window_thread(), and this timer makes it at its next tick.
 - faulthandler writes the traceback of every thread into pad.log in the program's log folder (beside
   sinoptik.log) when the program crashes, so "the program closed by itself" leaves a trace.
 
@@ -45,6 +47,7 @@ class Collector(QObject):
         self.last_full = time.monotonic()
         self.young = 0                           # collections made (Provera, tests)
         self.full = 0
+        self.full_wanted = False                 # a worker asked for a full collection (collect_on_window_thread)
         gc.disable()
         self.timer = QTimer(self, interval=tick_ms)
         self.timer.timeout.connect(self.tick)
@@ -57,7 +60,9 @@ class Collector(QObject):
 
     def tick(self) -> None:
         now = time.monotonic()
-        if now - self.last_full >= FULL_SECONDS and now - self.last_input >= QUIET_SECONDS:
+        wanted = self.full_wanted
+        if wanted or (now - self.last_full >= FULL_SECONDS and now - self.last_input >= QUIET_SECONDS):
+            self.full_wanted = False             # before collecting: a new ask while it runs waits for the next tick
             gc.collect()
             self.full += 1
             self.last_full = now
@@ -82,6 +87,17 @@ def install(app) -> Collector:
         c = _STATE["collector"] = Collector(app)
         app.aboutToQuit.connect(_final)
     return c
+
+
+def collect_on_window_thread() -> bool:
+    """Called from any thread: a full collection is made by the window's thread at its next tick (the model's
+    memory is freed without the collector ever running in a background thread). False when no collector runs (no
+    window, the tests): then the caller may collect in place. Setting one attribute is safe from any thread."""
+    c = _STATE.get("collector")
+    if c is None:
+        return False
+    c.full_wanted = True
+    return True
 
 
 def _final() -> None:

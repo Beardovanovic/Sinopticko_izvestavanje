@@ -55,8 +55,9 @@ def _valid_case(number: int | str, yy: str) -> str | None:
 
 
 def refusal(text: str | None) -> str:
-    """RO5a: the message for an order number scanned or typed where a case is opened ('' for anything else)."""
-    return casenum.order_refusal((text or "").strip())
+    """The message for an order number (RO5a) or a PH number with letters other than C (24 Dec 2026) scanned or
+    typed where a case is opened ('' for anything else)."""
+    return casenum.refusal((text or "").strip())
 
 
 def parse(text: str | None) -> Target | None:
@@ -108,7 +109,7 @@ def order_matches(order: dict, target: Target) -> bool:
     num = (order.get("num") or "").strip()
     if num:
         return casenum.first_key(num) == target.case
-    return target.case in casenum.case_numbers(order.get("case_number") or "")
+    return target.case in casenum.case_numbers(order.get("case_number") or "", saved=True)
 
 
 _IN_TEXT = re.compile(r"(?<!\d)0*(\d{1,6})\s*\D\s*(\d{2})(?!\d)")

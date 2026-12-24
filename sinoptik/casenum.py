@@ -41,19 +41,32 @@ def tidy(text: str, ocr: bool = False) -> str:
 
 
 _RANGE_RE = re.compile(r"^\s*0*(\d{1,6})\s*-\s*0*(\d{1,6})\s*/\s*(\d{4}|\d{2})\s*$")
-_SINGLE_RE = re.compile(r"^\s*(?:([A-Za-z]{1,3})\s*[-_ ]?\s*)?0*(\d{1,6})\s*[/\-_. ]\s*(\d{4}|\d{2})\s*$")
+# The letter part and the number may be written apart ('C-1234/26', 'C 1234/26'), together ('C1234/26') or, as a
+# scanner types 'C-1234/26' through the Serbian Latin layout, with an apostrophe ("C'1234-26").
+_SINGLE_RE = re.compile(r"^\s*(?:([A-Za-z]{1,3})\s*[-_ ']?\s*)?0*(\d{1,6})\s*[/\-_. ]\s*(\d{4}|\d{2})\s*$")
 
-# The letters a PH number may carry before it („C-1234/26”). None: any one to three letters, as until now. Bojan is
-# asked whether PH numbers in his department are ever written with letters, and which; the answer tightens this ONE
-# set (for example frozenset({"C"}) or frozenset()), and every reader of case numbers follows (casenum, photos).
-PH_LETTER_PREFIXES: frozenset[str] | None = None
+# THE ONE PLACE for the letters a PH number may carry before it („C-1234/26”), upper or lower case (Bojan, 24 Dec 2026:
+# letters are used, and the one he named is C). Any other letters before a number are refused wherever a PH number is
+# typed or scanned (letters_refusal); frozenset() would allow none, None any one to three letters (as until v0.159.0).
+# A case saved earlier with other letters keeps working from lists and search results: the readers of numbers the
+# program itself stored (the case's own number) pass saved=True.
+PH_LETTER_PREFIXES: frozenset[str] | None = frozenset({"C"})
 
 
-def ph_letters_ok(letters: str | None) -> bool:
-    """Whether letters standing before a PH number are allowed there ('' / None: no letters, always allowed)."""
+def ph_letters_ok(letters: str | None, saved: bool = False) -> bool:
+    """Whether letters standing before a PH number are allowed there ('' / None: no letters, always allowed).
+    saved=True: a number the program already holds (any one to three letters, as before the rule)."""
     if not letters:
         return True
-    return PH_LETTER_PREFIXES is None or letters.upper() in PH_LETTER_PREFIXES
+    if saved or PH_LETTER_PREFIXES is None:
+        return True
+    up = letters.translate(_CYRILLIC_KEYS).upper()
+    return up in PH_LETTER_PREFIXES or up.translate(_QWERTZ) in PH_LETTER_PREFIXES
+
+
+def allowed_letters_text() -> str:
+    """'C' (or 'C ili X'): the allowed letters as the messages name them; '' when none are allowed."""
+    return " ili ".join(sorted(PH_LETTER_PREFIXES or ()))
 
 
 # ---------------------------------------------------------------- order numbers are never case numbers (RO5a)
@@ -102,6 +115,39 @@ def order_refusal(text: str | None) -> str:
     return ORDER_REFUSED.format(number=o) if o else ""
 
 
+# A PH number with letters other than PH_LETTER_PREFIXES ('AB-1234/26', 'X 12/26') is refused where a number is typed
+# or scanned, in the style of ORDER_REFUSED, and never opens a case (24 Dec 2026).
+LETTERS_REFUSED = ("„{text}” nije broj slučaja (PH): ispred PH broja može da stoji samo {allowed} (npr. "
+                   "{example}) ili nijedno slovo (1234/26). Slučaj se otvara po svom PH broju.")
+NO_LETTERS_REFUSED = ("„{text}” nije broj slučaja (PH): ispred PH broja se ne pišu slova (npr. 1234/26). Slučaj se "
+                      "otvara po svom PH broju.")
+
+
+def _letters_match(text: str | None) -> re.Match | None:
+    """The letters-and-number shape of a typed text (Cyrillic keys read as the Latin letters of the same keys)."""
+    return _SINGLE_RE.match(tidy(str(text or "")).translate(_CYRILLIC_KEYS))
+
+
+def letters_refusal(text: str | None) -> str:
+    """The message for a typed or scanned PH number whose letters are not allowed ('AB-1234/26'); '' for anything
+    else (a plain number, an allowed 'C-1234/26', an order number – order_refusal says that one – or other text)."""
+    m = _letters_match(text)
+    if not m or not m.group(1) or ph_letters_ok(m.group(1)) or order_number(text):
+        return ""
+    t = tidy(str(text))
+    allowed = allowed_letters_text()
+    if not allowed:
+        return NO_LETTERS_REFUSED.format(text=t)
+    first = sorted(PH_LETTER_PREFIXES)[0]
+    return LETTERS_REFUSED.format(text=t, allowed=allowed, example=f"{first}-1234/26")
+
+
+def refusal(text: str | None) -> str:
+    """Why a typed or scanned text cannot be a PH number although it looks like one: an order number (RO5a) or
+    letters that PH numbers do not carry; '' otherwise."""
+    return order_refusal(text) or letters_refusal(text)
+
+
 def order_search_re() -> re.Pattern:
     """Finds order numbers inside a longer text (the bug-report export removes them like case numbers)."""
     letters = "|".join(sorted(map(re.escape, order_prefixes()), key=len, reverse=True)) or "(?!)"
@@ -139,29 +185,32 @@ def _year(y: str) -> int:
     return int(y) + 2000 if len(y) == 2 else int(y)
 
 
-def parse(text: str) -> CaseNo | None:
+def parse(text: str, saved: bool = False) -> CaseNo | None:
     """'110-114/26', '0110 - 0114/2026', '1234/26', '1234-26', 'C-1234/26' -> CaseNo; anything else -> None.
-    An order number ('IMG-0042/26', order_number) is never a case number. Limits are not checked here (see check)."""
+    An order number ('IMG-0042/26', order_number) is never a case number; letters other than PH_LETTER_PREFIXES
+    ('AB-1234/26') make no case number, except with saved=True: a number the program itself stored (a case saved
+    before the rule keeps its letters and still works). Limits are not checked here (see check)."""
     text = tidy(text)
     m = _RANGE_RE.match(text)
     if m:
         return CaseNo(int(m.group(1)), int(m.group(2)), _year(m.group(3)))
-    m = _SINGLE_RE.match(text)
-    if m and ph_letters_ok(m.group(1)) and not (m.group(1) and order_number(text)):
+    m = _letters_match(text)
+    if m and ph_letters_ok(m.group(1), saved) and not (m.group(1) and order_number(text)):
         n = int(m.group(2))
         return CaseNo(n, n, _year(m.group(3)))
     return None
 
 
-def check(text: str) -> tuple[CaseNo | None, str]:
-    """(number, "") when the text is a valid case number or range, else (None, the reason in Serbian)."""
+def check(text: str, saved: bool = False) -> tuple[CaseNo | None, str]:
+    """(number, "") when the text is a valid case number or range, else (None, the reason in Serbian).
+    saved=True: the text is the number the case was saved with (old letters allowed, see parse)."""
     t = tidy(text)
     if not t:
         return None, "Unesite broj slučaja. " + FORMAT_HINT
-    refused = order_refusal(t)
+    refused = order_refusal(t) or ("" if saved else letters_refusal(t))
     if refused:
         return None, refused
-    k = parse(t)
+    k = parse(t, saved)
     if k is None:
         return None, f"„{t}” nije broj slučaja. " + FORMAT_HINT
     if not (1 <= k.first <= MAX_NUMBER and 1 <= k.last <= MAX_NUMBER):
@@ -173,16 +222,27 @@ def check(text: str) -> tuple[CaseNo | None, str]:
     return k, ""
 
 
-def case_numbers(case_number: str) -> list[str]:
+def case_numbers(case_number: str, saved: bool = False) -> list[str]:
     """All numbers of a case as 'n/yy' (one for a single number, every number of a range); [] when the text is
-    not a case number. Photo and slide panels look a case up under each of them."""
-    k = parse(case_number)
+    not a case number. Photo and slide panels look a case up under each of them. saved: see parse."""
+    k = parse(case_number, saved)
     if k is None or k.last < k.first or k.last - k.first + 1 > MAX_RANGE:
         return []
     return k.keys()
 
 
-def first_key(case_number: str) -> str:
-    """The main number of a case as 'n/yy' (the first of a range); '' when it is not a case number."""
-    nums = case_numbers(case_number)
+def saved_text(case_number: str | None) -> str:
+    """A number the program itself stored, in the form every reader of typed numbers takes: a case saved before the
+    C-only rule with other letters ('X-12/26') -> '12/26'; anything else is returned unchanged."""
+    t = case_number or ""
+    if parse(t) is not None:
+        return t
+    k = parse(t, saved=True)
+    return k.text() if k is not None else t
+
+
+def first_key(case_number: str, saved: bool = False) -> str:
+    """The main number of a case as 'n/yy' (the first of a range); '' when it is not a case number. saved: see
+    parse."""
+    nums = case_numbers(case_number, saved)
     return nums[0] if nums else ""

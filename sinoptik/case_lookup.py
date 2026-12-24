@@ -82,5 +82,6 @@ def existing(conn, numbers) -> set[tuple[int, int]]:
 
 
 def not_found(number: str) -> str:
-    """Why `number` found no case; for an order number (RO5a) that it is an order number and belongs at reception."""
-    return casenum.order_refusal(number) or NOT_FOUND.format(number=number)
+    """Why `number` found no case; for an order number (RO5a) that it is an order number and belongs at reception,
+    for letters other than C before a PH number that they are not allowed (24 Dec 2026)."""
+    return casenum.refusal(number) or NOT_FOUND.format(number=number)

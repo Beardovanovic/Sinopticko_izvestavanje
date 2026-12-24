@@ -320,7 +320,7 @@ class MainWindow(QMainWindow):
         self.a_export = tb.addWidget(xbtn)
         tb.addSeparator()
         self.a_delete = act("Obriši slučaj", self.delete_case)
-        self.a_labels = act("Nalepnice", lambda: open_label_dialog(self, self.f_case.text().strip()))  # v0.37
+        self.a_labels = act("Nalepnice", lambda: open_label_dialog(self, self._case_number_text().strip()))  # v0.37
         pmenu = QMenu(self)                                       # v0.42: case code (QR + bar code) on paper
         self.a_slip = pmenu.addAction("Štampaj kod slučaja…", lambda: casecode_ui.print_slip_dialog(self))
         self.a_tag = pmenu.addAction("Štampaj oznaku za fotografiju…",           # v0.63: beside the specimen
@@ -966,6 +966,24 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(f"Redovna obrada materijala ex tempore {here}: novi slučaj "
                                      f"{self.f_case.text().strip()}.", 6000)
 
+    # ---------------------------------------------------- only C before a PH number (24 Dec 2026)
+    def _saved_number(self, text: str | None = None) -> bool:
+        """Whether the text (default: the case-number field) is the number the open case was loaded with. A case
+        saved before the C-only rule may carry other letters ('X-12/26'): it still opens, shows and saves."""
+        t = (self.f_case.text() if text is None else text).strip()
+        loaded = ((getattr(self, "_loaded_row", None) or {}).get("case_number") or "").strip()
+        return self.case_id is not None and bool(t) and t == loaded
+
+    def _case_number_text(self) -> str:
+        """The case-number field as the panels, the form and the lookups read it: an old saved number with other
+        letters as its digits ('X-12/26' -> '12/26'); newly typed other letters as no number at all ('')."""
+        t = self.f_case.text()
+        if casenum.parse(t) is not None:
+            return t
+        if self._saved_number(t):
+            return casenum.saved_text(t)
+        return "" if casenum.letters_refusal(t) else t
+
     # ---------------------------------------------------- recall by any number of a range (v0.40)
     def _blank_new_case(self) -> bool:
         return (self.case_id is None and not self.f_pid.text().strip()
@@ -979,6 +997,9 @@ class MainWindow(QMainWindow):
         text = self.f_case.text().strip()
         number, _why = casenum.check(text)
         if number is None:
+            refused = casenum.refusal(text)       # an order number, or letters other than C: said at once
+            if refused:
+                self.statusBar().showMessage(refused, 10_000)
             return
         found = [r for r in self.db.numbered_cases(text) if opens_case(self.user, r)]
         if not found:
@@ -1006,7 +1027,7 @@ class MainWindow(QMainWindow):
         app = QApplication.instance()
         if self._locked or app.activeModalWidget() is not None:
             return
-        if self.case_id is not None and number in casenum.case_numbers(self.f_case.text()):
+        if self.case_id is not None and number in casenum.case_numbers(self._case_number_text()):
             self.statusBar().showMessage(f"Slučaj {self.f_case.text().strip()} je već otvoren.", 5000)
             return
         found = [r for r in self.db.numbered_cases(number) if opens_case(self.user, r)]
@@ -1120,7 +1141,7 @@ class MainWindow(QMainWindow):
             form = self._new_form()
         form.shape = shape
         self.form = form
-        self.form.set_numbers(casenum.case_numbers(self.f_case.text()))   # a range: one Makroskopski opis per number
+        self.form.set_numbers(casenum.case_numbers(self._case_number_text()))  # a range: one Makroskopski opis per number
         self.ihc_section = IhcSection()              # v0.49: one row per ordered antibody, after the protocol
         self.ihc_section.changed.connect(self._ihc_changed)
         self.form.add_section(self.ihc_section, before=case_sections.CODE_SECTION_IDS)
@@ -1398,7 +1419,7 @@ class MainWindow(QMainWindow):
     def _meta_changed(self):
         self.dirty = True
         if getattr(self, "form", None) is not None:          # a range: one Makroskopski opis per number
-            self.form.set_numbers(casenum.case_numbers(self.f_case.text()))
+            self.form.set_numbers(casenum.case_numbers(self._case_number_text()))
         if hasattr(self, "f_pair"):
             self._sync_pair()
         self._update_title()
@@ -1528,7 +1549,8 @@ class MainWindow(QMainWindow):
             return False
         if not self.can("edit"):
             return False
-        number, why = casenum.check(meta["case_number"])        # v0.40: nnnnn/yy or nnnnn-nnnnn/yy
+        number, why = casenum.check(meta["case_number"],       # v0.40: nnnnn/yy or nnnnn-nnnnn/yy; a number
+                                    saved=self._saved_number(meta["case_number"]))   # saved before the C-only rule stays
         if number is None:
             self._say(quiet, "warning", "Broj slučaja", why)
             self.f_case.setFocus()
@@ -2284,7 +2306,7 @@ class MainWindow(QMainWindow):
         """„Dodaj fotografije ovom slučaju…”: photos without a case, the ones tied to this case first."""
         if not self.shows("photo_assign"):
             return
-        number, _why = casenum.check(self.f_case.text())
+        number, _why = casenum.check(self._case_number_text())
         if number is None:
             return
         from .photo_suggestions import SuggestionsDialog
@@ -2323,9 +2345,9 @@ class MainWindow(QMainWindow):
         # number); the ex tempore case shows only its own
         role, other = self.db.et_link(getattr(self, "case_id", None))
         also = ((other or {}).get("case_number") or "") if role == "main" else ""
-        self.photo_panel.set_case(self.f_case.text(), also)
+        self.photo_panel.set_case(self._case_number_text(), also)
         if hasattr(self, "slide_panel"):
-            self.slide_panel.set_case(self.f_case.text(), also)
+            self.slide_panel.set_case(self._case_number_text(), also)
 
     def _photo_count(self, n: int):
         self.photo_title.setText(f"<b>Fotografije ({n})</b>" if n else "<b>Fotografije</b>")

@@ -778,7 +778,7 @@ def loan(conn, loan_id: int, today: date | None = None) -> dict | None:
 
 
 def _case_sort(n: str):
-    k = casenum.parse(n)
+    k = casenum.parse(n, saved=True)
     return (k.year, k.first) if k else (0, 0)
 
 
