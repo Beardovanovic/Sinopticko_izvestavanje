@@ -69,11 +69,12 @@ def show(keys) -> str:
     return f"{a.number}/{a.yy}" if len(keys) == 1 else f"{a.number}-{b.number}/{a.yy}"
 
 
-def case_keys(case_number: str | None) -> Keys:
-    """'1234/26' -> (1234/2026,); a range -> every number; not a case number -> ()."""
+def case_keys(case_number: str | None, saved: bool = False) -> Keys:
+    """'1234/26' -> (1234/2026,); a range -> every number; not a case number -> (). saved: a number the program
+    stored, also with old letters (casenum.parse); what is read from a photo stays strict."""
     from .casenum import case_numbers
     out = []
-    for k in case_numbers(case_number or ""):
+    for k in case_numbers(case_number or "", saved):
         n, yy = k.split("/")
         out.append(CaseKey(int(n), 2000 + int(yy)))
     return tuple(out)

@@ -938,7 +938,7 @@ class CaseDB:
     def _set_numbers(self, case_id: int, case_number: str | None) -> None:
         """case_nums of a case: every number of its PH number (none when it is not a case number)."""
         self.conn.execute("DELETE FROM case_nums WHERE case_id=?", (case_id,))
-        k = casenum.parse(case_number or "")
+        k = casenum.parse(case_number or "", saved=True)    # a number saved before the C-only rule keeps its numbers
         if k is None or k.last < k.first or k.last - k.first + 1 > casenum.MAX_RANGE:
             return
         self.conn.executemany("INSERT INTO case_nums (case_id, year, num) VALUES (?,?,?)",

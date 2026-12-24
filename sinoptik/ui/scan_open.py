@@ -110,7 +110,7 @@ def deliver(win, text: str, ask: bool = False, typed: bool = False) -> None:
 # ------------------------------------------------------------------ reporting and grossing
 
 def is_open(win, case: str) -> bool:
-    return win.case_id is not None and case in casenum.case_numbers(win.f_case.text())
+    return win.case_id is not None and case in casenum.case_numbers(win.f_case.text(), saved=True)  # the open case
 
 
 def open_in_main(win, t: SO.Target, ask: bool, typed: bool, text: str) -> None:
@@ -162,7 +162,7 @@ def show_cassette_key(win, t: SO.Target) -> bool:
     form = getattr(win, "form", None)
     if form is None:
         return False
-    nums = casenum.case_numbers(win.f_case.text())
+    nums = casenum.case_numbers(win.f_case.text(), saved=True)
     pos = nums.index(t.case) + 1 if t.case in nums else 1
     w = form.widget_for(gross.box_key("gross_cassettes", pos)) if hasattr(form, "widget_for") else None
     edit = getattr(w, "edit", None)

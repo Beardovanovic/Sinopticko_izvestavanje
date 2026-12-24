@@ -254,7 +254,7 @@ def _fp(conn, case_id: int, cols: list[str]) -> tuple:
 
 
 def _overlapping(conn, number: str) -> set[int]:
-    k = casenum.parse(number or "")
+    k = casenum.parse(number or "", saved=True)          # numbers of a saved database (also old letters)
     if k is None or k.last < k.first or k.last - k.first + 1 > casenum.MAX_RANGE:
         return set()
     return {r[0] for r in conn.execute("SELECT case_id FROM case_nums WHERE year=? AND num BETWEEN ? AND ?",
@@ -473,7 +473,7 @@ def _import_case(db, src: Source, ref: CaseRef, how: str, user) -> int:
                     sr = dict(sr)
                     sr["doc_id"] = doc
                     _insert(t, "wording_sents", sr, scols, drop_id=False)
-    numbers = casenum.case_numbers(row["case_number"]) or [row["case_number"]]
+    numbers = casenum.case_numbers(row["case_number"], saved=True) or [row["case_number"]]
     for table, col in NUMBER_TABLES:
         if (cols := _ensure_table(s, t, table)) is None:
             continue

@@ -71,7 +71,7 @@ def create(conn) -> None:
 def activity_keys(case_number: str | None, num: str | None) -> PA.Keys:
     """The cases a stretch of grossing gives its photos to: the number of the range whose box was in use, when it is
     one of the case's numbers; else every number of the case (as before range PR 4)."""
-    keys = PA.case_keys(case_number)
+    keys = PA.case_keys(case_number, saved=True)
     if num:
         own = PA.case_keys(num)
         if len(own) == 1 and own[0] in keys:
@@ -85,7 +85,7 @@ def start(conn, host: str, case_number: str, user: str | None, now: float | None
     """A case is open on this Grossing PC from now: ends whatever else was open there. Returns the row id,
     None for something that is not a case number. num: range PR 4 – the number of a range case whose box is in
     use (its photos go to that number only)."""
-    if not PA.case_keys(case_number):
+    if not PA.case_keys(case_number, saved=True):     # the case open in the window, by the number it was saved with
         return None
     now = time.time() if now is None else now
     with conn:
@@ -145,7 +145,7 @@ def ex_tempore_cases(conn, since: float) -> list[tuple[tuple, float]]:
     except Exception:
         return []
     for number, created in rows:
-        keys = PA.case_keys(number)
+        keys = PA.case_keys(number, saved=True)
         try:
             t = datetime.fromisoformat(str(created)).timestamp()
         except ValueError:
@@ -186,7 +186,7 @@ def decisions(conn) -> dict[str, tuple[str, tuple]]:
     except Exception:
         return out
     for rel, action, number in rows:
-        out[rel] = (action, PA.case_keys(number) if number else ())
+        out[rel] = (action, PA.case_keys(number, saved=True) if number else ())
     return out
 
 

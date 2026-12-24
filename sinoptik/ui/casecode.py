@@ -19,7 +19,7 @@ from PySide6.QtGui import QColor, QFont, QFontMetricsF, QImage, QKeyEvent, QPain
 from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel,
                                QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget)
 
-from .. import casecode, code128, qrcode
+from .. import casecode, casenum, code128, qrcode
 from . import appfilter
 from . import theme
 from ..auth import LABEL_PRINT_REFUSED, may_print_labels
@@ -247,13 +247,13 @@ class PhotoTagDialog(QDialog):
 def tag_numbers(window) -> list[str]:
     """The numbers to tag: the open case's own (the first of a range, as every case code) and, for a regular case
     linked to an ex tempore case, that one too (one tag per number)."""
-    out = [n for n in [casecode.content(window.f_case.text())] if n]
+    out = [n for n in [casecode.content(_field_number(window))] if n]
     try:
         role, other = window.db.et_link(getattr(window, "case_id", None))
     except Exception:
         role, other = None, None
     if role == "main" and other:
-        n = casecode.content(other.get("case_number") or "")
+        n = casecode.content(casenum.saved_text(other.get("case_number")))
         if n and n not in out:
             out.append(n)
     return out
@@ -263,7 +263,7 @@ def print_photo_tag_dialog(window) -> None:
     if not may_print_labels(getattr(window, "user", None)):     # the same rule as every case code and label
         QMessageBox.warning(window, "Oznaka za fotografiju", LABEL_PRINT_REFUSED)
         return
-    if not _number_or_warn(window, window.f_case.text()):
+    if not _number_or_warn(window, _field_number(window)):
         return
     numbers = tag_numbers(window)
     kind, _cell = shared_layout(window.db)
@@ -452,6 +452,12 @@ def show_tag_module_dialog(window) -> None:
 
 # ---------------------------------------------------------------- dialogs (main window)
 
+def _field_number(window) -> str:
+    """The window's case number as the code takes it (an old saved number with other letters by its digits)."""
+    own = getattr(window, "_case_number_text", None)
+    return own() if callable(own) else window.f_case.text()
+
+
 def _number_or_warn(parent, case_number: str) -> str | None:
     number = casecode.content(case_number)
     if not number:
@@ -494,7 +500,7 @@ def print_slip_dialog(window) -> None:
     if not may_print_labels(getattr(window, "user", None)):     # v0.44: technician and administrator only
         QMessageBox.warning(window, "Kod slučaja", LABEL_PRINT_REFUSED)
         return
-    number = _number_or_warn(window, window.f_case.text())
+    number = _number_or_warn(window, _field_number(window))
     if not number:
         return
     kind, cell = shared_layout(window.db)

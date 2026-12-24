@@ -310,6 +310,21 @@ jobs:
           SINOPTIK_PROVERA_MODELA: "da"
         run: build\portable\BRPIS\python\python.exe tools\portable\smoke_test.py
 
+      # R10 (v0.159.1): proba vraćanja rezervne kopije sa programom i Python-om IZ ZIP-a, pre otpremanja zip-a.
+      # Zamrznuta šifrovana kopija koju je napravila v0.42.1 (šema 9, izmišljeni podaci) mora da se vrati kodom za
+      # oporavak i nadogradi; noćnu kopiju ove verzije pravi i vraća tests/test_restore_drill.py (među testovima, pre ovog posla).
+      - name: Proba vraćanja rezervne kopije (programom iz zip-a)
+        if: env.PRENOSIVA == 'true'
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          d=tests/data/proba_vracanja
+          n=$(python -c "import json; print(json.load(open('$d/otisak_v0.42.1.json'))['cases'])")
+          build/portable/BRPIS/python/python.exe tools/ci/proba_vracanja.py "$d/kopija_v0.42.1.zip" \
+            --program build/portable/BRPIS --folder "$RUNNER_TEMP/proba-vracanja" --ocekivano "$n" \
+            < "$d/kod_v0.42.1.txt"
+
       - name: Naziv artefakta
         if: env.PRENOSIVA == 'true'
         id: name

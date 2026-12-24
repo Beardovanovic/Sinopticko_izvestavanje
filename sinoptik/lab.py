@@ -652,7 +652,7 @@ def state_text(order, today: str | None = None) -> str:
 def range_numbers(case_number: str) -> list[str]:
     """The numbers of a range case (11123-11125/26 → 11123/26, 11124/26, 11125/26); [] for one number."""
     from . import casenum
-    nums = casenum.case_numbers(case_number or "")
+    nums = casenum.case_numbers(case_number or "", saved=True)
     return nums if len(nums) > 1 else []
 
 

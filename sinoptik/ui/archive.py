@@ -140,7 +140,7 @@ def open_case_archive(win, case_id) -> None:
         QMessageBox.information(win, A.TITLE, DB_AWAY)
         return
     if r is not None:
-        open_archive(win, win.db, win.user, case_text=r[0])
+        open_archive(win, win.db, win.user, case_text=A.casenum.saved_text(r[0]))
 
 
 def open_archive(parent, db, user, case_text: str = "", after=None) -> None:

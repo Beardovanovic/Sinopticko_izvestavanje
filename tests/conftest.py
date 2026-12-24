@@ -1,8 +1,33 @@
 import faulthandler
+import gc
 import os
 import sys
+import time
 
 import pytest
+
+# GC1 (second code review, v0.159.1): Python's cycle collector runs in whichever thread happens to allocate memory.
+# In a background thread (the spelling check loading its dictionaries, dictation, indexing) it destroys there the
+# Qt objects of the window's thread that sit in a reference cycle, while the window's thread may be deleting the
+# same windows: an access violation with no Python error (GitHub Windows, 23 Dec 2026, thread "spell-load" during
+# the deletion of the windows a test left open). The program switches the automatic collector off and collects on
+# the window's thread only (sinoptik/ui/collector.py, main.py); the tests do the same: automatic collection is off
+# in every test process from the first import on, and the main thread collects after every test and, fully, right
+# before the windows the tests left open are deleted (_collect_on_the_main_thread, _delete_windows_left_open).
+gc.disable()
+FULL_COLLECT_S = 30      # a full collection at least this often (also in processes that never open a window)
+_last_full = [time.monotonic()]
+
+
+def _collect_here(full: bool = False) -> None:
+    """GC1: the collection the automatic collector would have made, on the calling (main) thread. The young
+    objects every time; everything when `full` or when the last full collection is FULL_COLLECT_S old."""
+    now = time.monotonic()
+    if full or now - _last_full[0] >= FULL_COLLECT_S:
+        gc.collect()
+        _last_full[0] = now
+    else:
+        gc.collect(0)
 
 # Windows: Qt's offscreen platform (QT_QPA_PLATFORM=offscreen, CI) finds no fonts of its own and draws every
 # character as the same empty box, so label pictures painted by the tests were all alike and unreadable
@@ -102,6 +127,19 @@ def _no_workplace_role():
 
 
 @pytest.fixture(autouse=True)
+def _collect_on_the_main_thread():
+    """GC1: the garbage of a test is collected after it, on the main thread (automatic collection is off, see the
+    top of this file), so no background thread a test left running ever collects it. Torn down after the windows
+    the test left open were hidden (the fixture below), so a cycle holding one of them is gone as well."""
+    if gc.isenabled():                   # a test switched it on (or a plugin did): off again for the next one
+        gc.disable()
+    yield
+    _collect_here()
+    if gc.isenabled():
+        gc.disable()
+
+
+@pytest.fixture(autouse=True)
 def _no_idle_lock_left_over():
     """A window a test leaves open keeps its idle-lock timer: once the whole run is longer than AUTO_LOCK_MINUTES,
     every such window opens its modal sign-in dialog inside the others' and the run hangs (Windows CI, 29 Nov
@@ -186,6 +224,9 @@ def _delete_windows_left_open(app):
     if not old:
         return
     app.processEvents()
+    # GC1: every Python wrapper of a Qt object that sits in a reference cycle is destroyed now, on this (the
+    # window's) thread, before the windows go; never later by a background thread in the middle of the deletion
+    _collect_here(full=True)
     for k in old:
         _seen, w = _left_open.pop(k)
         try:

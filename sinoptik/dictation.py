@@ -285,6 +285,19 @@ def load_whisper(path: Path, device: str | None = None, threads: int | None = No
     return WhisperModel(str(path), device="cpu", compute_type="int8", cpu_threads=threads), "cpu"
 
 
+def free_memory() -> None:
+    """A full collection after a model was let go (GC1, code review of v0.157.0). In the program with a window the
+    collector must never run in a background thread – it could destroy Qt objects of the window's thread there – so
+    the window's thread is asked to collect (ui/collector, which the program installs); without a window (command
+    line, tests) the collection is made in place."""
+    import sys
+    col = sys.modules.get("sinoptik.ui.collector")       # imported only by the program with a window
+    if col is not None and col.collect_on_window_thread():
+        return
+    import gc
+    gc.collect()
+
+
 class Models:
     """Učitani modeli (jednom po programu, u pozadini). Na grafičkoj kartici (CUDA) int8_float16, inače int8 na procesoru.
 
@@ -372,8 +385,7 @@ class Models:
             self._started = False
         finally:
             self._lock.release()
-        import gc
-        gc.collect()
+        free_memory()                         # not here when this is the worker thread „whisper-idle” (GC1)
         return True
 
     def _watch_idle(self) -> None:

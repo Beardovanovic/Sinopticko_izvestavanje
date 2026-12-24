@@ -145,7 +145,7 @@ def _what(allowed: frozenset) -> str:
 
 
 def _numbers(case_number: str | None) -> set[tuple[int, int]]:
-    k = casenum.parse(case_number or "")
+    k = casenum.parse(case_number or "", saved=True)      # stored numbers (also from before the C-only rule)
     if k is None or k.last < k.first or k.last - k.first + 1 > casenum.MAX_RANGE:
         return set()
     return {(k.year, n) for n in k.numbers()}
