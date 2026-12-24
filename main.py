@@ -239,6 +239,8 @@ def main():
     from sinoptik.ui import collector                # GC1: Python collects only on the window's thread, and a crash
     collector.crash_trace(storage.machine_dir())     # leaves its trace in pad.log beside sinoptik.log
     collector.install(app)
+    from sinoptik import lockretry                   # SL2: a case lock let go again in the background is logged
+    lockretry.log = _log
 
     ddir = data_dir()
     from sinoptik.ui import update_ui                # v0.54: the starter – a newer published version first

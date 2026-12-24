@@ -195,6 +195,7 @@ def test_tables_made_on_an_old_database(tmp_path, protocols):
     db = CaseDB(tmp_path / "o.db", protocols)
     db.conn.execute("DROP TABLE external_cases")
     db.conn.execute("DROP TABLE external_senders")
+    db.conn.execute("DELETE FROM settings WHERE key LIKE 'start_ok:%'")   # SU2: an older program left no mark
     db.conn.commit()
     db.conn.close()
     db = CaseDB(tmp_path / "o.db", protocols)

@@ -28,7 +28,7 @@ from .. import dictation
 from .. import dictation_learn as L
 from .. import dictation_models as M
 from ..auth import ui_visible
-from . import theme
+from . import dbguard, theme
 from .dictation import DictationBar
 
 CHOICE_TEXT = {M.PERSONAL: "lični", M.DEPT: "odeljenja", M.BASE: "osnovni"}
@@ -85,14 +85,7 @@ def on_login(win) -> None:
         form.set_training_visible(DictationBar.TRAIN_VISIBLE)
     if not username:
         return
-    try:
-        L.flush_local(db)
-    except Exception:                                    # noqa: BLE001
-        pass
-    try:
-        L.expire_unused(db)                              # DA1: recordings not used for training within 30 days
-    except Exception:                                    # noqa: BLE001 (share out of reach: next sign-in)
-        pass
+    upkeep(db)                                           # SL3: in the background pool, not on this thread
     root = L.model_dir(db)
     models = dictation.shared_models()
     try:
@@ -114,6 +107,51 @@ def on_login(win) -> None:
         threading.Thread(target=work, name="dictation-model-sync", daemon=True).start()
     if user is not None and ui_visible(user, "dictation_learning"):
         QTimer.singleShot(1500, win, lambda: _admin_warning(win))
+
+
+def _upkeep_with(own) -> tuple[int, int]:
+    """Audio that waited on this PC goes to the server folder; DA1: recordings not used for training within 30
+    days are deleted. Each part on its own: one that fails (share out of reach) is done at the next sign-in."""
+    moved = gone = 0
+    try:
+        moved = L.flush_local(own)
+    except Exception as e:                               # noqa: BLE001 - the next sign-in tries again
+        _note(e, "učenje diktata – prenos snimaka")
+    try:
+        gone = L.expire_unused(own)
+    except Exception as e:                               # noqa: BLE001 - the next sign-in tries again
+        _note(e, "učenje diktata – brisanje starih snimaka")
+    return moved, gone
+
+
+def _note(e: BaseException, where: str) -> None:
+    from .. import errorhook
+    try:
+        errorhook.log_exception(e, where)
+    except Exception:                                    # noqa: BLE001 - only a log line
+        pass
+
+
+def upkeep(db) -> int | None:
+    """SL3 (slow network share): the copies of the waiting audio to the server folder and the 30-day deletions
+    used to run on the window's thread at every sign-in (each file a network copy). They run in the program's
+    background pool now, with a database connection of their own (a connection belongs to its thread). Returns
+    the job's token (tests: dbguard.wait()), or None when it ran here (a database without a file)."""
+    from types import SimpleNamespace
+    from .. import storage
+    path = getattr(db, "path", None)
+    if path is None:
+        _upkeep_with(db)
+        return None
+    key = getattr(db, "key", None)
+
+    def work():
+        conn = storage.connect(path, key)
+        try:
+            return _upkeep_with(SimpleNamespace(conn=conn, path=path, key=key))
+        finally:
+            conn.close()
+    return dbguard.run(work, lambda _r: None, where="učenje diktata – kopije snimaka")
 
 
 def _synced(win, result) -> None:

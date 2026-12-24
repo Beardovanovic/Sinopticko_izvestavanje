@@ -22,10 +22,10 @@ from PySide6.QtWidgets import (
 )
 
 from .. import dbmerge, serverdb, storage
-from . import theme
+from . import dbguard, theme
 
 ICON = {serverdb.OK: "✔", serverdb.WARN: "⚠", serverdb.TODO: "✖", serverdb.INFO: "•"}
-REFRESH_MS = 5000
+REFRESH_MS = 15_000     # SL3: the steps' state on a timer (was 5 s); every button refreshes at once
 
 
 # ================================================================ at the start of an Administrator's session
@@ -383,7 +383,8 @@ class ServerSetupDialog(QDialog):
                    "code": ("Odštampaj kod…", self._code), "backup": ("Rezervne kopije…", self._backups),
                    "task": ("Napravi zadatak…", self._task), "mirror": ("Rezervne kopije…", self._backups),
                    "check": ("Provera i dijagnostika…", self._check)}
-        for i, step in enumerate(self._steps()):
+        self._slow = self._read_slow()    # SL3: the Windows task query and this PC's check report
+        for i, step in enumerate(self._steps(**self._slow)):
             icon, title, text = QLabel(), QLabel(f"<b>{step.title}</b>"), QLabel()
             text.setWordWrap(True)
             self.grid.addWidget(icon, i, 0)
@@ -409,10 +410,23 @@ class ServerSetupDialog(QDialog):
         bb.rejected.connect(self.reject)
         row.addWidget(bb)
         lay.addLayout(row)
-        self.refresh()
+        self.refresh(**self._slow)
         self.timer = QTimer(self, interval=REFRESH_MS)
-        self.timer.timeout.connect(self.refresh)
+        self.timer.timeout.connect(dbguard.unless_away(self._tick))
         self.timer.start()
+
+    def _tick(self) -> None:
+        """SL3: the timer's refresh reuses the Windows task query (schtasks, up to 10 s) and this PC's check report
+        from the last full refresh – only this window's own buttons change them – and reads the rest; a database
+        that does not answer is told on its line, never in a box."""
+        try:
+            self.refresh(task=self._slow.get("task"), report=self._slow.get("report"))
+        except dbguard.errors() as e:
+            dbguard.note(e, "podešavanje servera")
+
+    def _read_slow(self) -> dict:
+        return {"task": serverdb.task_present() if getattr(self._cfg(), "server", False) else None,
+                "report": serverdb.last_check_report()}
 
     def _cfg(self):
         return getattr(self.win, "config", None) or storage.Config(self.db.path, encrypted=self.db.key is not None)
@@ -421,6 +435,9 @@ class ServerSetupDialog(QDialog):
         return serverdb.checklist(self.db, self._cfg(), getattr(self.win, "backups", None), **kw)
 
     def refresh(self, **kw) -> list:
+        if "task" not in kw and "report" not in kw:   # a full refresh: the slow parts are read now and kept
+            self._slow = self._read_slow()
+            kw = {**kw, **self._slow}
         steps = self._steps(**kw)
         for s in steps:
             icon, _title, text = self.rows[s.key]

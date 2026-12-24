@@ -157,6 +157,13 @@ def dept_words(conn) -> list[dict]:
     return [dict(r) for r in conn.execute("SELECT * FROM spell_words ORDER BY folded")]
 
 
+def state(conn) -> tuple[bool, tuple[int, int]]:
+    """SL3: the master switch and the department list's stamp in one read (the minute refresh of every PC)."""
+    r = conn.execute("SELECT (SELECT value FROM settings WHERE key=?), COALESCE(MAX(id), 0), COUNT(*)"
+                     " FROM spell_words", (ENABLED_KEY,)).fetchone()
+    return (r[0] is None or r[0] != "0"), (r[1], r[2])
+
+
 def dept_stamp(conn) -> tuple[int, int]:
     """Changes whenever a word is added or removed (COUNT with MAX: a removal changes the count)."""
     r = conn.execute("SELECT COALESCE(MAX(id), 0), COUNT(*) FROM spell_words").fetchone()
@@ -355,10 +362,10 @@ class Checker:
         """Ready and has at least one dictionary: without one every word would look wrong."""
         return self.ready and bool(self.dicts)
 
-    def refresh_department(self, conn) -> bool:
-        """Rereads the department's list when it changed. True when it did."""
+    def refresh_department(self, conn, stamp: tuple | None = None) -> bool:
+        """Rereads the department's list when it changed. True when it did. stamp: already read (state())."""
         try:
-            stamp = dept_stamp(conn)
+            stamp = dept_stamp(conn) if stamp is None else tuple(stamp)
             if stamp == self._dept_stamp:
                 return False
             folded = {r[0] for r in conn.execute("SELECT folded FROM spell_words")}

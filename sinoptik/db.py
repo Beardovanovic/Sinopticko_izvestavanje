@@ -21,6 +21,7 @@ SCHEMA_VERSION = 22           # 17: department dictation model (v0.59); 18: gros
                               # 21: „Hitno” on every table of orders (hitno.py);
                               # 22: lab_orders.num, the number of a range case an order is for (v0.83)
 LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is abandoned (crash, network loss)
+RELEASE_BUSY_MS = 3_000        # SL2: letting a case go waits at most this long; then lockretry tries again later
 
 
 class ConflictError(Exception):
@@ -376,29 +377,85 @@ class CaseDB:
             storage.sweep_leftovers(self.path.parent)   # C6: readable temporary copies a failed move left
         self.conn = SharedConnection(storage.connect(self.path, key))   # RCN1: every holder follows a reconnect
         self.conn.execute("PRAGMA foreign_keys = ON")
-        found = self.conn.execute("PRAGMA user_version").fetchone()[0]
-        if found > SCHEMA_VERSION:
+        self.protocols = protocols or {}
+        self.variables, self.mapping = V.build(self.protocols, V.load_overrides(data_dir)) if self.protocols \
+            else ({}, {})
+        state = self._start_state()
+        if state["version"] > SCHEMA_VERSION:
             self.conn.close()
-            raise NewerSchemaError(found, SCHEMA_VERSION)
-        lock = self._upgrade_lock() if found < SCHEMA_VERSION else None   # v0.54: one PC at a time
+            raise NewerSchemaError(state["version"], SCHEMA_VERSION)
+        self.started_quick = self._current(state)
+        if self.started_quick:          # SU2: this version already ran its scripts on this database
+            self._quick_start(state)
+            return
+        # v0.54: one PC at a time (SU2: also when only the program version is new); a PC waiting in the queue
+        # goes on as soon as the one before it has written the mark
+        lock = self._upgrade_lock(ready=lambda: self._current(self._start_state()))
+        if lock is None:
+            self.started_quick = True
+            self._quick_start(self._start_state())
+            return
         try:
+            state = self._start_state()
+            if self._current(state):    # the PC before this one in the queue has just done it
+                self.started_quick = True
+                self._quick_start(state)
+                return
             self.conn.executescript(SCHEMA)
             self._drop_patient_names()
-            self.protocols = protocols or {}
-            self.variables, self.mapping = V.build(self.protocols, V.load_overrides(data_dir)) if self.protocols \
-                else ({}, {})
             self.upgrade(backup_first=existed)
         finally:
-            if lock is not None:
-                lock.release()
+            lock.release()
 
-    def _upgrade_lock(self):
+    # ---------------------------------------------------------------- start-up (SU2, slow network share)
+    # The schema scripts and the "add if missing" steps of upgrade() cost 1-18 s on a slow share at every start
+    # (stress test of v0.157.0). They are needed once per program version per database: upgrade() ends by writing
+    # the mark below, and a start that finds it (and the schema version) does only one read. A new program
+    # version, a restored older copy or a database without the mark runs them again, one PC at a time.
+    START_MARK_PREFIX = "start_ok:"
+
+    @staticmethod
+    def start_mark() -> str:
+        """The settings key that says: the scripts of this program version have run on this database."""
+        from . import __version__
+        return f"{CaseDB.START_MARK_PREFIX}{SCHEMA_VERSION}:{__version__}"
+
+    def _start_state(self) -> dict:
+        """One read: the schema version, the mark of this program version, and what _sync_dictionary compares. A
+        database without a settings table (new, or very old) has no mark."""
+        try:
+            r = self.conn.execute(
+                "SELECT (SELECT user_version FROM pragma_user_version),"
+                " (SELECT value FROM settings WHERE key=?), (SELECT value FROM settings WHERE key='dictionary_sig'),"
+                " EXISTS (SELECT 1 FROM sqlite_master WHERE name='case_wide')", (self.start_mark(),)).fetchone()
+            return {"version": r[0], "mark": r[1], "sig": r[2], "wide": bool(r[3])}
+        except storage.OperationalErrors as e:
+            if "no such table" not in str(e).lower():
+                raise
+            return {"version": self.conn.execute("PRAGMA user_version").fetchone()[0], "mark": None, "sig": None,
+                    "wide": False}
+
+    @staticmethod
+    def _current(state: dict) -> bool:
+        return state["version"] == SCHEMA_VERSION and state["mark"] is not None
+
+    def _quick_start(self, state: dict) -> None:
+        """The stores the program uses, without their scripts (they ran when the mark was written)."""
+        from .auth import Users
+        from .lab import Lab
+        self.users = Users(self.conn, ensure=False)
+        self.lab = Lab(self.conn)
+        self._sync_dictionary(known=(state["sig"], state["wide"]))
+
+    def _upgrade_lock(self, ready=None):
         """Waits in the queue while another PC upgrades the database; then the schema is checked again (usually
-        already new, so nothing is done twice). Raises StorageError when the wait is given up."""
+        already new, so nothing is done twice). Raises StorageError when the wait is given up. ready (SU2): None
+        is returned without the lock as soon as ready() finds the work done by the PC before this one."""
         from . import dblock
         lock = dblock.UpgradeLock(self.path, self.host)
         try:
-            lock.acquire()
+            if lock.acquire(ready) is None:
+                return None
         except dblock.LockTimeout as e:
             self.conn.close()
             raise storage.StorageError(str(e)) from None
@@ -584,6 +641,7 @@ class CaseDB:
         self._sync_dictionary()
         if version < 2 or migrated.get("cases"):     # v0.57: the printed values of the search index in mm
             self.reindex_all()
+        self.set_setting(self.start_mark(), _now())  # SU2: LAST – every script above ran for this version
 
     def reconnect(self) -> None:
         """After a network interruption the old file handle can stay broken: open the database again.
@@ -631,16 +689,20 @@ class CaseDB:
         storage.copy_database(self.conn, target, self.key)
         return target
 
-    def _sync_dictionary(self) -> None:
+    def _sync_dictionary(self, known: tuple | None = None) -> None:
         """Writes the variable dictionary – only when it differs from what is stored, so that PCs starting
-        against a shared database do not all rewrite it."""
+        against a shared database do not all rewrite it. known: (stored signature, view exists), already read
+        by the start-up's one read (SU2)."""
         if not self.variables:
             return
         import hashlib
         sig = hashlib.sha256(json.dumps(
             [[v.name, v.label, v.vtype, v.unit, sorted(v.sources)] for v in self.variables.values()]
             + sorted([list(k) + [m] for k, m in self.mapping.items()]), ensure_ascii=False).encode()).hexdigest()
-        if self.setting("dictionary_sig") == sig and self.conn.execute(
+        if known is not None:
+            if known[0] == sig and known[1]:
+                return
+        elif self.setting("dictionary_sig") == sig and self.conn.execute(
                 "SELECT 1 FROM sqlite_master WHERE name='case_wide'").fetchone():
             return
         with self.conn:
@@ -1133,7 +1195,10 @@ class CaseDB:
         if force:                              # C24: taking over a colleague's case is the Administrator's
             from .auth import require
             require(user, "manage", what="preuzimanje uređivanja slučaja")
-        with self.conn:
+        from . import lockretry               # SL2: a release still waiting in the background is void from now
+        running = lockretry.cancel(self.path, case_id, uname, self.host)
+
+        def take():
             self.conn.execute(
                 "INSERT INTO case_locks (case_id, username, display, host, since, heartbeat) VALUES (?,?,?,?,?,?)"
                 " ON CONFLICT(case_id) DO UPDATE SET username=excluded.username, display=excluded.display,"
@@ -1143,9 +1208,15 @@ class CaseDB:
                 " case_locks.host=excluded.host) OR ?",
                 (case_id, uname, user.display if user else "", self.host, now, now, self._stale_before(),
                  1 if force else 0))
+        with self.conn:
+            take()
             if force:
                 self.conn.execute("INSERT INTO audit (case_id, at, action, user) VALUES (?,?,?,?)",
                                   (case_id, _now(), "lock-takeover", uname))
+        if running:                           # it may have deleted the lock just written: write it again after it
+            lockretry.settle(self.path, case_id, uname, self.host)
+            with self.conn:
+                take()
         r = self.conn.execute("SELECT * FROM case_locks WHERE case_id=?", (case_id,)).fetchone()
         if r and r["username"] == uname and r["host"] == self.host:
             return None
@@ -1158,12 +1229,29 @@ class CaseDB:
                                     (self._utc(), case_id, user.username if user else "", self.host))
         return cur.rowcount == 1
 
-    def release_lock(self, case_id: int | None, user) -> None:
+    def release_lock(self, case_id: int | None, user) -> bool:
+        """Lets the case go. SL2 (slow share): the release waits at most RELEASE_BUSY_MS; when it fails it is
+        tried again in the background (lockretry) instead of leaving the case locked for LOCK_STALE_SECONDS, and
+        the caller is not held up. True when the lock is gone now, False when the retry has it."""
         if case_id is None:
-            return
-        with self.conn:
-            self.conn.execute("DELETE FROM case_locks WHERE case_id=? AND username=? AND host=?",
-                              (case_id, user.username if user else "", self.host))
+            return True
+        uname = user.username if user else ""
+        try:
+            self.conn.execute(f"PRAGMA busy_timeout = {RELEASE_BUSY_MS}")
+            try:
+                with self.conn:
+                    self.conn.execute("DELETE FROM case_locks WHERE case_id=? AND username=? AND host=?",
+                                      (case_id, uname, self.host))
+            finally:
+                try:
+                    self.conn.execute(f"PRAGMA busy_timeout = {storage.BUSY_MS}")
+                except storage.Errors:
+                    pass
+        except storage.Errors:
+            from . import lockretry
+            lockretry.schedule(self.path, self.key, case_id, uname, self.host, self._utc())
+            return False
+        return True
 
     def lock_holder(self, case_id: int, user=None) -> dict | None:
         """Fresh lock held by another user or PC (not `user` on this PC), else None."""

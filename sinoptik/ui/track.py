@@ -74,8 +74,13 @@ def update_board(board, force: bool = False) -> None:
     a = getattr(board, "a_track", None)
     if a is None:
         return
-    on = _shown(board)
-    a.setVisible(on)
+    if not force and (dbguard.server_away() or dbguard.resting()):
+        return                                 # SL3: every caller, not only the timer, rests while away or resting
+    try:
+        on = _shown(board)
+        a.setVisible(on)
+    except RuntimeError:                       # the board or its action is already gone (the program closes)
+        return
     if not on:
         return
     conn = board.db.conn
@@ -87,7 +92,8 @@ def update_board(board, force: bool = False) -> None:
             cache = {"state": state, "n": T.unseen_count(conn, now), "due": T.next_due(conn, now),
                      "hours": T.unseen_hours(conn)}
             board.track_cache = cache
-    except storage.Errors:
+    except storage.Errors as e:                # SL3: logged (never swallowed without a trace), the counter kept
+        dbguard.note(e, "Praćenje uzoraka – brojač")
         return
     n = cache["n"]
     a.setText(f"Praćenje uzoraka ({n})…" if n else T.BUTTON)

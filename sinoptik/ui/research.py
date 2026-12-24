@@ -161,8 +161,10 @@ class ResearchDialog(QDialog):
         self.item.currentIndexChanged.connect(self._item_changed)
         for w in (self.marker, self.option):
             w.currentIndexChanged.connect(self.recount)
+        # SL3: a date is typed digit by digit, and every digit is a new date – count once, after the last key
+        self._dates_typed = dbguard.Debounce(self, self.recount)
         for d in (self.d_from, self.d_to):
-            d.dateChanged.connect(self.recount)
+            d.dateChanged.connect(self._dates_typed)
         self._what_changed()
 
     # ------------------------------------------------------------ filters
@@ -243,6 +245,8 @@ class ResearchDialog(QDialog):
         return f
 
     def recount(self) -> None:
+        if self._dates_typed.pending:              # this count covers the dates typed so far
+            self._dates_typed.timer.stop()
         f = self.filters()
         if f is None:
             self.count_label.setText("Nema potpisanih slučajeva.")
@@ -258,6 +262,7 @@ class ResearchDialog(QDialog):
 
     # ------------------------------------------------------------ export
     def export(self) -> None:
+        self._dates_typed.flush()                  # a date typed just now: its count first
         f = self.filters()
         if f is None:
             return

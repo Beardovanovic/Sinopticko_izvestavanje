@@ -531,8 +531,11 @@ def _now() -> datetime:
 
 # ---------------------------------------------------------------- user store
 class Users:
-    def __init__(self, conn: sqlite3.Connection):
+    def __init__(self, conn: sqlite3.Connection, ensure: bool = True):
+        """ensure=False (SU2): the database's start-up found the scripts of this version already run."""
         self.conn = conn
+        if not ensure:
+            return
         conn.executescript(USERS_SCHEMA)
         if "lab" not in {r[1] for r in conn.execute("PRAGMA table_info(users)")}:      # a database from before v0.34
             try:

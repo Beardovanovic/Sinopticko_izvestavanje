@@ -394,14 +394,19 @@ def _start_loading() -> None:
 
 
 def refresh(db=None) -> None:
-    """Every minute: the Administrator's master switch and the department's list (one small query each)."""
+    """Every minute: the Administrator's master switch and the department's list. SL3 (slow share): one small
+    read for both, the list itself only when its stamp changed while the switch is on, and nothing at all on a PC
+    whose own switch is off (the menu action is hidden there whatever the master switch says)."""
     db = db or _state["db"]
-    if db is None:
+    if db is None or not _state.get("pc", True):
         return
-    master = S.enabled(db.conn)
+    try:
+        master, stamp = S.state(db.conn)
+    except Exception:  # noqa: BLE001 - the share is away for a moment: the next minute reads again
+        return
     changed = master != _state["master"]
     _state["master"] = master
-    if S.checker().refresh_department(db.conn):
+    if master and S.checker().refresh_department(db.conn, stamp):
         changed = True
     if changed:
         rehighlight_all()
@@ -430,7 +435,8 @@ def install(win, user_menu=None) -> None:
                                                    a.blockSignals(False)))
         win.spell_action = a
     timer = QTimer(win, interval=REFRESH_MS)
-    timer.timeout.connect(lambda: refresh())
+    from . import dbguard                             # SL3: not while the server is away or the program rests
+    timer.timeout.connect(dbguard.unless_away(lambda: refresh()))
     timer.start()
     win._spell_timer = timer
 
