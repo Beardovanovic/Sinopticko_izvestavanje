@@ -1096,12 +1096,14 @@ class OradsWindow(QMainWindow):
         self.list.blockSignals(False)
 
     def _tick(self):
-        if QApplication.activeModalWidget() is not None:
-            return
+        if QApplication.activeModalWidget() is not None or dbguard.server_away() or dbguard.resting():
+            return                                      # H1S: no read while the server is away or the program rests
         self._check_account()
         try:
             stamp = self.store.stamp()
-        except storage.Errors:
+        except storage.Errors as e:                     # RCN1: told in the status line and logged, not swallowed
+            dbguard.note(e, f"{self.windowTitle()}: spisak", self.status_label.setText,
+                         "Baza trenutno nije dostupna – spisak pregleda se ne osvežava.")
             return
         if stamp != self._stamp:
             self.refresh_list()
@@ -1273,7 +1275,7 @@ class OradsWindow(QMainWindow):
     def _show_in_form(self, widget):
         def go():
             self.scroll.ensureWidgetVisible(widget, 0, 60)
-        QTimer.singleShot(0, go)
+        QTimer.singleShot(0, widget, go)
 
     def _missing_clicked(self, item):
         key = item.data(Qt.UserRole)
@@ -1475,14 +1477,10 @@ class OradsWindow(QMainWindow):
     def closeEvent(self, e):
         mode = lockguard.quiet_mode(self)
         if self.dirty and self.report.get("status") != "final":
-            if mode:
-                if not self._save_for_close():
-                    if mode == lockguard.QUIET_LOCK:      # nothing is thrown away: the window stays, locked
-                        e.ignore()
-                        return
-                    from . import update_ui          # U2: the forced update – kept on this PC, never dropped
-                    update_ui.rescue(self)
-                    self.dirty = False
+            if mode:                        # lock, close or forced update: saved, or kept on this PC (fix group 6)
+                if not lockguard.keep_or_refuse(self, mode, self._save_for_close):
+                    e.ignore()              # kept nowhere: nothing is thrown away, the window stays (locked)
+                    return
             elif not self._confirm_discard():
                 e.ignore()
                 return

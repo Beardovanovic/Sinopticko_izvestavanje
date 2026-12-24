@@ -227,7 +227,10 @@ def main():
     sr_buttons.install(app)
 
     from sinoptik import errorhook                   # C61/C8: logged always; a box only from the window's thread,
-    errorhook.install(app, log=_log)                 # one at a time and each kind of error once
+    errorhook.install(app, log=_log)                 # one at a time (EH1: once per kind for timers only)
+    from sinoptik.ui import collector                # GC1: Python collects only on the window's thread, and a crash
+    collector.crash_trace(storage.machine_dir())     # leaves its trace in pad.log beside sinoptik.log
+    collector.install(app)
 
     ddir = data_dir()
     from sinoptik.ui import update_ui                # v0.54: the starter – a newer published version first
@@ -252,7 +255,7 @@ def main():
     cyto.load_settings(db, protocols)              # cytology: ROM / MKB-10 shown only if the Administrator turned them on
     from PySide6.QtCore import QTimer
     from sinoptik import template_versions         # P14: new template versions into the registry, behind the sign-in
-    QTimer.singleShot(0, lambda: template_versions.register_quietly(db, protocols))
+    QTimer.singleShot(0, app, lambda: template_versions.register_quietly(db, protocols))
     from sinoptik import workplace
     from sinoptik.ui.auth_dialogs import sign_in
     workplace.load(db.conn)                          # v0.52: the workplace role of this PC (shared database)

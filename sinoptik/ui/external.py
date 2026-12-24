@@ -261,7 +261,8 @@ class ExternalWindow(QMainWindow):
     # ------------------------------------------------------------------ user and lock
     @property
     def can_act(self) -> bool:
-        return not self.locked
+        from . import lockguard                      # LK2: held in place while the board's owner is locked
+        return not self.locked and not lockguard.suspended(self)
 
     def _set_user(self, user: User | None):
         self.user = user

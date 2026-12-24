@@ -438,6 +438,9 @@ def parse_scan(text) -> Entry:
     t = (text or "").strip()
     if not t:
         raise ArchiveError("Skenirajte nalepnicu kasetice ili pločice.")
+    refused = scan_open.refusal(t)                    # RO5a: not „samo broj slučaja” – an order's code
+    if refused:
+        raise ArchiveError(refused)
     target = scan_open.parse(t)
     if target is None:
         raise ArchiveError(f"„{t}” nije nalepnica kasetice ili pločice BRPIS-a.")

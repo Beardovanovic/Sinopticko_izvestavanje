@@ -27,7 +27,7 @@ from collections import deque
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QObject, Qt, QTimer, Signal
+from PySide6.QtCore import QCoreApplication, QObject, Qt, QTimer, Signal, Slot
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QComboBox, QHBoxLayout, QLabel, QLineEdit,
                                QMessageBox, QPlainTextEdit, QPushButton, QTextEdit, QWidget)
@@ -274,7 +274,7 @@ class LiveRefresh(QObject):
         """Check soon, outside the rhythm: after this PC's own save, when the program comes to the front."""
         if not self._poke_pending:
             self._poke_pending = True
-            QTimer.singleShot(delay_ms, self._poked)
+            QTimer.singleShot(delay_ms, self, self._poked)
 
     def _poked(self) -> None:
         if self._poke_pending and not self.stopped:
@@ -330,6 +330,32 @@ class _Probe:
 
     def wait(self, seconds: float) -> bool:
         return self.done.wait(seconds)
+
+
+def reconnect(db) -> bool:
+    """The program's ONE way for a window to reconnect after a failed read or save (RCN1, code review of v0.157.0).
+
+    While the live refresh runs, it alone reconnects: its worker looks at the share and the window reconnects only
+    after the share answered (L1), so nothing here waits for the network; the refresh is only asked to check soon.
+    Without a live refresh (a tool, a test, a window opened before it) the connection is opened again here. Either
+    way the new connection is put inside the one db.SharedConnection that every store and dialog holds, so nobody
+    is left with a closed one. Returns True when this call reconnected."""
+    from . import lockguard
+    state = lockguard.program_state()
+    if state is not None and state != lockguard.QUIET_LOCK:
+        return False                           # the program is closing or restarting: it rests
+    r = _shared.get("refresh")
+    if r is not None and not r.stopped and getattr(r, "db", None) is db:
+        try:
+            r.poke()
+        except RuntimeError:                   # the refresh object is being destroyed (the program closes)
+            pass
+        return False
+    try:
+        db.reconnect()
+    except (storage.StorageError, *storage.Errors):
+        return False                           # still away: the next failed read or save tries again
+    return True
 
 
 def away() -> bool:
@@ -467,8 +493,24 @@ def attach(win) -> LiveRefresh:
     r.set_user(win.user)
     away_label(win)                            # L1: „Baza trenutno nije dostupna” while the share is away
     win.live_notice.load_btn.clicked.connect(lambda: reload_case(win))
-    r.changed.connect(lambda areas: on_changed(win, areas))
+    follower = getattr(win, "_live_follower", None)
+    if follower is None:                       # DW1: one listener per window, owned by it: Qt disconnects it when
+        follower = win._live_follower = _Follower(win)      # the window is destroyed (none is left behind)
+        r.changed.connect(follower.on_changed)
     return r
+
+
+class _Follower(QObject):
+    """DW1: the receiver of the live refresh's changes for one window, a child of that window."""
+
+    def __init__(self, win):
+        super().__init__(win)
+
+    @Slot(object)
+    def on_changed(self, areas) -> None:
+        win = self.parent()
+        if win is not None:
+            on_changed(win, areas)
 
 
 REPLAY_MS = 1000          # a change that waited for a dialog is looked at again this often

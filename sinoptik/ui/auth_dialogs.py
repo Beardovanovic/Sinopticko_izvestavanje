@@ -143,45 +143,48 @@ class ChangePasswordDialog(QDialog):
         self.accept()
 
 
-def confirm_password(parent, users: Users, user: User, purpose: str) -> bool:
-    """Signing: the Sinoptik password is always asked, also after Windows sign-in."""
+SIGN_TITLE = "Elektronski potpis"
+ADMIN_CONFIRM_TITLE = "Potvrda lozinke"
+
+
+def ask_password(parent, users: Users, user: User, purpose: str, title: str = ADMIN_CONFIRM_TITLE) -> bool:
+    """The one way BRPIS asks a signed-in user's password again (PW1, fix group 6): the purpose and the user are
+    shown, the password is checked, a wrong one is said and asked again, and once the account is locked the asking
+    stops (False). An empty password is not tried at all (it is never a failed attempt): the box only asks again."""
     while True:
-        pw, ok = QInputDialog.getText(parent, "Elektronski potpis",
+        pw, ok = QInputDialog.getText(parent, title,
                                       f"{purpose}\n\nKorisnik: {user.display}\nUnesite svoju BRPIS lozinku:",
                                       QLineEdit.Password)
         if not ok:
             return False
+        if not pw:
+            QMessageBox.information(parent, title, "Unesite lozinku.")
+            continue
         try:
             users.authenticate(user.username, pw)
             return True
         except AuthError as e:
-            QMessageBox.warning(parent, "Elektronski potpis", str(e))
+            QMessageBox.warning(parent, title, str(e))
+            if "zaključan" in str(e):
+                return False
 
 
-ADMIN_CONFIRM_TITLE = "Potvrda lozinke"
+def confirm_password(parent, users: Users, user: User, purpose: str) -> bool:
+    """Signing: the BRPIS password is always asked, also after Windows sign-in (the box is titled for a signature)."""
+    return ask_password(parent, users, user, purpose, SIGN_TITLE)
 
 
 def confirm_admin(parent, users: Users, user: User | None, purpose: str) -> bool:
     """A sensitive action of the Administrator asks the BRPIS password again (code review of v0.152.1, SD1, C23;
-    coordinator's design): restoring a backup, user management (a new user, a password reset, a change of level
-    or of the linked Windows account), publishing a program version to all PCs and connecting to another
-    database. Whoever sits at a PC signed in by Windows, or left open by the Administrator, cannot do these
-    without the password. user None (tests, single-user use without sign-in): allowed, as every other action."""
+    PW1 and SD2 of fix group 6): restoring a backup, importing a local database, user management (a new user, a
+    password reset, a change of level or of the linked Windows account), publishing a program version to all PCs,
+    connecting to another database, moving or encrypting the database, showing the key and printing its recovery
+    code. Whoever sits at a PC signed in by Windows, or left open by the Administrator, cannot do these without the
+    password. One title for all of them. user None (tests, single-user use without sign-in): allowed, as every
+    other action."""
     if user is None:
         return True
-    while True:
-        pw, ok = QInputDialog.getText(parent, ADMIN_CONFIRM_TITLE,
-                                      f"{purpose}\n\nKorisnik: {user.display}\nUnesite svoju BRPIS lozinku:",
-                                      QLineEdit.Password)
-        if not ok:
-            return False
-        try:
-            users.authenticate(user.username, pw)
-            return True
-        except AuthError as e:
-            QMessageBox.warning(parent, ADMIN_CONFIRM_TITLE, str(e))
-            if "zaključan" in str(e):
-                return False
+    return ask_password(parent, users, user, purpose, ADMIN_CONFIRM_TITLE)
 
 
 def sign_in(users: Users, db, parent=None, windows: bool = True) -> User | None:

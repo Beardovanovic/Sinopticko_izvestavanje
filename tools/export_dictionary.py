@@ -13,12 +13,16 @@ sys.path.insert(0, str(ROOT))
 from sinoptik import variables as V          # noqa: E402
 from sinoptik.db import CaseDB               # noqa: E402
 from sinoptik.engine import load_all         # noqa: E402
+from sinoptik import storage                 # noqa: E402
 
 if __name__ == "__main__":
     protocols = load_all(ROOT / "protocols")
     if len(sys.argv) > 2 and sys.argv[1] == "--reindex":
         db_path = Path(sys.argv[2])
-        db = CaseDB(db_path, protocols, db_path.parent)
+        try:                                     # C20S: a wrong path is an error, never a new empty database
+            db = CaseDB(db_path, protocols, db_path.parent, create=False)
+        except storage.MissingDatabase:
+            sys.exit(f"Baza nije pronađena: {db_path}")
         print(f"Reindexed {db.reindex_all()} cases")
     else:
         out = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "recnik_varijabli.csv"

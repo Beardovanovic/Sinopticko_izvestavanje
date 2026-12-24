@@ -840,12 +840,14 @@ class ImagingWindow(QMainWindow):
         self.list.blockSignals(False)
 
     def _tick(self):
-        if QApplication.activeModalWidget() is not None:
-            return
+        if QApplication.activeModalWidget() is not None or dbguard.server_away() or dbguard.resting():
+            return                                      # H1S: no read while the server is away or the program rests
         self._check_account()
         try:
             stamp = self.store.stamp()
-        except storage.Errors:
+        except storage.Errors as e:                     # RCN1: told in the status line and logged, not swallowed
+            dbguard.note(e, f"{self.windowTitle()}: spisak", self.status_label.setText,
+                         "Baza trenutno nije dostupna – spisak pregleda se ne osvežava.")
             return
         if stamp != self._stamp:
             self.refresh_list()
@@ -1448,14 +1450,10 @@ class ImagingWindow(QMainWindow):
             e.ignore()
             return
         if self.dirty and self.report.get("status") != "final":
-            if mode:                        # the forced update or the lock: no questions, the draft is saved
-                if not self._save_for_close():
-                    if mode == lockguard.QUIET_LOCK:      # nothing is thrown away: the window stays, locked
-                        e.ignore()
-                        return
-                    from . import update_ui          # U2: the forced update – kept on this PC, never dropped
-                    update_ui.rescue(self)
-                    self.dirty = False
+            if mode:                        # lock, close or forced update: no questions; saved, or kept on this PC
+                if not lockguard.keep_or_refuse(self, mode, self._save_for_close):
+                    e.ignore()              # kept nowhere: nothing is thrown away, the window stays (locked)
+                    return
             elif not self._confirm_discard():
                 e.ignore()
                 return

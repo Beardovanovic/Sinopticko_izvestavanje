@@ -304,7 +304,7 @@ def after_signed(win, was_frozen: bool) -> QMessageBox | None:
         win._comm_offer = None
         if button is write and win.case_id == box.case_id and record(win, C.ET_KIND):
             win.copy_report(silent=True)             # the copied report gets the line „Nalaz saopšten: …”
-    box.buttonClicked.connect(lambda b: QTimer.singleShot(0, lambda: clicked(b)))
+    box.buttonClicked.connect(lambda b: QTimer.singleShot(0, win, lambda: clicked(b)))
     box.write_button = write
     win._comm_offer = box
     box.show()

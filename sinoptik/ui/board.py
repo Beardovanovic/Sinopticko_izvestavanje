@@ -576,7 +576,7 @@ def install(win, db, user=None, box: bool = True) -> BoardButton | None:
         except storage.Errors:
             pass
     if box:
-        QTimer.singleShot(800, lambda: must_read_box(btn))
+        QTimer.singleShot(800, btn, lambda: must_read_box(btn))      # DW1: never after the button is gone
     return btn
 
 

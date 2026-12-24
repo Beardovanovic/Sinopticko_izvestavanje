@@ -536,7 +536,7 @@ class ListDialog(_Plain):
             w.dateChanged.connect(lambda _d: self.refresh())
         self._counter = None
         self._timer = QTimer(self, interval=LIVE_MS)     # a record of another PC appears without „Osveži”
-        self._timer.timeout.connect(self._live)
+        self._timer.timeout.connect(dbguard.unless_away(self._live))     # H1S: not while the server is away
         self._timer.start()
         self.resize(1100, 640)
         self.refresh()

@@ -219,7 +219,10 @@ def test_the_administrator_opens_it_from_the_reporting_window():
     src = (ROOT / "sinoptik" / "ui" / "main_window.py").read_text(encoding="utf-8")
     assert '"gynecology_admin": [self.a_gyn]' in src
     assert "GynWindow(self.db, self.user, standalone=False, parent=self)" in src
-    assert '("_imaging_win", "_gyn_win")' in src                              # unsaved report asks before closing
+    # unsaved report asks before closing: the window is registered with the reporting window and closes with it
+    # (fix group 6, lockguard.close_owned in MainWindow.closeEvent)
+    assert '("_imaging_win", "_gyn_win", "_nuclear_win"' in src
+    assert "lockguard.register(win, self)" in src
 
 
 def test_radiologists_keep_the_o_rads_window_with_its_own_diagram(db, qapp, quiet):

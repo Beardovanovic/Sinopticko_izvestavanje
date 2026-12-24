@@ -2131,11 +2131,7 @@ class LabWindow(QMainWindow):
             self._stamp = stamp
         except dbguard.errors() as e:                 # the share is away for a moment: try again at the next tick
             self.statusBar().showMessage(f"Baza trenutno nije dostupna: {e}", REFRESH_MS)
-            if live_ui._shared.get("refresh") is None:    # B1/L1: the live refresh reconnects off the window's thread
-                try:
-                    self.db.reconnect()
-                except dbguard.errors():
-                    pass
+            live_ui.reconnect(self.db)                    # RCN1: the program's one reconnect (B1/L1: off the thread)
             return
         except Exception as e:  # noqa: BLE001 - B1: a fault of the board's code, not the network
             errorhook.log_exception(e, "tabla laboratorije")
@@ -2194,11 +2190,7 @@ class LabWindow(QMainWindow):
     def _db_away(self):
         """Another computer is writing, or the share dropped for a moment: nothing was changed."""
         from . import live as live_ui
-        if live_ui._shared.get("refresh") is None:    # L1: otherwise the live refresh reconnects off this thread
-            try:
-                self.db.reconnect()
-            except Exception:  # noqa: BLE001 - still away; the next reload tries again
-                pass
+        live_ui.reconnect(self.db)                    # RCN1: the program's one reconnect (L1: off this thread)
         dbguard.tell(self, "Laboratorija", DB_AWAY)
 
     def _run(self, fn, *args, **kw):
@@ -2586,24 +2578,58 @@ class LabWindow(QMainWindow):
             win.setAttribute(Qt.WA_DeleteOnClose)
             win.destroyed.connect(lambda *_: setattr(self, "_external_win", None))
             self._external_win = win
+        lockguard.register(win, self)                # LK2: it locks and closes with the board (and its owner)
         win.show()
         win.raise_()
         win.activateWindow()
 
     def show_grossing(self):
-        """v0.43: the reporting window in the grossing mode – the technician writes the Makroskopski opis."""
+        """v0.43: the reporting window in the grossing mode – the technician writes the Makroskopski opis.
+
+        DW1 (code review of v0.157.0): ONE window, reused at every opening, instead of a new one each time (each
+        left a listener of the live refresh behind). Closing hides it (its own closing questions as before); while
+        it is hidden its timers rest (_GrossRest); opening it again starts a new, empty case – unless it was closed
+        quietly (a lock, a restart) with an unsaved entry, which is then offered back as it was. A new window is made
+        only for another user. It is registered with lockguard, so a lock or the closing of the program reaches it."""
         if not self.can_act or self.user is None or not self.user.can("gross"):
             return
         win = getattr(self, "_gross_win", None)
-        if win is None or not win.isVisible() or win.user is not self.user:
+        if win is not None and not lockguard._alive(win):
+            win = self._gross_win = None
+        if win is not None and win.user is not self.user:
+            if win.isVisible():                          # the other user's window is still open: it stays
+                win = None
+            else:
+                win.deleteLater()                        # the previous user's closed window
+                win = self._gross_win = None
+        reused = win is not None
+        if win is None:
             from ..backup import BackupManager
             from .main_window import MainWindow
             win = MainWindow(self.db.protocols, self.db, self.user,
                              BackupManager(self.db, active=False),      # the board makes the copies
                              config=getattr(self.db, "config", None))
-            win.setAttribute(Qt.WA_DeleteOnClose)
+            win._gross_rest = _GrossRest(win)
             win.destroyed.connect(lambda *_: setattr(self, "_gross_win", None))
             self._gross_win = win
+        lockguard.register(win, owner=self)              # the lock and close list of the program
+        if reused and not win.isVisible():
+            win.last_activity = datetime.now()           # the idle lock counts from this opening
+            win._locked = False                          # a quiet close marked it closed for the program
+            rest = getattr(win, "_gross_rest", None)
+            if rest is not None and rest.kept:           # closed quietly (a lock, a restart) with an unsaved entry:
+                rest.kept = False                        # it was saved as a draft (or kept on this PC) and is
+                if win.case_id is None and win.f_case.text().strip():   # offered back as it was, with its case
+                    win.dirty = True                     # lock again; never saved: still unsaved here
+                if win.case_id is not None:
+                    dbguard.quiet(win._take_lock, where="Makroskopija: zaključavanje slučaja")
+                    win._apply_status()
+                from . import live as live_ui
+                live_ui.replay(win)                      # the changes of other PCs meanwhile
+            else:                                        # the user closed it (and answered its question): a new,
+                win._live_pending = set()                # empty case; what changed meanwhile is read anew
+                win.new_case(ask=False)
+            dbguard.quiet(win.refresh_case_list, where="Makroskopija: spisak")
         win.show()
         win.raise_()
         win.activateWindow()
@@ -2651,10 +2677,20 @@ class LabWindow(QMainWindow):
             self.statusBar().showMessage("Lozinka je promenjena.", 4000)
 
     def closeEvent(self, e):
-        win = getattr(self, "_gross_win", None)
-        if win is not None and not win.close():      # unsaved Makroskopski opis: the technician decided to stay
+        # LK2 (fix group 6): „Makroskopija”, „Spoljašnji materijal” and whatever else the board opened close with it;
+        # quietly, drafts kept, when the board is locked or its owner (the reporting window) locks, closes or
+        # restarts; otherwise with their own questions, and a window that stays keeps the board open too
+        mode = lockguard.quiet_mode(self)
+        for name in ("_gross_win", "_external_win"):
+            w = getattr(self, name, None)
+            if w is not None and lockguard._alive(w):
+                lockguard.register(w, self)
+        if not lockguard.close_owned(self, mode):    # unsaved Makroskopski opis: the technician decided to stay
             e.ignore()
             return
+        win = getattr(self, "_gross_win", None)
+        if win is not None and lockguard._alive(win):
+            win.deleteLater()                        # DW1: the reused window (hidden, not deleted, at its close)
         if not self._photos_resolved("zatvorite tablu"):    # v0.63
             e.ignore()
             return
@@ -2668,3 +2704,42 @@ class LabWindow(QMainWindow):
             except Exception:  # noqa: BLE001 - the copy is retried at the next exit; closing must not fail
                 pass
         e.accept()
+
+
+class _GrossRest(QObject):
+    """DW1: the reused "Makroskopija" window of the board. While it is closed (hidden) its repeating timers rest –
+    the idle lock, the heartbeat, the index of new scans, the panels' refreshes – so a closed window neither reads
+    the database nor locks itself; they start again when it is opened."""
+
+    def __init__(self, win):
+        super().__init__(win)
+        self._paused: list = []
+        self.kept = False                                # hidden by a quiet close with an unsaved entry
+        self._was_dirty = False
+        win.installEventFilter(self)
+
+    def eventFilter(self, obj, ev):  # noqa: N802 - Qt's name
+        if obj is self.parent():
+            if ev.type() == QEvent.Close:                # before its closeEvent, which saves a quiet close's entry
+                self._was_dirty = bool(getattr(obj, "dirty", False))
+            elif ev.type() == QEvent.Hide and not obj.isMinimized():
+                self.kept = self._was_dirty and lockguard.quiet_mode(obj) is not None
+                self._pause(obj)
+            elif ev.type() == QEvent.Show:
+                self._was_dirty = False
+                self._resume()
+        return False
+
+    def _pause(self, win) -> None:
+        for t in win.findChildren(QTimer):
+            if t.isActive() and not t.isSingleShot() and t not in self._paused:
+                t.stop()
+                self._paused.append(t)
+
+    def _resume(self) -> None:
+        paused, self._paused = self._paused, []
+        for t in paused:
+            try:
+                t.start()
+            except RuntimeError:                         # a timer of a panel that is gone
+                pass

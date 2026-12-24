@@ -615,7 +615,7 @@ class ScanFilter(QObject):
             self.timer.stop()
             ask = casecode.decide(now, self.last_input) == "ask"
             win = app.activeWindow()
-            QTimer.singleShot(0, lambda: self._deliver(number, ask, win))
+            QTimer.singleShot(0, self, lambda: self._deliver(number, ask, win))
             return True
         if eat and self.det.held:
             self.timer.start()

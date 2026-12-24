@@ -176,7 +176,7 @@ def test_no_handler_outside_storage_names_sqlite3_errors():
 def test_skener_board_on_an_encrypted_database(tmp_path):
     key = storage.new_key()
     db = CaseDB(tmp_path / "s.db", key=key)
-    assert type(db.conn).__module__.startswith("sqlcipher3")
+    assert type(db.conn.raw).__module__.startswith("sqlcipher3")      # RCN1: behind the program's stand-in
     with db.conn:
         db.conn.execute("INSERT INTO scanner_orders (folder, created_at, reason, readings) VALUES (?,?,?,?)",
                         ("slide-1", "2026-12-22T10:00:00Z", SO.UNREADABLE, '{"a": "100/26"}'))

@@ -4,7 +4,9 @@ Printing: the code carries only the case number nnnnn/yy (the first number of a 
 without leading zeros. Reading: a USB barcode scanner in keyboard mode types the content very fast and ends with
 Enter. ScanDetector tells such a burst from normal typing by its timing alone, without any driver:
 
-- a burst starts with a digit; every next key must come within MAX_GAP seconds of the previous one;
+- a burst starts with a digit that follows a pause (no key within MAX_GAP before it); every next key must come
+  within MAX_GAP seconds of the previous one. RO5a (code review 2): an order code 'IMG-0042/26' is typed by the
+  scanner as fast letters and then digits; its digits are no burst of their own, so '0042/26' never opens PH 42/26;
 - it ends with Enter; digits, ONE separator of any kind (a Serbian keyboard layout turns the scanner's "/" into
   another character), two digits -> nnnnn/yy;
 - anything else (a pause, a second separator, a letter, too long) is not a scan, and the held-back keys are given
@@ -72,14 +74,17 @@ class ScanDetector:
     held: list[Key] = field(default_factory=list)
     scanned: str | None = None        # set by feed when Enter completed a scan; the caller reads and clears it
     released: list[Key] = field(default_factory=list)  # keys to give back now (before the current one)
+    last_key: float | None = None     # when the previous key of any kind came
 
     def feed(self, text: str, t: float, enter: bool = False, payload=None) -> bool:
         self.released = []
+        prev, self.last_key = self.last_key, t
         if self.held and t - self.held[-1].t > self.max_gap:    # the timer has not come yet: the burst ended
             self.released = self.held
             self.held = []
         if not self.held:
-            if not enter and len(text) == 1 and text.isdigit():
+            after_pause = prev is None or t - prev > self.max_gap  # RO5a: digits of a longer code ('IMG-0042/26')
+            if not enter and len(text) == 1 and text.isdigit() and after_pause:
                 self.held = [Key(text, t, payload)]
                 return True
             return False

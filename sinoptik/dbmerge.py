@@ -88,7 +88,8 @@ _LABELS = {      # the order tables of the centres are labelled in order_sources
     "track_stations": "praćenje uzoraka", "track_scans": "praćenje uzoraka", "track_log": "praćenje uzoraka",
     "track_latest": "praćenje uzoraka", "track_checked": "praćenje uzoraka",
     "lirads_reports": "nalazi LI-RADS", "lirads_log": "nalazi LI-RADS",
-    "label_reprints": "ponovna štampa nalepnica", "update_releases": "zapisi objavljenih verzija"}
+    "label_reprints": "ponovna štampa nalepnica", "update_releases": "zapisi objavljenih verzija",
+    "research_exports": "zapis izvoza za istraživanje"}      # DM1: not imported, named in the report
 
 
 

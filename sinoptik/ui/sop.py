@@ -801,7 +801,7 @@ def install(win, db, user=None, box: bool = True) -> SopButton | None:
         except storage.Errors:
             pass
     if box:
-        QTimer.singleShot(1200, lambda: outstanding_box(btn))
+        QTimer.singleShot(1200, btn, lambda: outstanding_box(btn))   # DW1: never after the button is gone
     return btn
 
 

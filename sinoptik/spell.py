@@ -248,6 +248,7 @@ def set_enabled(conn, on: bool) -> None:
 
 
 # ---------------------------------------------------------------- the checker
+STOP_SECONDS = 5.0           # GC1: how long the end of the program waits for the loading thread
 VENDOR_DIR = Path(__file__).resolve().parent / "vendor"     # spylls 0.1.7, unmodified (vendor/README.txt)
 
 
@@ -296,6 +297,7 @@ class Checker:
         self.error: str | None = None
         self.load_seconds: float | None = None
         self._dept_stamp = None
+        self._stop = threading.Event()            # GC1: the program is closing – the threads end
 
     # ------------------------------------------------------------ loading
     def start(self, protocols: dict | None = None) -> None:
@@ -311,6 +313,8 @@ class Checker:
         own = template_words(protocols or {}) | file_words(DATA_DIR / MEDICAL_FILE) | dictation_words()
         dicts = []
         for name in self._names:
+            if self._stop.is_set():               # GC1: the program closes while the dictionaries load
+                return
             try:
                 d = self._loader(name)
             except Exception as e:  # noqa: BLE001 - a broken dictionary leaves the others working
@@ -328,6 +332,19 @@ class Checker:
 
     def wait(self, timeout: float | None = None) -> bool:
         return self._ready.wait(timeout)
+
+    def stop(self, timeout: float = STOP_SECONDS) -> bool:
+        """GC1 (code review of v0.157.0): at the end of the program the loading and lookup threads stop – the
+        loading after the dictionary it reads now, the lookups at once – and the loading thread is waited for, at
+        most `timeout` seconds, so it does not build its word lists while Qt takes the windows down. True when no
+        thread of the checker is still running."""
+        self._stop.set()
+        self._wake.set()
+        self._pool.shutdown(wait=False, cancel_futures=True)
+        for t in (self._thread, self._worker):
+            if t is not None and t.is_alive():
+                t.join(timeout)
+        return not any(t is not None and t.is_alive() for t in (self._thread, self._worker))
 
     @property
     def ready(self) -> bool:
@@ -414,11 +431,13 @@ class Checker:
         return len(self._pending)
 
     def _work(self) -> None:
-        self._ready.wait()
-        while True:
+        while not self._ready.wait(0.2):
+            if self._stop.is_set():
+                return
+        while not self._stop.is_set():
             self._wake.wait()
             self._wake.clear()
-            while True:
+            while not self._stop.is_set():
                 with self._lock:
                     batch = list(self._pending)[:200]
                 if not batch:
@@ -537,6 +556,12 @@ def _like(word: str, cand: str) -> str:
 
 
 _CHECKER: Checker | None = None
+
+
+def shutdown() -> None:
+    """GC1: the end of the program (QApplication.aboutToQuit): the checker's threads stop."""
+    if _CHECKER is not None:
+        _CHECKER.stop()
 
 
 def checker() -> Checker:

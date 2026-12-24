@@ -692,7 +692,7 @@ def _antibody_area(grid: "AntibodyGrid") -> QScrollArea:
     area.viewport().setAutoFillBackground(False)     # the colour of the strip shows through
     grid.setAutoFillBackground(False)
     area.setFixedHeight(AntibodyGrid.ROWS * 30 + 18)
-    grid.added.connect(lambda w: QTimer.singleShot(0, lambda: area.ensureWidgetVisible(w, 12, 0)))
+    grid.added.connect(lambda w: QTimer.singleShot(0, w, lambda: area.ensureWidgetVisible(w, 12, 0)))
     return area
 
 
@@ -959,7 +959,7 @@ class LabOrderPanel(QFrame):
 
     # ------------------------------------------------------------------ the form
     def _show_new_menu(self, widget):
-        QTimer.singleShot(0, lambda: self.grid_area.ensureWidgetVisible(widget, 12, 0))
+        QTimer.singleShot(0, self, lambda: self.grid_area.ensureWidgetVisible(widget, 12, 0))
 
     def _show_body(self, on: bool):
         self.toggle.setArrowType(Qt.DownArrow if on else Qt.RightArrow)
@@ -1016,7 +1016,7 @@ class LabOrderPanel(QFrame):
         self.extra.append(section)
         self._place_blocks()
         section.block.setFocus()
-        QTimer.singleShot(0, lambda: self.blocks_area.ensureWidgetVisible(section, 0, 12))
+        QTimer.singleShot(0, section, lambda: self.blocks_area.ensureWidgetVisible(section, 0, 12))
         return section
 
     def remove_block(self, section) -> None:

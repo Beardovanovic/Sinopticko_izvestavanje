@@ -322,6 +322,8 @@ def show(win) -> None:
     if settings is not None:
         start = settings.value("export_dir") or None
     dlg = ResearchDialog(win.db, win.protocols, win.user, win, start_dir=start)
+    if not dbguard.opened(dlg):                      # OP1: the database was away (told); nothing to read from it
+        return
     dlg.exec()
     if settings is not None and dlg.last is not None:
         settings.setValue("export_dir", dlg.start_dir)

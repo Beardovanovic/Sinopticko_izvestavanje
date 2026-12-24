@@ -8,6 +8,59 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.158.0 — Ispravke iz drugog pregleda celog koda, grupa 6: kodovi uputnica, veza sa bazom, zaključavanje i zatvaranje svih prozora (2026-12-24)
+
+Šesta grupa ispravki, iz drugog pregleda celog koda verzije 0.157.0 (`pregled-koda/pregled-2.md`): RO5a, RC1, ENT1,
+BR2S, KZ1, NUM1; RCN1, H1S, GC1, DW1, OP1, EH1; LK1, LK2, UR1, UR1b, SG1, SD2, PW1, C42S, DA2S, C20S, DM1.
+Nema nove šeme baze.
+
+**Kod uputnice nikad kao broj slučaja, prijem bez lažnih pogrešnih lozinki (RO5a, RC1, ENT1, BR2S, KZ1, NUM1)**
+- Kod sa uputnice ili nalepnice posude (npr. IMG-0042/26) više se nigde ne čita kao broj slučaja: polje „Skeniraj ili
+  upiši broj”, praćenje uzoraka, tabla Skenera, arhiva, fotografije, preparati i polje „Broj slučaja” javljaju da je to
+  broj uputnice koji se prima u prozoru za prijem uputnica, i ne otvaraju tuđi slučaj sa istim brojem.
+- Prijem po uputnici: skeniranje sa Enter-om više se ne računa kao pogrešna lozinka i ne zaključava nalog; „Potvrdi
+  prijem” je podrazumevano dugme tek kada je lozinka upisana. Prazna lozinka se nigde u programu ne računa kao pokušaj.
+- Enter u pretrazi „Nastavne zbirke” više ne otkriva dijagnozu; „Pretraga” na Enter traži jednom, a ne dvaput.
+- Izvoz prijave greške uklanja i brojeve uputnica (IMG-, GIN-, NM-), oblik „PH-160/26” i foldere slučajeva u putanjama
+  sa kosom crtom.
+- Stari zaključak konzilijuma skraćen na 2.000 znakova ponovo može da se izmeni.
+- Polja za brojeve u imidžing obrascima primaju samo obične cifre.
+
+**Veza sa bazom ostaje ista posle kratkog prekida mreže (RCN1, H1S, OP1)**
+- Kada mreža ili server zastane, program ponovo otvara vezu sa bazom, a svi prozori (BI-RADS, O-RADS, LI-RADS,
+  štitasta žlezda, preparati, otvoreni dijalozi) nastavljaju da čuvaju bez ponovnog pokretanja programa. Izmena koja je
+  bila u toku u trenutku prekida nije upisana napola: javlja se „Baza trenutno nije dostupna” i može se sačuvati ponovo.
+- Dok server ne odgovara, ili dok se program zaključava, zatvara ili ažurira, spiskovi i table se ne osvežavaju i
+  prozor ne zastaje na svakom otkucaju; RADS prozori u statusnoj liniji pišu da se spisak ne osvežava.
+- „Pretraga” i prozori koji se nisu otvorili zbog prekida veze otvaraju se normalno kada se baza vrati.
+
+**Stabilnost: Makroskopija, pozadinski poslovi i poruke o greškama (GC1, DW1, EH1)**
+- Program sam čisti memoriju u trenucima kada se ne radi, uvek na glavnom prozoru, pa pozadinski poslovi (npr.
+  učitavanje pravopisa) više ne mogu da obore program. Ako se program ipak sruši, trag se upisuje u `pad.log` u
+  folderu dnevnika programa. Pravopis se zaustavlja pri izlasku iz programa.
+- Tehničarev prozor „Makroskopija” sa Table laboratorije je jedan prozor koji se ponovo koristi: zatvoren ne radi ništa
+  u pozadini, a ponovo otvoren počinje novi prazan unos. Ako je zatvoren zaključavanjem ili ažuriranjem dok je unos bio
+  nesačuvan, unos se čuva i ponovo nudi, nikad se ne gubi.
+- Neočekivana greška pri radu korisnika (klik, taster) prikazuje poruku svaki put; greška pozadinskog otkucaja
+  prikazuje se jednom, a posle toga u statusnoj liniji.
+
+**Zaključavanje, zatvaranje i ažuriranje obuhvataju sve prozore (LK1, LK2, UR1, UR1b, SG1, SD2, PW1, C42S, DA2S, C20S, DM1)**
+- Kada se program zaključa, svi prozori otvoreni iz prozora za izveštavanje (BI-RADS, Ginekologija, Nuklearna
+  medicina, Tabla laboratorije, Spoljašnji materijal, Makroskopija, Pretraga) ostaju zaključani i ne mogu se
+  koristiti ni zatvoriti; „Zatvori program” ih zatvara sve, bez pitanja, a nesačuvan rad se čuva i vraća pri
+  sledećoj prijavi (LK1, LK2).
+- Prinudno ažuriranje uvek zatvara stari program kada je novi pokrenut; nijedan prozor više ne zaustavlja
+  zatvaranje pitanjem, a svaki nacrt se čuva (UR1).
+- Administratoru se nacrt BI-RADS, O-RADS, LI-RADS, ginekološkog i nalaza štitaste žlezde sačuvan pri ažuriranju ili
+  zaključavanju vraća u odgovarajućem prozoru; nacrti više ne ističu posle 7 dana, stariji se nude uz napomenu o
+  starosti (UR1b).
+- HL7 izvoz potpisanog nalaza sadrži tekst kakav je potpisan (SG1).
+- „Uvezi lokalnu bazu…” traži lozinku Administratora (SD2); sve osetljive radnje Administratora traže lozinku u istom
+  prozoru „Potvrda lozinke”, prazna lozinka se ne računa kao pogrešan pokušaj (PW1).
+- Registar hemikalija i EQA više ne prepisuju tuđu izmenu sa drugog računara (C42S); greška u učenju formulacija ne
+  sprečava potpisivanje (DA2S); alat za rečnik varijabli ne pravi praznu bazu (C20S); izveštaj uvoza lokalne baze
+  navodi i zapis izvoza za istraživanje (DM1).
+
 ## v0.157.0 — Ispravke iz pregleda celog koda, grupa 5: broj uputnice u bar kodu, bez imena pacijenata i brojeva slučaja gde ne treba (2026-12-23)
 
 Peta grupa ispravki iz pregleda celog koda verzije 0.152.1 (`pregled-koda/pregled.md`): RO5, C49, C25, BR2, TE3.

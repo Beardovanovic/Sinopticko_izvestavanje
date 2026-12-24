@@ -24,10 +24,12 @@ A Source carries:
     hitno         True: its order table gets the „Hitno” column
     labels        {table: the words of the local-DB import report} (dbmerge.labels())
     cyto_rank     its place in the list of the cytology bench's reception (None = not a cytology source)
+    prefixes      the letters its order numbers start with ('IMG' of IMG-0042/26); casenum.order_number reads them so
+                  an order number is never taken for a PH case number (RO5a, code review 2)
 
 Stable API: get(key) / all_sources() / register(source) / unregister(key) / names() / what_allowed_texts() /
-order_tables() / table_labels() / cyto_sources(); the protocol sets and rules of the two first sources stay importable
-here and from order_links.
+order_tables() / table_labels() / cyto_sources() / order_prefixes(); the protocol sets and rules of the two first
+sources stay importable here and from order_links.
 """
 from __future__ import annotations
 
@@ -62,6 +64,7 @@ class Source:
     hitno: bool = True
     labels: dict = field(default_factory=dict)
     cyto_rank: int | None = None
+    prefixes: tuple[str, ...] = ()
 
 
 _REGISTRY: dict[str, Source] = {}
@@ -114,6 +117,17 @@ def table_labels() -> dict[str, str]:
     for s in _REGISTRY.values():
         out.update(s.labels)
     return out
+
+
+def order_prefixes() -> tuple[str, ...]:
+    """The letters of every source's order numbers ('IMG', 'NM', 'GIN'), each once, upper case."""
+    out: list[str] = []
+    for s in _REGISTRY.values():
+        for p in s.prefixes:
+            p = (p or "").strip().upper()
+            if p and p not in out:
+                out.append(p)
+    return tuple(out)
 
 
 def cyto_sources() -> dict[str, str]:
@@ -204,7 +218,7 @@ register(Source(
     tab="Radiologija", start=_img_start, exempt=img_fna_before_rule, fixation=_img_fixation,
     labels={"imaging_reports": "nalazi imidžinga", "imaging_orders": "uputi imidžinga",
             "imaging_log": "nalazi imidžinga", "imaging_order_log": "uputi imidžinga"},
-    cyto_rank=1))
+    cyto_rank=1, prefixes=("IMG",)))
 
 
 # ================================================================ 'nm': Nuklearna medicina
@@ -234,7 +248,7 @@ register(Source(
     tab="Nuklearna medicina", start=_nm_start,
     labels={"nm_reports": "nalazi nuklearne medicine", "nm_orders": "uputi nuklearne medicine",
             "nm_log": "nuklearna medicina", "nm_order_log": "nuklearna medicina"},
-    cyto_rank=0))
+    cyto_rank=0, prefixes=("NM",)))
 
 
 # ================================================================ 'orads': O-RADS (ginekologija i radiologija)
@@ -269,7 +283,7 @@ register(Source(
                   ORADS_FLUID: "citologija seroznih tečnosti ili citologija drugih tečnosti"},
     tab="Radiologija", start=_orads_start, fixation=_orads_fixation,
     labels={"orads_orders": "O-RADS uputi", "orads_order_log": "O-RADS uputi"},
-    cyto_rank=2))
+    cyto_rank=2, prefixes=("GIN", "IMG")))
 
 
 # ================================================================ 'lirads': LI-RADS (radiologija, biopsija jetre)
@@ -302,4 +316,4 @@ register(Source(
     what_allowed={LIRADS_BIOPSY: "šablon „Jetra – iglena biopsija”, CAP protokol hepatocelularnog karcinoma ili "
                                  "CAP protokol intrahepatičnih žučnih vodova"},
     tab="Radiologija", start=_lirads_start, fixation=_lirads_fixation,
-    labels={"lirads_orders": "LI-RADS uputi", "lirads_order_log": "LI-RADS uputi"}))
+    labels={"lirads_orders": "LI-RADS uputi", "lirads_order_log": "LI-RADS uputi"}, prefixes=("IMG",)))

@@ -54,11 +54,17 @@ def _valid_case(number: int | str, yy: str) -> str | None:
     return n.text() if n is not None else None
 
 
+def refusal(text: str | None) -> str:
+    """RO5a: the message for an order number scanned or typed where a case is opened ('' for anything else)."""
+    return casenum.order_refusal((text or "").strip())
+
+
 def parse(text: str | None) -> Target | None:
-    """What a scanner or a person typed -> Target; None when it names no valid case number."""
+    """What a scanner or a person typed -> Target; None when it names no valid case number (also for an order
+    number: refusal() says why)."""
     from . import casecode, labels
     t = (text or "").strip()
-    if not t:
+    if not t or casenum.order_number(t):              # RO5a: an order number ('IMG-0042/26') names no case
         return None
     m = _TYPED_RE.match(t)                            # typed '1234/26 E1' before labels' looser separators
     if m:

@@ -44,6 +44,108 @@ class InTransaction:
     def __exit__(self, *exc) -> bool:
         return False
 
+
+class SharedConnection:
+    """The one stand-in for the database connection that the whole program holds (RCN1, code review of v0.157.0).
+
+    CaseDB.conn is this object, and every store, window, dialog and slide index that is given `db.conn` keeps a
+    reference to it. A reconnect (CaseDB.reconnect, after the shared folder was away) swaps the real connection
+    INSIDE it, so nobody is left holding a closed connection and saving works again without a restart.
+
+    A transaction that was open on the old connection when it was swapped is lost (closing a connection rolls back
+    what it had not committed). Its remaining statements must not go on in a new transaction on the new connection
+    and commit a half: the first statement, commit or end of a `with` block after such a swap raises a database
+    error (storage.Errors), which the windows show as the usual "Baza trenutno nije dostupna"; after that the
+    connection is used as usual. Everything else (execute, row_factory, in_transaction, backup, …) goes to the
+    current real connection."""
+
+    _OWN = ("_raw", "_lost", "_settings", "swaps")
+    _KEPT = ("row_factory", "text_factory", "isolation_level")      # set again on a new real connection
+
+    def __init__(self, raw):
+        object.__setattr__(self, "_raw", raw)
+        object.__setattr__(self, "_lost", False)
+        object.__setattr__(self, "_settings", {})
+        object.__setattr__(self, "swaps", 0)
+
+    @property
+    def raw(self):
+        """The real connection now (for the few calls that need the driver's own object, e.g. as a backup target)."""
+        return self._raw
+
+    def swap(self, new) -> None:
+        """Puts a new real connection in place of the old one, which is closed. Holders follow by themselves."""
+        old = self._raw
+        try:
+            was_open = bool(old.in_transaction)
+        except storage.Errors:
+            was_open = False
+        try:
+            old.close()
+        except storage.Errors:
+            pass
+        for name, value in self._settings.items():
+            setattr(new, name, value)
+        object.__setattr__(self, "_raw", new)
+        object.__setattr__(self, "_lost", was_open)
+        object.__setattr__(self, "swaps", self.swaps + 1)
+
+    def _check(self) -> None:
+        if self._lost:
+            object.__setattr__(self, "_lost", False)
+            raise storage.OperationalErrors[0]("veza sa bazom je ponovo otvorena usred izmene; izmena nije upisana")
+
+    # the calls that write or end a transaction
+    def execute(self, *a, **k):
+        self._check()
+        return self._raw.execute(*a, **k)
+
+    def executemany(self, *a, **k):
+        self._check()
+        return self._raw.executemany(*a, **k)
+
+    def executescript(self, *a, **k):
+        self._check()
+        return self._raw.executescript(*a, **k)
+
+    def commit(self):
+        self._check()
+        return self._raw.commit()
+
+    def rollback(self):
+        object.__setattr__(self, "_lost", False)
+        return self._raw.rollback()
+
+    def close(self):
+        return self._raw.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, etype, value, tb):
+        if etype is None and self._lost:       # the block's transaction went with the old connection
+            object.__setattr__(self, "_lost", False)
+            self._raw.rollback()
+            raise storage.OperationalErrors[0]("veza sa bazom je ponovo otvorena usred izmene; izmena nije upisana")
+        if etype is not None:
+            object.__setattr__(self, "_lost", False)
+        return self._raw.__exit__(etype, value, tb)
+
+    def __getattr__(self, name):
+        return getattr(self._raw, name)
+
+    def __setattr__(self, name, value):
+        if name in self._OWN:
+            object.__setattr__(self, name, value)
+            return
+        if name in self._KEPT:
+            self._settings[name] = value
+        setattr(self._raw, name, value)
+
+    def __repr__(self) -> str:
+        return f"<SharedConnection {self._raw!r} swaps={self.swaps}>"
+
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS cases (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -221,6 +323,36 @@ class NewerSchemaError(storage.StorageError):
                          " Instalirajte najnoviji BRPIS na ovom računaru.")
 
 
+
+def _learn_wording(conn, protocols, case_id: int) -> bool:
+    """v0.50 learning of wording from a signed text, inside the sign-out transaction (DA2S, fix group 6): in a
+    savepoint of its own, so an error in it is rolled back alone and never stops a signature (the suggestions then
+    simply do not learn from this case). True when it ran."""
+    try:
+        conn.execute("SAVEPOINT wording_learn")
+    except Exception:  # noqa: BLE001 - never block signing
+        return False
+    try:
+        from . import wording
+        wording.learn_case(conn, protocols, case_id)
+        conn.execute("RELEASE SAVEPOINT wording_learn")
+        return True
+    except Exception as e:  # noqa: BLE001 - never block signing
+        try:
+            conn.execute("ROLLBACK TO SAVEPOINT wording_learn")
+            conn.execute("RELEASE SAVEPOINT wording_learn")
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            p = storage.machine_dir() / "sinoptik.log"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            with open(p, "a", encoding="utf-8") as fh:
+                fh.write(f"{datetime.now():%Y-%m-%d %H:%M:%S}  Učenje formulacija preskočeno za slučaj {case_id}: "
+                         f"{type(e).__name__}\n")
+        except Exception:  # noqa: BLE001 - only a log line
+            pass
+        return False
+
 class CaseDB:
     def __init__(self, path: str | Path, protocols: dict | None = None, data_dir: str | Path | None = None,
                  key: bytes | None = None, create: bool = True):
@@ -236,7 +368,7 @@ class CaseDB:
         existed = self.path.exists() and self.path.stat().st_size > 0
         if existed:
             storage.sweep_leftovers(self.path.parent)   # C6: readable temporary copies a failed move left
-        self.conn = storage.connect(self.path, key)
+        self.conn = SharedConnection(storage.connect(self.path, key))   # RCN1: every holder follows a reconnect
         self.conn.execute("PRAGMA foreign_keys = ON")
         found = self.conn.execute("PRAGMA user_version").fetchone()[0]
         if found > SCHEMA_VERSION:
@@ -447,13 +579,27 @@ class CaseDB:
             self.reindex_all()
 
     def reconnect(self) -> None:
-        """After a network interruption the old file handle can stay broken: open the database again."""
+        """After a network interruption the old file handle can stay broken: open the database again.
+
+        RCN1 (code review of v0.157.0): the new connection is put INSIDE the one SharedConnection that every
+        store, window, dialog and slide index holds, so all of them use it from now on; nobody keeps the closed
+        one. The new connection is opened first: when the database is still away nothing changes and the error
+        goes to the caller. In the windows the only caller is ui.live.reconnect (the program's one way to
+        reconnect; while the live refresh runs, its own probe does it off the window's thread)."""
+        new = storage.connect(self.path, self.key)
         try:
-            self.conn.close()
+            new.execute("PRAGMA foreign_keys = ON")
         except storage.Errors:
-            pass
-        self.conn = storage.connect(self.path, self.key)
-        self.conn.execute("PRAGMA foreign_keys = ON")
+            new.close()
+            raise
+        if isinstance(self.conn, SharedConnection):
+            self.conn.swap(new)
+        else:                                  # a test put a bare connection in: it becomes the stand-in now
+            try:
+                self.conn.close()
+            except storage.Errors:
+                pass
+            self.conn = SharedConnection(new)
         self.users.conn = self.conn
         self.lab.conn = self.conn
 
@@ -631,8 +777,7 @@ class CaseDB:
             order_links.resolve(self.conn, case_id, data["case_number"])     # links waiting for this PH number
             self._share_gross(case_id, protocol, answers, uname, now)     # v0.48: ex tempore + regular case
             if status == "final":                  # v0.50: what the signed text teaches the suggestions
-                from . import wording
-                wording.learn_case(self.conn, self.protocols, case_id)
+                _learn_wording(self.conn, self.protocols, case_id)
                 from . import dictation_learn       # v0.51: the signed text labels the case's dictations
                 dictation_learn.on_signed(self.conn, case_id, answers)
                 tx = InTransaction(self.conn)

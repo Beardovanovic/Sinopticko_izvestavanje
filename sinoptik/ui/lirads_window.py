@@ -1101,7 +1101,7 @@ class LiradsWindow(QMainWindow):
             c.picked = c is card
             c.retitle()
         if card is not None:
-            QTimer.singleShot(0, lambda: self.scroll.ensureWidgetVisible(card, 0, 40))
+            QTimer.singleShot(0, card, lambda: self.scroll.ensureWidgetVisible(card, 0, 40))
         if show_map:
             self.tabs.setCurrentWidget(self.map_panel)
         self._refresh()
@@ -1380,11 +1380,13 @@ class LiradsWindow(QMainWindow):
         self.list.blockSignals(False)
 
     def _tick(self):
-        if QApplication.activeModalWidget() is not None:
-            return
+        if QApplication.activeModalWidget() is not None or dbguard.server_away() or dbguard.resting():
+            return                                      # H1S: no read while the server is away or the program rests
         try:
             stamp = self.store.stamp()
-        except storage.Errors:
+        except storage.Errors as e:                     # RCN1: told in the status line and logged, not swallowed
+            dbguard.note(e, f"{self.windowTitle()}: spisak", self.status_label.setText,
+                         "Baza trenutno nije dostupna – spisak pregleda se ne osvežava.")
             return
         if stamp != self._stamp:
             self.refresh_list()
@@ -1539,7 +1541,7 @@ class LiradsWindow(QMainWindow):
         if self.report.get("status") == "final":
             return
         card = self.form.add_obs()
-        QTimer.singleShot(0, lambda: self.scroll.ensureWidgetVisible(card, 0, 40))
+        QTimer.singleShot(0, card, lambda: self.scroll.ensureWidgetVisible(card, 0, 40))
 
     def _missing_clicked(self, item):
         key = item.data(Qt.UserRole) or ""
@@ -1724,14 +1726,10 @@ class LiradsWindow(QMainWindow):
         from . import lockguard
         mode = lockguard.quiet_mode(self)          # its imaging window locks or restarts: no questions (LOCK1)
         if self.dirty and self.report.get("status") != "final":
-            if mode:
-                if not self.save(quiet=True):
-                    if mode == lockguard.QUIET_LOCK:   # the draft could not be saved: it stays, so does the lock
-                        e.ignore()
-                        return
-                    from . import update_ui        # U2: the forced update – kept on this PC, never dropped
-                    update_ui.rescue(self)
-                    self.dirty = False
+            if mode:                        # lock, close or forced update: saved, or kept on this PC (fix group 6)
+                if not lockguard.keep_or_refuse(self, mode, lambda: self.save(quiet=True)):
+                    e.ignore()              # kept nowhere: nothing is thrown away, the window stays (locked)
+                    return
             elif not self._confirm_discard():
                 e.ignore()
                 return

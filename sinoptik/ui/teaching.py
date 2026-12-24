@@ -31,6 +31,7 @@ from .. import storage
 from .. import teaching as T
 from . import theme
 from . import dbguard
+from .lab_window import PlainDialog              # ENT1: Enter in the search never presses „Prikaži dijagnozu”
 
 DB_AWAY = "Baza podataka trenutno nije dostupna. Pokušajte ponovo za trenutak."
 ANY_ORGAN = "Svi organski sistemi"
@@ -455,7 +456,7 @@ class PictureDialog(QDialog):
 
 
 # ---------------------------------------------------------------- the collection window
-class CollectionWindow(QDialog):
+class CollectionWindow(PlainDialog):
     """„Nastavna zbirka”: search, list, and the open entry read only."""
 
     COLS = ("Naslov", "Dijagnoza", "Organski sistem", "Oznake", "Slike")

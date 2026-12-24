@@ -370,6 +370,9 @@ def parse(text) -> Item:
     t = (text or "").strip()
     if not t:
         raise TrackError("Skenirajte nalepnicu.")
+    refused = scan_open.refusal(t)                    # RO5a: an order's code is never a tracking scan
+    if refused:
+        raise TrackError(refused + " Ništa nije zapisano.")
     target = scan_open.parse(t)
     if target is None:
         raise TrackError(f"Nalepnica „{t}” nije pročitana: ništa nije zapisano.")

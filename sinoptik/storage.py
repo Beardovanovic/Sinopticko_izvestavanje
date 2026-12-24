@@ -390,12 +390,19 @@ class _StartedOver(Exception):
     pass
 
 
+def raw(conn):
+    """The driver's own connection behind the program's stand-in (db.SharedConnection, RCN1): SQLite's backup API
+    and type checks need it. A bare connection is returned as it is."""
+    return getattr(conn, "raw", conn)
+
+
 def backup_into(src_conn, out, pages: int | None = None, restarts: int = STEP_RESTARTS, sleep: float = STEP_SLEEP) -> int:
     """SQLite's online backup of src_conn into out. With `pages` (PR B, the backup in a worker thread) it copies that
     many pages per step and lets other computers write between the steps, instead of holding the read lock for the
     whole copy. SQLite starts a stepped copy over whenever another connection writes; after `restarts` of those it
     finishes in one step, as before PR B. Either way the result is a complete, consistent copy. Returns how many
     times the stepped copy started over."""
+    src_conn, out = raw(src_conn), raw(out)
     if not pages:
         src_conn.backup(out)
         return 0
@@ -432,6 +439,7 @@ def copy_database(src_conn, dst: Path, key: bytes | None = None, pages: int | No
 
 
 def _copy_database(src_conn, dst: Path, key: bytes | None, pages: int | None) -> None:
+    src_conn = raw(src_conn)                           # RCN1: the real connection behind the stand-in
     plain_src = isinstance(src_conn, sqlite3.Connection)
     if (key is None) == plain_src:                     # same format: online backup API
         out = connect(dst, key)

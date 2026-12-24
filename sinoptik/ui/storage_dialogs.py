@@ -227,8 +227,8 @@ class DatabaseDialog(QDialog):
 
     # ---------------------------------------------------------------- helpers
     def _password(self, why: str) -> bool:
-        from .auth_dialogs import confirm_password
-        return confirm_password(self, self.db.users, self.user, why)
+        from .auth_dialogs import confirm_admin       # PW1: one helper, one title for the Administrator's actions
+        return confirm_admin(self, self.db.users, self.user, why)
 
     def _new_key(self) -> bytes | None:
         key = storage.new_key()

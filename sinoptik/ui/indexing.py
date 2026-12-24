@@ -857,7 +857,7 @@ class IndexSharing(QObject):
         self.timer.timeout.connect(self.tick)
         if start:
             self.timer.start()
-            QTimer.singleShot(1500, self.tick)
+            QTimer.singleShot(1500, self, self.tick)
 
     @staticmethod
     def _live(db):
