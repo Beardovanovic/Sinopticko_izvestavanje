@@ -430,7 +430,7 @@ class BackupManager:
             again = f" (počinje iznova: {restarts}× – drugi računari čuvaju promene)" if restarts else ""
             self._progress(f"Kopiranje baze…{again}", done, total)
         closing = kind == "auto" and self._deadline_of is None    # "auto" outside the worker: the program closes
-        give_up = min(self.give_up_s, CLOSE_GIVE_UP_S) if closing else self.give_up_s   # noqa: E501
+        give_up = min(self.give_up_s, CLOSE_GIVE_UP_S) if closing else self.give_up_s
         storage.copy_database(self.db.conn, raw, self.db.key, pages=self.pages or STEP_PAGES, give_up_s=give_up,
                               progress=progress, deadline=self._deadline_now)
 
