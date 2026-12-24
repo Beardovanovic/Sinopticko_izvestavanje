@@ -19,7 +19,7 @@ Nema nove šeme baze.
   „Broj slučaja”, u polju „Skeniraj ili upiši broj”, u praćenju uzoraka, arhivi, tabli Skener, nalepnicama,
   dodeli fotografija i preparata, spoljašnjem materijalu i papirnoj uputnici; takav broj nikada ne otvara slučaj.
 - Slučaj sačuvan ranije sa drugim slovima i dalje se otvara iz liste i pretrage, prikazuje fotografije i
-  preparate po svom broju i čuva se pod svojim brojem.
+  preparate po svom broju (i uz povezani redovni slučaj, ako je ex tempore) i čuva se pod svojim brojem.
 - Dozvoljena slova su na jednom mestu u programu, pa se lako menjaju.
 
 **Diktiranje: oslobađanje memorije na niti prozora**
