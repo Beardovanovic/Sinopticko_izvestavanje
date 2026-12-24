@@ -503,14 +503,23 @@ class LabelDialog(QDialog):
             if labels and not self._check_case(labels[0].case_number):
                 return
             out = self.current_output()
+        except (ValueError, L.PrintError, OSError) as e:
+            self.status.setText(str(e))
+            QMessageBox.warning(self, "Štampa nalepnica", str(e))
+            return
+        reserved = self._reserve(labels)             # F6: slide numbers given under the write lock, then printed
+        if reserved is None:
+            return
+        labels, rows, note = reserved
+        try:
             msg = L.send(labels, out)
         except (ValueError, L.PrintError, OSError) as e:
+            self._release(rows)
             self.status.setText(str(e))
             QMessageBox.warning(self, "Štampa nalepnica", str(e))
             return
         L.save_output(self.settings, self.kind(), out)
         _book_supplies(self, labels)                 # L7: stock of linked consumables (Admin switch, off by default)
-        note = self._record(labels)
         self._next_cache = None
         self.refresh()                               # LB1: the next print goes on from these numbers
         self.status.setText(msg + note)
@@ -558,17 +567,38 @@ class LabelDialog(QDialog):
         self.status.setText(f"{msg} (ponovna štampa){note}")
         return True
 
-    def _record(self, labels) -> str:
-        """RFZO 4b: the printed labels are the count of blocks and slides (a reprint counts once)."""
+    def _reserve(self, labels) -> tuple[list, list[int], str] | None:
+        """F6 (fix group 7) and RFZO 4b: before printing, the slide numbers are given under the database's write lock
+        and every label is written to label_prints (the count of blocks and slides; a cassette printed again counts
+        once). (labels to print, rows written, note for the status line); None when the database is away – then
+        nothing is printed, because a slide number that is not reserved could be printed twice."""
         db = self.db()
         if db is None:
-            return ""
+            return labels, [], ""
         from .. import rfzo, storage
         try:
-            rfzo.record_labels(db.conn, self.user, labels)
-        except storage.Errors:
-            return " Baza nije bila dostupna: ove nalepnice nisu upisane u RFZO usluge."
-        return ""
+            done, rows = rfzo.reserve_labels(db.conn, self.user, labels)
+        except (storage.StorageError, *storage.Errors) as e:
+            msg = f"Baza nije dostupna, brojevi pločica nisu mogli da se dodele – ništa nije odštampano: {e}"
+            self.status.setText(msg)
+            QMessageBox.warning(self, "Štampa nalepnica", msg)
+            return None
+        moved = [f"{L.describe(a.code)} pl. {a.slide}→{b.slide}" for a, b in zip(labels, done)
+                 if a.kind == L.SLIDE and a.slide != b.slide]
+        note = (" Drugi računar je upravo štampao pločice istog kalupa, pa su brojevi nastavljeni: "
+                + ", ".join(moved[:6]) + (" …" if len(moved) > 6 else "") + ".") if moved else ""
+        return done, rows, note
+
+    def _release(self, rows: list[int]) -> None:
+        """The print failed: the reserved rows go away (nothing printed, nothing counted)."""
+        db = self.db()
+        if db is None or not rows:
+            return
+        from .. import rfzo, storage
+        try:
+            rfzo.release_labels(db.conn, rows)
+        except storage.Errors:                       # the numbers stay taken (a gap, never a double)
+            pass
 
 
 class ReprintDialog(QDialog):

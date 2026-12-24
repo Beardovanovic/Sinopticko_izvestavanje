@@ -124,6 +124,33 @@ za taj korak.
   oporavak, izabrati gde je baza. Na računaru sa bazom: Rezervne kopije → „Vrati iz datoteke…”. Postojeća baza se
   uvek prvo sačuva kao kopija.
 - **BitLocker** na disku servera i diska sa kopijama (IT) štiti i snimke, modele i kopije, ne samo bazu.
+- **Šta NIJE u rezervnoj kopiji (od v0.159.0 to piše i u prozoru Rezervne kopije):** u kopiji je cela baza – svi
+  slučajevi i potpisani izveštaji. Snimci diktata (`diktati\`, šifrovani), modeli diktata (`diktat_modeli\`) i
+  model provere organa (`modeli\organi\`) – folderi **pored baze** na serveru (ako je u programu podešen drugi folder
+  za snimke ili modele, onda tamo) – **nisu** u kopiji, zbog veličine. Posle gubitka diska servera baza ih i dalje
+  navodi, ali ih nema. **Ručno:** jednom mesečno kopirati ta tri foldera (Windows Explorer, ceo folder) na disk za
+  kopije, npr. `E:\SinoptikKopije\diktat_i_modeli\<datum>\`; vraćanje = kopirati ih nazad pored baze dok BRPIS
+  nije pokrenut. Fotografije i skenirani preparati se čuvaju posebno (IT), vidi 6b.
+- **Mesto za kopije:** šifrovana baza se ne sažima, pa je .zip približno veličine baze; čuva se ~35 kopija (14 dnevnih,
+  8 nedeljnih, 12 mesečnih i godišnje), dakle disk za kopije treba oko 35 × veličina baze (isto i drugi folder).
+- **Kopije tokom rada (od v0.159.0):** kopija u 02:00 je glavna kopija i pravi se odjednom (tada niko ne radi). Svaka
+  kopija tokom dana (pri prvom pokretanju na serveru ako noćna nije uspela, pri zatvaranju, „Napravi kopiju sada”,
+  pre vraćanja ili uvoza) kopira bazu u malim koracima sa kratkim pauzama, tako da ničije čuvanje ne čeka na nju.
+  Ako kolege sve vreme čuvaju promene, kopija posle 10 minuta odustaje (pri zatvaranju posle 2) – to **nije greška**:
+  statusna linija piše „Dnevna kopija nije napravljena … jer se radilo u bazi” i datum poslednje uspešne. Automatska
+  dnevna kopija pokušava se još jednom posle 60 minuta, najviše dva puta dnevno. Crveno i upozorenje administratoru
+  stižu tek kada poslednja uspešna kopija ima više od 24 sata, ili kada je uzrok pravi kvar (folder nedostupan,
+  nedostaje ključ, oštećena kopija). Kopija se proverava sama za sebe (integritet, provera svake šifrovane stranice,
+  broj slučajeva u kopiji), pa je ispravna i kada kolega sačuva slučaj dok se kopira.
+- **Noćna kopija koja ne može ni da otvori bazu** (npr. na serveru nedostaje `kljuc.bin` posle reinstalacije
+  Windows-a): od v0.159.0 to se ne vidi samo u logu – noćni zadatak upisuje kratko stanje pored baze
+  (`sinoptik_nocna_kopija.json`, bez podataka o pacijentima), statusna linija na svakom računaru postaje crvena, a
+  administrator dobija upozorenje pri sledećem pokretanju. Rešenje: pokrenuti BRPIS na serveru i upisati kod za
+  oporavak ključa.
+- **Oštećena kopija pri vraćanju:** BRPIS razlikuje pogrešan kod od oštećene datoteke (proverava svaku šifrovanu
+  stranicu). Za oštećenu kopiju kaže „Kopija je oštećena … kod za oporavak nije problem” i ne traži kod ponovo –
+  izaberite drugu kopiju. Posle vraćanja na novom računaru (server) BRPIS pita da li folderi za kopije iz vraćene baze
+  važe i na ovom računaru, umesto da ih tiho zadrži.
 - **Uvoz stare lokalne baze** (dugme „Uvezi lokalnu bazu…”, administrator): kada su računari pre zajedničke baze radili
   svaki na svojoj, slučajevi se prenose u bazu odeljenja jedan po jedan računar. Izabere se stara `sinoptik.db` (ako je
   šifrovana: ključ te baze ili njen kod za oporavak). Prvo se uvek prikaže **provera**: koliko je slučajeva novih, koliko
@@ -434,8 +461,11 @@ koju je laboratorija vratila („Vrati u naručene”) ili zatvorila kao „Nije
 - SQLite u deljenom folderu je predviđen za malo odeljenje (do ~10 istovremenih korisnika). Za više korisnika
   ili više odeljenja potreban je pravi server baze (kasnija faza).
 - Bazu ne otvarati drugim programima dok BRPIS radi.
-- Nedeljni izvoz čitljivih izveštaja (`izvestaji\` u folderu kopija) **nije šifrovan** – namerno, da bi
-  izveštaji bili čitljivi i bez programa. Zato folder kopija mora imati stroge dozvole (tačka 2.5).
+- Nedeljni izvoz čitljivih izveštaja: kod **šifrovane** baze (preporučeno) ide **šifrovan**, u rezervnu kopiju
+  (`izvestaji.sifrovano` u .zip-u, vidi gore); nešifrovan je samo ručni izvoz administratora („Izvezi čitljive
+  izveštaje…”). Samo kod **nešifrovane** baze nedeljni izvoz (`izvestaji\` u folderu kopija) **nije šifrovan** –
+  namerno, da bi izveštaji bili čitljivi i bez programa. Zato folder kopija u svakom slučaju mora imati stroge dozvole
+  (tačka 2.5).
 - Nalozi, uloge i revizioni trag u BRPIS-u štite **samo rad kroz BRPIS** (tačka 7a).
 
 ## 7a. Šta štite nalozi u BRPIS-u, a šta ne (pročitati pre pilota)

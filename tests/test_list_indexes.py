@@ -83,6 +83,7 @@ def test_list_index_is_made_at_every_start_without_a_schema_bump(env, protocols,
     db, _ = env
     db.conn.execute("DROP INDEX idx_cases_list")
     db.conn.execute("DROP INDEX idx_lab_orders_closed")
+    db.conn.execute("DELETE FROM settings WHERE key LIKE 'start_ok:%'")   # SU2: an older program left no mark
     db.conn.commit()
     path = db.path
     db.conn.close()

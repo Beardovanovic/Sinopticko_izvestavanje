@@ -55,6 +55,7 @@ def test_upgrade_of_an_older_database_adds_the_tables_and_the_counter(env, proto
     db, _ = env
     db.conn.executescript("DROP TABLE bug_report_shots; DROP TABLE bug_reports;")
     db.conn.execute("DELETE FROM changes WHERE area='bugs'")
+    db.conn.execute("DELETE FROM settings WHERE key LIKE 'start_ok:%'")   # SU2: an older program left no mark
     db.conn.commit()
     db.conn.close()
     db2 = CaseDB(tmp_path / "c.db", protocols)

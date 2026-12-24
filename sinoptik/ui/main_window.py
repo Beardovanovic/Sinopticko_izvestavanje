@@ -20,7 +20,7 @@ from ..auth import (AUTO_LOCK_MINUTES, ui_visible, REOPEN_DAYS, UNASSIGNED, UNAS
                     opens_case, prepared_line, reopen_deadline, sees_case,
                     signature_line)
 from ..backup import BackupError, BackupManager
-from ..db import CaseDB, ConflictError, compose_report, organ_name
+from ..db import CaseDB, ConflictError, NumberTaken, compose_report, organ_name
 from ..calculators import EXT_KEY
 from ..engine import CATEGORY_ORDER, EXCLUDED_KEY, Protocol
 from .form import ProtocolForm
@@ -1555,6 +1555,7 @@ class MainWindow(QMainWindow):
                       "Otvorite postojeći slučaj (upišite njegov broj) ili ispravite broj.")
             self.f_case.setFocus()
             return False
+        same_ok = [r["id"] for r in matches if r["exact"]] if self.case_id is None else []   # F5: asked below
         handed_over = status != "final" and not self._keeps_case(meta.get("assigned_to"))
         if quiet and (handed_over or (self.case_id is None and any(r["exact"] for r in matches))):
             return False                    # these ask a question: the draft stays on the screen, unsaved
@@ -1603,7 +1604,19 @@ class MainWindow(QMainWindow):
             self.status = self.case_row.get("status", "draft")
             return False
         try:
-            self.case_id = self._db_save(meta, text, status, signing)
+            self.case_id = self._db_save(meta, text, status, signing, same_ok)
+        except NumberTaken as e:           # F5: another PC saved an overlapping number a moment ago
+            self.status = self.case_row.get("status", "draft")
+            self.case_row.pop("signature", None)
+            if not getattr(self, "_number_again", False):
+                self._number_again = True  # the checks above once more: the usual question / message, nothing lost
+                try:
+                    return self._save(status, quiet, signing)
+                finally:
+                    self._number_again = False
+            self._say(quiet, "warning", "Broj slučaja", str(e))
+            self.f_case.setFocus()
+            return False
         except ConflictError as e:
             self.status = "draft"
             self.case_row.pop("signature", None)
@@ -1698,7 +1711,7 @@ class MainWindow(QMainWindow):
                                      8000)
         return True
 
-    def _db_save(self, meta: dict, text: str, status: str, signing) -> int:
+    def _db_save(self, meta: dict, text: str, status: str, signing, same_ok=()) -> int:
         """CaseDB.save of the open case. L4 (coordinator's decision 8): when a draft save is refused only because
         the Makroskopski opis shared with the linked ex tempore case changed meanwhile (or someone changed only that
         section) and the user did not touch their own copy of it, the new text is taken over and the draft is saved
@@ -1707,8 +1720,12 @@ class MainWindow(QMainWindow):
         kw = {"user": self.user, "expected_rev": self.case_row.get("rev")}
         if signing:
             kw["signing"] = signing
+        if same_ok:                        # F5: the cases with this exact number the user agreed to save beside
+            kw["same_number_ok"] = same_ok
         try:
             return self.db.save(self.case_id, meta, self.protocol, self.answers, text, status, **kw)
+        except NumberTaken:
+            raise
         except ConflictError:
             if status == "final" or (rev := self._take_shared_gross()) is None:
                 raise

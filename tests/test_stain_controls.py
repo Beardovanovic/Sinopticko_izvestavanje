@@ -183,6 +183,7 @@ def test_he_tick_per_stainer_per_day(lab, tmp_path):
 def test_older_database_gets_the_he_table(tmp_path, protocols, base):
     db, _u = S.fresh(base, tmp_path, protocols)
     db.conn.execute("DROP TABLE lab_he_controls")
+    db.conn.execute("DELETE FROM settings WHERE key LIKE 'start_ok:%'")   # SU2: an older program left no mark
     db.conn.commit()
     path = db.path
     db.conn.close()

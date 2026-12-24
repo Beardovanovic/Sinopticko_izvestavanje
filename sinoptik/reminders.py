@@ -27,7 +27,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from . import audit_store, storage
+from . import audit_store, numbering, storage
 
 DATA_FILE = Path(__file__).with_name("data") / "podsetnici.json"
 OFF_KEY = "podsetnici_iskljuceni"        # settings: ids of the rules the Administrator switched off, comma separated
@@ -210,7 +210,7 @@ def save_panel(conn, name: str, antibodies, old_name: str | None = None) -> None
         raise ValueError("Upišite ime panela.")
     if not names:
         raise ValueError("Panel treba da ima bar jedno antitelo.")
-    with conn:
+    with numbering.write_lock(conn):           # fix group 7: name check and place in the list under the lock
         if old_name and old_name.lower() != name.lower():
             if conn.execute("SELECT 1 FROM ab_panels WHERE name=?", (name,)).fetchone():
                 raise ValueError(f"Panel „{name}” već postoji.")

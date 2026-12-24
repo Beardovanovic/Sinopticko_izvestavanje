@@ -29,7 +29,7 @@ import re
 import sqlite3
 from datetime import date, datetime, timedelta
 
-from . import storage
+from . import numbering, storage
 from . import hitno as H
 from . import imaging as I
 from . import orads as O
@@ -536,7 +536,7 @@ class OradsOrderStore:
             year = date.today().year
             for _try in range(5):                       # two PCs at the same moment: the unique number decides
                 try:
-                    with self.conn:
+                    with numbering.write_lock(self.conn):     # fix group 7: number read under the lock
                         seq = self._next_seq(series, year)
                         cur = self.conn.execute(
                             "INSERT INTO orads_orders (series, year, seq, kind, patient_id, report_id, lesion_n, "

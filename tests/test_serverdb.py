@@ -434,10 +434,17 @@ def test_restore_on_fresh_pc_flow(qapp, tmp_path, protocols, monkeypatch):
     db, u, _ = _local_db(tmp_path / "x", protocols, with_clip=False)
     serverdb.relocate(db, db.path, key)
     enc = CaseDB(db.path, protocols, key=key)
+    enc.set_setting("backup_dir", str(tmp_path / "stari_server" / "kopije"))     # R5: the old server's folders
+    enc.set_setting("backup_mirror_dir", str(tmp_path / "bak"))
     rec = BackupManager(enc, tmp_path / "bak").run("manual")
     monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *a, **k: (rec["file"], ""))
     monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.Yes)
     monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: QMessageBox.Ok)
+    warned = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: warned.append(a[2]) or QMessageBox.Ok)
+    chosen = tmp_path / "nove_kopije"
+    chosen.mkdir()
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *a, **k: str(chosen))
 
     class Entry:
         def __init__(self, *a, **k):
@@ -451,7 +458,13 @@ def test_restore_on_fresh_pc_flow(qapp, tmp_path, protocols, monkeypatch):
     monkeypatch.setattr(storage, "write_key", lambda path, k: saved.append(k))
     cfg, got = server_setup.restore_on_fresh_pc(None, tmp_path / "data")
     assert got == key and cfg.encrypted and cfg.server and cfg.db_path == tmp_path / "data" / "sinoptik.db"
-    assert key in saved and CaseDB(cfg.db_path, protocols, key=key).count() == 1
+    restored = CaseDB(cfg.db_path, protocols, key=key)
+    assert key in saved and restored.count() == 1
+    # R5: the old server's folder was confirmed but is not reachable here → said, and the folder chosen instead;
+    # the reachable second folder stays. R7: the restored database carries no backup lock.
+    assert any("nisu dostupni" in w and "stari_server" in w for w in warned)
+    assert restored.setting("backup_dir") == str(chosen) and restored.setting("backup_mirror_dir") == str(tmp_path / "bak")
+    assert restored.setting("backup_lock") is None
 
 
 def test_main_window_has_the_server_setup_entry():

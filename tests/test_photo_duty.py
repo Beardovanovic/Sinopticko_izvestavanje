@@ -200,7 +200,8 @@ def windows(qapp, protocols, tmp_path):
 
 def _two_cases(db, protocols):
     return [db.save(None, {"case_number": n, "patient_id": "HID-1", "assigned_to": "pat"}, protocols["stomach"],
-                    {}, "tekst", "draft") for n in ("100/26", "101/26")]
+                    {}, "tekst", "draft", same_number_ok=[r["id"] for r in db.numbered_cases(n)])   # F5: beside the
+            for n in ("100/26", "101/26")]                                                          # fixture's rows
 
 
 @pytest.fixture

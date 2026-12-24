@@ -330,6 +330,11 @@ def cleanup_moved(db, user=None, today: datetime | None = None, log=None) -> lis
 
 
 # ================================================================ G6: restore a backup with the recovery code
+DAMAGED = ("Kopija je oštećena (datoteka nije cela ili je promenjena) – kod za oporavak nije problem. Izaberite "
+           "drugu kopiju: od prethodnog dana ili iz drugog foldera za kopije.")
+FOLDER_KEYS = ("backup_dir", "backup_mirror_dir")
+
+
 @dataclass
 class BackupInfo:
     zip_path: Path
@@ -359,8 +364,12 @@ def open_backup(zip_path: Path, key: bytes | None) -> tuple[BackupInfo, Path, te
         ok, msg, n = verify_file(raw, None, key if enc else None)
         if not ok:
             if enc and "ne može da se otvori" in msg:
-                raise storage.StorageError("Kod za oporavak ne odgovara ovoj kopiji (pogrešan ključ).")
-            raise BackupError(f"Kopija nije ispravna: {msg}")
+                # R2: SQLCipher's page check tells a wrong code (no page passes) from a damaged file (most pass);
+                # a damaged copy is never "a wrong code": the code is not asked again
+                if storage.cipher_diagnosis(raw, key) != "damaged":
+                    raise storage.StorageError("Kod za oporavak ne odgovara ovoj kopiji (pogrešan ključ).")
+                raise BackupError(DAMAGED)
+            raise BackupError(f"{DAMAGED} ({msg})")
         info.cases = n
         m = re.search(r"(\d{4}-\d{2}-\d{2})_(\d{4})", zip_path.name)
         info.at = f"{m[1]} {m[2][:2]}:{m[2][2:]}" if m else ""
@@ -370,9 +379,13 @@ def open_backup(zip_path: Path, key: bytes | None) -> tuple[BackupInfo, Path, te
         raise
 
 
-def restore_fresh(zip_path: Path, key: bytes | None, target: Path) -> tuple[int, Path | None]:
+def restore_fresh(zip_path: Path, key: bytes | None, target: Path,
+                  folders: dict | None = None) -> tuple[int, Path | None]:
     """A backup becomes the database ``target`` (a PC without its database: a new or replaced computer). An
-    existing file at ``target`` is first renamed to ``<stem>_pre-restore_<time>.db``. Returns (cases, that copy)."""
+    existing file at ``target`` is first renamed to ``<stem>_pre-restore_<time>.db``. Returns (cases, that copy).
+    Group 7: the restored database keeps no backup folders of the computer the copy came from (R5) and no backup
+    lock (R7); `folders`, when given, gets the copy's {backup_dir, backup_mirror_dir} so the window can ask whether
+    they are still right here (set_backup_folders)."""
     info, raw, tmp = open_backup(zip_path, key)
     try:
         target = Path(target)
@@ -386,7 +399,10 @@ def restore_fresh(zip_path: Path, key: bytes | None, target: Path) -> tuple[int,
             shutil.copyfile(raw, part)
             if _sha(part) != _sha(raw):
                 raise ServerError("Kopiranje vraćene baze nije uspelo.")
+            old = _reset_restored(part, key)
             os.replace(part, target)
+            if folders is not None:
+                folders.update(old)
         except BaseException:
             if part.exists():
                 part.unlink()
@@ -396,6 +412,29 @@ def restore_fresh(zip_path: Path, key: bytes | None, target: Path) -> tuple[int,
         return info.cases or 0, kept
     finally:
         tmp.cleanup()
+
+
+def _reset_restored(target: Path, key: bytes | None) -> dict:
+    """R5/R7: takes the backup folders, the second folder's last error and the backup lock out of a restored file;
+    returns the folders it had."""
+    c = storage.connect(target, key)
+    try:
+        old = {k: _setting(c, k) for k in FOLDER_KEYS}
+        for k in (*FOLDER_KEYS, "backup_mirror_error", "backup_lock"):
+            _set(c, k, None)
+        return old
+    finally:
+        c.close()
+
+
+def set_backup_folders(target: Path, key: bytes | None, backup_dir: str | None, mirror: str | None = None) -> None:
+    """R5: the backup folders the Administrator confirmed or chose after a restore, written into the database."""
+    c = storage.connect(target, key)
+    try:
+        _set(c, "backup_dir", backup_dir or None)
+        _set(c, "backup_mirror_dir", mirror or None)
+    finally:
+        c.close()
 
 
 # ================================================================ G8: checklist of the server setup

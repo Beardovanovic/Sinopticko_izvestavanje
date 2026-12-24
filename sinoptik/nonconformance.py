@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from . import casenum, storage
+from . import casenum, numbering, storage
 from .lab import LABS, user_labs
 from . import xlsx_out
 
@@ -173,7 +173,7 @@ def _unique(conn, name: str, but: int | None = None) -> None:
 def add_kind(conn, name: str, reason_required: bool = False, user=None) -> int:
     _need_admin(user, "Vrste neusaglašenosti uređuje administrator.")
     name = _kind_name(name)
-    with conn:
+    with numbering.write_lock(conn):           # fix group 7: name check and position under the write lock
         _unique(conn, name)
         pos = conn.execute("SELECT COALESCE(MAX(position), -1) + 1 FROM nc_kinds").fetchone()[0]
         cur = conn.execute("INSERT INTO nc_kinds (name, reason_required, position) VALUES (?,?,?)",

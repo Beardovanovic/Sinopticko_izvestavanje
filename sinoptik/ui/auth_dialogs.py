@@ -4,7 +4,7 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
                                QFormLayout, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLineEdit, QMessageBox,
-                               QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
+                               QProgressBar, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
 
 from ..auth import LAB_ROLE, MIN_PASSWORD, ROLES, USER_LABS, AuthError, User, Users, windows_account
 from . import theme
@@ -409,24 +409,43 @@ class BackupDialog(QDialog):
             row.addWidget(b)
         lay.addLayout(row)
         self.state = QLabel()
+        self.state.setWordWrap(True)
         lay.addWidget(self.state)
+        from ..backup import not_in_backup
+        self.not_in = QLabel(not_in_backup(manager.db))              # group 7, R4: said plainly, with the folders
+        self.not_in.setWordWrap(True)
+        self.not_in.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        lay.addWidget(self.not_in)
         self.table = QTableWidget(0, 3)
         self.table.setHorizontalHeaderLabels(["Datum i vreme", "Broj slučajeva", "Veličina"])
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         lay.addWidget(self.table, 1)
+        prog = QHBoxLayout()                             # group 7: "Napravi kopiju sada" in the background
+        self.progress_text = QLabel()
+        self.progress_text.setWordWrap(True)
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 100)
+        prog.addWidget(self.progress_text, 1)
+        prog.addWidget(self.progress)
+        self.progress_text.hide()
+        self.progress.hide()
+        lay.addLayout(prog)
         row = QHBoxLayout()
-        now = QPushButton("Napravi kopiju sada")
+        self.now = now = QPushButton("Napravi kopiju sada")
         now.clicked.connect(self.backup_now)
         row.addWidget(now)
+        self._busy_buttons = [now]
         if user.can("manage"):
             r = QPushButton("Vrati izabranu kopiju…")
             r.clicked.connect(self.restore)
             row.addWidget(r)
+            self._busy_buttons.append(r)
             r = QPushButton("Vrati iz datoteke…")                  # server step G6: any zip, recovery code
             r.clicked.connect(self.restore_file)
             row.addWidget(r)
+            self._busy_buttons.append(r)
             r = QPushButton("Izvezi čitljive izveštaje…")           # G2: plain text only as the Admin's own act
             r.clicked.connect(self.export_plain)
             row.addWidget(r)
@@ -506,13 +525,61 @@ class BackupDialog(QDialog):
         QMessageBox.information(self, "Čitljivi izveštaji", f"Izveštaji su upisani u {out}.")
 
     def backup_now(self):
-        from ..backup import BackupError
-        try:
-            rec = self.bm.run("manual")
-            QMessageBox.information(self, "Rezervne kopije", f"Kopija je napravljena i proverena ({rec['cases']} slučajeva).")
-        except BackupError as e:
-            QMessageBox.warning(self, "Rezervne kopije", str(e))
+        """Group 7 (F2): the stepped copy in the worker thread with a progress display – never a one-step copy that
+        holds the database while colleagues work. If it gives up (colleagues kept saving) it says so plainly."""
+        from .backup_worker import run_manual
+        if not run_manual(self, BackupDialog._manual_done, BackupDialog._manual_step):
+            QMessageBox.information(self, "Rezervne kopije", "Kopija se već pravi u pozadini – sačekajte da se završi.")
+            return
+        self._set_busy(True)
+        self._manual_step("Kopiranje baze…", 0, 0)
+
+    def _set_busy(self, busy: bool) -> None:
+        for b in self._busy_buttons:
+            b.setEnabled(not busy)
+        self.progress.setVisible(busy)
+        self.progress_text.setVisible(busy)
+
+    def _manual_step(self, text: str, done: int, total: int) -> None:
+        self.progress_text.setText(text)
+        if total > 0:
+            self.progress.setRange(0, 100)
+            self.progress.setValue(int(100 * done / total))
+        else:
+            self.progress.setRange(0, 0)                 # checking, packing: no measure, a moving bar
+
+    def _manual_done(self, result) -> None:
+        from ..backup import BackupBusy
+        self._set_busy(False)
         self.refresh()
+        win = self.parent()
+        if win is not None and hasattr(win, "_update_backup_label"):
+            win._update_backup_label()
+        if isinstance(result, BackupBusy):
+            QMessageBox.information(
+                self, "Rezervne kopije",
+                "Kopija sada nije napravljena: drugi računari su stalno čuvali promene, pa kopiranje nije moglo da se "
+                "završi bez ometanja njihovog rada.\n\nPonovite „Napravi kopiju sada” kada manje ljudi radi (npr. "
+                "posle radnog vremena). Noćna kopija u 02:00 se pravi kao i obično.")
+        elif isinstance(result, Exception):
+            QMessageBox.warning(self, "Rezervne kopije", str(result))
+        else:
+            QMessageBox.information(self, "Rezervne kopije",
+                                    f"Kopija je napravljena i proverena ({result['cases']} slučajeva).")
+
+    def reject(self):                                   # Esc / the window's X: the copy goes on in the background
+        self._leave()
+        super().reject()
+
+    def accept(self):
+        self._leave()
+        super().accept()
+
+    def _leave(self) -> None:
+        if self.bm.busy and self.progress.isVisible():
+            win = self.parent()
+            if win is not None and hasattr(win, "statusBar"):
+                win.statusBar().showMessage("Rezervna kopija se i dalje pravi u pozadini…", 8000)
 
     def restore(self):
         from ..backup import BackupError

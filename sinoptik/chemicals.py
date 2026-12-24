@@ -38,7 +38,7 @@ import socket
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from . import documents as doc_kinds
-from . import xlsx_out
+from . import numbering, xlsx_out
 
 ONE = "Hemikalije – registar opasnih hemikalija"
 BUTTON = "Hemikalije…"
@@ -483,9 +483,9 @@ def save_item(conn, user, item_id: int | None = None, active: bool | None = None
     if old is not None and _changed_since(old, opened):
         raise _conflict(old)
     v = _item_values(fields, old)
-    _unique(conn, v["name"], but=item_id)
     username, _ = _uname(user)
-    with conn:
+    with numbering.write_lock(conn):           # fix group 7: name check and place in the list under the lock
+        _unique(conn, v["name"], but=item_id)
         if old is None:
             sort = conn.execute("SELECT COALESCE(MAX(sort), 0) + 1 FROM chem_items").fetchone()[0]
             act = 1 if active is None else int(bool(active))

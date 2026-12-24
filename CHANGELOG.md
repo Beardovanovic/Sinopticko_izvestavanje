@@ -8,6 +8,61 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.159.0 — Pred pilot, grupa 7: rezervna kopija tokom rada, isti broj sa dva računara, brzina na sporoj mreži (2026-12-24)
+
+Sedma grupa ispravki, iz dve probe pred pilot verzije 0.157.0: proba vraćanja rezervne kopije
+(`pred-pilot/restore-proba/izvestaj.md`, R1–R9) i proba deset računara na jednoj bazi
+(`pred-pilot/stres-test/izvestaj.md`, F1–F6 i manja zapažanja). Nema nove šeme baze.
+
+**Rezervna kopija tokom rada ne smeta kolegama i ne odbacuje se (R1–R9, F1–F3)**
+- Kopija u 02:00 je glavna kopija i pravi se kao i do sada, odjednom (tada niko ne radi). Svaka kopija tokom dana
+  (prvo pokretanje na serveru kada noćna nije uspela, zatvaranje programa, „Napravi kopiju sada”, pre vraćanja i
+  pre uvoza) kopira bazu u malim koracima sa kratkom pauzom posle svakog, pa ničije čuvanje, potpis ni korak u
+  laboratoriji ne čeka na nju. Kopija tokom dana se nikad ne prebacuje na kopiranje odjednom.
+- Kopija se proverava sama za sebe (provera integriteta, provera svake šifrovane stranice i broj slučajeva u samoj
+  kopiji), pa se kopija napravljena dok kolega čuva slučaj više ne odbacuje kao „nije ispravna”.
+- Ako kolege sve vreme čuvaju promene, dnevna kopija posle 10 minuta odustaje (pri zatvaranju programa posle 2
+  minuta). To nije greška: statusna linija piše „Dnevna kopija nije napravljena … jer se radilo u bazi” i datum
+  poslednje uspešne kopije. Automatska dnevna kopija pokušava se još jednom posle 60 minuta, najviše dva puta dnevno.
+  Crveno i jedno upozorenje administratoru tek kada poslednja uspešna kopija ima više od 24 sata ili kada je uzrok
+  pravi kvar.
+- „Napravi kopiju sada” radi u pozadini sa trakom napretka; prozor ostaje upotrebljiv. Ako odustane, jasno kaže da
+  kopiju treba ponoviti kada manje ljudi radi.
+- Noćna kopija koja ne može ni da otvori bazu (npr. na serveru nedostaje `kljuc.bin`) upisuje kratko stanje pored
+  baze (bez podataka o pacijentima): statusna linija na svakom računaru je crvena, a administrator dobija upozorenje
+  pri sledećem pokretanju.
+- Vraćanje kopije: oštećena kopija više se ne prijavljuje kao pogrešan kod za oporavak („Kopija je oštećena … kod za
+  oporavak nije problem”) i kod se ne traži ponovo. Posle vraćanja na novom računaru program pita da li folderi za
+  kopije iz vraćene baze važe i tu; vraćanje na serveru zadržava folder kopija tog računara. Kopija više ne nosi
+  zauzetost „kopiju pravi drugi računar”.
+- Nedostupan folder za kopije daje poruku i beleži se kao neuspela kopija, umesto greške programa.
+- Prozor „Rezervne kopije” i PILOT.md jasno kažu šta NIJE u kopiji (snimci diktata, modeli diktata, model provere
+  organa), gde je i kako se kopira ručno; PILOT.md ispravljen za nedeljni izvoz izveštaja šifrovane baze i dopunjen
+  potrebnim mestom na disku za kopije.
+
+**Dva računara u istom trenutku ne dobijaju isti broj (F4, F5, F6)**
+- Dva računara u istom trenutku više ne dobijaju isti broj: broj dodatka, broj verzije izmenjenog izveštaja, broj
+  pločice istog kalupa i brojevi uputnica (IMG, GIN, NM) biraju se tek kad program drži upis u bazu, a baza sama
+  odbija dupli broj.
+- Isti novi PH broj (ili raspon koji se preklapa) više ne može da se sačuva dva puta sa dva računara: drugi računar
+  dobija uobičajeno pitanje „Broj slučaja … već postoji” i ništa od upisanog se ne gubi.
+- Brojevi pločica se dodeljuju pre štampe; obe nalepnice se upisuju u RFZO usluge; ako štampa ne uspe, brojevi se
+  vraćaju.
+- Ako baza već ima duple brojeve iz ranijih verzija, program se normalno pokreće, podaci se ne menjaju, a
+  administrator dobija jedno obaveštenje na Oglasnoj tabli.
+
+**Program brz i na sporoj mreži (SU2, SL2, SL3)**
+- Pokretanje programa na deljenoj bazi: kada je baza već podešena za ovu verziju, program pri pokretanju samo jednom
+  čita bazu umesto da ponovo izvršava sve skripte (na sporoj mreži 10 računara: oko 2,5 s → 0,25 s); posle nove
+  verzije skripte izvršava jedan računar, ostali sačekaju i nastavljaju čim je gotovo.
+- Zaključavanje slučaja: ako mreža zastane baš pri zatvaranju slučaja, otključavanje se ponavlja u pozadini (nekoliko
+  puta u 2,5 minuta), pa kolege ne vide „otvoren kod …” 3 minuta; slučaj koji je korisnik ponovo otvorio se nikad ne
+  otključava. Korisnik ne čeka.
+- Manje čitanja preko mreže u pozadini: provera nove verzije na 30 s (šema baze na 60 s), prozor „Podešavanje
+  servera” na 15 s bez ponovnog pitanja Windows zadatka, pravopis jednim čitanjem i ništa kada je isključen na
+  računaru, „Izvoz za istraživanje” broji tek posle poslednje otkucane cifre datuma, prenos snimaka diktata pri
+  prijavi u pozadini, brojač „Praćenje uzoraka” miruje dok baza nije dostupna.
+
 ## v0.158.1 — Prenosiva verzija sa ispravkama grupe 6 (2026-12-24)
 
 - Ova verzija donosi sve promene iz v0.158.0 (ispod), čiji zip nije napravljen: završna provera prenosive verzije

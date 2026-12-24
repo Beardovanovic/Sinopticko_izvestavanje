@@ -81,6 +81,7 @@ def test_older_database_gets_the_tables(base, protocols, tmp_path):
     db, _u = S.fresh(base, tmp_path, protocols)
     for t in ("lab_supply_moves", "lab_supply_items", "lab_supply_categories"):
         db.conn.execute(f"DROP TABLE {t}")
+    db.conn.execute("DELETE FROM settings WHERE key LIKE 'start_ok:%'")   # SU2: an older program left no mark
     db.conn.commit()
     db.conn.close()
     db2 = CaseDB(tmp_path / "lab.db", protocols)

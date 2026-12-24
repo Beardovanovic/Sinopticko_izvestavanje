@@ -155,7 +155,8 @@ def _old_db(path, protocols, pairs):
     p = protocols[PROTO]
     ids = {}
     for number, answers in (("812/26", ET), ("813/26", {}), ("900/26", ET), ("901/26", {}), ("0901/2026", {})):
-        ids.setdefault(F.norm_case(number), []).append(db.save(None, _meta(number), p, dict(answers), "t"))
+        ids.setdefault(F.norm_case(number), []).append(db.save(None, _meta(number), p, dict(answers), "t",
+                                                               same_number_ok=ids.get(F.norm_case(number), [])))
     db.conn.executescript("CREATE TABLE IF NOT EXISTS frozen_pairs (frozen_case TEXT PRIMARY KEY, main_case TEXT "
                           "NOT NULL UNIQUE, created_at TEXT NOT NULL, created_by TEXT);")
     for f, m in pairs:

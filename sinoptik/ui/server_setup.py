@@ -22,16 +22,18 @@ from PySide6.QtWidgets import (
 )
 
 from .. import dbmerge, serverdb, storage
-from . import theme
+from . import dbguard, theme
 
 ICON = {serverdb.OK: "✔", serverdb.WARN: "⚠", serverdb.TODO: "✖", serverdb.INFO: "•"}
-REFRESH_MS = 5000
+REFRESH_MS = 15_000     # SL3: the steps' state on a timer (was 5 s); every button refreshes at once
 
 
 # ================================================================ at the start of an Administrator's session
 def on_admin_start(db, user, backups=None, log=None, parent=None, ask=True) -> list[str]:
     """14 days after a move the old copy goes (G4); old pre-upgrade copies are pruned (G3); a failed copy to the
-    second backup folder is shown once (G5). Never stops the program. Returns what was deleted."""
+    second backup folder is shown once (G5); group 7 (R3): a backup problem the Administrator must act on – the night
+    task could not run (e.g. the key file is missing on the server), a failed copy, no good copy for 24 h – is
+    shown once per problem. Never stops the program. Returns what was deleted."""
     if user is None or not user.can("manage"):
         return []
     done = []
@@ -48,6 +50,16 @@ def on_admin_start(db, user, backups=None, log=None, parent=None, ask=True) -> l
                             f"Poslednja kopija nije prebačena u drugi folder ({backups.mirror_folder}).\n\n"
                             f"{at[:16].replace('T', ' ')}: {msg}\n\nRad se nastavlja; proverite folder u "
                             "Podešavanja → Rezervne kopije.")
+    if backups is not None and ask:
+        try:
+            text = backups.warn_once()
+        except Exception as e:                       # noqa: BLE001 - the warning never blocks the start
+            text = None
+            if log:
+                log(f"Stanje rezervnih kopija: {e}")
+        if text:
+            QMessageBox.warning(parent, "Rezervne kopije",
+                                f"{text}\n\nRad se nastavlja. Proverite Podešavanja → Rezervne kopije.")
     return done
 
 
@@ -107,11 +119,14 @@ def restore_on_fresh_pc(parent, data_dir: Path):
         target = Path(folder) / "sinoptik.db"
     server = QMessageBox.question(parent, "Rezervne kopije",
                                   "Da li ovaj računar pravi rezervne kopije te baze (server)?") == QMessageBox.Yes
+    folders: dict = {}
     try:
-        n, kept = serverdb.restore_fresh(zpath, key, target)
+        n, kept = serverdb.restore_fresh(zpath, key, target, folders)
     except (storage.StorageError, serverdb.ServerError, OSError) as e:
         QMessageBox.critical(parent, "Vraćanje rezervne kopije", str(e))
         return None
+    if server:
+        _confirm_backup_folders(parent, target, key, folders)
     cfg = storage.Config(target, encrypted=key is not None, server=server)
     try:
         if key is not None:
@@ -124,6 +139,46 @@ def restore_on_fresh_pc(parent, data_dir: Path):
                             f"Vraćeno {n} slučajeva u {target}." + (f"\nRanija datoteka je sačuvana kao {kept.name}."
                                                                    if kept else ""))
     return cfg, key
+
+
+def _reachable(path: str | None) -> bool:
+    try:
+        return bool(path) and Path(path).is_dir()
+    except OSError:
+        return False
+
+
+def _confirm_backup_folders(parent, target: Path, key, folders: dict) -> None:
+    """R5 (group 7): the restored database has no backup folders; the ones of the computer the copy came from are
+    used here only when the Administrator confirms them (and they are reachable), or he chooses others."""
+    old, mirror = folders.get("backup_dir"), folders.get("backup_mirror_dir")
+    chosen, chosen_mirror = None, None
+    if old:
+        text = (f"Kopija je pravila rezervne kopije u folderu:\n{old}" + (f"\ni u drugom folderu:\n{mirror}" if mirror
+                                                                        else "") +
+                "\n\nDa li su to ispravni folderi i na ovom računaru?\nDa = koristi iste; Ne = izaberite folder")
+        if QMessageBox.question(parent, "Rezervne kopije", text, QMessageBox.Yes | QMessageBox.No,
+                                QMessageBox.No) == QMessageBox.Yes:
+            chosen, chosen_mirror = old, mirror
+            missing = [p for p in (old, mirror) if p and not _reachable(p)]
+            if missing:
+                QMessageBox.warning(parent, "Rezervne kopije",
+                                    "Ovi folderi sada nisu dostupni: " + ", ".join(missing) + ". Folder za kopije "
+                                    "izaberite u Podešavanja → Rezervne kopije.")
+                chosen = None if old in missing else old
+                chosen_mirror = None if mirror in missing else mirror
+    if chosen is None:
+        f = QFileDialog.getExistingDirectory(parent, "Folder za rezervne kopije (drugi disk)")
+        if f and Path(f).resolve() != Path(target).parent.resolve():
+            chosen = f
+    try:
+        serverdb.set_backup_folders(target, key, chosen, chosen_mirror)
+    except (OSError, storage.StorageError) as e:
+        QMessageBox.warning(parent, "Rezervne kopije", f"Folder za kopije nije sačuvan ({e}).")
+        return
+    if chosen is None:
+        QMessageBox.information(parent, "Rezervne kopije", "Folder za rezervne kopije nije podešen – podesite ga u "
+                                "Podešavanja → Rezervne kopije (dok nije podešen, status kopija je crven).")
 
 
 def restore_from_file(parent, backups, user=None) -> int | None:
@@ -328,7 +383,8 @@ class ServerSetupDialog(QDialog):
                    "code": ("Odštampaj kod…", self._code), "backup": ("Rezervne kopije…", self._backups),
                    "task": ("Napravi zadatak…", self._task), "mirror": ("Rezervne kopije…", self._backups),
                    "check": ("Provera i dijagnostika…", self._check)}
-        for i, step in enumerate(self._steps()):
+        self._slow = self._read_slow()    # SL3: the Windows task query and this PC's check report
+        for i, step in enumerate(self._steps(**self._slow)):
             icon, title, text = QLabel(), QLabel(f"<b>{step.title}</b>"), QLabel()
             text.setWordWrap(True)
             self.grid.addWidget(icon, i, 0)
@@ -354,10 +410,23 @@ class ServerSetupDialog(QDialog):
         bb.rejected.connect(self.reject)
         row.addWidget(bb)
         lay.addLayout(row)
-        self.refresh()
+        self.refresh(**self._slow)
         self.timer = QTimer(self, interval=REFRESH_MS)
-        self.timer.timeout.connect(self.refresh)
+        self.timer.timeout.connect(dbguard.unless_away(self._tick))
         self.timer.start()
+
+    def _tick(self) -> None:
+        """SL3: the timer's refresh reuses the Windows task query (schtasks, up to 10 s) and this PC's check report
+        from the last full refresh – only this window's own buttons change them – and reads the rest; a database
+        that does not answer is told on its line, never in a box."""
+        try:
+            self.refresh(task=self._slow.get("task"), report=self._slow.get("report"))
+        except dbguard.errors() as e:
+            dbguard.note(e, "podešavanje servera")
+
+    def _read_slow(self) -> dict:
+        return {"task": serverdb.task_present() if getattr(self._cfg(), "server", False) else None,
+                "report": serverdb.last_check_report()}
 
     def _cfg(self):
         return getattr(self.win, "config", None) or storage.Config(self.db.path, encrypted=self.db.key is not None)
@@ -366,6 +435,9 @@ class ServerSetupDialog(QDialog):
         return serverdb.checklist(self.db, self._cfg(), getattr(self.win, "backups", None), **kw)
 
     def refresh(self, **kw) -> list:
+        if "task" not in kw and "report" not in kw:   # a full refresh: the slow parts are read now and kept
+            self._slow = self._read_slow()
+            kw = {**kw, **self._slow}
         steps = self._steps(**kw)
         for s in steps:
             icon, _title, text = self.rows[s.key]

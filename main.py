@@ -9,7 +9,7 @@ from PySide6.QtCore import QCoreApplication, QStandardPaths
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from sinoptik import storage
-from sinoptik.backup import BackupError, BackupManager
+from sinoptik.backup import BackupError, BackupManager, write_night_status
 from sinoptik.db import CaseDB, NewerSchemaError
 from sinoptik.engine import load_all
 from sinoptik.ui.main_window import MainWindow
@@ -52,16 +52,23 @@ def scheduled_backup() -> int:
         return rc
     if not cfg.server:
         _log("GREŠKA: ovaj računar nije označen kao server baze (server = da u sinoptik.ini) – kopija se ne pravi.")
+        write_night_status(cfg.db_path, False, f"računar {storage.hostname()} nije označen kao server baze")
         return 3
     try:
-        key = storage.read_key(storage.default_key_path(cfg)) if cfg.encrypted else None
+        key_path = storage.default_key_path(cfg)
+        key = storage.read_key(key_path) if cfg.encrypted else None
+        if cfg.encrypted and key is None:        # group 7, R3: said on every PC's status line, not only in the log
+            raise storage.StorageError(f"na serveru nedostaje datoteka ključa ({key_path.name}) – pokrenite BRPIS na "
+                                       "serveru i upišite kod za oporavak ključa")
         db = CaseDB(cfg.db_path, load_all(resource_dir() / "protocols"), d, key=key, create=False)   # C20
     except storage.StorageError as e:
         _log(f"GREŠKA: {e}")
+        write_night_status(cfg.db_path, False, str(e))
         return 2
     bm = BackupManager(db)
     try:
         rec = bm.run("scheduled")
+        write_night_status(cfg.db_path, True, "ok")
         _log(f"OK {rec['file']} ({rec['cases']} slučajeva)")
         if rec.get("message") and rec["message"] != "ok":
             _log(f"UPOZORENJE: {rec['message']}")
@@ -75,6 +82,7 @@ def scheduled_backup() -> int:
         return 0
     except BackupError as e:
         _log(f"GREŠKA: {e}")
+        write_night_status(cfg.db_path, False, str(e))
         return 2
 
 
@@ -231,6 +239,8 @@ def main():
     from sinoptik.ui import collector                # GC1: Python collects only on the window's thread, and a crash
     collector.crash_trace(storage.machine_dir())     # leaves its trace in pad.log beside sinoptik.log
     collector.install(app)
+    from sinoptik import lockretry                   # SL2: a case lock let go again in the background is logged
+    lockretry.log = _log
 
     ddir = data_dir()
     from sinoptik.ui import update_ui                # v0.54: the starter – a newer published version first

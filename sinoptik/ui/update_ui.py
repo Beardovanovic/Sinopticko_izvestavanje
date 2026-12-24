@@ -35,6 +35,11 @@ from . import theme
 DRAFT_FILE = "nacrt_pre_azuriranja.json"
 DRAFT_DAYS = 7          # UR1b: a kept draft never expires; one older than this is offered back with a note of its age
 CHECK_MS = 15_000
+# SL3 (slow network share): the live refresh's general tick (15 s by default) looks for a published version at most
+# this often, and reads the database's schema at most every SCHEMA_EVERY_S; a forced update still reaches every PC,
+# a locked one too, within about LOOK_EVERY_S + one tick. check() itself (start, tests, "Proveri") always looks.
+LOOK_EVERY_S = 30.0
+SCHEMA_EVERY_S = 60.0
 COUNTDOWN_S = 60
 # modal windows that hold no typed input: closed before the restart (the lock screen: the case under it is drafted)
 HARMLESS_MODAL = ("QMessageBox", "QProgressDialog", "QFileDialog", "LoginDialog", "ForcedUpdateNotice")
@@ -652,6 +657,8 @@ class UpdateWatcher(QObject):
         self._ahead_tried: set[str] = set()       # finding 9: one background install per version per session
         self._ahead_stop = threading.Event()
         self._ahead_thread: threading.Thread | None = None
+        self._looked_at: float | None = None     # SL3: the last look from the live refresh's tick
+        self._schema_at: float | None = None      # SL3: the last read of the database's schema from that tick
         app = QApplication.instance()
         if app is not None:
             app.aboutToQuit.connect(self.stop_ahead)
@@ -662,10 +669,23 @@ class UpdateWatcher(QObject):
             try:                                  # v0.52: the program's live refresh, at the general interval
                 from . import live as live_ui     # (v0.59.1: never at the 2 s of the Makroskopija/Makroskop pair)
                 self.live = live_ui.shared(db)
-                self.live.paced.connect(self.check)
+                self.live.paced.connect(self._on_paced)
             except Exception:  # noqa: BLE001 - no live refresh: an own 15 s timer
                 self.live = None
                 self.timer.start()
+
+    def _on_paced(self) -> None:
+        """The live refresh's general tick (SL3): a look at the published version at most every LOOK_EVERY_S, and
+        the database's schema read with it at most every SCHEMA_EVERY_S, instead of both at every tick."""
+        import time
+        now = time.monotonic()
+        if self._looked_at is not None and now - self._looked_at < LOOK_EVERY_S - 0.5:
+            return
+        self._looked_at = now
+        schema = self._schema_at is None or now - self._schema_at >= SCHEMA_EVERY_S - 0.5
+        if schema:
+            self._schema_at = now
+        self.check(schema=schema)
 
     def _tick(self) -> None:
         """The own 15 s timer (no live refresh) reads nothing while the shared database does not answer or the
@@ -730,11 +750,15 @@ class UpdateWatcher(QObject):
             return lambda m: update.release_problem_at(db.path, getattr(db, "key", None), m)
         return update.default_verifier(cfg)
 
-    def check(self) -> update.Notice | None:
+    def check(self, schema: bool = True) -> update.Notice | None:
+        """schema=False (SL3, a paced look): the database's schema is not read this time."""
         if self.restarting:
             return None
-        n = update.check(self.folder, __version__, _schema(), db_schema(self.db) if self.db is not None else None,
-                         m=self._read(), verify=self.verify)
+        m = self._read()
+        folder = self.folder if (m is not None or self._stamp is not None) else None   # SL3: no file, no 2nd look
+        n = update.check(folder, __version__, _schema(),
+                         db_schema(self.db) if (self.db is not None and schema) else None,
+                         m=m, verify=self.verify)
         if n is not None and n.forced and n.version and not self._can_follow(n):
             n = update.Notice(n.version, False, "Ovaj računar novu verziju dobija noćnim zadatkom ili kada "
                                                 "Administrator pokrene BRPIS.")

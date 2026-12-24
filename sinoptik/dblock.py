@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import random
 import threading
 import time
 from datetime import datetime
@@ -73,10 +74,15 @@ class UpgradeLock:
                        "pid": os.getpid()}, fh)
         return True
 
-    def acquire(self) -> UpgradeLock:
+    def acquire(self, ready: Callable[[], bool] | None = None) -> UpgradeLock | None:
+        """Waits for the lock and takes it. ready (SU2): asked while waiting – when it says the work is already
+        done (the PC holding the lock has finished it), nothing is taken and None is returned. The waits are a
+        little different on each PC, so PCs that started together do not all knock at the same moment."""
         start = time.monotonic()
         try:
             while not self._try():
+                if ready is not None and _ready(ready):
+                    return None
                 h = holder(self.db_path)
                 if h is None:
                     continue                          # released between the two calls
@@ -91,7 +97,7 @@ class UpgradeLock:
                 if waited > self.wait_s or (on_wait is not None and on_wait(h["host"], h["since"], waited) is False):
                     raise LockTimeout(f"Baza se nadograđuje na računaru {h['host']} (od {_hm(h['since'])}); "
                                       "sačekajte da se završi pa pokrenite program ponovo.")
-                time.sleep(self.poll_s)
+                time.sleep(self.poll_s * random.uniform(0.5, 1.0))
         finally:
             if self.waited and on_done is not None:
                 on_done()
@@ -120,6 +126,13 @@ class UpgradeLock:
 
     def __exit__(self, *exc):
         self.release()
+        return False
+
+
+def _ready(ready) -> bool:
+    try:
+        return bool(ready())
+    except Exception:  # noqa: BLE001 - the database busy or away for a moment: keep waiting
         return False
 
 
