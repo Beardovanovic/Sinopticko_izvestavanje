@@ -5,7 +5,7 @@
 Proverava da su na mestu Python, paketi (posle skraćivanja Qt-a), šifrovanje, protokoli i glavni prozor, i da
 radi "--provera" kao iz provera_mreze.bat. Od v0.156.1 (CI3): svaki fajl koji build_portable.py stavlja u zip, i
 baza slučajeva kakva je na serveru – šifrovana, sa nalogom table "Skener", otvorena samo za čitanje (i kroz mrežnu
-putanju \\localhost\X$\…, gde je računar ima). Izlaz 0 = sve u redu.
+putanju \\localhost\\X$\\…, gde je računar ima). Izlaz 0 = sve u redu.
 """
 import os
 import subprocess

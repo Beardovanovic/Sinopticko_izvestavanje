@@ -8,6 +8,11 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.158.1 — Prenosiva verzija sa ispravkama grupe 6 (2026-12-24)
+
+- Ova verzija donosi sve promene iz v0.158.0 (ispod), čiji zip nije napravljen: završna provera prenosive verzije
+  je i dalje očekivala staru vrstu veze sa bazom. Program se ne menja; ispravljena je samo ta provera.
+
 ## v0.158.0 — Ispravke iz drugog pregleda celog koda, grupa 6: kodovi uputnica, veza sa bazom, zaključavanje i zatvaranje svih prozora (2026-12-24)
 
 Šesta grupa ispravki, iz drugog pregleda celog koda verzije 0.157.0 (`pregled-koda/pregled-2.md`): RO5a, RC1, ENT1,
