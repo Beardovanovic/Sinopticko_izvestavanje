@@ -13,7 +13,7 @@ import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import audit_store, casenum, storage
+from . import audit_store, casenum, numbering, storage
 from . import variables as V
 
 SCHEMA_VERSION = 22           # 17: department dictation model (v0.59); 18: grossing photos to cases (v0.63);
@@ -25,6 +25,12 @@ LOCK_STALE_SECONDS = 180       # a lock without heartbeat for 3 minutes is aband
 
 class ConflictError(Exception):
     """Someone else changed or locked the case since it was opened."""
+
+
+class NumberTaken(ConflictError):
+    """F5 (fix group 7): the PH number of the save overlaps a case already in the database – checked by the store
+    under the write lock, so a case another PC saved a moment ago counts too. The window asks its usual question
+    again (nothing typed is lost); other callers show the message."""
 
 
 class InTransaction:
@@ -571,6 +577,7 @@ class CaseDB:
         from . import fragments, scanner_orders      # C58/C50 (v0.153.0): made here, not on first use, so that
         fragments.ensure(self.conn)                  # the counter and the Skener board find them (after live:
         scanner_orders.ensure(self.conn)             # they use its change counters)
+        numbering.ensure(self.conn)                  # fix group 7: numbers given once (unique indexes, no bump)
         if version < SCHEMA_VERSION:
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             self.conn.commit()
@@ -714,14 +721,18 @@ class CaseDB:
     # ---------------------------------------------------------------- cases
     def save(self, case_id: int | None, meta: dict, protocol, answers: dict,
              report_text: str, status: str = "draft", user=None, expected_rev: int | None = None,
-             signing=()) -> int:
+             signing=(), same_number_ok=()) -> int:
         """user: auth.User of whoever saves; a resident's save marks the case as prepared by them,
         a final save records who signed it. meta["assigned_to"] (when given) is the username of the
         pathologist the case is assigned to – together with whoever entered it, he sees the case.
         expected_rev: revision the editor loaded – if someone else saved the case in the meantime, or holds
         its lock, nothing is written and ConflictError is raised (shared database).
         signing: for a final save, the records that belong to the signature (code review SO1), each a callable
-        (conn, case_id) run inside the same transaction as the signature: when one raises, nothing is signed."""
+        (conn, case_id) run inside the same transaction as the signature: when one raises, nothing is signed.
+        same_number_ok: F5 – ids of the cases with exactly the same PH number that the user agreed to keep beside
+        this NEW case („Sačuvati ipak kao poseban izveštaj?”). The store checks the number under the write lock
+        (check_number) and raises NumberTaken for any other overlap, so two PCs saving the same new number at the
+        same moment never both succeed."""
         from .auth import UNASSIGNED, AuthError, gross_change_error, require
         why = gross_change_error(user, protocol, self.get(case_id) if case_id is not None else None, meta, answers,
                                  status)
@@ -739,7 +750,8 @@ class CaseDB:
         uname = user.username if user else None
         data = {k: meta.get(k, "") for k in FIELDS}
         blob = json.dumps(answers, ensure_ascii=False)
-        with self.conn:
+        with numbering.write_lock(self.conn):     # F5: the write lock first, then the number check, then the write
+            self.check_number(case_id, data["case_number"], same_number_ok)
             if case_id is None:
                 cur = self.conn.execute(
                     "INSERT INTO cases (case_number, patient_id, pathologist, protocol_id,"
@@ -794,6 +806,29 @@ class CaseDB:
                                   pathologist=doctor, pathologist_user=(meta.get("assigned_to") or None) if meta.get("assigned_to") != UNASSIGNED
                                   else None, user=user)
         return case_id
+
+    def check_number(self, case_id: int | None, case_number: str | None, same_number_ok=()) -> None:
+        """F5 (fix group 7), run by save() under the write lock: the rules of the window (MainWindow._save) again in
+        the store. A number that overlaps another case only partly is refused; a NEW case with exactly the number of
+        another case only when the user agreed to it for those cases (same_number_ok). An existing case keeps its
+        own number without a check (old data with shared numbers stays saveable); when its number changes, only a
+        partial overlap is refused, as in the window. Raises NumberTaken (nothing is written)."""
+        k = casenum.parse(case_number or "")
+        if k is None or k.last < k.first:
+            return                             # not a PH number (the window refuses it; old data stays saveable)
+        if case_id is not None:
+            r = self.conn.execute("SELECT case_number FROM cases WHERE id=?", (case_id,)).fetchone()
+            if r is not None and (r[0] or "").strip() == (case_number or "").strip():
+                return
+        matches = self.numbered_cases(case_number, exclude=case_id)
+        partial = [r["case_number"] for r in matches if not r["exact"]]
+        if partial:
+            raise NumberTaken(f"Broj {case_number} se preklapa sa postojećim slučajem: {', '.join(partial[:5])}.\n"
+                              "Otvorite postojeći slučaj (upišite njegov broj) ili ispravite broj.")
+        ok = {int(i) for i in same_number_ok or ()}
+        if case_id is None and any(r["id"] not in ok for r in matches if r["exact"]):
+            raise NumberTaken(f"Broj slučaja {case_number} je upravo sačuvan na drugom računaru (ili već postoji). "
+                              "Ništa nije izgubljeno – proverite broj i sačuvajte ponovo.")
 
     def _conflict_reason(self, case_id: int, user=None) -> str:
         holder = self.lock_holder(case_id, user)
@@ -960,7 +995,10 @@ class CaseDB:
         rest = {k: v for k, v in et.items() if k != "answers"}
         text = frozen.with_line(frozen.report_line(et["case_number"]), protocol.render_text(answers, {**rest,
                                 **meta, "status": "draft"}))
-        cid = self.save(None, meta, protocol, answers, text, "draft", user=user)
+        try:                                   # F5: the store refuses the number if another PC just took it
+            cid = self.save(None, meta, protocol, answers, text, "draft", user=user)
+        except NumberTaken as e:
+            raise ValueError(str(e)) from None
         with self.conn:
             self.conn.execute("UPDATE cases SET et_case=? WHERE id=?", (et_case_id, cid))
             self.conn.execute("INSERT INTO audit (case_id, at, action, user, reason) VALUES (?,?,?,?,?)",
@@ -998,7 +1036,7 @@ class CaseDB:
             raise ValueError("Dodatak je prazan.")
         from .auth import require
         require(user, "finalize", what="potpisivanje dodatka")       # C24: the store checks it too
-        with self.conn:
+        with numbering.write_lock(self.conn):     # F4: the number is read under the write lock (two PCs: 1 and 2)
             row = self.conn.execute("SELECT status FROM cases WHERE id=?", (case_id,)).fetchone()
             if row is None or row[0] != "final":
                 raise ConflictError("Dodatak se dodaje samo finalizovanom izveštaju.")
@@ -1035,7 +1073,7 @@ class CaseDB:
             raise ValueError("Razlog izmene je obavezan.")
         self._may_change_signed(case_id, user)                       # C24: the store checks it too
         uname = user.username if user else None
-        with self.conn:
+        with numbering.write_lock(self.conn):     # fix group 7: two PCs at once – the second sees the draft
             c = self.conn.execute("SELECT * FROM cases WHERE id=?", (case_id,)).fetchone()
             if c is None or c["status"] != "final":
                 raise ConflictError("Menja se samo finalizovan izveštaj.")

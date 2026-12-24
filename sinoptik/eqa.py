@@ -38,7 +38,7 @@ import socket
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from . import documents as doc_kinds
-from . import xlsx_out
+from . import numbering, xlsx_out
 
 ONE = "Spoljašnja kontrola kvaliteta (EQA)"
 BUTTON = "EQA…"
@@ -328,9 +328,9 @@ def add_scheme(conn, user, **fields) -> int:
     """The Administrator (or a manager) adds a scheme; it is active at once."""
     _need_manage(conn, user)
     v = _scheme_values(fields)
-    _unique_scheme(conn, v["name"])
-    sort = conn.execute("SELECT COALESCE(MAX(sort), 0) + 1 FROM eqa_schemes").fetchone()[0]
-    with conn:
+    with numbering.write_lock(conn):           # fix group 7: name check and place in the list under the lock
+        _unique_scheme(conn, v["name"])
+        sort = conn.execute("SELECT COALESCE(MAX(sort), 0) + 1 FROM eqa_schemes").fetchone()[0]
         cur = conn.execute("INSERT INTO eqa_schemes (name, provider, area, contact, notes, active, sort, created_at) "
                            "VALUES (?,?,?,?,?,1,?,?)",
                            (v["name"], v["provider"], v["area"], v["contact"], v["notes"], sort, _now()))

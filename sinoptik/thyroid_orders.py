@@ -37,7 +37,7 @@ import json
 import re
 from datetime import date, datetime, timedelta
 
-from . import storage
+from . import numbering, storage
 from . import hitno as H
 from . import imaging as I
 from . import thyroid as T
@@ -446,7 +446,7 @@ class NmOrderStore:
             year = date.today().year
             for _try in range(5):                       # two PCs at the same moment: the unique number decides
                 try:
-                    with self.conn:
+                    with numbering.write_lock(self.conn):     # fix group 7: number read under the lock
                         seq = self.conn.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM nm_orders WHERE year=?",
                                                 (year,)).fetchone()[0]
                         cur = self.conn.execute(

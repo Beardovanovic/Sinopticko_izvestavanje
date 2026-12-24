@@ -129,5 +129,6 @@ def test_label_window_records_what_it_printed(lab, qapp, tmp_path):
     d.close()
     # a window without a database records nothing (and says nothing)
     d2 = UL.LabelDialog(None, "831/26", cassettes=["1"], settings=qs, user=u["his"])
-    assert d2._record(d2.labels()) == ""
+    labels = d2.labels()
+    assert d2._reserve(labels) == (labels, [], "")                     # F6: nothing reserved, nothing said
     d2.close()

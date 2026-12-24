@@ -217,13 +217,14 @@ def add_workplace(conn, user, name: str) -> str:
     name = " ".join((name or "").split())
     if not name or len(name) > 60:
         raise RfzoError("Upišite naziv radnog mesta (do 60 znakova).")
-    if any(w["name"].lower() == name.lower() for w in workplaces(conn, False)):
-        raise RfzoError(f"Radno mesto „{name}” već postoji.")
-    key = "wp_" + re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
-    while conn.execute("SELECT 1 FROM rfzo_workplaces WHERE key=?", (key,)).fetchone():
-        key += "_"
-    sort = conn.execute("SELECT COALESCE(MAX(sort), 0) + 1 FROM rfzo_workplaces").fetchone()[0]
-    with conn:
+    from . import numbering
+    with numbering.write_lock(conn):           # fix group 7: name check, key and place in the list under the lock
+        if any(w["name"].lower() == name.lower() for w in workplaces(conn, False)):
+            raise RfzoError(f"Radno mesto „{name}” već postoji.")
+        key = "wp_" + re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+        while conn.execute("SELECT 1 FROM rfzo_workplaces WHERE key=?", (key,)).fetchone():
+            key += "_"
+        sort = conn.execute("SELECT COALESCE(MAX(sort), 0) + 1 FROM rfzo_workplaces").fetchone()[0]
         conn.execute("INSERT INTO rfzo_workplaces (key, name, sort) VALUES (?,?,?)", (key, name, sort))
     return key
 
@@ -243,12 +244,15 @@ def set_ticks(conn, user, workplace: str, chosen) -> None:
 
 # ---------------------------------------------------------------- printed labels (4b)
 def record_labels(conn, user, labels, host: str | None = None) -> int:
-    """After a successful print: each label once (a reprint changes nothing). Returns how many were new."""
+    """Each label once (a cassette printed again changes nothing). Returns how many were new. Slide labels with a
+    slide number already printed for that block are NOT renumbered here: the label window reserves new slide numbers
+    with reserve_labels before printing (F6); this stays for labels whose numbers are fixed already."""
     from . import labels as LB
+    from . import numbering
     from .storage import hostname
     host = host or hostname()
     now, before = _now(), conn.total_changes
-    with conn:
+    with numbering.write_lock(conn):
         conn.executemany(
             "INSERT OR IGNORE INTO label_prints (number, kind, code, slide, stain, by_user, host, at)"
             " VALUES (?,?,?,?,?,?,?,?)",
@@ -256,6 +260,56 @@ def record_labels(conn, user, labels, host: str | None = None) -> int:
               (lb.stain or "").strip() if lb.kind == LB.SLIDE else "", user.username if user else None, host, now)
              for lb in labels])
     return conn.total_changes - before
+
+
+def reserve_labels(conn, user, labels, host: str | None = None) -> tuple[list, list[int]]:
+    """F6 (fix group 7): BEFORE the labels go to the printer, under the database's write lock: every new slide of a
+    block gets the next free slide number of that block (the highest ever printed + 1, read inside the lock, so two
+    lab PCs printing slides of the same block at the same moment get different numbers) and every label is written
+    to label_prints (the RFZO count). Cassette labels are written once (printed again: nothing new). Returns
+    (the labels as they are to be printed – slide numbers may be higher than in the preview, when another PC printed
+    meanwhile – and the rowids written, for release_labels when the print fails). Raises a storage error when the
+    database is away: then nothing is printed (a slide number that is not reserved could be printed twice)."""
+    from dataclasses import replace
+    from . import labels as LB
+    from . import numbering
+    from .storage import hostname
+    host = host or hostname()
+    now, uname = _now(), (user.username if user else None)
+    out, rows = [], []
+    with numbering.write_lock(conn):
+        nxt: dict[tuple[str, str], int] = {}
+        for lb in labels:
+            if lb.kind == LB.SLIDE:
+                key = (lb.case_number, lb.code)
+                if key not in nxt:
+                    top = conn.execute("SELECT COALESCE(MAX(slide), 0) FROM label_prints WHERE number=? AND kind=?"
+                                       " AND code=?", (lb.case_number, LB.SLIDE, lb.code)).fetchone()[0]
+                    nxt[key] = int(top) + 1
+                lb = replace(lb, slide=max(int(lb.slide or 0), nxt[key]))
+                nxt[key] = lb.slide + 1
+                cur = conn.execute(
+                    "INSERT INTO label_prints (number, kind, code, slide, stain, by_user, host, at)"
+                    " VALUES (?,?,?,?,?,?,?,?)",
+                    (lb.case_number, lb.kind, lb.code, lb.slide, (lb.stain or "").strip(), uname, host, now))
+                rows.append(cur.lastrowid)
+            else:
+                cur = conn.execute(
+                    "INSERT OR IGNORE INTO label_prints (number, kind, code, slide, stain, by_user, host, at)"
+                    " VALUES (?,?,?,0,'',?,?,?)", (lb.case_number, lb.kind, lb.code, uname, host, now))
+                if cur.rowcount:
+                    rows.append(cur.lastrowid)
+            out.append(lb)
+    return out, rows
+
+
+def release_labels(conn, rowids: list[int]) -> None:
+    """The print of reserved labels failed: their rows go away again (nothing was printed, nothing is counted).
+    A slide number given meanwhile to another PC stays as it is (a gap in the numbers, never a double)."""
+    if not rowids:
+        return
+    with conn:
+        conn.executemany("DELETE FROM label_prints WHERE rowid=?", [(r,) for r in rowids])
 
 
 def labels_since(conn) -> str | None:

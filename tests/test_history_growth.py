@@ -455,7 +455,8 @@ def _signed_cases(db, protocols, user, n: int, seed: int = 5) -> list[int]:
                                     _ihc_row("BCL2", "pozitivan", rnd.choice([40, 70]), "jak"),
                                     _ihc_row("CD20", "pozitivan", None, "jak")])}
         meta = {"case_number": f"{9000 + i}/25", "patient_id": f"G-{i}", "pathologist": ""}
-        made.append(db.save(None, meta, protocols[pid], a, "tekst", "final", user=user))
+        same = [r["id"] for r in db.numbered_cases(meta["case_number"]) if r["exact"]]   # F5: a second batch, on purpose
+        made.append(db.save(None, meta, protocols[pid], a, "tekst", "final", user=user, same_number_ok=same))
     return made
 
 

@@ -29,7 +29,7 @@ import re
 from datetime import date, datetime
 from html import escape
 
-from . import audit_store, storage
+from . import audit_store, numbering, storage
 
 TITLE = "Konzilijum"
 FOR_CASE = "Za konzilijum…"
@@ -223,7 +223,7 @@ def add_case(conn, case_id: int, board_id: int, meeting_date, question: str = ""
     _need(may_edit(user), "Slučaj za konzilijum prijavljuje patolog ili administrator.")
     meeting_date = _check_date(meeting_date)
     question = _limited(question, MAX_QUESTION, "Pitanje za konzilijum")
-    with conn:
+    with numbering.write_lock(conn):           # fix group 7: the check and the position under the write lock
         if case_id is None or conn.execute("SELECT 1 FROM cases WHERE id=?", (case_id,)).fetchone() is None:
             raise KonzError("Slučaj ne postoji (sačuvajte ga pre prijave za konzilijum).")
         b = board(conn, board_id) if board_id is not None else None
