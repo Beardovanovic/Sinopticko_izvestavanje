@@ -89,7 +89,9 @@ def test_the_prefixes_come_from_the_order_source_registry():
 
 def test_the_ph_letter_prefixes_are_one_constant(monkeypatch):
     from sinoptik import photos
-    assert casenum.PH_LETTER_PREFIXES is None and casenum.parse("AB-12/26") is not None
+    assert casenum.PH_LETTER_PREFIXES == frozenset({"C"})          # Bojan 24 Dec 2026: only C (test_ph_letters.py)
+    monkeypatch.setattr(casenum, "PH_LETTER_PREFIXES", None)          # None: any one to three letters, as until v0.159.0
+    assert casenum.parse("AB-12/26") is not None
     monkeypatch.setattr(casenum, "PH_LETTER_PREFIXES", frozenset({"C"}))
     assert casenum.parse("C-1234/26") is not None and casenum.parse("c 1234/26") is not None
     assert casenum.parse("AB-1234/26") is None and casenum.parse("1234/26") is not None

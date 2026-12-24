@@ -463,7 +463,6 @@ def compare(names: list[str], samples: list[Sample], *, loader: Callable | None 
 
     cache: {(model, uzorak): (tekst, sekundi)} već urađenih prepisa (paketni test se nastavlja posle prekida);
     model se ne učitava ako su svi njegovi prepisi već tu. on_transcript se poziva posle svakog novog prepisa."""
-    import gc
     loader = loader or whisper_engine
     prompt = dictation.load_prompt() if prompt is None else prompt
     terms = prompt_terms(prompt)
@@ -523,7 +522,7 @@ def compare(names: list[str], samples: list[Sample], *, loader: Callable | None 
             ops = align(normalize(s.reference), normalize(text))
             res.samples.append(SampleResult(s, text, secs, ops, score(ops, terms)))
         run = None                                           # noqa: F841 (oslobodi model pre sledećeg)
-        gc.collect()
+        dictation.free_memory()              # GC1: compare radi u pozadinskoj niti – skuplja nit prozora
     return results
 
 

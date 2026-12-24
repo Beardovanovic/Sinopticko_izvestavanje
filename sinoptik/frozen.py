@@ -73,7 +73,7 @@ def list_label(row: dict) -> tuple[str, str]:
 def second_number(et_number: str) -> str:
     """The regular number of an ex tempore nnnn/yy: always nnnn+1/yy of the same year (Bojan, 27 Nov 2026);
     '' when there is none (not a single number, or nnnn is the last number of the year)."""
-    k = casenum.parse(et_number or "")
+    k = casenum.parse(et_number or "", saved=True)
     if k is None or k.is_range or k.first >= casenum.MAX_NUMBER:
         return ""
     return f"{k.first + 1}/{k.yy}"

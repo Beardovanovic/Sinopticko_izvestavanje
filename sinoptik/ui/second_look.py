@@ -444,7 +444,8 @@ class LookDialog(QDialog):
                 self.photos.folder_btn.hide()
                 self.photos.add_btn.hide()
                 self.photos.set_root(photo_root)
-                self.photos.set_case(s.get("case_number") or "")
+                from .. import casenum
+                self.photos.set_case(casenum.saved_text(s.get("case_number") or ""))   # old letters: by digits
                 tabs.addTab(self.photos, "Fotografije")
             except Exception:                          # noqa: BLE001 - the view works without the photos
                 self.photos = None
@@ -497,7 +498,7 @@ class LookDialog(QDialog):
         from .. import casenum, slides as S
         found: dict[str, object] = {}
         try:
-            for n in casenum.case_numbers(case_number):
+            for n in casenum.case_numbers(case_number, saved=True):
                 for sl in index.for_case(n):
                     found.setdefault(sl.folder, sl)
         except Exception:                              # noqa: BLE001 - the index file is busy or gone

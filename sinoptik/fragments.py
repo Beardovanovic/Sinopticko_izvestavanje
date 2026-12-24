@@ -391,7 +391,7 @@ def badges(conn, slides: list, answers: dict | None, case_number: str) -> dict[s
     got = results(conn, [sl.folder for sl in slides])
     if not got:
         return {}
-    nums = [normalise_case(n) for n in casenum.case_numbers(case_number or "")] or [normalise_case(case_number)]
+    nums = [normalise_case(n) for n in casenum.case_numbers(case_number or "", saved=True)] or [normalise_case(case_number)]
     boxes: dict[str | None, dict] = {}
     for pos, num, box in gross.boxes(answers or {}):
         key = normalise_case(num) if num else (nums[pos - 1] if pos - 1 < len(nums) else None)
