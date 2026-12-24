@@ -382,12 +382,23 @@ def connect(path: str | Path, key: bytes | None = None, readonly: bool = False):
     return conn
 
 
-STEP_RESTARTS = 3          # PR B: a stepped copy that started over this many times is finished in one step
-STEP_SLEEP = 0.05          # s between two steps: another computer's save gets in here
+STEP_PAUSE = 0.02          # s after every step of a stepped copy (group 7, F2): a waiting save gets in here
+STEP_BUSY_SLEEP = 0.05     # s to wait when a step finds the database locked by a save in progress
+STEP_GIVE_UP_S = 10 * 60   # group 7 (F2/R9): a stepped copy not finished in this time gives up – never one step
 
 
 class _StartedOver(Exception):
     pass
+
+
+class CopyGaveUp(StorageError):
+    """Group 7 (F2, R9): a copy in steps kept starting over (other computers saved) and did not finish in time, or
+    it was stopped. There is no fall-back to one step: one step holds the read lock for the whole copy, and every
+    other computer's save waits behind it (and fails after 15 s on a slow share)."""
+
+    def __init__(self, message: str, restarts: int = 0, stopped: bool = False):
+        super().__init__(message)
+        self.restarts, self.stopped = restarts, stopped
 
 
 def raw(conn):
@@ -396,56 +407,77 @@ def raw(conn):
     return getattr(conn, "raw", conn)
 
 
-def backup_into(src_conn, out, pages: int | None = None, restarts: int = STEP_RESTARTS, sleep: float = STEP_SLEEP) -> int:
-    """SQLite's online backup of src_conn into out. With `pages` (PR B, the backup in a worker thread) it copies that
-    many pages per step and lets other computers write between the steps, instead of holding the read lock for the
-    whole copy. SQLite starts a stepped copy over whenever another connection writes; after `restarts` of those it
-    finishes in one step, as before PR B. Either way the result is a complete, consistent copy. Returns how many
-    times the stepped copy started over."""
+def backup_into(src_conn, out, pages: int | None = None, pause: float = STEP_PAUSE,
+                give_up_s: float | None = STEP_GIVE_UP_S, progress=None, deadline=None) -> int:
+    """SQLite's online backup of src_conn into out. Returns how many times a stepped copy started over.
+
+    pages=None: one step (a local file, a database nobody else uses, the 02:00 copy): holds the read lock for the
+    whole copy. With `pages` (group 7, F2/F3/R9) it copies that many pages per step and pauses `pause` s after each
+    step, so another computer's save waits at most one small step. SQLite starts a stepped copy over whenever
+    another connection writes; the copy goes on until it gets through once, but at most `give_up_s` seconds
+    (or until `deadline()` – a time.monotonic() value, None for none – has passed): then CopyGaveUp. There is NO
+    fall-back to one step. Either way a finished copy is complete and consistent.
+    progress(copied, total, restarts): after every step (from the thread that copies)."""
     src_conn, out = raw(src_conn), raw(out)
     if not pages:
         src_conn.backup(out)
         return 0
     seen = {"left": None, "over": 0}
+    start = time.monotonic()
+    limit = start + give_up_s if give_up_s is not None else None
 
-    def progress(status, remaining, total):
-        if seen["left"] is not None and remaining > seen["left"]:
-            seen["over"] += 1
-            if seen["over"] > restarts:
-                raise _StartedOver()
+    def step(status, remaining, total):
+        if seen["left"] is not None and status == 0 and remaining >= seen["left"]:
+            seen["over"] += 1                           # a copied step that brought nothing: it started over
         seen["left"] = remaining
+        if progress is not None:
+            progress(total - remaining, total, seen["over"])
+        if remaining <= 0:
+            return
+        now = time.monotonic()
+        end = deadline() if deadline is not None else None
+        if (limit is not None and now > limit) or (end is not None and now > end):
+            raise _StartedOver()
+        if pause > 0 and status == 0:                   # 0 = SQLITE_OK: a step was copied; let a save in
+            time.sleep(pause)
 
     try:
-        src_conn.backup(out, pages=pages, progress=progress, sleep=sleep)
+        src_conn.backup(out, pages=pages, progress=step, sleep=STEP_BUSY_SLEEP)
     except _StartedOver:
-        src_conn.backup(out)                           # one step: holds the read lock for the copy, as before
+        stopped = deadline is not None and deadline() is not None and time.monotonic() > deadline() and not (
+            limit is not None and time.monotonic() > limit)
+        raise CopyGaveUp(
+            ("Kopiranje je prekinuto." if stopped else
+             f"Baza je bila stalno zauzeta: kopiranje je počinjalo iznova {seen['over']} puta (drugi računari su "
+             f"čuvali promene) i nije završeno za {round(time.monotonic() - start)} s."),
+            seen["over"], stopped) from None
     return seen["over"]
 
 
-def copy_database(src_conn, dst: Path, key: bytes | None = None, pages: int | None = None) -> None:
+def copy_database(src_conn, dst: Path, key: bytes | None = None, pages: int | None = None, **step) -> None:
     """Consistent copy of an open database to dst, encrypted with key (or plain when key is None).
     Works across plain/encrypted (sqlcipher_export) – the online backup API needs the same page format.
-    pages: copy in steps of that many pages (backup_into).
+    pages: copy in steps of that many pages (backup_into); step: its pause, give_up_s, progress and deadline.
     C6 (v0.153.0): a plain snapshot made on the way to an encrypted copy lives in this PC's temporary folder, never
     beside dst (the share), and is deleted on every path; a dst left half-written by a failure is deleted too."""
     dst = Path(dst)
     if dst.exists():
         dst.unlink()
     try:
-        _copy_database(src_conn, dst, key, pages)
+        _copy_database(src_conn, dst, key, pages, step)
     except BaseException:
         _unlink_quietly(dst)
         raise
 
 
-def _copy_database(src_conn, dst: Path, key: bytes | None, pages: int | None) -> None:
+def _copy_database(src_conn, dst: Path, key: bytes | None, pages: int | None, step: dict) -> None:
     src_conn = raw(src_conn)                           # RCN1: the real connection behind the stand-in
     plain_src = isinstance(src_conn, sqlite3.Connection)
     if (key is None) == plain_src:                     # same format: online backup API
         out = connect(dst, key)
         try:
             with out:
-                backup_into(src_conn, out, pages)
+                backup_into(src_conn, out, pages, **step)
         finally:
             out.close()
         return
@@ -458,7 +490,7 @@ def _copy_database(src_conn, dst: Path, key: bytes | None, pages: int | None) ->
             snap = sqlite3.connect(str(tmp))
             try:
                 with snap:
-                    backup_into(src_conn, snap, pages)
+                    backup_into(src_conn, snap, pages, **step)
             finally:
                 snap.close()
             c = _cipher.connect(str(tmp))
@@ -526,6 +558,38 @@ def sweep_leftovers(folder: str | Path | None = None, now: float | None = None) 
     except OSError:
         pass
     return gone
+
+
+def cipher_diagnosis(path: Path, key: bytes) -> str | None:
+    """Group 7 (R2): why an encrypted file does not open with `key`. SQLCipher checks every page with its HMAC: with
+    a wrong key NO page passes, while in a damaged (or cut short) file most pages pass. 'wrong', 'damaged' or None
+    (cannot tell: no SQLCipher, an empty file, the file cannot be read)."""
+    if _cipher is None:
+        return None
+    try:
+        pages = Path(path).stat().st_size // 4096
+    except OSError:
+        return None
+    if pages <= 0:
+        return None
+    try:
+        c = _cipher.connect(str(path))
+        try:
+            c.execute(f"PRAGMA key = \"x'{key.hex()}'\"")
+            failed = len(c.execute("PRAGMA cipher_integrity_check").fetchall())
+        finally:
+            c.close()
+    except (*Errors, MemoryError):
+        return None
+    return "wrong" if failed >= pages else "damaged"
+
+
+def cipher_problems(conn) -> list[str]:
+    """Group 7 (R1): SQLCipher's check of every page of an open encrypted database (empty list: all pages good).
+    A plain sqlite3 connection has nothing to check."""
+    if _cipher is None or isinstance(raw(conn), sqlite3.Connection):
+        return []
+    return [str(r[0]) for r in conn.execute("PRAGMA cipher_integrity_check").fetchall()]
 
 
 def verify(path: Path, key: bytes | None) -> int:

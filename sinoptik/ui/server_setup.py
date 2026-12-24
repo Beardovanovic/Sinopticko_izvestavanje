@@ -31,7 +31,9 @@ REFRESH_MS = 5000
 # ================================================================ at the start of an Administrator's session
 def on_admin_start(db, user, backups=None, log=None, parent=None, ask=True) -> list[str]:
     """14 days after a move the old copy goes (G4); old pre-upgrade copies are pruned (G3); a failed copy to the
-    second backup folder is shown once (G5). Never stops the program. Returns what was deleted."""
+    second backup folder is shown once (G5); group 7 (R3): a backup problem the Administrator must act on – the night
+    task could not run (e.g. the key file is missing on the server), a failed copy, no good copy for 24 h – is
+    shown once per problem. Never stops the program. Returns what was deleted."""
     if user is None or not user.can("manage"):
         return []
     done = []
@@ -48,6 +50,16 @@ def on_admin_start(db, user, backups=None, log=None, parent=None, ask=True) -> l
                             f"Poslednja kopija nije prebačena u drugi folder ({backups.mirror_folder}).\n\n"
                             f"{at[:16].replace('T', ' ')}: {msg}\n\nRad se nastavlja; proverite folder u "
                             "Podešavanja → Rezervne kopije.")
+    if backups is not None and ask:
+        try:
+            text = backups.warn_once()
+        except Exception as e:                       # noqa: BLE001 - the warning never blocks the start
+            text = None
+            if log:
+                log(f"Stanje rezervnih kopija: {e}")
+        if text:
+            QMessageBox.warning(parent, "Rezervne kopije",
+                                f"{text}\n\nRad se nastavlja. Proverite Podešavanja → Rezervne kopije.")
     return done
 
 
@@ -107,11 +119,14 @@ def restore_on_fresh_pc(parent, data_dir: Path):
         target = Path(folder) / "sinoptik.db"
     server = QMessageBox.question(parent, "Rezervne kopije",
                                   "Da li ovaj računar pravi rezervne kopije te baze (server)?") == QMessageBox.Yes
+    folders: dict = {}
     try:
-        n, kept = serverdb.restore_fresh(zpath, key, target)
+        n, kept = serverdb.restore_fresh(zpath, key, target, folders)
     except (storage.StorageError, serverdb.ServerError, OSError) as e:
         QMessageBox.critical(parent, "Vraćanje rezervne kopije", str(e))
         return None
+    if server:
+        _confirm_backup_folders(parent, target, key, folders)
     cfg = storage.Config(target, encrypted=key is not None, server=server)
     try:
         if key is not None:
@@ -124,6 +139,46 @@ def restore_on_fresh_pc(parent, data_dir: Path):
                             f"Vraćeno {n} slučajeva u {target}." + (f"\nRanija datoteka je sačuvana kao {kept.name}."
                                                                    if kept else ""))
     return cfg, key
+
+
+def _reachable(path: str | None) -> bool:
+    try:
+        return bool(path) and Path(path).is_dir()
+    except OSError:
+        return False
+
+
+def _confirm_backup_folders(parent, target: Path, key, folders: dict) -> None:
+    """R5 (group 7): the restored database has no backup folders; the ones of the computer the copy came from are
+    used here only when the Administrator confirms them (and they are reachable), or he chooses others."""
+    old, mirror = folders.get("backup_dir"), folders.get("backup_mirror_dir")
+    chosen, chosen_mirror = None, None
+    if old:
+        text = (f"Kopija je pravila rezervne kopije u folderu:\n{old}" + (f"\ni u drugom folderu:\n{mirror}" if mirror
+                                                                        else "") +
+                "\n\nDa li su to ispravni folderi i na ovom računaru?\nDa = koristi iste; Ne = izaberite folder")
+        if QMessageBox.question(parent, "Rezervne kopije", text, QMessageBox.Yes | QMessageBox.No,
+                                QMessageBox.No) == QMessageBox.Yes:
+            chosen, chosen_mirror = old, mirror
+            missing = [p for p in (old, mirror) if p and not _reachable(p)]
+            if missing:
+                QMessageBox.warning(parent, "Rezervne kopije",
+                                    "Ovi folderi sada nisu dostupni: " + ", ".join(missing) + ". Folder za kopije "
+                                    "izaberite u Podešavanja → Rezervne kopije.")
+                chosen = None if old in missing else old
+                chosen_mirror = None if mirror in missing else mirror
+    if chosen is None:
+        f = QFileDialog.getExistingDirectory(parent, "Folder za rezervne kopije (drugi disk)")
+        if f and Path(f).resolve() != Path(target).parent.resolve():
+            chosen = f
+    try:
+        serverdb.set_backup_folders(target, key, chosen, chosen_mirror)
+    except (OSError, storage.StorageError) as e:
+        QMessageBox.warning(parent, "Rezervne kopije", f"Folder za kopije nije sačuvan ({e}).")
+        return
+    if chosen is None:
+        QMessageBox.information(parent, "Rezervne kopije", "Folder za rezervne kopije nije podešen – podesite ga u "
+                                "Podešavanja → Rezervne kopije (dok nije podešen, status kopija je crven).")
 
 
 def restore_from_file(parent, backups, user=None) -> int | None:

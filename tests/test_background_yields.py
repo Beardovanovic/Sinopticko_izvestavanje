@@ -368,17 +368,20 @@ def _db(tmp_path, protocols, n=3):
     return db
 
 
-def test_stepped_copy_is_complete_and_finishes_in_one_step_after_restarts(tmp_path):
+def test_stepped_copy_is_complete_and_gives_up_instead_of_one_step(tmp_path):
+    """Group 7 (F2/R9): a stepped copy that keeps starting over gives up after its time limit; it is never finished
+    in one step (that would hold the database while colleagues save)."""
     src = sqlite3.connect(tmp_path / "a.db", check_same_thread=False)
     src.execute("CREATE TABLE t (x)")
     src.executemany("INSERT INTO t VALUES (randomblob(4000))", [()] * 600)
     src.commit()
     other = sqlite3.connect(tmp_path / "a.db", check_same_thread=False)
     out = sqlite3.connect(tmp_path / "b.db")
-    assert storage.backup_into(src, out, pages=50, sleep=0) == 0          # nobody writes: no restart
+    assert storage.backup_into(src, out, pages=50, pause=0) == 0          # nobody writes: no restart
     assert out.execute("SELECT COUNT(*) FROM t").fetchone()[0] == 600
     out.close()
     calls = {"n": 0}
+    one_step = []
     real = sqlite3.Connection.backup
 
     class Busy:                                                   # another computer saves at every step
@@ -386,6 +389,8 @@ def test_stepped_copy_is_complete_and_finishes_in_one_step_after_restarts(tmp_pa
             return getattr(src, name)
 
         def backup(self, target, **kw):
+            if not kw.get("pages"):
+                one_step.append(1)
             prog = kw.get("progress")
             if prog is not None:
                 def p(status, remaining, total):
@@ -396,10 +401,10 @@ def test_stepped_copy_is_complete_and_finishes_in_one_step_after_restarts(tmp_pa
                 kw["progress"] = p
             return real(src, target, **kw)
     out = sqlite3.connect(tmp_path / "c.db")
-    restarts = storage.backup_into(Busy(), out, pages=50, sleep=0)
-    assert restarts == storage.STEP_RESTARTS + 1 and calls["n"] > 0
-    assert out.execute("SELECT COUNT(*) FROM t").fetchone()[0] == src.execute("SELECT COUNT(*) FROM t").fetchone()[0]
-    assert out.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+    with pytest.raises(storage.CopyGaveUp) as e:
+        storage.backup_into(Busy(), out, pages=50, pause=0, give_up_s=0.5)
+    assert e.value.restarts > 3 and calls["n"] > 0 and not e.value.stopped and "zauzeta" in str(e.value)
+    assert not one_step
 
 
 def test_background_backup_is_a_checked_complete_copy(tmp_path, protocols):
@@ -457,9 +462,10 @@ def test_cut_short_zip_never_looks_like_a_backup(tmp_path, protocols, monkeypatc
         real(self, *a, **kw)
         raise OSError("računar ugašen")
     monkeypatch.setattr(zipfile.ZipFile, "write", cut)
-    with pytest.raises(OSError):
+    with pytest.raises(BackupError, match="računar ugašen"):           # group 7: a message, and the try is recorded
         bm.run("auto")
     assert not list((tmp_path / "bak").glob("sinoptik_*.zip")) and bm.list() == []
+    assert bm.last_failure()["message"].startswith("upis u folder nije uspeo")
     old = tmp_path / "bak" / f"sinoptik_2026-01-01_0100.zip{PART}"
     old.write_bytes(b"pola")
     os.utime(old, (time.time() - 3 * 3600,) * 2)

@@ -25,6 +25,18 @@
   and renamed only when it is complete, so a copy cut short (program closed, PC switched off) never looks like a
   backup. The copy on closing and the scheduled one stay as they were; a run() while the worker is busy waits for
   it first.
+- Group 7 (24 Dec 2026, pre-pilot restore drill R1-R9 and ten-PC stress test F1-F3; coordinator's design): the 02:00
+  copy (kind "scheduled", nobody works) is the copy of record and stays one step. Every daytime copy – start of day,
+  closing, "Napravi kopiju sada", before a restore or an import – is best effort: STEP_PAGES pages per step with a
+  short pause after each, so no save on another PC waits behind it; NO fall-back to one step: a copy that keeps
+  starting over (colleagues save) gives up after a time limit and is recorded as "rad u toku", which is not an error
+  while the last good copy is younger than 24 h. The copy is checked against itself (integrity_check, SQLCipher's
+  check of every page, its own case count), never against a count taken before it (R1/F1: a copy made while a
+  colleague saves is good). An automatic daytime copy that does not succeed is tried once more RETRY_MINUTES later,
+  at most AUTO_TRIES times a day; then the status line and the Administrator say why (attention()). The night task
+  writes a small status file beside the database (NIGHT_FILE, no patient data), so a night that could not even open
+  the database (key file lost, R3) shows on every PC. A copy never carries the backup lock (R7); an unreachable
+  folder is a BackupError that is recorded (R6); a restore keeps this computer's backup folders (R5).
 """
 from __future__ import annotations
 
@@ -38,6 +50,7 @@ import secrets
 import shutil
 import tempfile
 import threading
+import time
 import zipfile
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -52,7 +65,15 @@ MIRROR_KEY, MIRROR_ERROR_KEY = "backup_mirror_dir", "backup_mirror_error"
 REPORTS_MEMBER = "izvestaji.sifrovano"   # the weekly readable export of an encrypted database, inside the zip
 REPORTS_MAGIC = b"BRIZ1"
 EXPORT_DAYS = 7
-STEP_PAGES = 4096                        # pages per step of the copy in the worker thread (16 MB of 4 KB pages)
+STEP_PAGES = 64                          # group 7 (F2/F3): pages per step of every daytime copy (256 KB of 4 KB pages)
+DAY_GIVE_UP_S = 10 * 60                  # a daytime copy that kept starting over gives up after this (no one step)
+CLOSE_GIVE_UP_S = 2 * 60                 # … and when the program closes (the window waits for it)
+RETRY_MINUTES = 60                       # an automatic daytime copy that did not succeed: one more try this much later
+AUTO_TRIES = 2                           # … at most this many automatic daytime tries a day
+DAY_HOURS = 24                           # "rad u toku" is not an error while the last good copy is younger than this
+BUSY = "rad u toku"                      # the message of a copy that gave up because colleagues kept saving
+NIGHT_FILE = "_nocna_kopija.json"        # R3: <stem of the database> + this, beside the database
+WARNED_KEY = "backup_warned"             # settings: the problem the Administrator was last warned about
 PART = ".part"                           # a zip still being written
 
 
@@ -94,6 +115,10 @@ class BackupError(Exception):
     pass
 
 
+class BackupBusy(BackupError):
+    """Group 7: a daytime copy gave up because colleagues kept saving (not a fault; repeat it when fewer work)."""
+
+
 def _now() -> datetime:
     return datetime.now().replace(microsecond=0)
 
@@ -109,13 +134,45 @@ def _drop_old_parts(folder: Path, hours: float = 2) -> None:
             pass
 
 
+# ---------------------------------------------------------------- R3: the night task's own status file
+def night_file(db_path: str | Path) -> Path:
+    p = Path(db_path)
+    return p.with_name(p.stem + NIGHT_FILE)
+
+
+def write_night_status(db_path: str | Path, ok: bool, message: str) -> None:
+    """The 02:00 task notes its outcome beside the database: time, ok, computer, message – never patient data. Every
+    PC reads it (status), also when the task could not open the database at all (a lost key file, R3)."""
+    try:
+        night_file(db_path).write_text(json.dumps(dict(at=_now().isoformat(), ok=bool(ok), host=storage.hostname(),
+                                                       message=message), ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def read_night_status(db_path: str | Path) -> dict | None:
+    try:
+        d = json.loads(night_file(db_path).read_text(encoding="utf-8"))
+        d["at"] = datetime.fromisoformat(d["at"])
+        return d
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def _when(at: datetime) -> str:
+    return f"{at:%d.%m.%Y. %H:%M}"
+
+
 class BackupManager:
     def __init__(self, db, backup_dir: str | Path | None = None, active: bool = True):
         self.db = db
         self._dir = Path(backup_dir) if backup_dir else None
         self.active = active          # False on workstations of a shared database
-        self.pages: int | None = None  # copy in steps (the worker thread); None: one step, as before PR B
+        self.pages: int | None = STEP_PAGES   # group 7: every daytime copy in steps; the 02:00 one in one step
+        self.give_up_s: float = DAY_GIVE_UP_S
+        self.on_progress = None       # (text, done, total), from the thread that copies (group 7: the progress bar)
         self._worker: threading.Thread | None = None
+        self._deadline: float | None = None    # time.monotonic() by which a running copy gives up (closing)
         self.last_result: dict | Exception | None = None    # what the last background run ended with
 
     # ------------------------------------------------------------ settings
@@ -130,7 +187,10 @@ class BackupManager:
         p = Path(path).resolve()
         if p == self.db.path.parent.resolve():
             raise BackupError("Rezervne kopije ne smeju biti u istom folderu kao baza – izaberite drugi disk.")
-        p.mkdir(parents=True, exist_ok=True)
+        try:
+            p.mkdir(parents=True, exist_ok=True)
+        except OSError as e:                     # R6
+            raise BackupError(f"Folder za rezervne kopije nije dostupan: {p} ({e}).") from None
         self.db.set_setting("backup_dir", str(p))
 
     # ------------------------------------------------------------ status
@@ -142,20 +202,87 @@ class BackupManager:
         last = self.last_good()
         return last is None or _now() - last > timedelta(hours=hours)
 
-    def status(self) -> tuple[str, str]:
-        """(level, text): level ok | warn (orange, > 48 h) | alarm (red, > 7 days, never, or no folder)."""
-        if not self.folder:
-            return "alarm", "Rezervne kopije: folder nije podešen"
+    def last_failure(self) -> dict | None:
+        """The newest attempt that did not succeed after the last good copy: {at, kind, message, busy}, or None."""
+        r = self.db.conn.execute(
+            "SELECT at, kind, message FROM backups WHERE ok=0 AND at > COALESCE((SELECT MAX(at) FROM backups"
+            " WHERE ok=1), '') ORDER BY at DESC, id DESC LIMIT 1").fetchone()
+        if not r:
+            return None
+        msg = r[2] or ""
+        return dict(at=datetime.fromisoformat(r[0]), kind=r[1], message=msg, busy=msg.startswith(BUSY))
+
+    def night_problem(self) -> dict | None:
+        """The 02:00 task's status file when its last run failed after the last good copy (R3), else None."""
+        d = read_night_status(self.db.path)
+        if not d or d.get("ok"):
+            return None
         last = self.last_good()
+        return d if last is None or d["at"] > last else None
+
+    def _assess(self) -> tuple[str, str, bool]:
+        """(level, text, attention): attention = the Administrator must be told (a real fault, or no good copy for
+        more than DAY_HOURS after a daytime copy could not be made)."""
+        if not self.folder:
+            return "alarm", "Rezervne kopije: folder nije podešen", False      # red since v0.19; no new box
+        last = self.last_good()
+        tail = f" – poslednja uspešna: {_when(last)}" if last else " – još nijedna uspešna"
+        night = self.night_problem()
+        if night:
+            return ("alarm", f"Noćna kopija nije uspela ({_when(night['at'])}): {night.get('message') or '?'}{tail}",
+                    True)
+        fail = self.last_failure()
+        old = last is None or _now() - last > timedelta(hours=DAY_HOURS)
+        if fail and fail["busy"]:
+            text = f"Dnevna kopija nije napravljena ({fail['at']:%H:%M}) jer se radilo u bazi{tail}"
+            return ("alarm", text, True) if old else ("ok", text, False)
+        if fail:
+            msg = fail["message"].removeprefix("ne može da se otvori ")
+            return "alarm", f"Rezervna kopija nije uspela ({_when(fail['at'])}): {msg}{tail}", True
         if last is None:
-            return "alarm", "Rezervne kopije: još nijedna uspešna"
+            return "alarm", "Rezervne kopije: još nijedna uspešna", False
         age = _now() - last
-        text = f"Poslednja rezervna kopija: {last:%d.%m.%Y. %H:%M}"
+        text = f"Poslednja rezervna kopija: {_when(last)}"
         if age > timedelta(days=ALARM_DAYS):
-            return "alarm", text
+            return "alarm", text, False
         if age > timedelta(hours=WARN_HOURS):
-            return "warn", text
-        return "ok", text
+            return "warn", text, False
+        return "ok", text, False
+
+    def status(self) -> tuple[str, str]:
+        """(level, text): level ok | warn (orange, > 48 h) | alarm (red: > 7 days, never, no folder, a failed copy,
+        a failed night, or a daytime copy that could not be made while the last good one is older than 24 h)."""
+        level, text, _ = self._assess()
+        return level, text
+
+    def attention(self) -> str | None:
+        """What the Administrator must be told about the backups now (group 7), or None."""
+        level, text, need = self._assess()
+        return text if need else None
+
+    def warn_once(self) -> str | None:
+        """attention() the first time this problem is seen (one warning per problem, kept in the shared settings);
+        None when there is nothing new to tell."""
+        text = self.attention()
+        if not text:
+            return None
+        mark = hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+        if self.db.setting(WARNED_KEY) == mark:
+            return None
+        self.db.set_setting(WARNED_KEY, mark)
+        return text
+
+    def auto_tries_today(self) -> int:
+        """Automatic daytime tries since midnight that did not succeed (after the last good copy)."""
+        midnight = _now().replace(hour=0, minute=0, second=0).isoformat()
+        return self.db.conn.execute(
+            "SELECT COUNT(*) FROM backups WHERE ok=0 AND kind='auto' AND at >= ? AND at > COALESCE((SELECT MAX(at)"
+            " FROM backups WHERE ok=1), '')", (midnight,)).fetchone()[0]
+
+    def auto_allowed(self) -> bool:
+        """An automatic daytime copy is due: none good for 24 h, and fewer than AUTO_TRIES tries today (group 7:
+        never tried again and again in a loop)."""
+        return self.needed() and self.auto_tries_today() < AUTO_TRIES
 
     # ------------------------------------------------------------ lock
     def _acquire(self, holder: str) -> bool:
@@ -178,13 +305,17 @@ class BackupManager:
     def busy(self) -> bool:
         return self._worker is not None and self._worker.is_alive()
 
-    def start_background(self, kind: str = "auto", on_done=None) -> bool:
+    def start_background(self, kind: str = "auto", on_done=None, on_progress=None) -> bool:
         """Starts run(kind) and the weekly export in a worker thread with its own connection. on_done(result) is
-        called from that thread with the backup record (dict) or the exception. False when one is running already.
-        The thread is not a daemon: a program closed during the copy finishes it before it exits."""
+        called from that thread with the backup record (dict) or the exception; on_progress(text, done, total) during
+        the copy (group 7: "Napravi kopiju sada" shows it). False when one is running already.
+        The thread is not a daemon: a program closed during the copy waits for it – at most CLOSE_GIVE_UP_S, see
+        run()."""
         if self.busy:
             return False
         folder, path, key, active = self.folder, self.db.path, self.db.key, self.active
+        pages, give_up = self.pages, self.give_up_s
+        self._deadline = None
 
         def work():
             result: dict | Exception
@@ -192,7 +323,8 @@ class BackupManager:
             try:
                 wdb = _WorkerDB(path, key)
                 bm = BackupManager(wdb, folder, active=active)
-                bm.pages = STEP_PAGES
+                bm.pages, bm.give_up_s, bm.on_progress = pages, give_up, on_progress
+                bm._deadline_of = lambda: self._deadline       # closing the program shortens the copy (run())
                 result = bm.run(kind)
                 try:                            # C15: the readable export is best effort, never a failed backup
                     bm.export_reports()
@@ -222,16 +354,55 @@ class BackupManager:
             w.join(timeout)
         return not self.busy
 
+    def stop_soon(self, seconds: float | None = None) -> None:
+        """The worker's copy gives up within `seconds` (default CLOSE_GIVE_UP_S) if it has not finished by then (the
+        program closes)."""
+        end = time.monotonic() + (CLOSE_GIVE_UP_S if seconds is None else seconds)
+        self._deadline = end if self._deadline is None else min(self._deadline, end)
+
+    _deadline_of = None                         # the worker's copy: where to read the deadline set by stop_soon
+
+    def _deadline_now(self) -> float | None:
+        f = self._deadline_of
+        own = self._deadline
+        other = f() if f is not None else None
+        if own is None:
+            return other
+        return own if other is None else min(own, other)
+
+    def _progress(self, text: str, done: int = 0, total: int = 0) -> None:
+        if self.on_progress is not None:
+            try:
+                self.on_progress(text, done, total)
+            except Exception:                   # noqa: BLE001 - a closed window never stops the copy
+                pass
+
     # ------------------------------------------------------------ backup
     def run(self, kind: str = "auto", holder: str | None = None) -> dict:
+        """One backup now. kind: auto (start of day, closing), manual, scheduled (02:00: one step), pre-restore,
+        pre-import. A run() while the worker copies waits for it (an "auto" one gives it CLOSE_GIVE_UP_S more and
+        then returns or raises its result instead of copying again)."""
         if self.busy:                           # PR B: the start-of-day copy is still running in its thread
+            if kind == "auto":
+                self.stop_soon()
             self.wait()
-            if kind == "auto" and isinstance(self.last_result, dict) and not self.needed():
-                return self.last_result
+            if kind == "auto":
+                if isinstance(self.last_result, dict) and not self.needed():
+                    return self.last_result
+                if isinstance(self.last_result, BackupError):
+                    raise self.last_result
+        if kind == "auto" and not self.auto_allowed():
+            raise BackupError("Automatska dnevna kopija danas se više ne pokušava – "
+                              + (self.attention() or "poslednja kopija je dovoljno nova."))
         folder = self.folder
         if not folder:
             raise BackupError("Folder za rezervne kopije nije podešen (Podešavanja → Rezervne kopije).")
-        folder.mkdir(parents=True, exist_ok=True)
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+        except OSError as e:                    # R6: a message and a record, never a raw OSError
+            msg = f"Folder za rezervne kopije nije dostupan: {folder} ({e})"
+            self._record(dict(at=_now().isoformat(), file="", size=0, cases=0, ok=0, kind=kind, message=msg))
+            raise BackupError(msg + ".") from None
         holder = holder or f"{os.environ.get('COMPUTERNAME', 'pc')}:{os.getpid()}"
         if not self._acquire(holder):
             raise BackupError("Rezervnu kopiju upravo pravi drugi računar.")
@@ -239,8 +410,29 @@ class BackupManager:
             rec = self._run(folder, kind)
         finally:
             self._release()
+        self._progress("Kopija se prenosi u drugi folder…")
         self.mirror(Path(rec["file"]))
         return rec
+
+    def _record(self, rec: dict) -> None:
+        with self.db.conn:
+            self.db.conn.execute("INSERT INTO backups (at, file, size, cases, ok, kind, message)"
+                                 " VALUES (:at, :file, :size, :cases, :ok, :kind, :message)", rec)
+
+    def _copy(self, raw: Path, kind: str) -> None:
+        """The database into the file `raw`: one step at 02:00 (nobody works), in steps during the day."""
+        if kind == "scheduled":
+            self._progress("Kopiranje baze…")
+            storage.copy_database(self.db.conn, raw, self.db.key)
+            return
+
+        def progress(done, total, restarts):
+            again = f" (počinje iznova: {restarts}× – drugi računari čuvaju promene)" if restarts else ""
+            self._progress(f"Kopiranje baze…{again}", done, total)
+        closing = kind == "auto" and self._deadline_of is None    # "auto" outside the worker: the program closes
+        give_up = min(self.give_up_s, CLOSE_GIVE_UP_S) if closing else self.give_up_s   # noqa: E501
+        storage.copy_database(self.db.conn, raw, self.db.key, pages=self.pages or STEP_PAGES, give_up_s=give_up,
+                              progress=progress, deadline=self._deadline_now)
 
     def _run(self, folder: Path, kind: str) -> dict:
         at = _now()
@@ -253,15 +445,24 @@ class BackupManager:
             n += 1
         _drop_old_parts(folder)
         part = zpath.with_name(zpath.name + PART)
-        live_cases = self.db.count()
-        ok, msg, size = False, "", 0
+        rec = dict(at=at.isoformat(), file="", size=0, cases=0, ok=0, kind=kind, message="")
+        ok, msg, size, copied = False, "", 0, 0
         with tempfile.TemporaryDirectory() as tmp:
             raw = Path(tmp) / f"{name}.db"
             try:
-                storage.copy_database(self.db.conn, raw, self.db.key, pages=self.pages)
+                self._copy(raw, kind)
+            except storage.CopyGaveUp as e:
+                if e.stopped:                           # the program closed: not an attempt that failed
+                    raise BackupError("Rezervna kopija je prekinuta pri zatvaranju programa.") from None
+                self._record(dict(rec, message=f"{BUSY}: {e}"))
+                raise BackupBusy(f"Rezervna kopija nije napravljena jer se upravo radi u bazi: {e} Ponovite je kada "
+                                 "manje ljudi radi (npr. posle radnog vremena).") from None
             except (storage.StorageError, *storage.Errors) as e:
+                self._record(dict(rec, message=f"kopiranje nije uspelo: {e}"))
                 raise BackupError(f"Kopiranje baze nije uspelo: {e}") from e
-            ok, msg, copied = verify_file(raw, live_cases, self.db.key)
+            self._progress("Provera kopije…")
+            _clear_lock(raw, self.db.key)               # R7: a copy never carries the backup lock
+            ok, msg, copied = verify_file(raw, None, self.db.key)     # R1/F1: the copy against itself
             reports = None
             if ok:
                 try:                                     # C15: best effort – a failed export never stops the copy
@@ -269,18 +470,20 @@ class BackupManager:
                 except Exception as e:                   # noqa: BLE001 - memory, a bad row, …: next night again
                     msg = f"ok; nedeljni izvoz izveštaja nije napravljen ({type(e).__name__}: {e})"
             if ok:
+                self._progress("Pakovanje kopije…")
                 try:                                     # complete under the .part name, then the real one
                     with zipfile.ZipFile(part, "w", zipfile.ZIP_DEFLATED) as z:
                         z.write(raw, "sinoptik.db")
                         if reports is not None:
                             z.writestr(REPORTS_MEMBER, reports)
                     os.replace(part, zpath)
-                except OSError:
+                except OSError as e:
                     try:
                         part.unlink()
                     except OSError:
                         pass
-                    raise
+                    self._record(dict(rec, cases=copied, message=f"upis u folder nije uspeo: {e}"))
+                    raise BackupError(f"Kopija nije upisana u folder {folder}: {e}") from None
                 if reports is not None:
                     try:                                 # read back from the disk before it counts as this week's
                         read_report_export(zpath, self.db.key)
@@ -288,11 +491,8 @@ class BackupManager:
                     except BackupError as e:
                         msg = f"ok; nedeljni izvoz izveštaja nije prošao proveru ({e})"
                 size = zpath.stat().st_size
-        rec = dict(at=at.isoformat(), file=str(zpath) if ok else "", size=size, cases=live_cases, ok=int(ok),
-                   kind=kind, message=msg)
-        with self.db.conn:
-            self.db.conn.execute("INSERT INTO backups (at, file, size, cases, ok, kind, message)"
-                                 " VALUES (:at, :file, :size, :cases, :ok, :kind, :message)", rec)
+        rec = dict(rec, file=str(zpath) if ok else "", size=size, cases=copied, ok=int(ok), message=msg)
+        self._record(rec)
         if not ok:
             raise BackupError(f"Rezervna kopija nije ispravna: {msg}")
         self.prune()
@@ -348,6 +548,7 @@ class BackupManager:
         set). key: the key of an encrypted copy typed as the recovery code (default: the open database's key).
         Returns the number of cases restored."""
         zpath = Path(zpath)
+        keep = {k: self.db.setting(k) for k in ("backup_dir", MIRROR_KEY)}   # R5: this computer's folders stay
         if key is not None and self.db.key is not None and key != self.db.key:
             raise BackupError("Kopija je šifrovana drugim ključem nego trenutna baza – vratite je na računaru bez "
                               "baze (prvo pokretanje → „Vrati bazu iz rezervne kopije”).")
@@ -364,6 +565,9 @@ class BackupManager:
                 raise BackupError("Kopija je šifrovana – potreban je kod za oporavak ključa.")
             ok, msg, n = verify_file(src_path, None, src_key)
             if not ok:
+                if src_key is not None and storage.cipher_diagnosis(src_path, src_key) == "wrong":
+                    raise BackupError("Kopija je šifrovana drugim ključem – vratite je pomoću „Vrati iz datoteke…” i "
+                                      "koda za oporavak te kopije.")
                 raise BackupError(f"Izabrana kopija nije ispravna: {msg}")
             if self.folder:
                 self.run(kind="pre-restore")
@@ -378,6 +582,10 @@ class BackupManager:
             with src:
                 src.backup(storage.raw(self.db.conn))   # RCN1: the real connection behind the stand-in
             src.close()
+        for k, v in keep.items():      # R5: the copy's folders may be another computer's; R7: no lock from the copy
+            self.db.set_setting(k, v)
+        self.db.set_setting("backup_lock", None)
+        self.db.set_setting(MIRROR_ERROR_KEY, None)
         self.db.upgrade()              # a copy made by an older version: bring it to this version's layout
         return n
 
@@ -509,6 +717,22 @@ class BackupManager:
         return True
 
 
+NOT_IN_BACKUP = ("U kopiji je cela baza: svi slučajevi i potpisani izveštaji. Snimci diktata, modeli diktata i "
+                 "model provere organa NISU u kopiji (zbog veličine) – kopirajte ručno, jednom mesečno, ove foldere "
+                 "na disk za kopije: {folders}. Fotografije i skenirani preparati se čuvaju posebno (IT).")
+
+
+def not_in_backup(db) -> str:
+    """R4 (group 7): the sentence the backup window and PILOT.md say – what is NOT in a backup, and where it is."""
+    from . import dictation_learn as dl
+    try:
+        folders = [dl.audio_dir(db), dl.model_dir(db)]
+    except Exception:                           # noqa: BLE001 - a stand-in without settings: the default places
+        folders = [db.path.parent / dl.AUDIO_DIR, db.path.parent / dl.MODEL_DIR]
+    folders.append(Path(db.path).parent / "modeli" / "organi")
+    return NOT_IN_BACKUP.format(folders=", ".join(str(f) for f in folders))
+
+
 def _same(a: Path, b: Path) -> bool:
     try:
         return Path(a).resolve() == Path(b).resolve()
@@ -551,18 +775,42 @@ def read_report_export(zpath: str | Path, db_key: bytes) -> bytes:
     return data
 
 
+def _clear_lock(path: Path, key: bytes | None) -> None:
+    """R7: the copy is made while this computer holds the backup lock; the copy must not carry it (a restored
+    database would refuse backups for 30 minutes). A copy that does not open is left to verify_file."""
+    try:
+        c = storage.connect(path, key)
+    except (storage.StorageError, *storage.Errors):
+        return
+    try:
+        with c:
+            c.execute("DELETE FROM settings WHERE key='backup_lock'")
+    except storage.Errors:
+        pass
+    finally:
+        c.close()
+
+
 def verify_file(path: Path, expected_cases: int | None, key: bytes | None = None) -> tuple[bool, str, int]:
+    """(ok, message, cases) of a database file: integrity_check, SQLCipher's check of every page of an encrypted
+    file (group 7) and its own case count. expected_cases: only for a caller that knows the exact number (None: the
+    copy is checked against itself – R1/F1, a copy made while colleagues save has more cases than before it)."""
     try:
         c = storage.connect(path, key, readonly=True)
         try:
             res = c.execute("PRAGMA integrity_check").fetchone()[0]
             n = c.execute("SELECT COUNT(*) FROM cases").fetchone()[0]
+            bad = storage.cipher_problems(c) if key is not None else []
         finally:
             c.close()
     except (storage.StorageError, *storage.Errors) as e:
         return False, f"ne može da se otvori ({e})", 0
+    except MemoryError:                         # SQLCipher answers a page that fails its check with "out of memory"
+        return False, "oštećena stranica (provera šifrovane stranice nije prošla)", 0
     if res != "ok":
         return False, f"integrity_check: {res}", n
+    if bad:
+        return False, f"cipher_integrity_check: {len(bad)} grešaka ({bad[0]})", n
     if expected_cases is not None and n != expected_cases:
         return False, f"broj slučajeva {n} umesto {expected_cases}", n
     return True, "ok", n
