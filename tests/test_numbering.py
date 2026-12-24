@@ -405,6 +405,7 @@ def test_duplicates_in_old_data_never_stop_the_program(tmp_path, protocols):
     for stain in ("HE", "PAS"):                              # before v0.154.0 every print started at slide 1
         db.conn.execute("INSERT INTO label_prints (number, kind, code, slide, stain, at) VALUES"
                         " ('950/26', ?, '000001', 1, ?, '2026-11-01')", (LB.SLIDE, stain))
+    db.conn.execute("DELETE FROM settings WHERE key LIKE 'start_ok:%'")   # SU2: an older program left no mark
     db.conn.commit()
     db.conn.close()
     log = Path(os.environ["PROGRAMDATA"])
