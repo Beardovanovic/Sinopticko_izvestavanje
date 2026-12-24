@@ -5,7 +5,7 @@
 Proverava da su na mestu Python, paketi (posle skraćivanja Qt-a), šifrovanje, protokoli i glavni prozor, i da
 radi "--provera" kao iz provera_mreze.bat. Od v0.156.1 (CI3): svaki fajl koji build_portable.py stavlja u zip, i
 baza slučajeva kakva je na serveru – šifrovana, sa nalogom table "Skener", otvorena samo za čitanje (i kroz mrežnu
-putanju \\localhost\X$\…, gde je računar ima). Izlaz 0 = sve u redu.
+putanju \\localhost\\X$\\…, gde je računar ima). Izlaz 0 = sve u redu.
 """
 import os
 import subprocess
@@ -101,7 +101,8 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         path, key = Path(tmp) / "Sinoptik" / "sinoptik.db", storage.new_key()
         db = CaseDB(path, key=key)
-        assert type(db.conn).__module__.startswith("sqlcipher3"), f"CaseDB nije šifrovana: {type(db.conn)}"
+        raw = getattr(db.conn, "raw", db.conn)          # v0.158.0: CaseDB.conn je zamena (SharedConnection)
+        assert type(raw).__module__.startswith("sqlcipher3"), f"CaseDB nije šifrovana: {type(raw)}"
         with db.conn:
             db.conn.execute("INSERT INTO scanner_orders (folder, created_at, reason, readings) VALUES (?,?,?,?)",
                             ("preparat-proba", "2026-12-23T10:00:00Z", SO.UNREADABLE, '{"a": "10741/26"}'))
