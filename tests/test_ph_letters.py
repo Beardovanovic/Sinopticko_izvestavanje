@@ -201,6 +201,77 @@ def test_a_case_saved_with_other_letters_still_opens_shows_and_saves(win, protoc
     assert not w.save("draft") and said[-1] == casenum.letters_refusal("Y-12/26")
 
 
+def test_a_linked_ex_tempore_case_with_old_letters_shows_its_material_beside_the_regular_case(win, protocols):
+    from sinoptik import frozen as F
+    from sinoptik.ui import casecode as U
+    from sinoptik.ui import photos as P
+    w, d, said = win
+    p = protocols["stomach"]
+    et = d.save(None, {"case_number": "X-12/26", "patient_id": "HID-9", "et_stage": F.STAGE_FINDING}, p,
+                {"_ex_tempore": {"active": True, "text": "Benigno."}}, "t", "final", user=w.user)
+    main = d.create_linked_case(et, "13/26", p, user=w.user)
+    assert d.et_link(main)[1]["case_number"] == "X-12/26"               # stored as it was
+    w.open_case(main)
+    assert w.case_id == main
+    for panel in (w.photo_panel, w.slide_panel):
+        assert (panel.case_number, panel.also) == ("13/26", "12/26")
+    assert P.also_numbers(w.photo_panel.case_number, w.photo_panel.also) == ["12/26"]
+    assert U.tag_numbers(w) == ["13/26", "12/26"]                       # one photo tag per number
+    w.open_case(et)                                                     # the ex tempore case shows only its own
+    assert (w.photo_panel.case_number, w.photo_panel.also) == ("12/26", "")
+
+
+def test_an_order_is_linked_to_an_open_case_with_old_letters(win, protocols):
+    from sinoptik import order_links as L
+    from tests.test_imaging import PW
+    from tests.test_order_links import _orders
+    w, d, said = win
+    rad = d.users.create("rad", "Rada Radiolog", "radiologist", PW, title="dr", must_change=False)
+    _store, core, _node, _fna = _orders(d, {"rad": rad})
+    old = d.save(None, {"case_number": "X-12/26", "patient_id": "104242"}, protocols["breast_invasive_bx"], {}, "t",
+                 "draft", user=w.user)
+    w.open_case(old)
+    w.refresh_patient_cases()
+    assert w.radiology.case_ref == (old, "12/26") == w.nuclear.case_ref
+    assert w.radiology.link_order(core), said
+    assert "povezano sa slučajem X-12/26" in w.radiology.orders.text()    # shown by the number it was saved with
+    assert [r["order_id"] for r in L.links_of_case(d.conn, old)] == [core["id"]]
+    w.new_case(ask=False)
+    w.f_case.setText("Y-12/26")                                         # newly typed: no number for the panels
+    w.refresh_patient_cases()
+    assert w.radiology.case_ref == (None, "")
+
+
+def test_the_archive_lookup_of_a_case_with_old_letters_gets_its_digits(win, protocols, monkeypatch):
+    from sinoptik.ui import archive as UA
+    w, d, _said = win
+    old = d.save(None, {"case_number": "X-12/26", "patient_id": "HID-9"}, protocols["stomach"], {}, "t", "draft",
+                 user=w.user)
+    asked = []
+    monkeypatch.setattr(UA, "open_archive", lambda *a, case_text="", **k: asked.append(case_text))
+    UA.open_case_archive(w, old)
+    assert asked == ["12/26"]
+
+
+def test_photos_taken_while_a_case_with_old_letters_is_open_go_to_it(db):
+    from sinoptik import photo_assign as PA
+    from sinoptik import photo_store as PS
+    own = PA.case_keys("12/26")
+    assert own and PA.case_keys("X-12/26", saved=True) == PS.activity_keys("X-12/26", None) == own
+    assert PA.case_keys("X-12/26") == ()                                # read from a photo: refused, as when typed
+    assert PS.start(db.conn, "GROSS-1", "X-12/26", "pat", now=1000.0) is not None
+    PS.create(db.conn)
+    assert [iv.keys for iv in PS.intervals(db.conn, 0.0, now=1060.0)] == [own]
+    with pytest.raises(ValueError):                                     # nobody can file a photo under a typed X-12/26
+        PS.decide(db.conn, ["a.jpg"], PS.CHANGED, "X-12/26", "pat")
+
+
+def test_an_old_ex_tempore_pair_with_other_letters_is_found_by_the_migration(db, protocols):
+    from sinoptik import frozen as F
+    old = db.save(None, {"case_number": "X-12/26", "patient_id": "HID-9"}, protocols["stomach"], {}, "t", "draft")
+    assert F._owners(db.conn, "X-12/26", starts=False) == F._owners(db.conn, "12/26", starts=True) == [old]
+
+
 # ---------------------------------------------------------------- GC1: dictation frees memory on the window's thread
 def _models(tmp_path, monkeypatch):
     from sinoptik import dictation as d

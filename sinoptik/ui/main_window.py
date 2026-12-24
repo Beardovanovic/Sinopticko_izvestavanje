@@ -2273,7 +2273,7 @@ class MainWindow(QMainWindow):
             self.right_tabs.setTabVisible(idx, False)
             return
         self.right_tabs.setTabVisible(idx, True)
-        self.radiology.case_ref = (self.case_id, self.f_case.text())
+        self.radiology.case_ref = (self.case_id, self._case_number_text())
         n = self.radiology.set_patient(self.f_pid.text())
         self.right_tabs.setTabText(idx, f"Radiologija ({n})" if n else "Radiologija")
 
@@ -2284,7 +2284,7 @@ class MainWindow(QMainWindow):
             self.right_tabs.setTabVisible(idx, False)
             return
         self.right_tabs.setTabVisible(idx, True)
-        self.nuclear.case_ref = (self.case_id, self.f_case.text())
+        self.nuclear.case_ref = (self.case_id, self._case_number_text())
         n = self.nuclear.set_patient(self.f_pid.text())
         self.right_tabs.setTabText(idx, f"Nuklearna medicina ({n})" if n else "Nuklearna medicina")
 
@@ -2344,7 +2344,7 @@ class MainWindow(QMainWindow):
         # v0.48: the linked regular case also shows the material of its ex tempore case (labelled with that
         # number); the ex tempore case shows only its own
         role, other = self.db.et_link(getattr(self, "case_id", None))
-        also = ((other or {}).get("case_number") or "") if role == "main" else ""
+        also = casenum.saved_text((other or {}).get("case_number")) if role == "main" else ""
         self.photo_panel.set_case(self._case_number_text(), also)
         if hasattr(self, "slide_panel"):
             self.slide_panel.set_case(self._case_number_text(), also)
