@@ -153,7 +153,7 @@ def mark_stages(conn) -> int:
 
 def _owners(conn, number: str, starts: bool) -> list[int]:
     """Ids of the cases holding the number (starts: a range that begins with it, as the old rest 111-114/26)."""
-    k = casenum.parse(number or "")
+    k = casenum.parse(number or "", saved=True)
     if k is None:
         return []
     if starts:

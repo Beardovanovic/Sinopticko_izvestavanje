@@ -19,7 +19,7 @@ from PySide6.QtGui import QColor, QFont, QFontMetricsF, QImage, QKeyEvent, QPain
 from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel,
                                QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget)
 
-from .. import casecode, code128, qrcode
+from .. import casecode, casenum, code128, qrcode
 from . import appfilter
 from . import theme
 from ..auth import LABEL_PRINT_REFUSED, may_print_labels
@@ -253,7 +253,7 @@ def tag_numbers(window) -> list[str]:
     except Exception:
         role, other = None, None
     if role == "main" and other:
-        n = casecode.content(other.get("case_number") or "")
+        n = casecode.content(casenum.saved_text(other.get("case_number")))
         if n and n not in out:
             out.append(n)
     return out
