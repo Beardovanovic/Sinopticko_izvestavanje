@@ -304,10 +304,12 @@ def test_the_collector_runs_only_on_the_windows_thread(qapp, monkeypatch):
             where.append(threading.current_thread() is threading.main_thread())
             return real(*a)
         monkeypatch.setattr(collector.gc, "collect", spy)
-        junk = [[i] for i in range(50)]
-        del junk
+        # Python 3.14 also counts freed objects down, so the young count is set here rather than made with garbage
+        monkeypatch.setattr(collector.gc, "get_count", lambda: (collector.YOUNG, 0, 0))
+        c.last_full = c.last_input = time.monotonic()            # a full collection is not due yet
         c.tick()
-        c.last_full, c.last_input = 0.0, 0.0                     # long ago: a full collection is due
+        long_ago = time.monotonic() - collector.FULL_SECONDS - 1
+        c.last_full, c.last_input = long_ago, long_ago           # a full collection is due
         c.tick()
         assert where == [True, True] and c.young == 1 and c.full == 1
     finally:
