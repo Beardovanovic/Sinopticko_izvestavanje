@@ -101,7 +101,8 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         path, key = Path(tmp) / "Sinoptik" / "sinoptik.db", storage.new_key()
         db = CaseDB(path, key=key)
-        assert type(db.conn).__module__.startswith("sqlcipher3"), f"CaseDB nije šifrovana: {type(db.conn)}"
+        raw = getattr(db.conn, "raw", db.conn)          # v0.158.0: CaseDB.conn je zamena (SharedConnection)
+        assert type(raw).__module__.startswith("sqlcipher3"), f"CaseDB nije šifrovana: {type(raw)}"
         with db.conn:
             db.conn.execute("INSERT INTO scanner_orders (folder, created_at, reason, readings) VALUES (?,?,?,?)",
                             ("preparat-proba", "2026-12-23T10:00:00Z", SO.UNREADABLE, '{"a": "10741/26"}'))
