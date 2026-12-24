@@ -16,7 +16,8 @@ So, for the program with a window (main.py):
 - faulthandler writes the traceback of every thread into pad.log in the program's log folder (beside
   sinoptik.log) when the program crashes, so "the program closed by itself" leaves a trace.
 
-The tests leave the collector as it is (install() is called only by main.py and by its own tests).
+The tests follow the same rule without this timer: tests/conftest.py switches the automatic collector off and
+collects on the main thread after every test (install() is called only by main.py and by its own tests).
 """
 from __future__ import annotations
 

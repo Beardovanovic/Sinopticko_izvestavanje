@@ -8,6 +8,33 @@ git fetch origin
 git switch -c moja-grana origin/release/v0.5
 ```
 
+## v0.159.1 — Samo slovo C ispred PH broja; proba vraćanja rezervne kopije uz svaku verziju (2026-12-24)
+
+Nema nove šeme baze.
+
+**Samo slovo C ispred PH broja**
+- Ispred PH broja sme da stoji samo slovo C (veliko ili malo, npr. C-1234/26, C1234/26, c 1234-26), ili nijedno
+  slovo. Isto važi i kada skener kuca preko srpske latinične ili ćirilične tastature.
+- Svako drugo slovo ispred broja (npr. AB-1234/26) odbija se porukom „… nije broj slučaja (PH) …” u polju
+  „Broj slučaja”, u polju „Skeniraj ili upiši broj”, u praćenju uzoraka, arhivi, tabli Skener, nalepnicama,
+  dodeli fotografija i preparata, spoljašnjem materijalu i papirnoj uputnici; takav broj nikada ne otvara slučaj.
+- Slučaj sačuvan ranije sa drugim slovima i dalje se otvara iz liste i pretrage, prikazuje fotografije i
+  preparate po svom broju i čuva se pod svojim brojem.
+- Dozvoljena slova su na jednom mestu u programu, pa se lako menjaju.
+
+**Diktiranje: oslobađanje memorije na niti prozora**
+- Kada se model za diktiranje izbaci iz memorije (posle neaktivnosti ili između dva modela u „Poređenju modela”),
+  memoriju sada čisti nit prozora, a ne pozadinska nit; time se izbegava gašenje programa bez traga (GC1).
+
+**Provere na GitHub-u (R10, GC1)**
+- Uz svaku verziju se, na Linux-u i na Windows-u, pre pravljenja zip-a izvodi proba vraćanja rezervne kopije sa
+  izmišljenim podacima: noćna kopija šifrovane baze vraća se na „praznom računaru” samo datotekom i kodom za
+  oporavak i poredi sa originalom red po red; proverava se i da pogrešan kod, oštećena baza i presečena datoteka
+  daju tačnu poruku.
+- Zamrznuta kopija koju je napravila verzija 0.42.1 mora da se vrati i nadogradi, i programom iz samog zip-a, pre
+  nego što se zip objavi.
+- Testovi skupljaju memoriju samo na glavnoj niti, kao i program (uzrok jednog pada testova 23. decembra).
+
 ## v0.159.0 — Pred pilot, grupa 7: rezervna kopija tokom rada, isti broj sa dva računara, brzina na sporoj mreži (2026-12-24)
 
 Sedma grupa ispravki, iz dve probe pred pilot verzije 0.157.0: proba vraćanja rezervne kopije
